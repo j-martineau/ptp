@@ -8,7 +8,7 @@
 prep_X(X)
 }
 \arguments{
-\item{X}{An \eqn{N_p} (number of persons) by \eqn{N_i} (number of items) matrix of dichotomous item responses where \eqn{N_p} is the number of persons and \eqn{N_i} is the number of items}
+\item{X}{An \eqn{ n_p } (number of persons) by \eqn{ n_i } (number of items) matrix of dichotomous item responses.}
 }
 \value{
 The argument \code{X} with unique row names and unique column names containing, respectively, person IDs and item IDs.
@@ -17,8 +17,9 @@ The argument \code{X} with unique row names and unique column names containing, 
 Ensures that \code{rownames(X)} contain unique person IDs and \code{colnames(X)} contain unique item IDs.
 }
 \seealso{
-Other est_irt: 
-\code{\link{est_1pl}()},
-\code{\link{est_2pl}()}
+Other est_IRT: 
+\code{\link{est_1PL}()},
+\code{\link{est_2PL}()},
+\code{\link{est_ETX}()}
 }
-\concept{est_irt}
+\concept{est_IRT}

@@ -5,7 +5,7 @@
 \alias{piecewise}
 \alias{params_piecewise}
 \alias{scale_piecewise}
-\title{Calculate Piecewise Scaling Parameters}
+\title{Create a Reporting Scale with More than Two Anchor Points}
 \usage{
 params_piecewise(
   tau,
@@ -32,7 +32,7 @@ scale_piecewise(
 )
 }
 \arguments{
-\item{tau}{Numeric vector of underlying score scale values (\eqn{\tau}).}
+\item{tau}{Numeric vector of underlying score scale values (\eqn{ \tau }).}
 
 \item{s.anchors}{Vector of \code{N} values on the scaled score scale mapped onto by the corresponding values of \code{t}.}
 
@@ -40,32 +40,32 @@ scale_piecewise(
 
 \item{p.loss, p.hoss}{Numeric scalar proportions specifying the degree of capping (\code{p.loss < 0}, \code{p.hoss < 0}) or expansion (\code{p.loss > 0}, \code{p.hoss > 0}) of the reportable score scale on the bottom and top ends, respectively.}
 
-\item{tau.min, tau.max}{Numeric scalar minimum and maximum underlying score scale value, respectively. \code{t.max} and \code{t.max} are ignored when \code{p.loss < 0} and \code{p.hoss < 0}, respectively. Default values are the minimum and maximum non-infinite observed scores on the underlying score scale. However, the observed values may not give enough range. For example, it may be desirable to anchor the scale to a score of zero on the bottom end and/or a perfect score on the top end, but it is possible that those scores are not observed.}
+\item{tau.min, tau.max}{Numeric scalar minimum and maximum underlying score scale values, respectively. \code{t.max} and \code{t.max} are ignored when \code{p.loss < 0} and \code{p.hoss < 0}, respectively. Default values are the minimum and maximum non-infinite observed scores on the underlying score scale. However, the observed values may not give enough range. For example, it may be desirable to anchor the scale to a score of zero on the bottom end and/or a perfect score on the top end, but it is possible that those scores are not observed.}
 
 \item{t.anchors}{Vector of \code{N} values on the underlying score scale (\eqn{\tau}) to be mapped to the scaled score values in the corresponding elements of \code{s}.}
 }
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $type        ... type of scaling ('piecewise')
-  $As          ... vector of [N+1] slope scaling constants
-  $Bs          ... vector of [N+1] intercept scaling constants
-  $loss        ... value of argument [loss]
-  $hoss        ... value of argument [hoss]
-  $p.loss      ... value of argument [p.loss]
-  $p.hoss      ... value of argument [p.hoss]
-  $tau.min     ... value of argument [tau.min]
-  $tau.max     ... value of argument [tau.max]
-  $tau.loss    ... calculated value of [tau.loss]
-  $tau.hoss    ... calculated value of [tau.hoss]
-  $s.anchors   ... value of argument [s.anchors]
-  $tau.lefts   ... vector of [N+1] left-edge values of tau (by segment)
-  $tau.rights  ... vector of [N+1] right-edge values of tau (by segment)
-  $tau.anchors ... value of argument [tau.anchors]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method       'piecewise'
+  $ As           vector of [N+1] slope scaling constants
+  $ Bs           vector of [N+1] intercept scaling constants
+  $ loss         value of argument [loss]
+  $ hoss         value of argument [hoss]
+  $ p.loss       value of argument [p.loss]
+  $ p.hoss       value of argument [p.hoss]
+  $ tau.min      value of argument [tau.min]
+  $ tau.max      value of argument [tau.max]
+  $ tau.loss     calculated value of [tau.loss]
+  $ tau.hoss     calculated value of [tau.hoss]
+  $ s.anchors    value of argument [s.anchors]
+  $ tau.lefts    vector of [N+1] left-edge values of tau (by segment)
+  $ tau.rights   vector of [N+1] right-edge values of tau (by segment)
+  $ tau.anchors  value of argument [tau.anchors]
 }\if{html}{\out{</div>}}
 }
 \description{
-Create scaling parameters for converting underlying scores to scaled scores resulting in \code{N+1} joined line segments bounded by \code{loss}, \code{hoss}, and \code{N} anchor points between them.
+\strong{\code{params_piecewise}} creates scaling parameters for converting underlying scores to scaled scores resulting in \code{N+1} joined line segments bounded by \code{loss}, \code{hoss}, and \code{N} anchor points between them.
 \cr\cr The starting point of the \code{i}\eqn{^{th}} segment is the \verb{(x, y)} pair \verb{(tau.anchors[i-1], s.anchors[i-1])} and its ending point is the \verb{(x, y)} pair \verb{(tau.anchors[i], s.anchors[i])}.
 \cr\cr Note that for the \code{1}\eqn{^{st}} segment, the starting point is the \verb{(x, y)} pair \verb{(tau.anchors[0], s.anchors[0])}, which is defined as \verb{(tau.loss, loss)} where \code{tau.loss} is calculated as described in the section \emph{mapping} \code{loss} \emph{onto} \code{tau}.
 \cr\cr Note also that for the \code{(N+1)}\eqn{^{th}} segment, the ending point is the \verb{(x, y)} pair \verb{(tau.anchors[N+1], s.anchors[N+1])} which is defined as \verb{(tau.hoss, hoss)} where \code{tau.hoss} is calculated as described in the section \emph{mapping} \code{hoss} \emph{onto} \code{tau}.
@@ -77,7 +77,7 @@ Create scaling parameters for converting underlying scores to scaled scores resu
 }\if{html}{\out{</div>}}
 
 Therefore, for a hypothetical piecewise scaling with \code{5} anchor points (not including \code{loss} and \code{hoss}), the calculation of \code{A} and \code{B} scaling constaints for each of the \code{N+1} resulting segments is as follows:
-\tabular{cccll}{
+\tabular{cll}{
   SEGMENT   \tab                                                                           \tab                                         \cr
   NUMBER    \tab   SLOPE SCALING CONSTANT                                                  \tab   INTERCEPT SCALING CONSTANT            \cr
   \code{1}       \tab   \verb{A = (s.anchors[1] - loss) / (tau.anchors[1] - tau.loss)}               \tab   \verb{B = loss - A * tau.loss}             \cr
@@ -88,12 +88,8 @@ Therefore, for a hypothetical piecewise scaling with \code{5} anchor points (not
   \code{6}       \tab   \verb{A = (hoss - s.anchors[5]) / (tau.hoss - tau.anchors[5])}               \tab   \verb{B = s.anchors[5] - A * t.anchors[5]}
 }
 Where \code{tau.loss} and \code{tau.hoss} are calculated as described in the \emph{mapping} \code{loss} \emph{onto} \code{tau} and the \emph{mapping} \code{hoss} \emph{onto} \code{tau} sections.
+\cr\cr \strong{\code{scale_piecewise}} scales \code{tau} by calling \code{params_piecewise} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
 }
-\section{Functions}{
-\itemize{
-\item \code{scale_piecewise()}: Scales \code{tau} by calling \code{params_piecewise} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
-
-}}
 \section{Mapping \code{loss} onto \code{tau}}{
  \code{t.loss} is the score on the underlying score scale (\code{tau}) that is mapped to \code{loss}. It is calculated as described in the following table:
 \tabular{ll}{
@@ -124,7 +120,11 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 
 \seealso{
 Other scaling: 
+\code{\link{asin_vet}},
 \code{\link{clip_lookup}()},
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()},
 \code{\link{loss_hoss}},
 \code{\link{mean_sd}},
 \code{\link{plot_X}()},
@@ -133,6 +133,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}
 }

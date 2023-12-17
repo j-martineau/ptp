@@ -3,28 +3,31 @@
 \encoding{UTF-8}
 \name{sim_X}
 \alias{sim_X}
-\title{Generate Item Responses from Known Person and Item Parameters of a 1-PL or 2-PL IRT model}
+\title{Generate a Dichotomous Item Score Matrix \eqn{ X } from Known Person and Item Parameters of a 1-PL or 2-PL IRT model}
 \usage{
 sim_X(model, t, b, a = NULL)
 }
 \arguments{
 \item{model}{Character scalar type of generating model (from \code{c('CTT', 'Rasch', '2PL')}).}
 
-\item{t}{Vector of skewnormal \eqn{\theta}-parameters simulated from the standard normal distribution (e.g., the result of calling \code{sim_t}).}
+\item{t}{Vector of skewnormal \eqn{ \theta }-parameters (e.g., the result of calling \code{\link{sim_t}}).}
 
-\item{ip}{1- or 2-column matrix of item parameters (either just skewnormal \eqn{b}-parameters or both lognormal \eqn{a}- and skewnormal \eqn{b}-parameters).}
+\item{b}{Vector of skewnormal \eqn{ b }-parameters (e.g., the result of calling either \code{\link{sim_b}} or an element in the result of calling \code{\link{sim_ab}}).}
+
+\item{a}{Optional vector of length-\code{length(b)} lognormal \eqn{ a }-parameters (e.g., an element in the result of calling \code{\link{sim_ab}}).}
 }
 \value{
 A \code{length(t)} by \code{nrow(ip)} matrix of simulated dichotomous item scores.
 }
 \description{
-Simulates a matrix of dichotomous (0/1) item scores based on the 1-PL or 2-PL logistic IRT model \deqn{P\left(x_{ij}1|\theta_j,a_i,b_i\right)=\left(1+e^{-a_i\left(\theta_j-b_i\right)}\right)^{-1}} where \eqn{x_{ij}} is the score of person \eqn{j} on item \eqn{i}, \eqn{\theta_j} is the trait of person \eqn{j}, \eqn{a_i} is the discrimination parameter of item \eqn{i}, and \eqn{b_i} is the difficulty parameter of item \eqn{i}. For the 1-PL model, \eqn{a_i} is fixed at \code{1}.
+Simulates a matrix of dichotomous item scores (\eqn{ X }) based on the 1-PL or 2-PL logistic IRT model \deqn{ P \left( x_{ ij } 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right)^{ -1} } where \eqn{ x_{ ij } } is the score of person \eqn{ j } on item \eqn{ i }, \eqn{ \theta_j } is the trait of person \eqn{ j }, \eqn{ a_i } is the discrimination parameter of item \eqn{ i }, and \eqn{ b_i } is the difficulty parameter of item \eqn{ i }. For the 1-PL model, \eqn{ a_i } is fixed at \code{1}.
 }
 \seealso{
-Other sim_irt: 
+Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{sim_1PL}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b}()},
 \code{\link{sim_t}()}
 }
-\concept{sim_irt}
+\concept{sim_IRT}

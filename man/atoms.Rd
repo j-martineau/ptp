@@ -19,6 +19,7 @@ Reduce all arguments to an atomic vector of component atomic values
 \seealso{
 Other utilities: 
 \code{\link{caller}()},
+\code{\link{cleanup}()},
 \code{\link{fdot}()},
 \code{\link{fork}()},
 \code{\link{save_obj}()},

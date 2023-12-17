@@ -5,7 +5,7 @@
 \alias{point_sd}
 \alias{params_point_sd}
 \alias{scale_point_sd}
-\title{Calculate Scaling Parameters for a Reporting Scale with a Specified Anchor Point and Standard Deviation}
+\title{Create a Reporting Scale for a Specified Anchor Point and a Specified Standard Deviation}
 \usage{
 params_point_sd(tau, s.sd, tau.anchor, s.anchor, p.loss, p.hoss)
 
@@ -25,30 +25,26 @@ scale_point_sd(tau, s.sd, tau.anchor, s.anchor, p.loss, p.hoss)
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $type       ... type of scaling ('point.sd')
-  $A          ... calculated slope scaling constant
-  $B          ... calculated intercept scaling constant
-  $loss       ... calculated value [B + A * tau.loss]
-  $hoss       ... calculated value [B + A * tau.hoss]
-  $p.loss     ... value of argument [p.loss]
-  $p.hoss     ... value of argument [p.hoss]
-  $tau.sd     ... observed standard deviation of [tau]
-  $tau.min    ... calculated value of [tau.min]
-  $tau.max    ... calculated value of [tau.max]
-  $tau.loss   ... calculated value of [tau.loss]
-  $tau.hoss   ... calculated value of [tau.hoss]
-  $s.anchor   ... value of argument [s.anchor]
-  $tau.anchor ... value of argument [t.anchor]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method      'point_sd'
+  $ A           calculated slope scaling constant
+  $ B           calculated intercept scaling constant
+  $ loss        calculated value [B + A * tau.loss]
+  $ hoss        calculated value [B + A * tau.hoss]
+  $ p.loss      value of argument [p.loss]
+  $ p.hoss      value of argument [p.hoss]
+  $ tau.sd      observed standard deviation of [tau]
+  $ tau.min     calculated value of [tau.min]
+  $ tau.max     calculated value of [tau.max]
+  $ tau.loss    calculated value of [tau.loss]
+  $ tau.hoss    calculated value of [tau.hoss]
+  $ s.anchor    value of argument [s.anchor]
+  $ tau.anchor  value of argument [t.anchor]
 }\if{html}{\out{</div>}}
 }
 \description{
-Calculate Scaling Parameters for a Reporting Scale with a Specified Anchor Point and Standard Deviation
+\strong{\code{params_point_sd}} calculates scaling parameters for a reporting scale anchored by a specified scaled score value mapped to a specified underlying score value and a specified standard deviation of the reporting scale.
+\cr\cr \strong{\code{scale_point_sd}} scales \code{tau} by calling \code{params_point_sd} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
 }
-\section{Functions}{
-\itemize{
-\item \code{scale_point_sd()}: Scales \code{tau} by calling \code{params_point_sd} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
-
-}}
 \section{Mapping \code{loss} onto \code{tau}}{
  \code{t.loss} is the score on the underlying score scale (\code{tau}) that is mapped to \code{loss}. It is calculated as described in the following table:
 \tabular{ll}{
@@ -79,7 +75,11 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 
 \seealso{
 Other scaling: 
+\code{\link{asin_vet}},
 \code{\link{clip_lookup}()},
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()},
 \code{\link{loss_hoss}},
 \code{\link{mean_sd}},
 \code{\link{piecewise}},
@@ -88,6 +88,7 @@ Other scaling:
 \code{\link{plot_scale}()},
 \code{\link{point_mean}},
 \code{\link{point_point}},
+\code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}
 }

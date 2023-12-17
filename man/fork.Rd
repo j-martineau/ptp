@@ -24,6 +24,7 @@ Expects a logical scalar \code{test} argument but can handle any value. If \code
 Other utilities: 
 \code{\link{atoms}()},
 \code{\link{caller}()},
+\code{\link{cleanup}()},
 \code{\link{fdot}()},
 \code{\link{save_obj}()},
 \code{\link{xplot}()}

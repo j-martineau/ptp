@@ -3,32 +3,33 @@
 \encoding{UTF-8}
 \name{add_skew}
 \alias{add_skew}
-\title{Convert Normally-Distributed Values to Skewnormal}
+\title{Convert Normally-Distributed Values to Approximately Skewnormal}
 \usage{
-add_skew(x, mn, sd, sk)
+add_skew(x, mx, sx, gx)
 }
 \arguments{
 \item{x}{Numeric vector of values drawn from a normally distributed random variable.}
 
-\item{mn, sd}{Numeric scalar mean and standard deviation, respectively, of the normal distribution from which the \code{x} was drawn.}
+\item{mx, sx}{Numeric scalar mean (\eqn{ \mu_x }) and standard deviation (\eqn{ \sigma_x }), respectively, of the normal distribution from which the \code{x} was drawn.}
 
-\item{sk}{Numeric scalar degree of skew to be imparted to \code{x}. \code{x} is returned unchanged when \code{sk = 0}.}
+\item{gx}{Numeric scalar degree of skew (\eqn{ \gamma_x }) to be imparted to \code{x}. \code{x} is returned unchanged when \code{gx = 0}.}
 }
 \value{
 The argument \code{x} with any specified skewness applied.
 }
 \description{
-Adds skewness to values sampled from a normal distribution with location \code{mn} and standard deviation \code{sd} (or \eqn{\pi^{\ast}}). Skewness is added by:
+Adds skewness to values sampled from a normal distribution with mean \eqn{ \mu_x } and standard deviation \eqn{ \sigma_x }, or \eqn{ \pi^{ \ast } }). Skewness is added by:
 \enumerate{
-\item Converting \eqn{\pi^{\ast}} values to skewnormal \eqn{\pi} values as \eqn{\pi=\psi^{-1}\left(\phi\left(\pi^{\ast},mn,sd\right),mn,sd,sk\right)} where \eqn{\phi} is the cumulative distribution function for a \eqn{N\left(mn,sd\right)} normal distribution and \eqn{\psi^{-1}} is the inverse of the cumulative distribution function for a skewnormal distribution with location \code{mn}, scale \code{sd}, and skewness of \code{sk}.
-\item Rescaling \eqn{\pi} values to have mean \code{mn} and standard deviation \code{sd}.
+\item Converting \eqn{ \pi^{ \ast } } values to skewnormal \eqn{ \pi } values as \eqn{ \pi = \psi^{ -1 } \left( \phi \left( \pi^{\ast} , \mu_x , \sigma_x \right), \mu_x, \sigma_x, \gamma_x \right) } where \eqn{ \phi } is the cumulative distribution function for a \eqn{ N \left( \mu_x, \sigma_x \right) } normal distribution and \eqn{ \psi^{ -1 } } is the inverse of the cumulative distribution function for a skewnormal distribution with location \eqn{ \mu_x }, scale \eqn{ \sigma_x }, and skewness of \eqn{ \gamma_x }.
+\item Rescaling \eqn{ \pi } values to have mean \eqn{ \mu_x } and standard deviation \eqn{ \sigma_x }.
 }
 }
 \seealso{
-Other sim_irt: 
+Other sim_IRT: 
+\code{\link{sim_1PL}()},
 \code{\link{sim_X}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b}()},
 \code{\link{sim_t}()}
 }
-\concept{sim_irt}
+\concept{sim_IRT}

@@ -3,24 +3,28 @@
 \encoding{UTF-8}
 \name{tau2u}
 \alias{tau2u}
-\title{Linearly Transform Underlying Score Scale Values to Unfinished (Unrounded, Unbounded) Scaled Score Values}
+\title{Linearly Transform Underlying Score Values to Unprocessed Scaled Scores}
 \usage{
 tau2u(tau, params)
 }
 \arguments{
-\item{tau}{Numeric vector of underlying score scale values (\eqn{tau})}
+\item{tau}{Numeric vector of underlying score values (\eqn{ \tau })}
 
-\item{params}{List resulting from a call to \code{\link{loss_loss_params}}, \code{\link{piecewise_params}}, \code{\link{point_point_params}}, \code{\link{mean_sd_params}}, \code{\link{mean_point_params}}, \code{\link{point_sd_params}}.}
+\item{params}{List resulting from a call to \code{\link{params_loss_hoss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, \code{\link{params_mean_sd}}, or \code{\link{params_asin_vet}}.}
 }
 \value{
 A numeric vector of length \code{length(tau)}.
 }
 \description{
-Linearly transforms underlying score scale values (\eqn{\tau}) to unfinished (unrounded, unbounded) scaled score values (\eqn{u}) as \eqn{u=A\tau+B} where the value of \eqn{A} is \code{AB$A} and the value of \eqn{B} is \code{AB$B}.
+Transforms underlying score values (\eqn{ \tau }) to unprocessed scaled score values (\eqn{ u }).
 }
 \seealso{
 Other scaling: 
+\code{\link{asin_vet}},
 \code{\link{clip_lookup}()},
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()},
 \code{\link{loss_hoss}},
 \code{\link{mean_sd}},
 \code{\link{piecewise}},
@@ -30,6 +34,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{score_map}()},
 \code{\link{u2s}()}
 }
 \concept{scaling}

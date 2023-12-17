@@ -37,11 +37,12 @@ n_plots <- function(groups) {
 #' @family plots
 #' @family plot_sizing
 #' @title Plot Height and Width in Inches on a Canvas the Size of a 16:9 PowerPoint Slide
-#' @description Height is calculated as `(ch - npv * vph) / nr` where
+#' @description Height is calculated as `(ch - npv * vph - xh) / nr` where
 #' \itemize{
 #'   \item `ch `is canvas height (7.5").
 #'   \item `nvp `is the number of vertical pads separating vertical elements.
 #'   \item `vph `is vertical pad height (0.1").
+#'   \item `xh` is any height the title takes away from available canvas height (may be 0").
 #'   \item `nr `is the number of plot rows.
 #' }
 #' Width is calculated as `(cw - nhp * hpw - xw) / nc` where
@@ -49,7 +50,7 @@ n_plots <- function(groups) {
 #'   \item `cw `is canvas width (13.33").
 #'   \item `nhp `is the number of horizontal pads separating horizontal elements.
 #'   \item `hpw `is the horizontal pad width (0.1").
-#'   \item `xw `is any height the title takes away from available canvas height (may be 0").
+#'   \item `xw `is any width the title takes away from available canvas width (may be 0").
 #'   \item `nc `is the number of plot columns.
 #' }
 #' See the *canvas configurations* section for information about how this is operationalized.
@@ -62,7 +63,7 @@ n_plots <- function(groups) {
 #'   |       +······+ |
 #'   +----------------+
 #'
-#'   height = ( 7.50 - 2 * 0.1) / 1       =  7.30 inches
+#'   height = ( 7.50 - 2 * 0.1 - 0.0) / 1 =  7.30 inches
 #'   width  = (13.33 - 3 * 0.1 - 0.7) / 1 = 12.33 inches
 #'
 #'   The title takes up 0.7 inches of the 13.33 inches of width
@@ -72,16 +73,17 @@ n_plots <- function(groups) {
 #' *Two Plots Per Canvas* (configuration not to scale)
 #' ```
 #'    
-#'   +-------------------------+
-#'   |       +······+ +······+ |
-#'   | title : PLOT : : PLOT : |
-#'   |       +······+ +······+ |
-#'   +-------------------------+
+#'   +-------------------+
+#'   |       title       |
+#'   | +······+ +······+ |
+#'   | : PLOT : : PLOT : |
+#'   | +······+ +······+ |
+#'   +-------------------+
 #'
-#'   height = ( 7.50 - 3 * 0.1) / 1       = 7.30 inches
-#'   width  = (13.33 - 3 * 0.1 - 0.7) / 2 = 6.17 inches
+#'   height = ( 7.50 - 3 * 0.1 - 0.7) / 1 = 6.50 inches
+#'   width  = (13.33 - 4 * 0.1 - 0.0) / 2 = 6.47 inches
 #'
-#'   The title takes up 0.7 inches of the 13.33 inches of width
+#'   The title takes up 0.7 inches of the 7.5 inches of height
 #'
 #' ```
 #' \cr
@@ -97,8 +99,8 @@ n_plots <- function(groups) {
 #'   | +······+ +······+ |
 #'   +-------------------+
 #'
-#'   height = ( 7.50 - 3 * 0.1) / 2     = 3.60 inches
-#'   width  = (13.33 - 3 * 0.1 - 0) / 2 = 6.52 inches
+#'   height = ( 7.50 - 3 * 0.1 - 0.0) / 2 = 3.60 inches
+#'   width  = (13.33 - 3 * 0.1 - 0.0) / 2 = 6.52 inches
 #'
 #' ```
 #' \cr
@@ -114,7 +116,7 @@ n_plots <- function(groups) {
 #'   |       +······+ +······+ |
 #'   +-------------------------+
 #'
-#'   height = ( 7.50 - 3 * 0.1) / 2       = 3.60 inches
+#'   height = ( 7.50 - 3 * 0.1 - 0.0) / 2 = 3.60 inches
 #'   width  = (13.33 - 4 * 0.1 - 0.7) / 2 = 6.12 inches
 #'
 #'   The title takes up 0.7 inches of the 13.33 inches of width
@@ -133,8 +135,8 @@ n_plots <- function(groups) {
 #'   | +········ +······+ +······+ |
 #'   +-----------------------------+
 #'
-#'   height = ( 7.50 - 3 * 0.1) / 2     = 3.60 inches
-#'   width  = (13.33 - 4 * 0.1 - 0) / 3 = 4.31 inches
+#'   height = ( 7.50 - 3 * 0.1 - 0.0) / 2 = 3.60 inches
+#'   width  = (13.33 - 4 * 0.1 - 0.0) / 3 = 4.31 inches
 #'
 #' ```
 #' \cr
@@ -150,7 +152,7 @@ n_plots <- function(groups) {
 #'   |       +······+ +······+ +······+ |
 #'   +----------------------------------+
 #'
-#'   height = ( 7.50 - 3 * 0.1) / 2       = 3.60 inches
+#'   height = ( 7.50 - 3 * 0.1 - 0.0) / 2 = 3.60 inches
 #'   width  = (13.33 - 5 * 0.1 - 0.7) / 3 = 4.04 inches
 #'
 #'   The title takes up 0.7 of the 13.33 inches of width
@@ -169,7 +171,7 @@ n_plots <- function(groups) {
 #'   | +······+ +······+ +······+ +······+ |
 #'   +-------------------------------------+
 #'
-#'   height = ( 7.50 - 3 * 0.1)       / 2 = 3.60 inches
+#'   height = ( 7.50 - 3 * 0.1 - 0.0) / 2 = 3.60 inches
 #'   width  = (13.33 - 5 * 0.1 - 0.0) / 3 = 3.21 inches
 #'
 #' ```
@@ -189,7 +191,7 @@ n_plots <- function(groups) {
 #'   | +······+ +······+ +······+ |
 #'   +----------------------------+
 #'
-#'   height = ( 7.50 - 4 * 0.1) / 2       = 3.35 inches
+#'   height = ( 7.50 - 4 * 0.1 - 0.0) / 2 = 3.35 inches
 #'   width  = (13.33 - 5 * 0.1 - 0.0) / 3 = 4.28 inches
 #'
 #' ```
@@ -209,7 +211,7 @@ n_plots <- function(groups) {
 #'   |       +······+ +······+ +······+ |
 #'   +----------------------------------+
 #'
-#'   height = ( 7.50 - 5 * 0.1) / 3       = 3.35 inches
+#'   height = ( 7.50 - 5 * 0.1 - 0.0) / 3 = 3.35 inches
 #'   width  = (13.33 - 5 * 0.1 - 0.7) / 3 = 4.04 inches
 #'
 #'   The title takes up 0.7 of the 13.33 inches of width
@@ -220,44 +222,40 @@ n_plots <- function(groups) {
 #' @return A list in the form `list(h = < height in inches >, w = < width in inches >)`.
 #' @export
 plot_size <- function(groups, h = NULL, w = NULL) {
-  n <- ptp:::n_plots(groups)                                                                                          # number of plots in the set
-  if      (n == 1) {xw <- 0.7; nr <- 1; nc <- 1; nvp <- 3; nhp <- 2}                                                     # set variable values for...1 plot
-  else if (n == 2) {xw <- 0.7; nr <- 1; nc <- 2; nvp <- 3; nhp <- 3}                                                     #                        ...2 plots
-  else if (n == 3) {xw <- 0.0; nr <- 2; nc <- 2; nvp <- 3; nhp <- 3}                                                     #                        ...3 plots
-  else if (n == 4) {xw <- 0.7; nr <- 2; nc <- 2; nvp <- 4; nhp <- 3}                                                     #                        ...4 plots
-  else if (n == 5) {xw <- 0.0; nr <- 2; nc <- 3; nvp <- 4; nhp <- 3}                                                     #                        ...5 plots
-  else if (n == 6) {xw <- 0.7; nr <- 2; nc <- 3; nvp <- 3; nhp <- 5}                                                     #                        ...6 plots
-  else if (n == 7) {xw <- 0.0; nr <- 2; nc <- 4; nvp <- 3; nhp <- 5}                                                     #                        ...7 plots
-  else if (n == 8) {xw <- 0.0; nr <- 3; nc <- 3; nvp <- 4; nhp <- 4}                                                     #                        ...8 plots
-  else if (n == 9) {xw <- 0.7; nr <- 3; nc <- 3; nvp <- 4; nhp <- 5}                                                     #                        ...9 plots
-  else             {xw <- 0.0; nr <- 1; nc <- 1; nvp <- 2; nhp <- 2}                                                     #                        ...unknown plots
+  n <- ptp:::n_plots(groups)                                                                                             # number of plots in the set
+  if      (n == 1) {xw <- 0.7; xh <- 0.0; nr <- 1; nc <- 1; nvp <- 2; nhp <- 3}                                          # set variable values for...1 plot
+  else if (n == 2) {xw <- 0.0; xh <- 0.7; nr <- 1; nc <- 2; nvp <- 3; nhp <- 3}                                          #                        ...2 plots
+  else if (n == 3) {xw <- 0.0; xh <- 0.0; nr <- 2; nc <- 2; nvp <- 3; nhp <- 3}                                          #                        ...3 plots
+  else if (n == 4) {xw <- 0.7; xh <- 0.0; nr <- 2; nc <- 2; nvp <- 3; nhp <- 4}                                          #                        ...4 plots
+  else if (n == 5) {xw <- 0.0; xh <- 0.0; nr <- 2; nc <- 3; nvp <- 3; nhp <- 4}                                          #                        ...5 plots
+  else if (n == 6) {xw <- 0.7; xh <- 0.0; nr <- 2; nc <- 3; nvp <- 3; nhp <- 4}                                          #                        ...6 plots
+  else if (n == 7) {xw <- 0.0; xh <- 0.0; nr <- 2; nc <- 4; nvp <- 3; nhp <- 5}                                          #                        ...7 plots
+  else if (n == 8) {xw <- 0.0; xh <- 0.0; nr <- 3; nc <- 3; nvp <- 3; nhp <- 4}                                          #                        ...8 plots
+  else if (n == 9) {xw <- 0.7; xh <- 0.0; nr <- 3; nc <- 3; nvp <- 4; nhp <- 5}                                          #                        ...9 plots
+  else             {xw <- 0.0; xh <- 0.0; nr <- 1; nc <- 1; nvp <- 2; nhp <- 2}                                          #                        ...unknown plots
   ch  <- 7.5                                                                                                             # canvas height
   cw  <- 13.33                                                                                                           # canvas width
   vph <- 0.1                                                                                                             # pad height between elements
   hpw <- 0.1                                                                                                             # pad width  between elements
-  h   <- ptp::fork(!base::is.null(h), h, (ch - nvp * vph) / nr)                                                       # height per plot
-  w   <- ptp::fork(!base::is.null(w), w, (cw - nhp * hpw - xw) / nc)                                                  # width  per plot
+  h   <- ptp::fork(!base::is.null(h), h, (ch - nvp * vph - xh) / nr)                                                     # height per plot
+  w   <- ptp::fork(!base::is.null(w), w, (cw - nhp * hpw - xw) / nc)                                                     # width  per plot
   base::list(h = h, w = w)
 }
 
 #' @encoding UTF-8
 #' @family plots
 #' @title Get Standard Plot Label Values
-#' @description Used as a shortcut in other functions. See example.
+#' @description Used as a shortcut in other functions. See examples.
 #' @examples
 #' xy <- sim_ab()
 #' l  <- plot_labs()
 #' plot_scatter(x$b, x$a, l$ab, l$b, l$a, save = F)
-#' creates a scatterplot of simulated \eqn{a}- and \eqn{b}-parameters for a 2-PL IRT model with the plot titled "scatter(a, b)", the \eqn{x}-axis titled "known a", and the \eqn{y}-axis titled "known b" because:
-#' \cr\cr    `plot_labs()$ab = 'scatter(a, b)'`,
-#' \cr\cr    `plot_labs()$a = 'known a'`, and
-#' \cr\cr    `plot_labs()$b = 'known b'`.
 #' @return A named list of character scalar plot labeling strings.
 #' @export
 plot_labs <- function() {
   base::list(
     ctt = "classical test theory",                                                                                       # subtitling values
-    e2x = "expected 2-PL theta-hat at x",
+    etx = "expected 2-PL theta-hat given x",
     one = "1-PL item response theory",
     th1 = "1-PL IRT theta-hat",
     th2 = "2-PL IRT theta-hat",
@@ -269,11 +267,11 @@ plot_labs <- function() {
     b   = "b (known)",
     bh  = "b-hat",
     d   = "estimated density",
-    e   = "E(t-hat | x) [expected theta]",
+    e   = "E( theta-hat | x )",
     n   = "frequency",
     s   = "s (reportable scaled score)",
-    t   = "t (known theta)",
-    th  = "t-hat (estimated theta)",
+    t   = "theta (known)",
+    th  = "theta-hat",
     u   = "u (unprocessed scaled score)",
     x   = "x (total raw score)",
     AA  = "scatter( a, a-hat )",                                                                                         # plot filenames and titles
@@ -283,25 +281,25 @@ plot_labs <- function() {
     BB  = "scatter( b, b-hat )",
     BD  = "density( b )",
     BN  = "normality( b )",
-    EF  = "frequency( E(t-hat | x) )",
-    EU  = "scatter( E(t-hat | x), u )",
-    ES  = "scatter( E(t-hat | x), s )",
+    EF  = "frequency( E( theta-hat | x ) )",
+    EU  = "scatter( E( theta-hat | x ), u )",
+    ES  = "scatter( E( theta-hat | x ), s )",
     MAP = "score.map( x, s )",
     SF  = "frequency( s )",
-    TD  = "density( t )",
-    THD = "density( t-hat )",
-    TF  = "frequency( t-hat )",
-    TN  = "normality( t )",
-    TT  = "scatter( t, t-hat )",
-    TS  = "scatter( t-hat, s )",
-    TU  = "scatter( t-hat, u )",
+    TD  = "density( theta )",
+    THD = "density( theta-hat )",
+    TF  = "frequency( theta-hat )",
+    TN  = "normality( theta )",
+    TT  = "scatter( theta, theta-hat )",
+    TS  = "scatter( theta-hat, s )",
+    TU  = "scatter( theta-hat, u )",
     UD  = "density( u )",
     US  = "scatter( u, s )",
     UF  = "frequency( u )",
-    XE  = "scatter( x, E(t-hat | x) )",
+    XE  = "scatter( x, E( theta-hat | x ) )",
     XF  = "frequency( x )",
     XS  = "scatter( x, s )",
-    XT  = "scatter( x, t-hat )",
+    XT  = "scatter( x, theta-hat )",
     XU  = "scatter( x, u )",
     map = "score map — ",                                                                                                # labels specific to score mapping plot
     mrs = "total raw score — ",
@@ -502,7 +500,7 @@ plot_column <- function(x, lab, x.lab, n = NULL, sub = NULL, cap = NULL, border 
 
 #' @encoding UTF-8
 #' @family plots
-#' @title Create a Scatter Plot of Two Variables with Optional Weights
+#' @title Create a Clean (non-busy) Scatter Plot of Two Variables with Optional Weights
 #' @param x,y Numeric vectors of equal length to be plotted.
 #' @param n Integer vector of length `length(x)` frequencies of length `length(x)` (mapped to alpha opacity level if provided).
 #' @param show.leg Logical scalar indicating whether to draw a legend interpreting alpha transparency level according to values of `n`.
@@ -511,7 +509,7 @@ plot_column <- function(x, lab, x.lab, n = NULL, sub = NULL, cap = NULL, border 
 #' @param inheritParams polish_plot
 #' @return A `ggplot` plot object.
 #' @export
-plot_scatter <- function(x, y, lab, x.lab, y.lab, n = NULL, sub = NULL, cap = NULL, show.leg = TRUE, border = "black", cex = 1, col = "darkblue", identity = FALSE) {
+plot_clean <- function(x, y, lab, x.lab, y.lab, n = NULL, sub = NULL, cap = NULL, show.leg = TRUE, border = "black", cex = 1, col = "darkblue", identity = FALSE) {
   if (base::length(x) > 200 | base::length(y) > 200) {shape <- "."} else {shape <- 1}                                    # dynamically select the dot (. for large number of points)
   if (base::is.null(n)) {                                                                                                # IF frequencies are not provided
     data <- base::data.frame(x = x, y = y)                                                                               # : store x and y

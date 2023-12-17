@@ -3,24 +3,28 @@
 \encoding{UTF-8}
 \name{u2s}
 \alias{u2s}
-\title{Transform Unfinished (Unrounded, Unbounded) Scaled Score Values to Reportable Scaled Score Values}
+\title{Transform Unprocessed Scaled Scores to Reportable Scaled Scores}
 \usage{
 u2s(u, params)
 }
 \arguments{
-\item{u}{Numeric vector of unfinished (unrounded, unbounded) score values \eqn{t}.}
+\item{u}{Numeric vector of unprocessed scaled scores \eqn{ u }.}
 
-\item{params}{List resulting from a call to \code{\link{loss_loss_params}}, \code{\link{piecewise_params}}, \code{\link{point_point_params}}, \code{\link{mean_sd_params}}, \code{\link{mean_point_params}}, \code{\link{point_sd_params}}.}
+\item{params}{List resulting from a call to \code{\link{params_loss_hoss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, \code{\link{params_mean_sd}}.}
 }
 \value{
 An integer vector of length \code{length(u)}.
 }
 \description{
-Transforms unfinished (unrounded, unbounded) scaled score values (\eqn{u}) to reportable scaled score values (\eqn{s}) as \verb{s = round(min(hoss, (loss, u)))}.
+Transforms unprocessed scaled scores (\eqn{ u }) to reportable scaled scores (\eqn{s}) as \verb{s = round(min(hoss, max(loss, u)))}.
 }
 \seealso{
 Other scaling: 
+\code{\link{asin_vet}},
 \code{\link{clip_lookup}()},
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()},
 \code{\link{loss_hoss}},
 \code{\link{mean_sd}},
 \code{\link{piecewise}},
@@ -30,6 +34,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{score_map}()},
 \code{\link{tau2u}()}
 }
 \concept{scaling}

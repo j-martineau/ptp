@@ -8,9 +8,9 @@
 clip_lookup(scale, excerpt = TRUE)
 }
 \arguments{
-\item{x}{The result of call to \code{\link{sim_ideal}}, \code{\link{sim_spikes}}, or \code{\link{sim_gaps}}.}
+\item{excerpt}{Logical scalar indicating whether to copy the entire lookup table (\code{FALSE}) vs. the first nine lines of the lookup table, a row consisting of vertical ellipsis characters, and the last nine rows of the lookup table (\code{TRUE}).}
 
-\item{except}{Logical scalar indicating whether to copy the entire lookup table (\code{FALSE}) vs. the first nine lines of the lookup table, a row consisting of vertical ellipsis characters, and the last nine rows of the lookup table (\code{TRUE}).}
+\item{x}{The result of call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.}
 }
 \value{
 \code{NULL} (called for side effect of copying a value to the clipboard).
@@ -20,6 +20,10 @@ Copy the Complete Lookup Table or an Extract of the Lookup Table
 }
 \seealso{
 Other scaling: 
+\code{\link{asin_vet}},
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()},
 \code{\link{loss_hoss}},
 \code{\link{mean_sd}},
 \code{\link{piecewise}},
@@ -29,7 +33,14 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}
+
+Other lookup: 
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()}
 }
+\concept{lookup}
 \concept{scaling}

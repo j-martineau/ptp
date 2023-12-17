@@ -5,13 +5,12 @@
 \alias{point_point}
 \alias{params_point_point}
 \alias{scale_point_point}
-\alias{scale_point_mean}
-\title{Calculate Linear Scaling Parameters for Two Anchor Points}
+\title{Create a Reporting Scale for Two Anchor Points}
 \usage{
 params_point_point(
   tau,
-  s.anchors,
   tau.anchors,
+  s.anchors,
   p.loss,
   p.hoss,
   tau.min = NULL,
@@ -27,40 +26,38 @@ scale_point_point(
   tau.min = NULL,
   tau.max = NULL
 )
-
-scale_point_mean(tau, s.mean, s.anchor, tau.anchor, p.loss, p.hoss)
 }
 \arguments{
-\item{tau}{Numeric vector of underlying score scale values (\eqn{\tau}).}
-
-\item{s.anchors}{Vector of \code{2} values on the scaled score scale mapped onto by the corresponding values of \code{tau.anchors}.}
+\item{tau}{Numeric vector of underlying score scale values (\eqn{ \tau }).}
 
 \item{tau.anchors}{Vector of \code{2} values on the underlying score scale (\eqn{\tau}) to be mapped to the scaled score values in the corresponding elements of \code{s.anchors}.}
 
+\item{s.anchors}{Vector of \code{2} values on the scaled score scale mapped onto by the corresponding values of \code{tau.anchors}.}
+
 \item{p.loss, p.hoss}{Numeric scalar proportions specifying the degree of capping (\code{p.loss < 0}, \code{p.hoss < 0}) or expansion (\code{p.loss > 0}, \code{p.hoss > 0}) of the reportable score scale on the bottom and top ends, respectively.}
 
-\item{tau.min, tau.max}{Numeric scalar minimum and maximum underlying score scale value, respectively. \code{t.max} and \code{t.max} are ignored when \code{p.loss < 0} and \code{p.hoss < 0}, respectively. Default values are the minimum and maximum non-infinite observed scores on the underlying score scale. However, the observed values may not give enough range. For example, it may be desirable to anchor the scale to a score of zero on the bottom end and/or a perfect score on the top end, but it is possible that those scores are not observed.}
+\item{tau.min, tau.max}{Numeric scalar minimum and maximum underlying score scale values, respectively. \code{t.max} and \code{t.max} are ignored when \code{p.loss < 0} and \code{p.hoss < 0}, respectively. Default values are the minimum and maximum non-infinite observed scores on the underlying score scale. However, the observed values may not give enough range. For example, it may be desirable to anchor the scale to a score of zero on the bottom end and/or a perfect score on the top end, but it is possible that those scores are not observed.}
 }
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $type        ... type of scaling ('point.point')
-  $A           ... scalar slope scaling constant
-  $B           ... scalar intercept scaling constant
-  $loss        ... calculated value of [loss]
-  $hoss        ... calculated value of [hoss]
-  $p.loss      ... value of argument [p.loss]
-  $p.hoss      ... value of argument [p.hoss]
-  $tau.min     ... value of argument [tau.min]
-  $tau.max     ... value of argument [tau.max]
-  $tau.loss    ... calculated value of [tau.loss]
-  $tau.hoss    ... calculated value of [tau.hoss]
-  $s.anchors   ... value of argument [s.anchors]
-  $tau.anchors ... value of argument [tau.anchors]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method       'point_point'
+  $ A            scalar slope scaling constant
+  $ B            scalar intercept scaling constant
+  $ loss         calculated value of [loss]
+  $ hoss         calculated value of [hoss]
+  $ p.loss       value of argument [p.loss]
+  $ p.hoss       value of argument [p.hoss]
+  $ tau.min      value of argument [tau.min]
+  $ tau.max      value of argument [tau.max]
+  $ tau.loss     calculated value of [tau.loss]
+  $ tau.hoss     calculated value of [tau.hoss]
+  $ s.anchors    value of argument [s.anchors]
+  $ tau.anchors  value of argument [tau.anchors]
 }\if{html}{\out{</div>}}
 }
 \description{
-Create scaling parameters for converting underlying scores to scaled scores such that two given points on the underlying score scale map to two given points on the reporting score scale.
+\strong{\code{params_point_point}} creates scaling parameters for converting underlying scores to scaled scores such that two given points on the underlying score scale map to two given points on the reporting score scale.
 \cr\cr Slope and intercept scaling constants are calculated as
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  A = (s.anchors[2] - s.anchors[1]) / (tau.anchors[2] - tau.anchors[1])
@@ -76,14 +73,8 @@ where the lowest and highest observable scaled scores (\code{loss} and \code{hos
 }\if{html}{\out{</div>}}
 
 Where \code{tau.loss} and \code{tau.hoss} are calculated as described in the \emph{mapping} \code{loss} \emph{onto} \code{tau} and the \emph{mapping} \code{hoss} \emph{onto} \code{tau} sections.
+\cr\cr \strong{\code{scale_point_point}} scales \code{tau} by calling \code{params_point_point} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
 }
-\section{Functions}{
-\itemize{
-\item \code{scale_point_point()}: Scales \code{tau} by calling \code{params_point_point} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
-
-\item \code{scale_point_mean()}: Scales \code{tau} by calling \code{params_point_mean} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
-
-}}
 \section{Mapping \code{loss} onto \code{tau}}{
  \code{t.loss} is the score on the underlying score scale (\code{tau}) that is mapped to \code{loss}. It is calculated as described in the following table:
 \tabular{ll}{
@@ -114,7 +105,11 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 
 \seealso{
 Other scaling: 
+\code{\link{asin_vet}},
 \code{\link{clip_lookup}()},
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()},
 \code{\link{loss_hoss}},
 \code{\link{mean_sd}},
 \code{\link{piecewise}},
@@ -123,6 +118,7 @@ Other scaling:
 \code{\link{plot_scale}()},
 \code{\link{point_mean}},
 \code{\link{point_sd}},
+\code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}
 }

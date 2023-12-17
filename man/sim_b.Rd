@@ -3,30 +3,30 @@
 \encoding{UTF-8}
 \name{sim_b}
 \alias{sim_b}
-\title{Generate Known 1-PL IRT \eqn{b}-Parameters}
+\title{Generate Known 1-PL IRT \eqn{ b }-Parameters as Approximately Skewnormal}
 \usage{
-sim_b(ni = 100, mn = 0, sd = 0.7, sk = 0)
+sim_b(ni = 100, mb = 0, sb = 0.7, gb = 0)
 }
 \arguments{
-\item{ni}{Positive whole number scalar count of items.}
+\item{ni}{Positive whole number scalar count of items for which to simulate data.}
 
-\item{mn, sd, sk}{Numeric scalar mean, standard deviation, and skewness (respectively) of the skewnormal distribution from which to draw random \eqn{b} values. When \code{sk = 0}, values are essentially drawn from a normal distribution.}
+\item{mb, sb}{Numeric scalar mean (\eqn{ \mu_b }) and standard deviation (\eqn{ \sigma_b }) of the normal distribution known values of \eqn{ b } are initially drawn from.}
+
+\item{gb}{Numeric scalar skewness added to known values of \eqn{ b }. No skew is added when \code{gb = 0}.}
 }
 \value{
-A data frame with the variables \verb{$item.id} and \verb{$b}.
+A vector of known \eqn{ b } parameters.
 }
 \description{
-Generates Rasch IRT \eqn{b}-parameter values from the skew normal distribution with location \code{mn}, scale \code{sd}, and skewness \code{sk} and rescales the result to have specified mean and standard deviation. Data generation is conducted by:
-\enumerate{
-\item Sampling \eqn{b^{\prime}} values as \eqn{b^{\prime}\sim N\left{(mn, sd)}}.
-\item Converting \eqn{b^{\ast}} values to skewnormal \eqn{b}-parameters as described for \code{\link{add_skew}}
-}
+Generates Known IRT item difficulty (\eqn{ b })-parameter values as \eqn{ \sim N \left( \mu_b, \sigma_b \right) }.
+\cr\cr After initial sampling add skewness \eqn{ \gamma_b } and rescales to have mean \eqn{ \mu_b } and standard deviation \eqn{ \sigma_b }.
 }
 \seealso{
-Other sim_irt: 
+Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{sim_1PL}()},
 \code{\link{sim_X}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_t}()}
 }
-\concept{sim_irt}
+\concept{sim_IRT}

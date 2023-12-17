@@ -3,7 +3,8 @@
 \encoding{UTF-8}
 \name{plot_scale}
 \alias{plot_scale}
-\title{Visualize a Scale}
+\alias{plot_twin_scales}
+\title{Visualize a Single Scale or Twin Scales}
 \usage{
 plot_scale(
   scale,
@@ -26,9 +27,31 @@ plot_scale(
   dev = "png",
   dpi = 300
 )
+
+plot_twin_scales(
+  scales,
+  cap = NULL,
+  return = FALSE,
+  print = FALSE,
+  save = TRUE,
+  prefix = NULL,
+  dir = getwd(),
+  sub.dir = NULL,
+  h = NULL,
+  w = NULL,
+  cex = 1,
+  border = NA,
+  col.x = "darkblue",
+  col.t = "darkcyan",
+  col.u = "darkmagenta",
+  col.s = "darkorange3",
+  col.ab = "orangered4",
+  dev = "png",
+  dpi = 300
+)
 }
 \arguments{
-\item{scale}{List resulting from a call to \code{\link{sim_ctt}}, \code{\link{sim_one}}, \code{\link{sim_exp}}, or \code{\link{sim_pat}}.}
+\item{scale}{A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.}
 
 \item{cap}{An optional character scalar plot caption (rendered in italic 50\% black/50\% white text).}
 
@@ -55,15 +78,29 @@ plot_scale(
 \item{dev}{Character scalar graphics device name.}
 
 \item{dpi}{Dots per inch of resolution.}
+
+\item{scales}{A list resulting from a call to \code{\link{sim_twin_scales}}.}
 }
 \value{
-Either \code{NULL} (when \code{return = NULL}) or a named list containing a series of \code{ggplot2} plot objects visualizing various aspects of scale construction (when \code{return = FALSE}).
+\code{plot_scale} returns either \code{NULL} (when \code{return = NULL}) or a named list containing a series of \code{ggplot2} plot objects visualizing various aspects of scale construction (when \code{return = FALSE}).
+\cr\cr  \code{plot_twin_scales} returns either \code{NULL} (when \code{return = NULL}) or a named list with elements \verb{$original} and \verb{$twin} each with the result of calling \code{plot_scale}.
 }
 \description{
-Visualize a Scale
+\code{plot_scale} visualizes the following:
+\itemize{
+\item Known (simulated) item and person parameters.
+\item Observed item score matrix.
+\item Observed total raw scores.
+\item Estimated quantities.
+\item Relationships among known, observed, and estimated quantities.
+\item Mapping of total raw scores to reportable scaled scores.
 }
-\details{
-See
+\code{plot_twin_scales} does the following:
+\itemize{
+\item Calls \code{plot_scale} for the original scale \code{scales$original} (with \code{"original"} prefixed to the file name if \code{save = TRUE}).
+\item Calls \code{plot_scale} for the original scale \code{scales$twin} (with \code{"twin"} prefixed to the file name if \code{save = TRUE}).
+\item If \code{return = TRUE}, compiles the resulting plots into a list with elements \verb{$original} and \verb{$twin}.
+}
 }
 \seealso{
 Other plots: 
@@ -71,13 +108,13 @@ Other plots:
 \code{\link{n_plots}()},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
+\code{\link{plot_clean}()},
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
-\code{\link{plot_scatter}()},
 \code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
@@ -85,7 +122,11 @@ Other plots:
 \code{\link{set_groups}()}
 
 Other scaling: 
+\code{\link{asin_vet}},
 \code{\link{clip_lookup}()},
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()},
 \code{\link{loss_hoss}},
 \code{\link{mean_sd}},
 \code{\link{piecewise}},
@@ -94,6 +135,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}
 }

@@ -3,49 +3,36 @@
 \encoding{UTF-8}
 \name{sim_ab}
 \alias{sim_ab}
-\title{Simulate Known Correlated 2-PL IRT Model \eqn{a} and \eqn{b} Item Parameters as Lognormal and Skewnormal, Respectively}
+\title{Simulate Known Correlated 2-PL IRT Model \eqn{ a } and \eqn{ b } Item Parameters as Lognormal and Approximately Skewnormal, Respectively}
 \usage{
-sim_ab(
-  ni = 100,
-  ab.r = 0.85,
-  a.mn = 0,
-  a.sd = 0.2,
-  b.mn = 0,
-  b.sd = 0.7,
-  b.sk = 0
-)
+sim_ab(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0)
 }
 \arguments{
 \item{ni}{A positive whole number count of items.}
 
-\item{ab.r}{Numeric scalar correlation of \eqn{a} and \eqn{b} before transforming \eqn{a} to lognormal and \eqn{b} to skewnormal.}
+\item{rab}{Numeric scalar correlation of \eqn{ a } and \eqn{ b } before transforming \eqn{ a } to lognormal and \eqn{ b } to skewnormal.}
 
-\item{a.mn, a.sd}{Numeric scalar mean and standard deviation of the normal distribution from which to draw values of \eqn{a} (before transformation to lognormal).}
+\item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw values of \eqn{ a } (before transformation to lognormal).}
 
-\item{b.mn, b.sd, b.sk}{Numeric scalar location/mean, scale/standard deviation, and skewness of the skewnormal distribution from which to dray values of \eqn{b}. When \code{b.sk = 0}, the distribution is the normal distribution with the specified mean and standard deviation.}
+\item{mb, sb, gb}{Numeric scalar location/mean, scale/standard deviation, and skewness of the skewnormal distribution from which to dray values of \eqn{ b }. When \code{gb = 0}, the distribution is the normal distribution with the specified mean and standard deviation.}
 }
 \value{
-A \verb{2 × n} matrix of item discriminations and item difficulties.
+A \verb{2 × ni} matrix of item discriminations and item difficulties.
 }
 \description{
 Conducts simulation using the following steps:
-\enumerate{
-\item Generates multivariate normal vectors of known \eqn{a^\ast} and \eqn{b^{\ast}} values where:
 \itemize{
-\item \eqn{a^{\ast}} and \eqn{b^{\ast}} are correlated at \eqn{\rho=r_{ab}},
-\item \eqn{a^{\ast}\sim N\left(a_{mn},a_{sd}\right)}, and
-\item \eqn{b^{\ast}\sim N\left(b_{mn},b_{sd}\right)}.
-}
-\item Converts \eqn{a^{\ast}} values to lognormal \eqn{a}-parameters as \eqn{a=e^{a^{\ast}}}.
-\item Rescales \eqn{a}-parameters to fall in the interval \eqn{[0.4, 1.9]}.
-\item Converts \eqn{b^{\ast}} values to skewnormal \eqn{b}-parameters as described for \code{\link{add_skew}}.
+\item \eqn{ n_i } known values of \eqn{ a } and \eqn{ b } are sampled as \eqn{ N \sim \left[ \left( { \mu_a } \atop { \mu_b } \right), \left( { { \sigma_a^2 } \atop { \rho_{ ab } \sigma_a \sigma_b } } ~ { { \rho_{ ab } \sigma_a \sigma_b } \atop { \sigma_b^2 } } \right) \right] }.
+\item skewness of \eqn{ \gamma_b } is added to known values of \eqn{ b }, and
+\item known values of \eqn{ a } are converted to lognormal and rescaled to the interval \eqn{ \left[ 0.4, 1.9 \right] }.
 }
 }
 \seealso{
-Other sim_irt: 
+Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{sim_1PL}()},
 \code{\link{sim_X}()},
 \code{\link{sim_b}()},
 \code{\link{sim_t}()}
 }
-\concept{sim_irt}
+\concept{sim_IRT}

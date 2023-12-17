@@ -11,11 +11,11 @@ tau_loss(tau, p.loss, tau.min = NULL, tau.max = NULL)
 tau_hoss(tau, p.hoss, tau.min, tau.max)
 }
 \arguments{
-\item{tau}{Numeric vector of underlying score scale values (\eqn{\tau}).}
+\item{tau}{Numeric vector of underlying score scale values (\eqn{ \tau }).}
 
 \item{p.loss, p.hoss}{Numeric scalar proportions specifying the degree of capping (\code{p.loss < 0}, \code{p.hoss < 0}) or expansion (\code{p.loss > 0}, \code{p.hoss > 0}) of the reportable score scale on the bottom and top ends, respectively.}
 
-\item{tau.min, tau.max}{Numeric scalar minimum and maximum underlying score scale value, respectively. \code{t.max} and \code{t.max} are ignored when \code{p.loss < 0} and \code{p.hoss < 0}, respectively. Default values are the minimum and maximum non-infinite observed scores on the underlying score scale. However, the observed values may not give enough range. For example, it may be desirable to anchor the scale to a score of zero on the bottom end and/or a perfect score on the top end, but it is possible that those scores are not observed.}
+\item{tau.min, tau.max}{Numeric scalar minimum and maximum underlying score scale values, respectively. \code{t.max} and \code{t.max} are ignored when \code{p.loss < 0} and \code{p.hoss < 0}, respectively. Default values are the minimum and maximum non-infinite observed scores on the underlying score scale. However, the observed values may not give enough range. For example, it may be desirable to anchor the scale to a score of zero on the bottom end and/or a perfect score on the top end, but it is possible that those scores are not observed.}
 
 \item{loss, hoss}{Positive integer scalars less giving the lower and upper bounds on reportable scaled scores, respectively (\code{loss} must be less than \code{hoss}).}
 }

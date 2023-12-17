@@ -5,44 +5,44 @@
 \alias{mean_sd}
 \alias{params_mean_sd}
 \alias{scale_mean_sd}
-\title{Calculate Scaling Parameters for a Reporting Scale with a Specified Mean and Standard Deviation}
+\title{Create a Reporting Scale for a Specified Mean and a Specified Standard Deviation}
 \usage{
-params_mean_sd(tau, s.mean, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
+params_mean_sd(tau, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
 
-scale_mean_sd(tau, s.mean, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
+scale_mean_sd(tau, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
 }
 \arguments{
 \item{tau}{A vector of scores on the underlying score scale.}
 
-\item{n.sd.loss, n.sd.hoss}{The number of standard deviations below and above the mean where the lowest and highest observable scaled score values (\code{loss} and \code{hoss}) should be located, respectively.}
-
 \item{s.mn, s.sd}{The mean and standard deviation (respectively) the scaled scores should have \emph{for the population of students who took the base form}.}
+
+\item{n.sd.loss, n.sd.hoss}{The number of standard deviations below and above the mean where the lowest and highest observable scaled score values (\code{loss} and \code{hoss}) should be located, respectively.}
 }
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $type      ... type of scaling ('mean.sd')
-  $loss      ... calculated value [s.mean - n.sd.loss * s.sd]
-  $hoss      ... calculated value [s.mean + n.sd.hoss * s.sd]
-  $s.sd      ... value of argument [s.sd]
-  $s.mean    ... value of argument [s.mean]
-  $tau.sd    ... observed sd of [tau]
-  $tau.mean  ... observed mean of [tau]
-  $n.sd.loss ... value of argument [n.sd.loss]
-  $n.sd.hoss ... value of argument [n.sd.hoss]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method     'mean_sd'
+  $ loss       calculated value [s.mn - n.sd.loss * s.sd]
+  $ hoss       calculated value [s.mn + n.sd.hoss * s.sd]
+  $ s.sd       value of argument [s.sd]
+  $ s.mn       value of argument [s.mn]
+  $ tau.sd     observed sd of [tau]
+  $ tau.mn     observed mean of [tau]
+  $ n.sd.loss  value of argument [n.sd.loss]
+  $ n.sd.hoss  value of argument [n.sd.hoss]
 }\if{html}{\out{</div>}}
 }
 \description{
-Calculate Scaling Parameters for a Reporting Scale with a Specified Mean and Standard Deviation
+\strong{\code{params_mean_sd}} calculates scaling parameters for a reporting scale anchored by a specified reporting scale mean and a specified reporting scale standard deviation.
+\cr\cr \strong{\code{scale_mean_sd}} scales \code{tau} by calling \code{params_mean_sd} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
 }
-\section{Functions}{
-\itemize{
-\item \code{scale_mean_sd()}: Scales \code{tau} by calling \code{params_mean_sd} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
-
-}}
 \seealso{
 Other scaling: 
+\code{\link{asin_vet}},
 \code{\link{clip_lookup}()},
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()},
 \code{\link{loss_hoss}},
 \code{\link{piecewise}},
 \code{\link{plot_X}()},
@@ -51,6 +51,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}
 }

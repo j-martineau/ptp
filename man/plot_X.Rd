@@ -34,19 +34,20 @@ plot_X(
 
 \item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
 
-\item{color}{A color representation for filling the combined person-item bins according to count of correct responses.}
+\item{col}{A color representation for filling the combined person-item bins according to count of correct responses.}
 }
 \value{
 A \code{ggplot} plot object.
 }
 \description{
-Divides \code{X} into 100 row bins and \code{min(100, ncol(X))} column bins and plots the frequency of correct responses in each combination of row and cell bins. Makes sense only if known person \eqn{\theta}-parameters were sorted and known item \eqn{b}-parameters were sorted before generating the item score matrix \code{X}.
+Divides the item score matrix \eqn{ X } (given in the argument \code{X}) into \code{ni + 1} row bins and column bins and plots the frequency of correct responses in each combination of row and column bins. Makes sense only if known person \eqn{\theta}-parameters were sorted and known item \eqn{b}-parameters were sorted before generating the item score matrix \code{X}.
 }
 \seealso{
 Other plots: 
 \code{\link{add_identity}()},
 \code{\link{n_plots}()},
 \code{\link{plot_busy}()},
+\code{\link{plot_clean}()},
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
@@ -54,7 +55,6 @@ Other plots:
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
-\code{\link{plot_scatter}()},
 \code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
@@ -62,7 +62,11 @@ Other plots:
 \code{\link{set_groups}()}
 
 Other scaling: 
+\code{\link{asin_vet}},
 \code{\link{clip_lookup}()},
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()},
 \code{\link{loss_hoss}},
 \code{\link{mean_sd}},
 \code{\link{piecewise}},
@@ -71,6 +75,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}
 }

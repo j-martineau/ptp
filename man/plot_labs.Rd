@@ -11,16 +11,12 @@ plot_labs()
 A named list of character scalar plot labeling strings.
 }
 \description{
-Used as a shortcut in other functions. See example.
+Used as a shortcut in other functions. See examples.
 }
 \examples{
 xy <- sim_ab()
 l  <- plot_labs()
 plot_scatter(x$b, x$a, l$ab, l$b, l$a, save = F)
-creates a scatterplot of simulated \eqn{a}- and \eqn{b}-parameters for a 2-PL IRT model with the plot titled "scatter(a, b)", the \eqn{x}-axis titled "known a", and the \eqn{y}-axis titled "known b" because:
-\cr\cr    `plot_labs()$ab = 'scatter(a, b)'`,
-\cr\cr    `plot_labs()$a = 'known a'`, and
-\cr\cr    `plot_labs()$b = 'known b'`.
 }
 \seealso{
 Other plots: 
@@ -28,13 +24,13 @@ Other plots:
 \code{\link{n_plots}()},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
+\code{\link{plot_clean}()},
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
-\code{\link{plot_scatter}()},
 \code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},

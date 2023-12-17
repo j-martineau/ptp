@@ -24,6 +24,7 @@ If there is a \code{...} argument named \code{lab}, return its value, otherwise 
 Other utilities: 
 \code{\link{atoms}()},
 \code{\link{caller}()},
+\code{\link{cleanup}()},
 \code{\link{fork}()},
 \code{\link{save_obj}()},
 \code{\link{xplot}()}

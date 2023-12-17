@@ -16,6 +16,7 @@ Gets the name of the calling function. When called from the command line, return
 \seealso{
 Other utilities: 
 \code{\link{atoms}()},
+\code{\link{cleanup}()},
 \code{\link{fdot}()},
 \code{\link{fork}()},
 \code{\link{save_obj}()},

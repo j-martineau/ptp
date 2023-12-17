@@ -1,7 +1,8 @@
 #' @encoding UTF-8
-#' @title Create Scoring Total Raw Score / Reportable Scaled Score Mapping Tibble
-#' @param s Numeric vector of \eqn{N_{person}} reportable scaled scores.
-#' @param x Numeric vector of \eqn{N_{person}} total raw scores.
+#' @family scaling
+#' @title Create a Total Raw Score / Reportable Scaled Score Mapping Tibble
+#' @param s Numeric vector of \eqn{ n_p } reportable scaled scores (\eqn{ s }).
+#' @param x Numeric vector of \eqn{ n_p } total raw scores (\eqn{ x }).
 #' @return A \code{\link[tibble]{tibble}} with the variables
 #' ```
 #'   $s     ... Unique reportable scaled scores in ascending order.
@@ -10,6 +11,7 @@
 #' ```
 #' @export
 score_map <- function(s, x) {
+  base::cat("\nBuild total raw score to reportable scaled score map")
   j <- !base::is.na(x) & !base::is.na(s) & !base::is.infinite(x) & !base::is.infinite(s)
   x <- x[j]
   s <- s[j]

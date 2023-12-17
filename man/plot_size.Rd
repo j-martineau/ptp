@@ -16,11 +16,12 @@ plot_size(groups, h = NULL, w = NULL)
 A list in the form \verb{list(h = < height in inches >, w = < width in inches >)}.
 }
 \description{
-Height is calculated as \code{(ch - npv * vph) / nr} where
+Height is calculated as \code{(ch - npv * vph - xh) / nr} where
 \itemize{
 \item \verb{ch }is canvas height (7.5").
 \item \verb{nvp }is the number of vertical pads separating vertical elements.
 \item \verb{vph }is vertical pad height (0.1").
+\item \code{xh} is any height the title takes away from available canvas height (may be 0").
 \item \verb{nr }is the number of plot rows.
 }
 Width is calculated as \code{(cw - nhp * hpw - xw) / nc} where
@@ -28,7 +29,7 @@ Width is calculated as \code{(cw - nhp * hpw - xw) / nc} where
 \item \verb{cw }is canvas width (13.33").
 \item \verb{nhp }is the number of horizontal pads separating horizontal elements.
 \item \verb{hpw }is the horizontal pad width (0.1").
-\item \verb{xw }is any height the title takes away from available canvas height (may be 0").
+\item \verb{xw }is any width the title takes away from available canvas width (may be 0").
 \item \verb{nc }is the number of plot columns.
 }
 See the \emph{canvas configurations} section for information about how this is operationalized.
@@ -43,7 +44,7 @@ See the \emph{canvas configurations} section for information about how this is o
   |       +······+ |
   +----------------+
 
-  height = ( 7.50 - 2 * 0.1) / 1       =  7.30 inches
+  height = ( 7.50 - 2 * 0.1 - 0.0) / 1 =  7.30 inches
   width  = (13.33 - 3 * 0.1 - 0.7) / 1 = 12.33 inches
 
   The title takes up 0.7 inches of the 13.33 inches of width
@@ -54,16 +55,17 @@ See the \emph{canvas configurations} section for information about how this is o
 \emph{Two Plots Per Canvas} (configuration not to scale)
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{   
-  +-------------------------+
-  |       +······+ +······+ |
-  | title : PLOT : : PLOT : |
-  |       +······+ +······+ |
-  +-------------------------+
+  +-------------------+
+  |       title       |
+  | +······+ +······+ |
+  | : PLOT : : PLOT : |
+  | +······+ +······+ |
+  +-------------------+
 
-  height = ( 7.50 - 3 * 0.1) / 1       = 7.30 inches
-  width  = (13.33 - 3 * 0.1 - 0.7) / 2 = 6.17 inches
+  height = ( 7.50 - 3 * 0.1 - 0.7) / 1 = 6.50 inches
+  width  = (13.33 - 4 * 0.1 - 0.0) / 2 = 6.47 inches
 
-  The title takes up 0.7 inches of the 13.33 inches of width
+  The title takes up 0.7 inches of the 7.5 inches of height
 
 }\if{html}{\out{</div>}}
 
@@ -80,8 +82,8 @@ See the \emph{canvas configurations} section for information about how this is o
   | +······+ +······+ |
   +-------------------+
 
-  height = ( 7.50 - 3 * 0.1) / 2     = 3.60 inches
-  width  = (13.33 - 3 * 0.1 - 0) / 2 = 6.52 inches
+  height = ( 7.50 - 3 * 0.1 - 0.0) / 2 = 3.60 inches
+  width  = (13.33 - 3 * 0.1 - 0.0) / 2 = 6.52 inches
 
 }\if{html}{\out{</div>}}
 
@@ -98,7 +100,7 @@ See the \emph{canvas configurations} section for information about how this is o
   |       +······+ +······+ |
   +-------------------------+
 
-  height = ( 7.50 - 3 * 0.1) / 2       = 3.60 inches
+  height = ( 7.50 - 3 * 0.1 - 0.0) / 2 = 3.60 inches
   width  = (13.33 - 4 * 0.1 - 0.7) / 2 = 6.12 inches
 
   The title takes up 0.7 inches of the 13.33 inches of width
@@ -118,8 +120,8 @@ See the \emph{canvas configurations} section for information about how this is o
   | +········ +······+ +······+ |
   +-----------------------------+
 
-  height = ( 7.50 - 3 * 0.1) / 2     = 3.60 inches
-  width  = (13.33 - 4 * 0.1 - 0) / 3 = 4.31 inches
+  height = ( 7.50 - 3 * 0.1 - 0.0) / 2 = 3.60 inches
+  width  = (13.33 - 4 * 0.1 - 0.0) / 3 = 4.31 inches
 
 }\if{html}{\out{</div>}}
 
@@ -136,7 +138,7 @@ See the \emph{canvas configurations} section for information about how this is o
   |       +······+ +······+ +······+ |
   +----------------------------------+
 
-  height = ( 7.50 - 3 * 0.1) / 2       = 3.60 inches
+  height = ( 7.50 - 3 * 0.1 - 0.0) / 2 = 3.60 inches
   width  = (13.33 - 5 * 0.1 - 0.7) / 3 = 4.04 inches
 
   The title takes up 0.7 of the 13.33 inches of width
@@ -156,7 +158,7 @@ See the \emph{canvas configurations} section for information about how this is o
   | +······+ +······+ +······+ +······+ |
   +-------------------------------------+
 
-  height = ( 7.50 - 3 * 0.1)       / 2 = 3.60 inches
+  height = ( 7.50 - 3 * 0.1 - 0.0) / 2 = 3.60 inches
   width  = (13.33 - 5 * 0.1 - 0.0) / 3 = 3.21 inches
 
 }\if{html}{\out{</div>}}
@@ -177,7 +179,7 @@ See the \emph{canvas configurations} section for information about how this is o
   | +······+ +······+ +······+ |
   +----------------------------+
 
-  height = ( 7.50 - 4 * 0.1) / 2       = 3.35 inches
+  height = ( 7.50 - 4 * 0.1 - 0.0) / 2 = 3.35 inches
   width  = (13.33 - 5 * 0.1 - 0.0) / 3 = 4.28 inches
 
 }\if{html}{\out{</div>}}
@@ -198,7 +200,7 @@ See the \emph{canvas configurations} section for information about how this is o
   |       +······+ +······+ +······+ |
   +----------------------------------+
 
-  height = ( 7.50 - 5 * 0.1) / 3       = 3.35 inches
+  height = ( 7.50 - 5 * 0.1 - 0.0) / 3 = 3.35 inches
   width  = (13.33 - 5 * 0.1 - 0.7) / 3 = 4.04 inches
 
   The title takes up 0.7 of the 13.33 inches of width
@@ -212,6 +214,7 @@ Other plots:
 \code{\link{n_plots}()},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
+\code{\link{plot_clean}()},
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
@@ -219,7 +222,6 @@ Other plots:
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
-\code{\link{plot_scatter}()},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
 \code{\link{scale_reg}()},

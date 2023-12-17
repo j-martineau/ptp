@@ -5,7 +5,7 @@
 \alias{loss_hoss}
 \alias{params_loss_hoss}
 \alias{scale_loss_hoss}
-\title{Calculate Simple \code{loss}- and \code{hoss}-Based Linear Scaling Parameters}
+\title{Create a Reporting Scale Anchored by \code{loss} and \code{hoss}}
 \usage{
 params_loss_hoss(
   tau,
@@ -28,32 +28,32 @@ scale_loss_hoss(
 )
 }
 \arguments{
-\item{tau}{Numeric vector of underlying score scale values (\eqn{\tau}).}
+\item{tau}{Numeric vector of underlying score scale values (\eqn{ \tau }).}
 
 \item{loss, hoss}{Positive integer scalars less giving the lower and upper bounds on reportable scaled scores, respectively (\code{loss} must be less than \code{hoss}).}
 
 \item{p.loss, p.hoss}{Numeric scalar proportions specifying the degree of capping (\code{p.loss < 0}, \code{p.hoss < 0}) or expansion (\code{p.loss > 0}, \code{p.hoss > 0}) of the reportable score scale on the bottom and top ends, respectively.}
 
-\item{tau.min, tau.max}{Numeric scalar minimum and maximum underlying score scale value, respectively. \code{t.max} and \code{t.max} are ignored when \code{p.loss < 0} and \code{p.hoss < 0}, respectively. Default values are the minimum and maximum non-infinite observed scores on the underlying score scale. However, the observed values may not give enough range. For example, it may be desirable to anchor the scale to a score of zero on the bottom end and/or a perfect score on the top end, but it is possible that those scores are not observed.}
+\item{tau.min, tau.max}{Numeric scalar minimum and maximum underlying score scale values, respectively. \code{t.max} and \code{t.max} are ignored when \code{p.loss < 0} and \code{p.hoss < 0}, respectively. Default values are the minimum and maximum non-infinite observed scores on the underlying score scale. However, the observed values may not give enough range. For example, it may be desirable to anchor the scale to a score of zero on the bottom end and/or a perfect score on the top end, but it is possible that those scores are not observed.}
 }
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $type     ... type of scaling ('loss.hoss')
-  $A        ... slope scaling constant
-  $B        ... intercept scaling constant.
-  $loss     ... value of argument [loss]
-  $hoss     ... value of argument [hoss]
-  $p.loss   ... value of argument [p.loss]
-  $p.hoss   ... value of argument [p.hoss]
-  $tau.min  ... value of argument [tau.min]
-  $tau.max  ... value of argument [tau.max]
-  $tau.loss ... calculated value of [tau.loss]
-  $tau.hoss ... calculated value of [tau.hoss]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method    'loss_hoss'
+  $ A         slope scaling constant
+  $ B         intercept scaling constant.
+  $ loss      value of argument [loss]
+  $ hoss      value of argument [hoss]
+  $ p.loss    value of argument [p.loss]
+  $ p.hoss    value of argument [p.hoss]
+  $ tau.min   value of argument [tau.min]
+  $ tau.max   value of argument [tau.max]
+  $ tau.loss  calculated value of [tau.loss]
+  $ tau.hoss  calculated value of [tau.hoss]
 }\if{html}{\out{</div>}}
 }
 \description{
-Calculates simple linear scaling constants based on specification of lowest and highest observable (reportable) scaled score values (\code{loss} and \code{hoss}, respectively).
+\strong{\code{params_loss_hoss}} calculates simple linear scaling constants based on specification of lowest and highest observable (reportable) scaled score values (\code{loss} and \code{hoss}, respectively).
 \cr\cr The slope and intercept scaling constants are calculated as
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  A = (hoss-loss) / (tau.hoss - tau.loss)
@@ -62,12 +62,8 @@ Calculates simple linear scaling constants based on specification of lowest and 
 }\if{html}{\out{</div>}}
 
 Where \code{tau.loss} and \code{tau.hoss} are calculated as described in the \emph{mapping} \code{loss} \emph{onto} \code{tau} and the \emph{mapping} \code{hoss} \emph{onto} \code{tau} sections.
+\cr\cr \strong{\code{scale_loss_hoss}} scales \code{tau} by calling \code{params_loss_hoss} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
 }
-\section{Functions}{
-\itemize{
-\item \code{scale_loss_hoss()}: Scales \code{tau} by calling \code{params_loss_hoss} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
-
-}}
 \section{Mapping \code{hoss} onto \code{tau}}{
  \code{t.hoss} is the score on the underlying score scale (\code{tau}) that is mapped to \code{hoss}. It is calculated as described in the following table:
 \tabular{ll}{
@@ -84,7 +80,11 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 
 \seealso{
 Other scaling: 
+\code{\link{asin_vet}},
 \code{\link{clip_lookup}()},
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()},
 \code{\link{mean_sd}},
 \code{\link{piecewise}},
 \code{\link{plot_X}()},
@@ -93,6 +93,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}
 }

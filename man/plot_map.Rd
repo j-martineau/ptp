@@ -7,6 +7,7 @@
 \usage{
 plot_map(
   scale,
+  sub = NULL,
   cap = NULL,
   border = "black",
   cex = 1,
@@ -16,6 +17,8 @@ plot_map(
 }
 \arguments{
 \item{scale}{List resulting from a call to a \code{\link{sim_ctt}}, \code{\link{sim_one}}, \code{\link{sim_exp}}, or \code{\link{sim_pat}} function.}
+
+\item{sub}{An optional character scalar plot subtitle (rendered in italic 75\% black/25\% white text).}
 
 \item{cap}{An optional character scalar plot caption (rendered in italic 50\% black/50\% white text).}
 
@@ -39,13 +42,13 @@ Other plots:
 \code{\link{n_plots}()},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
+\code{\link{plot_clean}()},
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
-\code{\link{plot_scatter}()},
 \code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
@@ -53,7 +56,11 @@ Other plots:
 \code{\link{set_groups}()}
 
 Other scaling: 
+\code{\link{asin_vet}},
 \code{\link{clip_lookup}()},
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()},
 \code{\link{loss_hoss}},
 \code{\link{mean_sd}},
 \code{\link{piecewise}},
@@ -62,6 +69,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}
 }

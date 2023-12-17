@@ -3,30 +3,30 @@
 \encoding{UTF-8}
 \name{sim_t}
 \alias{sim_t}
-\title{Generate Known IRT \eqn{\theta}-Parameters}
+\title{Generate Known IRT \eqn{ \theta }-Parameters as Approximately Skewnormal}
 \usage{
-sim_t(np = 1e+05, mn = 0, sd = 1, sk = 0)
+sim_t(np = 1e+05, mt = 0, st = 1, gt = 0)
 }
 \arguments{
-\item{mn, sd, sk}{Numeric scalar mean, standard deviation, and skewness (respectively) of the skewnormal distribution from which to draw random \eqn{\theta}-parameter values. When \code{sk = 0}, values are essentially drawn from a normal distribution.}
+\item{np}{Positive whole number scalar count of persons for whom to simulate data.}
 
-\item{ni}{Positive whole number scalar count of items}
+\item{mt, st}{Numeric scalar mean (\eqn{ \mu_{ \theta } }) and standard deviation (\eqn{ \sigma_{ \theta } }) of the normal distribution known values of \eqn{ \theta } are initially drawn from.}
+
+\item{gt}{Numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when \code{gt = 0}.}
 }
 \value{
-A data frame with the variables \verb{$item.id} and \verb{$b}.
+A vector of known \eqn{ \theta } parameters.
 }
 \description{
-Generates Known IRT \eqn{\theta}-parameter values from the skew normal distribution with location \code{mn}, scale \code{sd}, and skewness \code{sk} and rescales the result to have specified mean and standard deviation. Data generation is conducted by:
-\enumerate{
-\item Sampling \eqn{\theta^{\ast}} values as \eqn{\theta^{\ast}\sim N(mn,sd)}.
-\item Converting \eqn{\theta^{\ast}} values to skewnormal \eqn{\theta}-parameters as described for \code{\link{add_skew}}
-}
+Generates Known IRT \eqn{ \theta }-parameter values as \eqn{ \sim N \left( \mu_{ \theta }, \sigma_{ \theta } \right) }.
+\cr\cr After initial sampling add skewness \eqn{ \gamma_{\theta} } and rescales to have mean \eqn{ \mu_{ \theta } } and standard deviation \eqn{ \sigma_{ \theta } }.
 }
 \seealso{
-Other sim_irt: 
+Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{sim_1PL}()},
 \code{\link{sim_X}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b}()}
 }
-\concept{sim_irt}
+\concept{sim_IRT}

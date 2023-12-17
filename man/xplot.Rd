@@ -17,6 +17,7 @@ Remove All Plots from the Current Graphics Device
 Other utilities: 
 \code{\link{atoms}()},
 \code{\link{caller}()},
+\code{\link{cleanup}()},
 \code{\link{fdot}()},
 \code{\link{fork}()},
 \code{\link{save_obj}()}

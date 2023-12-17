@@ -4,14 +4,17 @@
 \name{point_mean}
 \alias{point_mean}
 \alias{params_point_mean}
-\title{Calculate Scaling Parameters for a Reporting Scale with a Specified Mean and an Anchor Point}
+\alias{scale_point_mean}
+\title{Create a Reporting Scale for a Specified Anchor Point and a Specified Mean}
 \usage{
-params_point_mean(tau, s.mean, s.anchor, tau.anchor, p.loss, p.hoss)
+params_point_mean(tau, s.mn, s.anchor, tau.anchor, p.loss, p.hoss)
+
+scale_point_mean(tau, s.mn, s.anchor, tau.anchor, p.loss, p.hoss)
 }
 \arguments{
 \item{tau}{A vector of scores on the underlying score scale.}
 
-\item{s.mean}{Numeric scalar mean the reporting score scale should have \emph{for the population of students who took the base form}.}
+\item{s.mn}{Numeric scalar mean the reporting score scale should have \emph{for the population of students who took the base form}.}
 
 \item{s.anchor}{Numeric scalar value of the reporting score scale to anchor the other point on the scale (besides the mean).}
 
@@ -22,24 +25,25 @@ params_point_mean(tau, s.mean, s.anchor, tau.anchor, p.loss, p.hoss)
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $type       ... type of scaling ('point.mean')
-  $A          ... calculated slope scaling constant
-  $loss       ... calculated value [s.mean + A * (tau.loss - tau.mean)]
-  $hoss       ... calculated value [s.mean + A * (tau.hoss - tau.mean)]
-  $p.loss     ... value of argument [p.loss]
-  $p.hoss     ... value of argument [p.hoss]
-  $s.mean     ... value of argument [s.mean]
-  $tau.min    ... calculated value of [tau.min]
-  $tau.max    ... calculated value of [tau.max]
-  $tau.mean   ... observed mean of [tau]
-  $tau.loss   ... calculated value of [tau.loss]
-  $tau.hoss   ... calculated value of [tau.hoss]
-  $s.anchor   ... value of argument [s.anchor]
-  $tau.anchor ... value of argument [tau.anchor]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method      'point_mean'
+  $ A           calculated slope scaling constant
+  $ loss        calculated value [s.mn + A * (tau.loss - tau.mn)]
+  $ hoss        calculated value [s.mn + A * (tau.hoss - tau.mn)]
+  $ p.loss      value of argument [p.loss]
+  $ p.hoss      value of argument [p.hoss]
+  $ s.mn        value of argument [s.mn]
+  $ tau.min     calculated value of [tau.min]
+  $ tau.max     calculated value of [tau.max]
+  $ tau.mn      observed mean of [tau]
+  $ tau.loss    calculated value of [tau.loss]
+  $ tau.hoss    calculated value of [tau.hoss]
+  $ s.anchor    value of argument [s.anchor]
+  $ tau.anchor  value of argument [tau.anchor]
 }\if{html}{\out{</div>}}
 }
 \description{
-Calculate Scaling Parameters for a Reporting Scale with a Specified Mean and an Anchor Point
+\strong{\code{params_point_mean}} calculates scaling parameters for a reporting scale anchored by a specified scaled score value mapped to a specified underlying score value and a specified mean of the reporting scale.
+\cr\cr \strong{\code{scale_point_mean}} scales \code{tau} by calling \code{params_point_mean} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
 }
 \section{Mapping \code{loss} onto \code{tau}}{
  \code{t.loss} is the score on the underlying score scale (\code{tau}) that is mapped to \code{loss}. It is calculated as described in the following table:
@@ -71,7 +75,11 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 
 \seealso{
 Other scaling: 
+\code{\link{asin_vet}},
 \code{\link{clip_lookup}()},
+\code{\link{lookup_1PL}()},
+\code{\link{lookup_CTT}()},
+\code{\link{lookup_ETX}()},
 \code{\link{loss_hoss}},
 \code{\link{mean_sd}},
 \code{\link{piecewise}},
@@ -80,6 +88,7 @@ Other scaling:
 \code{\link{plot_scale}()},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}
 }

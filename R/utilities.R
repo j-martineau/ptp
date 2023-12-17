@@ -86,3 +86,9 @@ caller <- function() {
   i <- ptp::atoms(base::regexpr("(", x, fixed = T))
   base::substr(x, 1, i - 1)
 }
+
+#' @encoding UTF-8
+#' @family utilities
+#' @title Garbage Collection/Cleanup
+#' @export
+cleanup <- function() {base::gc()}
