@@ -7,9 +7,9 @@
 \alias{scale_mean_sd}
 \title{Create a Reporting Scale for a Specified Mean and a Specified Standard Deviation}
 \usage{
-params_mean_sd(tau, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
+params_mean_sd(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
 
-scale_mean_sd(tau, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
+scale_mean_sd(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
 }
 \arguments{
 \item{tau}{A vector of scores on the underlying score scale.}
@@ -22,10 +22,13 @@ scale_mean_sd(tau, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
 A list of the following values
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method     'mean_sd'
+  $ tau        underlying score scale
+  $ A          slope scaling constant
+  $ B          intercept scaling constant
   $ loss       calculated value [s.mn - n.sd.loss * s.sd]
   $ hoss       calculated value [s.mn + n.sd.hoss * s.sd]
-  $ s.sd       value of argument [s.sd]
   $ s.mn       value of argument [s.mn]
+  $ s.sd       value of argument [s.sd]
   $ tau.sd     observed sd of [tau]
   $ tau.mn     observed mean of [tau]
   $ n.sd.loss  value of argument [n.sd.loss]
@@ -38,7 +41,7 @@ A list of the following values
 }
 \seealso{
 Other scaling: 
-\code{\link{asin_vet}},
+\code{\link{arcsin}},
 \code{\link{clip_lookup}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
@@ -51,6 +54,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}

@@ -58,4 +58,8 @@ Simulates 1-parameter logistic IRT data following these steps:
 \item Calculate a vector of \eqn{ n_p } total raw scores as the row sums of the item score matrix.
 }
 }
+\seealso{
+Other sim_irt: 
+\code{\link{simulation_subtitles}()}
+}
 \concept{sim_irt}

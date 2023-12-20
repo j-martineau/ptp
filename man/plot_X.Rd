@@ -26,7 +26,7 @@ plot_X(
 
 \item{y.lab}{An optional character scalar \eqn{y}-axis title (rendered in bold black text).}
 
-\item{sub}{An optional character scalar plot subtitle (rendered in italic 75\% black/25\% white text).}
+\item{sub}{An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.}
 
 \item{cap}{An optional character scalar plot caption (rendered in italic 50\% black/50\% white text).}
 
@@ -59,10 +59,12 @@ Other plots:
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
 \code{\link{scale_reg}()},
-\code{\link{set_groups}()}
+\code{\link{scaling_subtitles}()},
+\code{\link{set_groups}()},
+\code{\link{simulation_subtitles}()}
 
 Other scaling: 
-\code{\link{asin_vet}},
+\code{\link{arcsin}},
 \code{\link{clip_lookup}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
@@ -75,6 +77,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}

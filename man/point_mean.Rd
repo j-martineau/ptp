@@ -7,12 +7,14 @@
 \alias{scale_point_mean}
 \title{Create a Reporting Scale for a Specified Anchor Point and a Specified Mean}
 \usage{
-params_point_mean(tau, s.mn, s.anchor, tau.anchor, p.loss, p.hoss)
+params_point_mean(tau, tau.lab, s.mn, s.anchor, tau.anchor, p.loss, p.hoss)
 
-scale_point_mean(tau, s.mn, s.anchor, tau.anchor, p.loss, p.hoss)
+scale_point_mean(tau, tau.lab, s.mn, s.anchor, tau.anchor, p.loss, p.hoss)
 }
 \arguments{
 \item{tau}{A vector of scores on the underlying score scale.}
+
+\item{tau.lab}{Character scalar name of the variable used as \eqn{ \tau } (from \code{c('x', 't', 'e')} for total raw score \eqn{ x }, theta-hat \eqn{ \hat{ \theta } }, and expected theta-hat at total raw score \eqn{ E \left( \hat{ \theta } | x \right) }, respectively.}
 
 \item{s.mn}{Numeric scalar mean the reporting score scale should have \emph{for the population of students who took the base form}.}
 
@@ -26,7 +28,9 @@ scale_point_mean(tau, s.mn, s.anchor, tau.anchor, p.loss, p.hoss)
 A list of the following values
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method      'point_mean'
-  $ A           calculated slope scaling constant
+  $ tau         underlying score scale
+  $ A           slope scaling constant
+  $ B           intercept scaling constant
   $ loss        calculated value [s.mn + A * (tau.loss - tau.mn)]
   $ hoss        calculated value [s.mn + A * (tau.hoss - tau.mn)]
   $ p.loss      value of argument [p.loss]
@@ -75,7 +79,7 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 
 \seealso{
 Other scaling: 
-\code{\link{asin_vet}},
+\code{\link{arcsin}},
 \code{\link{clip_lookup}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
@@ -88,6 +92,7 @@ Other scaling:
 \code{\link{plot_scale}()},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}

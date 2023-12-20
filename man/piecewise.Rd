@@ -9,6 +9,7 @@
 \usage{
 params_piecewise(
   tau,
+  tau.lab,
   tau.anchors,
   s.anchors,
   loss,
@@ -21,6 +22,7 @@ params_piecewise(
 
 scale_piecewise(
   tau,
+  tau.lab,
   tau.anchors,
   s.anchors,
   loss,
@@ -48,6 +50,7 @@ scale_piecewise(
 A list of the following values
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method       'piecewise'
+  $ tau          underlying score scale
   $ As           vector of [N+1] slope scaling constants
   $ Bs           vector of [N+1] intercept scaling constants
   $ loss         value of argument [loss]
@@ -120,7 +123,7 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 
 \seealso{
 Other scaling: 
-\code{\link{asin_vet}},
+\code{\link{arcsin}},
 \code{\link{clip_lookup}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
@@ -133,6 +136,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}

@@ -9,6 +9,7 @@
 \usage{
 params_point_point(
   tau,
+  tau.lab,
   tau.anchors,
   s.anchors,
   p.loss,
@@ -19,6 +20,7 @@ params_point_point(
 
 scale_point_point(
   tau,
+  tau.lab,
   s.anchors,
   tau.anchors,
   p.loss,
@@ -42,6 +44,7 @@ scale_point_point(
 A list of the following values
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method       'point_point'
+  $ tau          underlying score scale
   $ A            scalar slope scaling constant
   $ B            scalar intercept scaling constant
   $ loss         calculated value of [loss]
@@ -105,7 +108,7 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 
 \seealso{
 Other scaling: 
-\code{\link{asin_vet}},
+\code{\link{arcsin}},
 \code{\link{clip_lookup}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
@@ -118,6 +121,7 @@ Other scaling:
 \code{\link{plot_scale}()},
 \code{\link{point_mean}},
 \code{\link{point_sd}},
+\code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}

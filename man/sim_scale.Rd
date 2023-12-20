@@ -9,9 +9,9 @@
 \usage{
 sim_scale(model, method, ...)
 
-sim_twin_scale(original, d.mb, d.sb)
+sim_twin_scale(original, d.mb = 0.05, d.sb = 0.05)
 
-sim_twin_scales(model, method, d.mb, d.sb, ...)
+sim_twin_scales(model, method, d.mb = 0.05, d.sb = 0.05, ...)
 }
 \arguments{
 \item{model}{Character scalar psychometric model from \code{c('CTT', '1PL', '2PL', 'ETX')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }.}
@@ -44,6 +44,9 @@ sim_twin_scales(model, method, d.mb, d.sb, ...)
    \tab \verb{  $ b}           \tab    \tab Vector of \eqn{ n_i } estimated \eqn{ b }-parameters.                                                                                                                                        \cr
    \tab \verb{  $ u}           \tab    \tab Vector of \eqn{ n_p } unprocessed scaled scores.                                                                                                                                             \cr
    \tab \verb{  $ s}           \tab    \tab Vector of \eqn{ n_p } reportable scaled scores.                                                                                                                                              \cr
+   \tab \verb{  $ t0}          \tab    \tab Estimated \eqn{ n_p } estimated \eqn{ \theta } parameters before adding any requested skewness.                                                                                              \cr
+   \tab \verb{  $ a0}          \tab    \tab Vector of \eqn{ n_i } estimated \eqn{ a }-parameters (models \code{\link[=est_2PL]{2PL}} and \code{\link[=est_ETX]{ETX}}) before conversion to lognormal and rescaling.                      \cr
+   \tab \verb{  $ b0}          \tab    \tab Vector of \eqn{ n_i } estimated \eqn{ b }-parameters parameters before adding any requested skewness.                                                                                        \cr
    \tab \verb{$ lookup}        \tab    \tab \strong{SCORE LOOKUP TIBBLE} (\code{NULL} for model \code{\link[=est_2PL]{2PL}}).                                                                                                                      \cr
    \tab \verb{  $ e}           \tab    \tab \eqn{ E \left( \hat{ \theta } | x \right) } (model \code{\link[=est_ETX]{ETX}}).                                                                                                             \cr
    \tab \verb{  $ t}           \tab    \tab \eqn{ \hat { \theta } } (model \code{\link[=est_1PL]{1PL}}).                                                                                                                                 \cr
@@ -57,6 +60,7 @@ sim_twin_scales(model, method, d.mb, d.sb, ...)
    \tab \verb{  $ x.max}       \tab    \tab Maximum \eqn{ x } (total raw score) associated with \eqn{ s }.                                                                                                                               \cr
    \tab \verb{$ params}        \tab    \tab \strong{SCALING PARAMETERS}                                                                                                                                                                       \cr
    \tab \verb{  $ method}      \tab    \tab Value of argument \code{method}.                                                                                                                                                                  \cr
+   \tab \verb{  $ tau}         \tab    \tab Underlying score scale from \code{c('x', 't', 'e')}.                                                                                                                                              \cr
    \tab \verb{  $ K}           \tab    \tab Maximum possible total raw score \eqn{x} (method \code{\link{asin_vet}}).                                                                                                                    \cr
    \tab \verb{  $ A}           \tab    \tab Calculated slope scaling constant (methods \code{\link{loss_hoss}}, \code{\link{point_point}}, \code{\link{point_mean}}, or \code{\link{point_sd}}).                                         \cr
    \tab \verb{  $ B}           \tab    \tab Calculated intercept scaling constant. (methods \code{\link{loss_hoss}}, \code{\link{point_point}}, or \code{\link{point_sd}}).                                                              \cr
@@ -88,7 +92,6 @@ sim_twin_scales(model, method, d.mb, d.sb, ...)
    \tab \verb{$ settings}      \tab    \tab \strong{SIMULATION SETTINGS}                                                                                                                                                                      \cr
    \tab \verb{  $ model}       \tab    \tab Value of argument \code{model}.                                                                                                                                                                   \cr
    \tab \verb{  $ gen}         \tab    \tab Data generating psychometric model from \code{c('1PL', '2PL')}.                                                                                                                                   \cr
-   \tab \verb{  $ tau}         \tab    \tab Underlying score scale from \code{c('x', 't', 'e')}.                                                                                                                                              \cr
    \tab \verb{  $ np}          \tab    \tab Value of named \code{...} argument \code{np}.                                                                                                                                                          \cr
    \tab \verb{  $ ni}          \tab    \tab Value of named \code{...} argument \code{ni}.                                                                                                                                                          \cr
    \tab \verb{  $ mt}          \tab    \tab Value of named \code{...} argument \code{mt}.                                                                                                                                                          \cr
@@ -220,3 +223,9 @@ Dot arguments \code{ma}, \code{sa}, and \code{rab} are ignored if supplied when 
 \cr\cr      \verb{✢} See the explanation of the arguments with the same names for the \code{\link{point_mean}}, \code{\link{point_sd}}, and \code{\link{asin_vet}} scaling methods.
 }
 
+\seealso{
+Other sim_scales: 
+\code{\link{sim_all_scales}()},
+\code{\link{sim_scale_default_params}()}
+}
+\concept{sim_scales}

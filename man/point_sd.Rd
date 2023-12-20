@@ -7,12 +7,14 @@
 \alias{scale_point_sd}
 \title{Create a Reporting Scale for a Specified Anchor Point and a Specified Standard Deviation}
 \usage{
-params_point_sd(tau, s.sd, tau.anchor, s.anchor, p.loss, p.hoss)
+params_point_sd(tau, tau.lab, s.sd, tau.anchor, s.anchor, p.loss, p.hoss)
 
-scale_point_sd(tau, s.sd, tau.anchor, s.anchor, p.loss, p.hoss)
+scale_point_sd(tau, tau.lab, s.sd, tau.anchor, s.anchor, p.loss, p.hoss)
 }
 \arguments{
 \item{tau}{A vector of scores on the underlying score scale.}
+
+\item{tau.lab}{Character scalar name of the variable used as \eqn{ \tau } (from \code{c('x', 't', 'e')} for total raw score \eqn{ x }, theta-hat \eqn{ \hat{ \theta } }, and expected theta-hat at total raw score \eqn{ E \left( \hat{ \theta } | x \right) }, respectively.}
 
 \item{s.sd}{Numeric scalar mean the reporting score scale should have \emph{for the population of students who took the base form}.}
 
@@ -26,6 +28,7 @@ scale_point_sd(tau, s.sd, tau.anchor, s.anchor, p.loss, p.hoss)
 A list of the following values
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method      'point_sd'
+  $ tau         underlying score scale
   $ A           calculated slope scaling constant
   $ B           calculated intercept scaling constant
   $ loss        calculated value [B + A * tau.loss]
@@ -37,6 +40,7 @@ A list of the following values
   $ tau.max     calculated value of [tau.max]
   $ tau.loss    calculated value of [tau.loss]
   $ tau.hoss    calculated value of [tau.hoss]
+  $ s.sd        value of argument [s.sd]
   $ s.anchor    value of argument [s.anchor]
   $ tau.anchor  value of argument [t.anchor]
 }\if{html}{\out{</div>}}
@@ -75,7 +79,7 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 
 \seealso{
 Other scaling: 
-\code{\link{asin_vet}},
+\code{\link{arcsin}},
 \code{\link{clip_lookup}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
@@ -88,6 +92,7 @@ Other scaling:
 \code{\link{plot_scale}()},
 \code{\link{point_mean}},
 \code{\link{point_point}},
+\code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}

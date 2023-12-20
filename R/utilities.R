@@ -48,6 +48,7 @@ xplot <- function() {grDevices::graphics.off()}
 #' @return `NULL` (called for the side effect of saving an object to a file).
 #' @export
 save_obj <- function(x, dir = getwd(), sub.dir = NULL) {
+  browser()
   base::on.exit(base::gc(verbose = F))                                                                                   # housekeeping
   sep <- base::.Platform$file.sep                                                                                        # directory separator
   name <- base::as.character(base::match.call())[2]                                                                      # get quoted name from unquoted name
@@ -58,7 +59,6 @@ save_obj <- function(x, dir = getwd(), sub.dir = NULL) {
   if (!base::dir.exists(dir)) {stop(base::paste0("The specified directory '", dir, "' does not exist."))}                # IF the specified directory does not exist: throw an error
   file <- base::paste0(dir, sep, name, ".Robj")                                                                          # construct the complete file path
   base::save(list = name, file = file, envir = base::parent.frame())                                                     # save the object
-  NULL
 }
 
 #' @rdname save_obj
@@ -67,10 +67,9 @@ load_obj <- function(x, dir = getwd(), sub.dir = NULL) {
   base::on.exit(base::gc(verbose = F))                                                                                   # housekeeping
   sep <- base::.Platform$file.sep                                                                                        # directory separator
   name <- base::as.character(base::match.call())[2]                                                                      # get quoted name from unquoted name
-  file <- base::paste0(base::paste0(ptp::atoms(dir, sub.dir, name), collapse = sep), ".Robj")                         # construct the complete file path
+  file <- base::paste0(base::paste0(ptp::atoms(dir, sub.dir, name), collapse = sep), ".Robj")                            # construct the complete file path
   if (!base::file.exists(file)) {stop(base::paste0("The specified file '", file, "' does not exist."))}                  # IF the file does not exist: throw an error
   base::load(file, envir = base::parent.frame())                                                                         # load the object
-  NULL
 }
 
 #' @encoding UTF-8
@@ -90,5 +89,13 @@ caller <- function() {
 #' @encoding UTF-8
 #' @family utilities
 #' @title Garbage Collection/Cleanup
+#' @export
+cleanup <- function() {base::gc()}
+
+#' @encoding UTF-8
+#' @family utilities
+#' @title Run Text as Code
+#' @param x Character vector to be collapsed into a character scalar and interpreted as R code.
+#' @return `NULL`. Called for side effect of running code built from a character vector.
 #' @export
 cleanup <- function() {base::gc()}

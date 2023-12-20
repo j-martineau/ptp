@@ -16,12 +16,20 @@ plot_map <- function(scale, sub = NULL, cap = NULL, border = "black", cex = 1, c
   l      <- ptp:::plot_labs()                                                                                                                               # get the named list of plotting labels
   lab    <- base::paste0("  ", l$MAP)                                                                                                                       # title for this plot (add non-breaking spaces to move away from right edge)
   mod    <- scale$settings$model                                                                                                                            # estimated model
-  lookup <- scale$lookup                                                                                                                                    # extract key values from [scale]
-  lookup <- base::data.frame(x = lookup$x, s = lookup$s, n = lookup$n)                                                                                      # get the three key values from the lookup table
-  lookup <- dplyr::group_by(lookup, x, s)                                                                                                                   # group by total raw score and reportable scaled score
-  lookup <- dplyr::summarize(lookup, n = sum(n, na.rm = T))                                                                                                 # sum the n counts for each group
-  lookup <- dplyr::ungroup(lookup, x, s)                                                                                                                    # ungroup the lookup table
   is2PL  <- mod == "2PL"                                                                                                                                    # whether this is pattern-theta, expected theta, and 1PL theta
+
+  if (is2PL) {
+    lookup <- tibble::tibble(x = scale$observeds$x, s = scale$estimates$s)
+    lookup <- lookup[!base::is.na(lookup$x + lookup$s), ]
+    lookup <- dplyr::group_by(lookup, x, s)
+    lookup <- dplyr::summarize(lookup, n = dplyr::n())
+  } else {
+    lookup <- base::data.frame(x = scale$lookup$x, s = scale$lookup$s, n = scale$lookup$n)
+    lookup <- dplyr::group_by(lookup, x, s)                                                                                                                 # group by total raw score and reportable scaled score
+    lookup <- dplyr::summarize(lookup, n = sum(n, na.rm = T))                                                                                               # sum the n counts for each group
+  }
+  lookup <- dplyr::ungroup(lookup, x, s)                                                                                                                    # ungroup the lookup table
+
   nX     <- base::data.frame(x = lookup$x, n = lookup$n)  ;  nS <- base::data.frame(s = lookup$s, n = lookup$n)                                             # [x] and [s] frequency data frames (may have duplicate [x] or [s] values)
   nX     <- dplyr::group_by(nX, x)                        ;  nS <- dplyr::group_by(nS, s)                                                                   # group by the variable to be plotted
   nX     <- dplyr::summarize(nX, n = sum(n))              ;  nS <- dplyr::summarize(nS, n = sum(n))                                                         # sum their n-counts
@@ -197,92 +205,88 @@ plot_X <- function(X, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black
 plot_scale <- function(scale, cap = NULL, return = FALSE, print = FALSE, save = TRUE, prefix = NULL, dir = getwd(), sub.dir = NULL, h = NULL, w = NULL, cex = 1, border = NA, col.x = "darkblue", col.t = "darkcyan", col.u = "darkmagenta", col.s = "darkorange3", col.ab = "orangered4", dev = "png", dpi = 300) {
 
   base::cat("\n\nBuild requested plots")                                                                                 # update user
+  simSubs <- ptp::simulation_subtitles(scale)
+  sclSubs <- ptp::scaling_subtitles(scale)
 
   # EXTRACT NEEDED ELEMENTS OF [scale]
   mod    <- scale$settings$model                                                                                         # estimated model
-  gen    <- scale$settings$gen                                                                                           # generating model
+  met    <- base::sub("_", ".", scale$params$method, fixed = T)                                                          # scaling method
   tau    <- scale$params$tau                                                                                             # underlying score scale
-  prefix <- base::paste0(ptp::atoms(mod, gen, tau, prefix), collapse = ".")                                              # create the plot file name prefix
+  prefix <- base::paste0(ptp::atoms("scale", mod, met, prefix), collapse = "_")                                          # create the plot file name prefix
   E      <- scale$estimates                                                                                              # list of named estimated values
   O      <- scale$observeds                                                                                              # list of named observed values
   K      <- scale$knowns                                                                                                 # list of named known values
-  L      <- scale$lookup                                                                                                 # lookup data frame
+  if (mod == "2PL") {
+    L <- tibble::tibble(x = scale$observeds$x, s = scale$estimates$s)
+    L <- L[!base::is.na(L$x + L$s), ]
+    L <- dplyr::group_by(L, x, s)
+    L <- dplyr::summarize(L, n = dplyr::n())
+  } else {L <- scale$lookup}                                                                                               # lookup data frame
   l      <- ptp::plot_labs()                                                                                             # list of named plot labels (names are codes for longer strings)
   t      <- "t" %in% base::names(K)                                                                                      # identify whether this is for a simulated data set (i.e., has known theta)
   a      <- "a" %in% base::names(K)                                                                                      # identity whether a simulated data set has a-parameters
   mt     <- scale$settings$mt  ;  ma <- scale$settings$ma  ;  mb <- scale$settings$mb                                    # means of sampling distributions
   st     <- scale$settings$st  ;  sa <- scale$settings$sa  ;  sb <- scale$settings$sb                                    # standard deviations of sampling distributions
 
-  # BUILD THE SUBTITLING LIST DEPENDING ON BASE SCORE SCALE
-  sub <- base::list(
-    `data generating model`  = ptp::fork(gen == "1PL", l$one, l$two),
-    `(n.items, n.persons)`   = base::paste0("(", scale$settings$ni, ", ", scale$settings$np, ")"),
-    `estimated model`        = ptp::fork(mod == "CTT", l$ctt, ptp::fork(mod == "1PL", l$one, l$two)),
-    `underlying score scale` = ptp::fork(tau == "x", l$x2, ptp::fork(tau == "e", l$etx, ptp::fork(mod == "1PL", l$th1, l$th2))),
-    `(p.loss, p.hoss)`       = base::paste0("(", scale$params$p.loss, ", ", scale$params$p.hoss, ")"),
-    `(loss, hoss)`           = base::paste0("(", scale$params$loss  , ", ", scale$params$hoss  , ")"),
-    `scaling method`         = scale$params$method
-  )
-
   # INTERNAL FUNCTION TO BUILD A SCORE MAP (DONE FOR ALL SCALES)
-  MAP <- function() {base::cat("."); base::list(MAP = ptp::set_groups(ptp::plot_map(scale, cap = cap, border = border, cex = cex, col.x = col.x, col.s = col.s), group = "scaling", sub.group = tau, sub.sub.group = "map"))}
+  MAP <- function() {base::cat("."); base::list(MAP = ptp::set_groups(ptp::plot_map(scale, sub = sclSubs, cap = cap, border = border, cex = cex, col.x = col.x, col.s = col.s), group = "scaling", sub.group = tau, sub.sub.group = "map"))}
 
   # INTERNAL FUNCTION TO BUILD A VISUALIZATION OF THE ENTIRE ITEM SCORE MATRIX
-  XM <- function() {base::cat("."); base::list(XM = ptp::set_groups(ptp::plot_X(O$X, lab = l$X, x.lab = l$Xx, y.lab = l$Xy, sub = sub, cap = cap, border = border, cex = cex, col = col.x), group = "scaling", sub.group = tau, sub.sub.group = "X"))}
+  XM <- function() {base::cat("."); base::list(XM = ptp::set_groups(ptp::plot_X(O$X, lab = l$X, x.lab = l$Xx, y.lab = l$Xy, sub = simSubs, cap = cap, border = border, cex = cex, col = col.x), group = "scaling", sub.group = tau, sub.sub.group = "X"))}
 
   # INTERNAL FUNCTIONS TO BUILD DENSITY PLOTS OF ESTIMATED VARIABLES
-  THD <- function() {base::cat("."); base::list(THD = ptp::set_groups(ptp::plot_density(E$t, lab = l$THD, x.lab = l$th, sub = sub, cap = cap, border = border, cex = cex, col = col.t), group = "scaling", sub.group = tau, sub.sub.group = "density"))}
-  UD <- function() {base::cat("."); base::list(UD = ptp::set_groups(ptp::plot_density(E$u, lab = l$UD, x.lab = l$u , sub = sub, cap = cap, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "density"))}
+  THD <- function() {base::cat("."); base::list(THD = ptp::set_groups(ptp::plot_density(E$t, lab = l$THD, x.lab = l$th, sub = simSubs, cap = cap, border = border, cex = cex, col = col.t), group = "scaling", sub.group = tau, sub.sub.group = "density"))}
+  UD <- function() {base::cat("."); base::list(UD = ptp::set_groups(ptp::plot_density(E$u, lab = l$UD, x.lab = l$u , sub = simSubs, cap = cap, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "density"))}
 
   # INTERNAL FUNCTIONS TO BUILD DENSITY PLOTS OF KNOWN VARIABLES
-  TD <- function() {base::cat("."); if (t) {base::list(TD = ptp::set_groups(ptp::plot_density(K$t, lab = l$TD, x.lab = l$t, sub = sub, cap = cap, border = border, cex = cex, col = col.t ), group = "scaling", sub.group = tau, sub.sub.group = "density"))} else {NULL}}
-  AD <- function() {base::cat("."); if (t) {base::list(AD = ptp::set_groups(ptp::plot_density(K$a, lab = l$AD, x.lab = l$a, sub = sub, cap = cap, border = border, cex = cex, col = col.ab), group = "scaling", sub.group = tau, sub.sub.group = "density"))} else {NULL}}
-  BD <- function() {base::cat("."); if (t) {base::list(BD = ptp::set_groups(ptp::plot_density(K$b, lab = l$BD, x.lab = l$b, sub = sub, cap = cap, border = border, cex = cex, col = col.ab), group = "scaling", sub.group = tau, sub.sub.group = "density"))} else {NULL}}
+  TD <- function() {base::cat("."); if (t) {base::list(TD = ptp::set_groups(ptp::plot_density(K$t, lab = l$TD, x.lab = l$t, sub = simSubs, cap = cap, border = border, cex = cex, col = col.t ), group = "scaling", sub.group = tau, sub.sub.group = "density"))} else {NULL}}
+  AD <- function() {base::cat("."); if (t) {base::list(AD = ptp::set_groups(ptp::plot_density(K$a, lab = l$AD, x.lab = l$a, sub = simSubs, cap = cap, border = border, cex = cex, col = col.ab), group = "scaling", sub.group = tau, sub.sub.group = "density"))} else {NULL}}
+  BD <- function() {base::cat("."); if (t) {base::list(BD = ptp::set_groups(ptp::plot_density(K$b, lab = l$BD, x.lab = l$b, sub = simSubs, cap = cap, border = border, cex = cex, col = col.ab), group = "scaling", sub.group = tau, sub.sub.group = "density"))} else {NULL}}
 
-  # INTERNAL FUNCTIONS TO BUILD DENSITY PLOTS OF KNOWN VARIABLES
-  TN <- function() {base::cat("."); if (t) {base::list(TN = ptp::set_groups(ptp::plot_normality(K$t, "t", mt, st, sub = sub, border = border, cex = cex, col1 = col.t , col2 = col.x), group = "scaling", sub.group = tau, sub.sub.group = "normality"))} else {NULL}}
-  AN <- function() {base::cat("."); if (a) {base::list(AN = ptp::set_groups(ptp::plot_normality(K$A, "a", ma, sa, sub = sub, border = border, cex = cex, col1 = col.ab, col2 = col.x), group = "scaling", sub.group = tau, sub.sub.group = "normality"))} else {NULL}}
-  BN <- function() {base::cat("."); if (t) {base::list(BN = ptp::set_groups(ptp::plot_normality(K$b, "b", mb, sb, sub = sub, border = border, cex = cex, col1 = col.ab, col2 = col.x), group = "scaling", sub.group = tau, sub.sub.group = "normality"))} else {NULL}}
+  # INTERNAL FUNCTIONS TO BUILD NORMALITY PLOTS OF KNOWN VARIABLES
+  TN <- function() {base::cat("."); if (t) {base::list(TN = ptp::set_groups(ptp::plot_normality(K$t0, "t", mt, st, sub = simSubs, border = border, cex = cex, col1 = col.t , col2 = col.x), group = "scaling", sub.group = tau, sub.sub.group = "normality"))} else {NULL}}
+  AN <- function() {base::cat("."); if (a) {base::list(AN = ptp::set_groups(ptp::plot_normality(K$a0, "a", ma, sa, sub = simSubs, border = border, cex = cex, col1 = col.ab, col2 = col.x), group = "scaling", sub.group = tau, sub.sub.group = "normality"))} else {NULL}}
+  BN <- function() {base::cat("."); if (t) {base::list(BN = ptp::set_groups(ptp::plot_normality(K$b0, "b", mb, sb, sub = simSubs, border = border, cex = cex, col1 = col.ab, col2 = col.x), group = "scaling", sub.group = tau, sub.sub.group = "normality"))} else {NULL}}
 
   # INTERNAL FUNCTIONS TO BUILD FREQUENCY COLUMN PLOTS OF KNOWN VARIABLES
-  XF <- function() {base::cat("."); base::list(XF = ptp::set_groups(ptp::plot_column(L$x, lab = l$XF, x.lab = l$x , sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.x), group = "scaling", sub.group = tau, sub.sub.group = "frequency"))}
-  TF <- function() {base::cat("."); base::list(TF = ptp::set_groups(ptp::plot_column(L$t, lab = l$TF, x.lab = l$th, sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.t), group = "scaling", sub.group = tau, sub.sub.group = "frequency"))}
+  XF <- function() {base::cat("."); base::list(XF = ptp::set_groups(ptp::plot_column(L$x, lab = l$XF, x.lab = l$x , sub = simSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.x), group = "scaling", sub.group = tau, sub.sub.group = "frequency"))}
+  TF <- function() {base::cat("."); base::list(TF = ptp::set_groups(ptp::plot_column(L$t, lab = l$TF, x.lab = l$th, sub = simSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.t), group = "scaling", sub.group = tau, sub.sub.group = "frequency"))}
 
   # INTERNAL FUNCTIONS TO BUILD FREQUENCY COLUMN PLOTS OF ESTIMATED VARIABLES
-  UF <- function() {base::cat("."); base::list(UF = ptp::set_groups(ptp::plot_column(L$u, lab = l$UF, x.lab = l$u , sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "frequency"))}
-  SF <- function() {base::cat("."); base::list(SF = ptp::set_groups(ptp::plot_column(L$s, lab = l$SF, x.lab = l$s , sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "frequency"))}
-  EF <- function() {base::cat("."); base::list(EF = ptp::set_groups(ptp::plot_column(L$e, lab = l$EF, x.lab = l$et, sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.t), group = "scaling", sub.group = tau, sub.sub.group = "frequency"))}
+  UF <- function() {base::cat("."); base::list(UF = ptp::set_groups(ptp::plot_column(L$u, lab = l$UF, x.lab = l$u , sub = sclSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "frequency"))}
+  SF <- function() {base::cat("."); base::list(SF = ptp::set_groups(ptp::plot_column(L$s, lab = l$SF, x.lab = l$s , sub = sclSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "frequency"))}
+  EF <- function() {base::cat("."); base::list(EF = ptp::set_groups(ptp::plot_column(L$e, lab = l$EF, x.lab = l$et, sub = simSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.t), group = "scaling", sub.group = tau, sub.sub.group = "frequency"))}
 
   # INTERNAL FUNCTIONS TO BUILD SCATTERPLOTS OF KNOWN VARIABLES VS THEIR ESTIMATED COUNTERPARTS
-  TT <- function() {base::cat("."); if (t) {base::list(TT = ptp::set_groups(ptp::plot_busy( K$t, E$t, lab = l$TT, x.lab = l$t, y.lab = l$th, sub = sub, cap = cap, border = border, cex = cex, col = col.t , identity = T), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter" ))} else {NULL}}
-  aa <- function() {base::cat("."); if (t) {base::list(AA = ptp::set_groups(ptp::plot_clean(K$a, E$a, lab = l$AA, x.lab = l$a, y.lab = l$ah, sub = sub, cap = cap, border = border, cex = cex, col = col.ab, identity = T), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))} else {NULL}}
-  bb <- function() {base::cat("."); if (t) {base::list(BB = ptp::set_groups(ptp::plot_clean(K$b, E$b, lab = l$BB, x.lab = l$b, y.lab = l$bh, sub = sub, cap = cap, border = border, cex = cex, col = col.ab, identity = T), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))} else {NULL}}
-  ab <- function() {base::cat("."); if (t) {base::list(AB = ptp::set_groups(ptp::plot_clean(K$b, K$a, lab = l$AB, x.lab = l$b, y.lab = l$a , sub = sub, cap = cap, border = border, cex = cex, col = col.ab              ), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))} else {NULL}}
+  TT <- function() {base::cat("."); if (t) {base::list(TT = ptp::set_groups(ptp::plot_busy( K$t, E$t, lab = l$TT, x.lab = l$t, y.lab = l$th, sub = simSubs, cap = cap, border = border, cex = cex, col = col.t , identity = T), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter" ))} else {NULL}}
+  aa <- function() {base::cat("."); if (t) {base::list(AA = ptp::set_groups(ptp::plot_clean(K$a, E$a, lab = l$AA, x.lab = l$a, y.lab = l$ah, sub = simSubs, cap = cap, border = border, cex = cex, col = col.ab, identity = T), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))} else {NULL}}
+  bb <- function() {base::cat("."); if (t) {base::list(BB = ptp::set_groups(ptp::plot_clean(K$b, E$b, lab = l$BB, x.lab = l$b, y.lab = l$bh, sub = simSubs, cap = cap, border = border, cex = cex, col = col.ab, identity = T), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))} else {NULL}}
+  ab <- function() {base::cat("."); if (t) {base::list(AB = ptp::set_groups(ptp::plot_clean(K$b, K$a, lab = l$AB, x.lab = l$b, y.lab = l$a , sub = simSubs, cap = cap, border = border, cex = cex, col = col.ab              ), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))} else {NULL}}
 
   # INTERNAL FUNCTIONS TO BUILD SCATTERPLOTS OF TWO VARIABLES FROM THE SCORE LOOKUP TABLE
-  es <- function() {base::cat("."); base::list(ES = ptp::set_groups(ptp::plot_clean(L$e, L$s, lab = l$ES, x.lab = l$e , y.lab = l$s , sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
-  eu <- function() {base::cat("."); base::list(EU = ptp::set_groups(ptp::plot_clean(L$e, L$u, lab = l$EU, x.lab = l$e , y.lab = l$u , sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
-  ts <- function() {base::cat("."); base::list(TS = ptp::set_groups(ptp::plot_clean(L$t, L$s, lab = l$TS, x.lab = l$th, y.lab = l$s , sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
-  tu <- function() {base::cat("."); base::list(TU = ptp::set_groups(ptp::plot_clean(L$t, L$u, lab = l$TU, x.lab = l$th, y.lab = l$u , sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
-  us <- function() {base::cat("."); base::list(US = ptp::set_groups(ptp::plot_clean(L$u, L$s, lab = l$US, x.lab = l$u , y.lab = l$s , sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
-  xe <- function() {base::cat("."); base::list(XE = ptp::set_groups(ptp::plot_clean(L$x, L$e, lab = l$XE, x.lab = l$x , y.lab = l$e , sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.t), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
-  xs <- function() {base::cat("."); base::list(XS = ptp::set_groups(ptp::plot_clean(L$x, L$s, lab = l$XS, x.lab = l$x , y.lab = l$s , sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
-  xt <- function() {base::cat("."); base::list(XT = ptp::set_groups(ptp::plot_clean(L$x, L$t, lab = l$XT, x.lab = l$x , y.lab = l$th, sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.t), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
-  xu <- function() {base::cat("."); base::list(XU = ptp::set_groups(ptp::plot_clean(L$x, L$u, lab = l$XU, x.lab = l$x , y.lab = l$u , sub = sub, cap = cap, n = L$n, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
+  es <- function() {base::cat("."); base::list(ES = ptp::set_groups(ptp::plot_clean(L$e, L$s, lab = l$ES, x.lab = l$e , y.lab = l$s , sub = sclSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
+  eu <- function() {base::cat("."); base::list(EU = ptp::set_groups(ptp::plot_clean(L$e, L$u, lab = l$EU, x.lab = l$e , y.lab = l$u , sub = sclSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
+  ts <- function() {base::cat("."); base::list(TS = ptp::set_groups(ptp::plot_clean(L$t, L$s, lab = l$TS, x.lab = l$th, y.lab = l$s , sub = sclSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
+  tu <- function() {base::cat("."); base::list(TU = ptp::set_groups(ptp::plot_clean(L$t, L$u, lab = l$TU, x.lab = l$th, y.lab = l$u , sub = sclSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
+  us <- function() {base::cat("."); base::list(US = ptp::set_groups(ptp::plot_clean(L$u, L$s, lab = l$US, x.lab = l$u , y.lab = l$s , sub = sclSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
+  xe <- function() {base::cat("."); base::list(XE = ptp::set_groups(ptp::plot_clean(L$x, L$e, lab = l$XE, x.lab = l$x , y.lab = l$e , sub = simSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.t), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
+  xs <- function() {base::cat("."); base::list(XS = ptp::set_groups(ptp::plot_clean(L$x, L$s, lab = l$XS, x.lab = l$x , y.lab = l$s , sub = sclSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
+  xt <- function() {base::cat("."); base::list(XT = ptp::set_groups(ptp::plot_clean(L$x, L$t, lab = l$XT, x.lab = l$x , y.lab = l$th, sub = simSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.t), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
+  xu <- function() {base::cat("."); base::list(XU = ptp::set_groups(ptp::plot_clean(L$x, L$u, lab = l$XU, x.lab = l$x , y.lab = l$u , sub = sclSubs, cap = cap, n = L$n, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "clean.scatter"))}
 
   # INTERNAL FUNCTIONS TO BUILD SCATTERPLOTS OF TWO VARIABLES FROM ALL PERSON ESTIMATES
-  TS <- function() {base::cat("."); base::list(TS = ptp::set_groups(ptp::plot_busy(E$t, E$s, lab = l$TS, x.lab = l$th, y.lab = l$s , sub = sub, cap = cap, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter"))}
-  TU <- function() {base::cat("."); base::list(TU = ptp::set_groups(ptp::plot_busy(E$t, E$u, lab = l$TU, x.lab = l$th, y.lab = l$u , sub = sub, cap = cap, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter"))}
-  US <- function() {base::cat("."); base::list(US = ptp::set_groups(ptp::plot_busy(E$u, E$s, lab = l$US, x.lab = l$u , y.lab = l$s , sub = sub, cap = cap, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter"))}
-  XT <- function() {base::cat("."); base::list(XT = ptp::set_groups(ptp::plot_busy(O$x, E$t, lab = l$XT, x.lab = l$x , y.lab = l$th, sub = sub, cap = cap, border = border, cex = cex, col = col.t), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter"))}
-  XU <- function() {base::cat("."); base::list(XU = ptp::set_groups(ptp::plot_busy(O$x, E$u, lab = l$XU, x.lab = l$x , y.lab = l$u , sub = sub, cap = cap, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter"))}
-  XS <- function() {base::cat("."); base::list(XS = ptp::set_groups(ptp::plot_busy(O$x, E$s, lab = l$XS, x.lab = l$x , y.lab = l$s , sub = sub, cap = cap, border = border, cex = cex, col = col.s, shape = 1), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter"))}
+  TS <- function() {base::cat("."); base::list(TS = ptp::set_groups(ptp::plot_busy(E$t, E$s, lab = l$TS, x.lab = l$th, y.lab = l$s , sub = sclSubs, cap = cap, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter"))}
+  TU <- function() {base::cat("."); base::list(TU = ptp::set_groups(ptp::plot_busy(E$t, E$u, lab = l$TU, x.lab = l$th, y.lab = l$u , sub = sclSubs, cap = cap, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter"))}
+  US <- function() {base::cat("."); base::list(US = ptp::set_groups(ptp::plot_busy(E$u, E$s, lab = l$US, x.lab = l$u , y.lab = l$s , sub = sclSubs, cap = cap, border = border, cex = cex, col = col.s), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter"))}
+  XT <- function() {base::cat("."); base::list(XT = ptp::set_groups(ptp::plot_busy(O$x, E$t, lab = l$XT, x.lab = l$x , y.lab = l$th, sub = simSubs, cap = cap, border = border, cex = cex, col = col.t), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter"))}
+  XU <- function() {base::cat("."); base::list(XU = ptp::set_groups(ptp::plot_busy(O$x, E$u, lab = l$XU, x.lab = l$x , y.lab = l$u , sub = sclSubs, cap = cap, border = border, cex = cex, col = col.u), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter"))}
+  XS <- function() {base::cat("."); base::list(XS = ptp::set_groups(ptp::plot_busy(O$x, E$s, lab = l$XS, x.lab = l$x , y.lab = l$s , sub = sclSubs, cap = cap, border = border, cex = cex, col = col.s, shape = 1), group = "scaling", sub.group = tau, sub.sub.group = "busy.scatter"))}
 
   # BUILD A LIST OF PLOTS APPROPRIATE FOR THE UNDERLYING SCORE SCALE
-  if      (tau == "x"    ) {y <- base::c(XM(), XF(), SF(), xu(), xs(), us(), MAP(), UF())}
-  else if (tau == "t.one") {y <- base::c(XM(), XF(), SF(), xu(), xs(), us(), MAP(), UF(), TD(), TN(), TF() , BD(), BN(), TT(), bb(), xt(), tu(), ts())}
-  else if (tau == "t.exp") {y <- base::c(XM(), XF(), SF(), xu(), xs(), us(), MAP(), UF(), TD(), TN(), EF() , BD(), BN(), TT(), bb(), xe(), eu(), es(), AD(), AN(), aa(), ab())}
-  else                     {y <- base::c(XM(), XF(), SF(), XU(), XS(), US(), MAP(), UD(), TD(), TN(), THD(), BD(), BN(), TT(), bb(), XT(), TU(), TS(), AD(), AN(), aa(), ab())}
+  if      (mod == "CTT") {y <- base::c(XM(), XF(), SF(), xu(), xs(), us(), MAP(), UF())}
+  else if (mod == "1PL") {y <- base::c(XM(), XF(), SF(), xu(), xs(), us(), MAP(), UF(), TD(), TN(), TF() , BD(), BN(), TT(), bb(), xt(), tu(), ts())}
+  else if (mod == "ETX") {y <- base::c(XM(), XF(), SF(), xu(), xs(), us(), MAP(), UF(), TD(), TN(), EF() , BD(), BN(), TT(), bb(), xe(), eu(), es(), AD(), AN(), aa(), ab())}
+  else                   {y <- base::c(XM(), XF(), SF(), XU(), XS(), US(), MAP(), UD(), TD(), TN(), THD(), BD(), BN(), TT(), bb(), XT(), TU(), TS(), AD(), AN(), aa(), ab())}
 
   # RENAME THE PLOT TO HAVE THE ELEMENT OF [plot_labs()] WITH NAME MATCHING THE FUNCTION NAME
   labs <- base::names(y)
@@ -293,14 +297,17 @@ plot_scale <- function(scale, cap = NULL, return = FALSE, print = FALSE, save = 
   ptp::process_plots(y, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi)
   base::cat("\nDONE!\n\n")
   if (return) {y} else {NULL}
+
 }
 
 #' @rdname plot_scale
 #' @export
 plot_twin_scales <- function(scales, cap = NULL, return = FALSE, print = FALSE, save = TRUE, prefix = NULL, dir = getwd(), sub.dir = NULL, h = NULL, w = NULL, cex = 1, border = NA, col.x = "darkblue", col.t = "darkcyan", col.u = "darkmagenta", col.s = "darkorange3", col.ab = "orangered4", dev = "png", dpi = 300) {
-  oPrefix <- base::paste0(base::c(prefix, "original"), collapse = ".")
-  tPrefix <- base::paste0(base::c(prefix, "twin"    ), collapse = ".")
+  oPrefix  <- base::paste0(base::c(prefix, "original"), collapse = "_")
+  tPrefix  <- base::paste0(base::c(prefix, "twin"    ), collapse = "_")
+  base::cat("\nORIGINAL SCALE")
   original <- ptp::plot_scale(scales$original, cap = cap, return = return, print = print, save = save, prefix = oPrefix, dir = dir, sub.dir = sub.dir, h = h, w = w, cex = cex, border = border, col.x = col.x, col.t = col.t, col.u = col.u, col.s = col.s, col.ab = col.ab, dev = dev, dpi = dpi)
+  base::cat("\nTWIN SCALE")
   twin     <- ptp::plot_scale(scales$twin    , cap = cap, return = return, print = print, save = save, prefix = tPrefix, dir = dir, sub.dir = sub.dir, h = h, w = w, cex = cex, border = border, col.x = col.x, col.t = col.t, col.u = col.u, col.s = col.s, col.ab = col.ab, dev = dev, dpi = dpi)
   if (return) {base::list(original = original, twin = twin)}
 }

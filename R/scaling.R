@@ -28,20 +28,24 @@ clip_lookup <- function(scale, excerpt = TRUE) {
 #' @return A numeric vector of length `length(tau)`.
 #' @export
 tau2u <- function(tau, params) {
+  method <- params$method
   tau <- ptp::atoms(tau)
-  if (params$method == "piecewise") {
+  if (method == "piecewise") {
     u <- base::rep(NA_real_, base::length(tau))
-    N <- base::length(params$tau.anchors)
-    for (i in 1:N) {
-      j <- tau >= params$tau.lefts[i] & tau <= params$tau.rights[i]
+    nSegs <- base::length(params$tau.anchors) + 1
+    for (i in 1:nSegs) {
+      segLB <- params$tau.lefts[i]
+      segUB <- params$tau.rights[i]
+      segA  <- params$A[i]
+      segB  <- params$B[i]
+      j <- tau >= segLB & tau <= segUB
       j[base::is.na(j)] <- F
-      u[j] <- params$Bs[i] + params$As[i] * tau[j]
+      u[j] <- segB + segA * tau[j]
     }
-  } else if (params$method == "arcsin") {
-    g    <- (base::sqrt(base::asin(tau / (params$K + 1))) + base::sqrt(base::asin((tau + 1) / (params$K + 1)))) / 2
-    u    <- params$s.anchor + (g - params$g.anchor) * (params$sem.s / params$sem.g)
-  } else if (params$method == "mean_sd") {u <- params$s.mn + params$s.sd * (tau - params$tau.mn) / params$tau.sd}
-  else if (params$method == "point_mean") {u <- params$s.mn + params$A * (tau - params$tau.mn)}
+  } else if (method == "arcsin") {
+    g <- (base::sqrt(base::asin(tau / (params$K + 1))) + base::sqrt(base::asin((tau + 1) / (params$K + 1)))) / 2
+    u <- params$B + params$A * (g - params$g.anchor)
+  } else if (method == "mean_sd" | method == "point_mean") {u <- params$B + params$A * (tau - params$tau.mn)}
   else {u <- params$B + params$A * tau}
   u
 }
@@ -113,11 +117,13 @@ tau_hoss <- function(tau, p.hoss, tau.min, tau.max) {
 #' Where `tau.loss` and `tau.hoss` are calculated as described in the *mapping* `loss` *onto* `tau` and the *mapping* `hoss` *onto* `tau` sections.
 #' \cr\cr **`scale_loss_hoss`** scales `tau` by calling `params_loss_hoss` and using the resulting scaling parameters to calculate unprocessed scaled scores (`u`) and reportable scaled scores (`s`).
 #' @inheritParams tau_loss
+#' @param tau.lab Character scalar name of the variable used as \eqn{ \tau } (from `c('x', 't', 'e')` for total raw score \eqn{ x }, theta-hat \eqn{ \hat{ \theta } }, and expected theta-hat at total raw score \eqn{ E \left( \hat{ \theta } | x \right) }, respectively.
 #' @param loss,hoss Positive integer scalars less giving the lower and upper bounds on reportable scaled scores, respectively (`loss` must be less than `hoss`).
 #' @inheritSection tau_loss Mapping `hoss` onto `tau`
 #' @return A list of the following values
 #' ```
 #'   $ method    'loss_hoss'
+#'   $ tau       underlying score scale
 #'   $ A         slope scaling constant
 #'   $ B         intercept scaling constant.
 #'   $ loss      value of argument [loss]
@@ -130,20 +136,20 @@ tau_hoss <- function(tau, p.hoss, tau.min, tau.max) {
 #'   $ tau.hoss  calculated value of [tau.hoss]
 #' ```
 #' @export
-params_loss_hoss <- function(tau, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
+params_loss_hoss <- function(tau, tau.lab, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
   if (base::is.null(tau.min)) {tau.min <- base::min(tau[!base::is.infinite(tau)], na.rm = T)}
   if (base::is.null(tau.max)) {tau.max <- base::max(tau[!base::is.infinite(tau)], na.rm = T)}
   tau.loss <- ptp::tau_loss(tau, p.loss, tau.min, tau.max)
   tau.hoss <- ptp::tau_hoss(tau, p.hoss, tau.min, tau.max)
   A <- (hoss - loss) / (tau.hoss - tau.loss)
   B <- loss - A * tau.loss
-  base::list(method = "loss_hoss", A = A, B = B, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss)
+  base::list(method = "loss_hoss", tau = tau.lab, A = A, B = B, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss)
 }
 
 #' @rdname loss_hoss
 #' @export
-scale_loss_hoss <- function(tau, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
-  params <- ptp::params_loss_hoss(tau, loss, hoss, p.loss, p.hoss, tau.min = tau.min, tau.max = tau.max)
+scale_loss_hoss <- function(tau, tau.lab, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
+  params <- ptp::params_loss_hoss(tau, tau.lab, loss, hoss, p.loss, p.hoss, tau.min = tau.min, tau.max = tau.max)
   u <- ptp::tau2u(tau, params)
   s <- ptp::u2s(u, params)
   base::list(s = s, u = u, params = params)
@@ -184,6 +190,7 @@ scale_loss_hoss <- function(tau, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau
 #' @return A list of the following values
 #' ```
 #'   $ method       'piecewise'
+#'   $ tau          underlying score scale
 #'   $ As           vector of [N+1] slope scaling constants
 #'   $ Bs           vector of [N+1] intercept scaling constants
 #'   $ loss         value of argument [loss]
@@ -200,11 +207,11 @@ scale_loss_hoss <- function(tau, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau
 #'   $ tau.anchors  value of argument [tau.anchors]
 #' ```
 #' @export
-params_piecewise <- function(tau, tau.anchors, s.anchors, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
+params_piecewise <- function(tau, tau.lab, tau.anchors, s.anchors, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
   if (base::is.null(tau.min)) {tau.min <- base::min(tau[!base::is.infinite(tau)], na.rm = T)}
   if (base::is.null(tau.max)) {tau.max <- base::max(tau[!base::is.infinite(tau)], na.rm = T)}
   tau.loss <- ptp::tau_loss(tau, p.loss, tau.min, tau.max)
-  tau.hoss <- ptp::calc_tau_hoss(tau, p.hoss, tau.min, tau.max)
+  tau.hoss <- ptp::tau_hoss(tau, p.hoss, tau.min, tau.max)
   N        <- base::length(tau.anchors)
   As       <- Bs <- tau.lefts <- tau.rights <- base::rep(NA_real_, N + 1)
   for (i in 1:(N + 1)) {
@@ -215,13 +222,13 @@ params_piecewise <- function(tau, tau.anchors, s.anchors, loss, hoss, p.loss, p.
     tau.lefts[i]  <- tauLeft
     tau.rights[i] <- tauRight
   }
-  base::list(method = "piecewise", As = As, Bs = Bs, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss, s.anchors = s.anchors, tau.lefts = tau.lefts, tau.rights = tau.rights, tau.anchors = tau.anchors)
+  base::list(method = "piecewise", tau = tau.lab, As = As, Bs = Bs, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss, s.anchors = s.anchors, tau.lefts = tau.lefts, tau.rights = tau.rights, tau.anchors = tau.anchors)
 }
 
 #' @rdname piecewise
 #' @export
-scale_piecewise <- function(tau, tau.anchors, s.anchors, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
-  params <- ptp::params_piecewise(tau, tau.anchors, s.anchors, loss, hoss, p.loss, p.hoss, tau.min = tau.min, tau.max = tau.max)
+scale_piecewise <- function(tau, tau.lab, tau.anchors, s.anchors, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
+  params <- ptp::params_piecewise(tau, tau.lab, tau.anchors, s.anchors, loss, hoss, p.loss, p.hoss, tau.min = tau.min, tau.max = tau.max)
   u <- ptp::tau2u(tau, params)
   s <- ptp::u2s(u, params)
   base::list(s = s, u = u, params = params)
@@ -254,6 +261,7 @@ scale_piecewise <- function(tau, tau.anchors, s.anchors, loss, hoss, p.loss, p.h
 #' @return A list of the following values
 #' ```
 #'   $ method       'point_point'
+#'   $ tau          underlying score scale
 #'   $ A            scalar slope scaling constant
 #'   $ B            scalar intercept scaling constant
 #'   $ loss         calculated value of [loss]
@@ -268,22 +276,22 @@ scale_piecewise <- function(tau, tau.anchors, s.anchors, loss, hoss, p.loss, p.h
 #'   $ tau.anchors  value of argument [tau.anchors]
 #' ```
 #' @export
-params_point_point <- function(tau, tau.anchors, s.anchors, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
+params_point_point <- function(tau, tau.lab, tau.anchors, s.anchors, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
   if (base::is.null(tau.min)) {tau.min <- base::min(tau[!base::is.infinite(tau)], na.rm = T)}
   if (base::is.null(tau.max)) {tau.max <- base::max(tau[!base::is.infinite(tau)], na.rm = T)}
   tau.loss <- ptp::tau_loss(tau, p.loss, tau.min, tau.max)
   tau.hoss <- ptp::tau_hoss(tau, p.hoss, tau.min, tau.max)
   A <- (s.anchors[2] - s.anchors[1]) / (tau.anchors[2] - tau.anchors[1])
   B <- s.anchors[1] - A * tau.anchors[1]
-  loss <- B + A * tau.loss
-  hoss <- B + A * tau.hoss
-  base::list(method = "point_point", A = A, B = B, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss, s.anchors = s.anchors, tau.anchors = tau.anchors)
+  loss <- base::round(B + A * tau.loss)
+  hoss <- base::round(B + A * tau.hoss)
+  base::list(method = "point_point", tau = tau.lab, A = A, B = B, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss, s.anchors = s.anchors, tau.anchors = tau.anchors)
 }
 
 #' @rdname point_point
 #' @export
-scale_point_point <- function(tau, s.anchors, tau.anchors, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
-  params <- ptp::params_point_point(tau, s.anchors, tau.anchors, p.loss, p.hoss, tau.min = tau.min, tau.max = tau.max)
+scale_point_point <- function(tau, tau.lab, s.anchors, tau.anchors, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
+  params <- ptp::params_point_point(tau, tau.lab, s.anchors, tau.anchors, p.loss, p.hoss, tau.min = tau.min, tau.max = tau.max)
   u <- ptp::tau2u(tau, params)
   s <- ptp::u2s(u, params)
   base::list(s = s, u = u, params = params)
@@ -305,7 +313,9 @@ scale_point_point <- function(tau, s.anchors, tau.anchors, p.loss, p.hoss, tau.m
 #' @return A list of the following values
 #' ```
 #'   $ method      'point_mean'
-#'   $ A           calculated slope scaling constant
+#'   $ tau         underlying score scale
+#'   $ A           slope scaling constant
+#'   $ B           intercept scaling constant
 #'   $ loss        calculated value [s.mn + A * (tau.loss - tau.mn)]
 #'   $ hoss        calculated value [s.mn + A * (tau.hoss - tau.mn)]
 #'   $ p.loss      value of argument [p.loss]
@@ -320,24 +330,25 @@ scale_point_point <- function(tau, s.anchors, tau.anchors, p.loss, p.hoss, tau.m
 #'   $ tau.anchor  value of argument [tau.anchor]
 #' ```
 #' @export
-params_point_mean <- function(tau, s.mn, s.anchor, tau.anchor, p.loss, p.hoss) {
-  tau.mn <- base::mean(tau[!base::is.infinite(tau)], na.rm = T)
+params_point_mean <- function(tau, tau.lab, s.mn, s.anchor, tau.anchor, p.loss, p.hoss) {
+  tau.mn   <- base::mean(tau[!base::is.infinite(tau)], na.rm = T)
   tau.min  <- base::min( tau[!base::is.infinite(tau)], na.rm = T)
   tau.max  <- base::max( tau[!base::is.infinite(tau)], na.rm = T)
   tau.dist <- tau.anchor - tau.mn
   s.dist   <-   s.anchor -   s.mn
   A        <- s.dist / tau.dist
+  B        <- s.mn
   tau.loss <- ptp::tau_loss(tau, p.loss, tau.min, tau.max)
   tau.hoss <- ptp::tau_hoss(tau, p.hoss, tau.min, tau.max)
-  loss     <- s.mn + A * (tau.loss - tau.mn)
-  hoss     <- s.mn + A * (tau.hoss - tau.mn)
-  base::list(method = "point_mean", A = A, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.mn = tau.mn, tau.loss = tau.loss, tau.hoss - tau.hoss, s.anchor = s.anchor, tau.anchor = tau.anchor)
+  loss     <- base::round(B + A * (tau.loss - tau.mn))
+  hoss     <- base::round(B + A * (tau.hoss - tau.mn))
+  base::list(method = "point_mean", tau = tau.lab, A = A, B = B, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.mn = tau.mn, tau.loss = tau.loss, tau.hoss = tau.hoss, s.mn = s.mn, s.anchor = s.anchor, tau.anchor = tau.anchor)
 }
 
 #' @rdname point_mean
 #' @export
-scale_point_mean <- function(tau, s.mn, s.anchor, tau.anchor, p.loss, p.hoss) {
-  params <- ptp::params_point_mean(tau, s.mn, s.anchor, tau.anchor, p.loss, p.hoss)
+scale_point_mean <- function(tau, tau.lab, s.mn, s.anchor, tau.anchor, p.loss, p.hoss) {
+  params <- ptp::params_point_mean(tau, tau.lab, s.mn, s.anchor, tau.anchor, p.loss, p.hoss)
   u <- ptp::tau2u(tau, params)
   s <- ptp::u2s(u, params)
   base::list(s = s, u = u, params = params)
@@ -359,6 +370,7 @@ scale_point_mean <- function(tau, s.mn, s.anchor, tau.anchor, p.loss, p.hoss) {
 #' @return A list of the following values
 #' ```
 #'   $ method      'point_sd'
+#'   $ tau         underlying score scale
 #'   $ A           calculated slope scaling constant
 #'   $ B           calculated intercept scaling constant
 #'   $ loss        calculated value [B + A * tau.loss]
@@ -370,11 +382,12 @@ scale_point_mean <- function(tau, s.mn, s.anchor, tau.anchor, p.loss, p.hoss) {
 #'   $ tau.max     calculated value of [tau.max]
 #'   $ tau.loss    calculated value of [tau.loss]
 #'   $ tau.hoss    calculated value of [tau.hoss]
+#'   $ s.sd        value of argument [s.sd]
 #'   $ s.anchor    value of argument [s.anchor]
 #'   $ tau.anchor  value of argument [t.anchor]
 #' ```
 #' @export
-params_point_sd <- function(tau, s.sd, tau.anchor, s.anchor, p.loss, p.hoss) {
+params_point_sd <- function(tau, tau.lab, s.sd, tau.anchor, s.anchor, p.loss, p.hoss) {
   tau.sd      <- stats::sd( tau[!base::is.infinite(tau)], na.rm = T)
   tau.min     <- base::min( tau[!base::is.infinite(tau)], na.rm = T)
   tau.max     <- base::max( tau[!base::is.infinite(tau)], na.rm = T)
@@ -386,15 +399,15 @@ params_point_sd <- function(tau, s.sd, tau.anchor, s.anchor, p.loss, p.hoss) {
   B           <- s.anchors[1] - A * tau.anchors[1]
   tau.loss    <- ptp::tau_loss(tau, p.loss, tau.min, tau.max)
   tau.hoss    <- ptp::tau_hoss(tau, p.hoss, tau.min, tau.max)
-  loss        <- tau.loss * A + B
-  hoss        <- tau.hoss * A + B
-  base::list(method = "point_sd", A = A, B = B, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.sd = tau.sd, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss, s.anchor = s.anchor, tau.anchor = tau.anchor)
+  loss        <- base::round(tau.loss * A + B)
+  hoss        <- base::round(tau.hoss * A + B)
+  base::list(method = "point_sd", tau = tau.lab, A = A, B = B, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.sd = tau.sd, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss, s.sd = s.sd, s.anchor = s.anchor, tau.anchor = tau.anchor)
 }
 
 #' @rdname point_sd
 #' @export
-scale_point_sd <- function(tau, s.sd, tau.anchor, s.anchor, p.loss, p.hoss) {
-  params <- ptp::params_point_sd(tau, s.sd, tau.anchor, s.anchor, p.loss, p.hoss)
+scale_point_sd <- function(tau, tau.lab, s.sd, tau.anchor, s.anchor, p.loss, p.hoss) {
+  params <- ptp::params_point_sd(tau, tau.lab, s.sd, tau.anchor, s.anchor, p.loss, p.hoss)
   u <- ptp::tau2u(tau, params)
   s <- ptp::u2s(u, params)
   base::list(s = s, u = u, params = params)
@@ -412,28 +425,33 @@ scale_point_sd <- function(tau, s.sd, tau.anchor, s.anchor, p.loss, p.hoss) {
 #' @return A list of the following values
 #' ```
 #'   $ method     'mean_sd'
+#'   $ tau        underlying score scale
+#'   $ A          slope scaling constant
+#'   $ B          intercept scaling constant
 #'   $ loss       calculated value [s.mn - n.sd.loss * s.sd]
 #'   $ hoss       calculated value [s.mn + n.sd.hoss * s.sd]
-#'   $ s.sd       value of argument [s.sd]
 #'   $ s.mn       value of argument [s.mn]
+#'   $ s.sd       value of argument [s.sd]
 #'   $ tau.sd     observed sd of [tau]
 #'   $ tau.mn     observed mean of [tau]
 #'   $ n.sd.loss  value of argument [n.sd.loss]
 #'   $ n.sd.hoss  value of argument [n.sd.hoss]
 #' ```
 #' @export
-params_mean_sd <- function(tau, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss) {
-  loss     <- s.mn - n.sd.loss * s.sd
-  hoss     <- s.mn + n.sd.hoss * s.sd
+params_mean_sd <- function(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss) {
+  loss   <- base::round(s.mn - n.sd.loss * s.sd)
+  hoss   <- base::round(s.mn + n.sd.hoss * s.sd)
   tau.mn <- base::mean(tau, na.rm = T)
-  tau.sd   <- stats::sd(tau, na.rm = T)
-  base::list(method = "mean_sd", loss = loss, hoss = hoss, s.sd = s.sd, s.mn = s.mn, tau.sd = tau.sd, tau.mn = tau.mn, n.sd.loss = n.sd.loss, n.sd.hoss = n.sd.hoss)
+  tau.sd <- stats::sd(tau, na.rm = T)
+  B      <- s.mn
+  A      <- s.sd / tau.sd
+  base::list(method = "mean_sd", tau = tau.lab, A = A, B = B, loss = loss, hoss = hoss, s.mn = s.mn, s.sd = s.sd, tau.sd = tau.sd, tau.mn = tau.mn, n.sd.loss = n.sd.loss, n.sd.hoss = n.sd.hoss)
 }
 
 #' @rdname mean_sd
 #' @export
-scale_mean_sd <- function(tau, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss) {
-  params <- ptp::params_mean_sd(tau, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
+scale_mean_sd <- function(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss) {
+  params <- ptp::params_mean_sd(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
   u <- ptp::tau2u(tau, params)
   s <- ptp::u2s(u, params)
   base::list(s = s, u = u, params = params)
@@ -441,9 +459,9 @@ scale_mean_sd <- function(tau, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss) {
 
 #' @encoding UTF-8
 #' @family scaling
-#' @name asin_vet
+#' @name arcsin
 #' @title Calculate Scaling Parameters for a Reporting Scale Based on an arcsine Variance-Equalizing Transformation of Total Raw Scores
-#' @description **`params_asin_vet`** calculates parameters used to conduct an arcsin variance equalizing scaling transformation.
+#' @description **`params_arcsin`** calculates parameters used to conduct an arcsin variance equalizing scaling transformation of total raw scores.
 #' \cr\cr The arcsin variance equalizing transformation method of scaling uses an intermediate step between total raw scores (\eqn{ x }) and unprocessed scaled scores (\eqn{ u }) as
 #' \deqn{ g( x ) = \frac{ 1 }{ 2 } \left( \sqrt{ \sin^{ -1 } \frac{ x }{ K + 1 }} + \sqrt{ \sin^{ -1 } \frac{ x + 1 }{ K + 1 }} \right)}
 #' where \eqn{ K } is the maximum total raw score.
@@ -466,42 +484,47 @@ scale_mean_sd <- function(tau, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss) {
 #'      \tab               \tab    \tab                                                                                                            \cr
 #'      \tab \eqn{ g_p }   \tab    \tab is the arcsin transformed value of a fixed value of total raw score (supplied in the argument `x.anchor`).
 #' }
-#' \cr **`scale_asin_vet`** scales `tau` / \eqn{ \tau } by calling `params_asin_vet` and using the resulting scaling parameters to calculate unprocessed scaled scores (\eqn{ u }) and reportable scaled scores (\eqn{ s }).
+#' \cr **`scale_arcsin`** scales `tau` / \eqn{ \tau } by calling `params_arcsin` and using the resulting scaling parameters to calculate unprocessed scaled scores (\eqn{ u }) and reportable scaled scores (\eqn{ s }).
 #' @section References: Jarjoura, D. (1985). Tolerance intervals for true scores. *Journal of Educational Statistics*, *10*(1), 1-17.
 #' \cr\cr Kolen, M. J. (2006). Scaling and Norming. In R. L. Brennan (Ed.), *Educational Measurement*, 155-196.
 #' @param x A vector of total raw scores (\eqn{ x }).
 #' @param sem.s Numeric scalar desired standard error of measurement of reported scores (\eqn{ sem_s }).
-#' @param s.anchor Numeric scalar reportable scaled score used to anchor the scale (\eqn{ s_p }).
-#' @param x.anchor Numeric scalar total raw score mapped to `s.anchor` (\eqn{ x_p }).
+#' @param s.anchor Integer scalar reportable scaled score used to anchor the scale (\eqn{ s_p }).
+#' @param x.anchor Integer scalar total raw score mapped to `s.anchor` (\eqn{ x_p }).
 #' @return A list of the following values
 #' ```
-#'   $ method     'asin_vet'
+#'   $ method     'arcsin'
+#'   $ tau        'x' (underlying score scale)
+#'   $ A          slope scaling constant
+#'   $ B          slope scaling constant
 #'   $ K          number of items
 #'   $ loss       reporting scale value mapped onto by total raw score of 0
 #'   $ hoss       reporting scale value mapped onto by total raw score of K
 #'   $ sem.s      desired SEM of reported scores [g]
 #'   $ sem.g      estimated SEM of intermediate step [g(x)]
-#'   $ s.anchor   anchor value on reporting scale [s]
 #'   $ x.anchor   total raw score value [x] mapped to [s.anchor]
+#'   $ s.anchor   anchor value on reporting scale [s]
 #' ```
 #' @export
-params_asin_vet <- function(x, K, sem.s, s.anchor, x.anchor) {
+params_arcsin <- function(x, tau.lab, K, sem.s, s.anchor, x.anchor) {
   g_of_x   <- function(.x) {(base::sqrt(base::asin(.x / (K + 1))) + base::sqrt(base::asin((.x + 1) / (K + 1)))) / 2}
   g        <- g_of_x(x)
   vg       <- stats::var(g, na.rm = TRUE)
   K2       <- 4 * K + 2
   sem.g    <- (1 - (1 / (vg * K2))) / base::sqrt(K2)
   g.anchor <- g_of_x(x.anchor)
-  params   <- base::list(method = "asin_vet", K = K, sem.s = sem.s, sem.g = sem.g, x.anchor = x.anchor, s.anchor = s.anchor, g.anchor = g.anchor, loss = NULL, hoss = NULL)
+  B        <- s.anchor
+  A        <- sem.s / sem.g
+  params   <- base::list(method = "arcsin", tau = tau.lab, A = A, B = B, K = K, sem.s = sem.s, sem.g = sem.g, x.anchor = x.anchor, s.anchor = s.anchor, g.anchor = g.anchor, loss = NULL, hoss = NULL)
   params$loss <- base::round(ptp::tau2u(0, params))
   params$hoss <- base::round(ptp::tau2u(K, params))
   params
 }
 
-#' @rdname asin_vet
+#' @rdname arcsin
 #' @export
-scale_asin_vet <- function(x, K, sem.s, x.anchor, s.anchor) {
-  params <- ptp::params_asin_vet(x, K, sem.s, x.anchor, s.anchor)
+scale_arcsin <- function(x, tau.lab, K, sem.s, x.anchor, s.anchor) {
+  params <- ptp::params_arcsin(x, tau.lab, K, sem.s, x.anchor, s.anchor)
   u <- ptp::tau2u(x, params)
   s <- ptp::u2s(u, params)
   base::list(s = s, u = u, params = params)

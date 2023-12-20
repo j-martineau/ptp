@@ -31,12 +31,17 @@ add_skew <- function(x, mx, sx, gx) {
 #' @param np Positive whole number scalar count of persons for whom to simulate data.
 #' @param mt,st Numeric scalar mean (\eqn{ \mu_{ \theta } }) and standard deviation (\eqn{ \sigma_{ \theta } }) of the normal distribution known values of \eqn{ \theta } are initially drawn from.
 #' @param gt Numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when `gt = 0`.
-#' @return A vector of known \eqn{ \theta } parameters.
+#' @return A two-element list with the following structure:
+#' \tabular{llll}{
+#'      \tab `$t`  \tab    \tab vector of known \eqn{ \theta } parameters \cr
+#'      \tab `$t0` \tab    \tab `$t` before adding any requested skewness
+#' }
 #' @export
 sim_t <- function(np = 100000, mt = 0, st = 1, gt = 0) {
   base::cat("\nSimulate theta-parameters for", np, "persons")
-  t <- base::sort(stats::rnorm(np, mean = mt, sd = st))
-  ptp::add_skew(t, mt, st, gt)
+  t0 <- base::sort(stats::rnorm(np, mean = mt, sd = st))
+  t <- ptp::add_skew(t0, mt, st, gt)
+  base::list(t = t, t0 = t0)
 }
 
 #' @encoding UTF-8
@@ -47,12 +52,16 @@ sim_t <- function(np = 100000, mt = 0, st = 1, gt = 0) {
 #' @param ni Positive whole number scalar count of items for which to simulate data.
 #' @param mb,sb Numeric scalar mean (\eqn{ \mu_b }) and standard deviation (\eqn{ \sigma_b }) of the normal distribution known values of \eqn{ b } are initially drawn from.
 #' @param gb Numeric scalar skewness added to known values of \eqn{ b }. No skew is added when `gb = 0`.
-#' @return A vector of known \eqn{ b } parameters.
+#' \tabular{llll}{
+#'      \tab `$b`  \tab    \tab vector of known \eqn{ b } parameters \cr
+#'      \tab `$b0` \tab    \tab `$b` before adding any requested skewness
+#' }
 #' @export
 sim_b <- function(ni = 100, mb = 0, sb = 0.7, gb = 0) {
   base::cat("\nSimulate b-parameters for", ni, "items")
-  b <- base::sort(stats::rnorm(ni, mean = mb, sd = sb))
-  ptp::add_skew(b, mb, sb, gb)
+  b0 <- base::sort(stats::rnorm(ni, mean = mb, sd = sb))
+  b <- ptp::add_skew(b0, mb, sb, gb)
+  base::list(b = b, b0 = b0)
 }
 
 #' @encoding UTF-8
@@ -68,7 +77,12 @@ sim_b <- function(ni = 100, mb = 0, sb = 0.7, gb = 0) {
 #' @param rab Numeric scalar correlation of \eqn{ a } and \eqn{ b } before transforming \eqn{ a } to lognormal and \eqn{ b } to skewnormal.
 #' @param ma,sa Numeric scalar mean and standard deviation of the normal distribution from which to draw values of \eqn{ a } (before transformation to lognormal).
 #' @param mb,sb,gb Numeric scalar location/mean, scale/standard deviation, and skewness of the skewnormal distribution from which to dray values of \eqn{ b }. When `gb = 0`, the distribution is the normal distribution with the specified mean and standard deviation.
-#' @return A `2 × ni` matrix of item discriminations and item difficulties.
+#' \tabular{llll}{
+#'      \tab `$a`  \tab    \tab vector of known \eqn{ a } parameters              \cr
+#'      \tab `$b`  \tab    \tab vector of known \eqn{ b } parameters              \cr
+#'      \tab `$a0` \tab    \tab `$a` before conversion to lognormal and rescaling \cr
+#'      \tab `$b0` \tab    \tab `$b` before adding any requested skewness
+#' }
 #' @export
 sim_ab <- function(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0) {
   base::cat("\nSimulate a and b parameters for", ni, "items")                                                            # update user
@@ -79,16 +93,16 @@ sim_ab <- function(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb 
   cab   <- base::c(va, vab, vab, vb)                                                                                     # create a vector of covariances to be placed in a matrix
   cab   <- base::matrix(cab, nrow = 2)                                                                                   # place the covariance vector into a covariance matrix
   ab    <- MASS::mvrnorm(n = ni, mu = mab, Sigma = cab)                                                                  # generate a bivariate normal sample matrix with the specific mean vector and covariance matrix
-  aStar <- ab[ , 1]                                                                                                      # get the generated a-parameters before transformation to lognormal
-  b     <- ab[ , 2]                                                                                                      # get the generated b-parameters
-  ord   <- base::order(b)                                                                                                # index bs as ordered small to large
-  aStar <- aStar[ord]                                                                                                    # order [a.star] on that index
-  b     <- b[ord]                                                                                                        # order [b] on that index
-  a     <- base::exp(aStar)                                                                                              # transform a.star-values (in column 1) to a (lognormal)
+  a0    <- ab[ , 1]                                                                                                      # get the generated a-parameters before transformation to lognormal
+  b0    <- ab[ , 2]                                                                                                      # get the generated b-parameters
+  ord   <- base::order(b0)                                                                                               # index bs as ordered small to large
+  a0    <- a0[ord]                                                                                                       # order [a.star] on that index
+  b0    <- b0[ord]                                                                                                       # order [b] on that index
+  a     <- base::exp(a0)                                                                                                 # transform a.star-values (in column 1) to a (lognormal)
   p     <- (a - base::min(a)) / (base::max(a) - base::min(a))                                                            # proportional distance between min and max a values
   a     <- 0.4 + p * 1.5                                                                                                 # rescale a-values to the interval [0.4, 1.5]
-  b     <- ptp::add_skew(b, mb, sb, gb)                                                                                  # add any requested skew to b-values
-  base::list(a = a, b = b, a.star = aStar)
+  b     <- ptp::add_skew(b0, mb, sb, gb)                                                                                 # add any requested skew to b-values
+  base::list(a = a, b = b, a0 = a0, b0 = b0)
 }
 
 #' @encoding UTF-8
@@ -148,9 +162,9 @@ sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 
   base::cat("\nSimulate data for a 1-PL IRT model")
   t <- ptp::sim_t(np = np, mt = 0, st = 1, gt = 0)
   b <- ptp::sim_b(ni = ni, mb = 0, sb = 1, gb = 0)
-  X <- ptp::sim_X("1PL", t, b)
+  X <- ptp::sim_X("1PL", t$t, b$b)
   x <- base::rowSums(X, na.rm = T)
-  base::list(t = t, b = b, X = X, x = x)
+  base::list(t = t$t, b = b$b, X = X, x = x, t0 = t$t0, b0 = b$b0)
 }
 
 #' @encoding UTF-8
@@ -184,9 +198,9 @@ sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 
 #' @export
 sim_2PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0) {
   base::cat("\nSimulate data for a 2-PL IRT model")
-  t <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt)
-  B <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb)
-  X <- ptp::sim_X("2PL", t, B$b, a = B$a)
-  x <- base::rowSums(X, na.rm = T)
-  base::list(t = t, a = B$a, b = B$b, X = X, x = x, A = B$A)
+  t  <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt)
+  ab <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb)
+  X  <- ptp::sim_X("2PL", t$t, ab$b, a = ab$a)
+  x  <- base::rowSums(X, na.rm = T)
+  base::list(t = t$t, a = ab$a, b = ab$b, X = X, x = x, t0 = t$t0, a0 = ab$a0, b0 = ab$b0)
 }

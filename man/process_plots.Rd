@@ -63,6 +63,8 @@ Other plots:
 \code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{scale_reg}()},
-\code{\link{set_groups}()}
+\code{\link{scaling_subtitles}()},
+\code{\link{set_groups}()},
+\code{\link{simulation_subtitles}()}
 }
 \concept{plots}

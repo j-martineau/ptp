@@ -15,7 +15,11 @@ sim_t(np = 1e+05, mt = 0, st = 1, gt = 0)
 \item{gt}{Numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when \code{gt = 0}.}
 }
 \value{
-A vector of known \eqn{ \theta } parameters.
+A two-element list with the following structure:
+\tabular{llll}{
+   \tab \verb{$t}  \tab    \tab vector of known \eqn{ \theta } parameters \cr
+   \tab \verb{$t0} \tab    \tab \verb{$t} before adding any requested skewness
+}
 }
 \description{
 Generates Known IRT \eqn{ \theta }-parameter values as \eqn{ \sim N \left( \mu_{ \theta }, \sigma_{ \theta } \right) }.

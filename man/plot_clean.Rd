@@ -57,6 +57,8 @@ Other plots:
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
 \code{\link{scale_reg}()},
-\code{\link{set_groups}()}
+\code{\link{scaling_subtitles}()},
+\code{\link{set_groups}()},
+\code{\link{simulation_subtitles}()}
 }
 \concept{plots}

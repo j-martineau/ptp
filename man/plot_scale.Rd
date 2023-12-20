@@ -119,10 +119,12 @@ Other plots:
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
 \code{\link{scale_reg}()},
-\code{\link{set_groups}()}
+\code{\link{scaling_subtitles}()},
+\code{\link{set_groups}()},
+\code{\link{simulation_subtitles}()}
 
 Other scaling: 
-\code{\link{asin_vet}},
+\code{\link{arcsin}},
 \code{\link{clip_lookup}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
@@ -135,6 +137,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}

@@ -47,7 +47,9 @@ Other plots:
 \code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
-\code{\link{scale_reg}()}
+\code{\link{scale_reg}()},
+\code{\link{scaling_subtitles}()},
+\code{\link{simulation_subtitles}()}
 
 Other plot_sizing: 
 \code{\link{n_plots}()},

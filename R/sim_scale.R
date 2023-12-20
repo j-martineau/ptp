@@ -1,4 +1,65 @@
 #' @encoding UTF-8
+#' @family sim_scales
+#' @title Get Default Scale Simulation Parameters
+#' @description **`sim_scale_default_params`** gets a list of default scaling parameters for each combination of psychometric model and scaling method, depending on simulation settings.
+#' \cr\cr **`sim_scale_default_param`** gets the value of a default scaling parameter for a specified psychometric model, scaling method, and scaling parameter name, depending on simulation settings.
+#' @param settings A list of simulation settings.
+#' @param model Character scalar psychometric model from `c('CTT', '1PL', '2PL', 'ETX')`.
+#' @param method Character scalar scaling method from `c('loss_hoss', 'piecewise', 'point_point', 'point_mean', 'point_sd', 'mean_sd', 'arcsin')`.
+#' @param param Name of the parameter to retrieve
+#' @param value Optional value to be returned rather than looked up if not `NULL`.
+#' @return Either a list (`sim_scale_default_params`) or a numeric scalar or vector (`sim_scale_default_param`).
+#' @export
+sim_scale_default_params <- function(settings) {
+  base::list(
+    CTT = base::list(
+      loss_hoss   = base::list(loss = 100, hoss = 200, p.loss = -0.02, p.hoss = -0.02, tau.min = 0, tau.max = settings$ni),
+      piecewise   = base::list(loss = 100, hoss = 200, p.loss = -0.02, p.hoss = -0.02, tau.anchors = base::c(20, 80), s.anchors = base::c(125, 175), tau.min = 0, tau.max = settings$ni),
+      point_point = base::list(p.loss = -0.02, p.hoss = -0.02, tau.anchors = base::c(45, 75), s.anchors = base::c(150, 200), tau.min = 0, tau.max = settings$ni),
+      point_mean  = base::list(p.loss = -0.02, p.hoss = -0.02, tau.anchor = 25, s.anchor = 100, s.mn = 125),
+      point_sd    = base::list(p.loss = -0.02, p.hoss = -0.02, tau.anchor = 40, s.anchor = 500, s.sd = 100),
+      mean_sd     = base::list(p.loss = -0.02, p.hoss = -0.02, s.mn = 500, s.sd = 100, n.sd.loss = 3.5, n.sd.hoss = 3.5),
+      arcsin      = base::list(s.anchor = 1, x.anchor = 0, sem.s = 2, K = settings$ni)
+    ),
+    `1PL` = base::list(
+      loss_hoss   = base::list(loss = 100, hoss = 200, p.loss = 0.02, p.hoss = 0.02, tau.min = NULL, tau.max = NULL, tau.min = NULL, tau.max = NULL),
+      piecewise   = base::list(loss = 100, hoss = 200, p.loss = 0.02, p.hoss = 0.02, tau.anchors = settings$mt + 2.5 * base::c(-settings$st, settings$st) , s.anchors = base::c(125, 175), tau.min = NULL, tau.max = NULL),
+      point_point = base::list(p.loss = 0.02, p.hoss = 0.02, tau.anchors = settings$mt + base::c(-settings$st, settings$st) , s.anchors = base::c(150, 200), tau.min = NULL, tau.max = NULL),
+      point_mean  = base::list(p.loss = 0.02, p.hoss = 0.02, tau.anchor = settings$mt - settings$st, s.anchor = 100, s.mn = 125),
+      point_sd    = base::list(p.loss = 0.02, p.hoss = 0.02, tau.anchor = settings$mt + settings$st, s.anchor = 500, s.sd = 100),
+      mean_sd     = base::list(p.loss = 0.02, p.hoss = 0.02, s.mn = 500, s.sd = 100, n.sd.loss = 3.5, n.sd.hoss = 3.5)
+    ),
+    `2PL` = base::list(
+      loss_hoss   = base::list(loss = 100, hoss = 200, p.loss = 0.02, p.hoss = 0.02, tau.min = NULL, tau.max = NULL),
+      piecewise   = base::list(loss = 100, hoss = 200, p.loss = 0.02, p.hoss = 0.02, tau.anchors = settings$mt + 2.5 * base::c(-settings$st, settings$st) , s.anchors = base::c(125, 175), tau.min = NULL, tau.max = NULL),
+      point_point = base::list(p.loss = 0.02, p.hoss = 0.02, tau.anchors = settings$mt + base::c(-settings$st, settings$st) , s.anchors = base::c(150, 200), tau.min = NULL, tau.max = NULL),
+      point_mean  = base::list(p.loss = 0.02, p.hoss = 0.02, tau.anchor = settings$mt - settings$st, s.anchor = 100, s.mn = 125),
+      point_sd    = base::list(p.loss = 0.02, p.hoss = 0.02, tau.anchor = settings$mt + settings$st, s.anchor = 500, s.sd = 100),
+      mean_sd     = base::list(p.loss = 0.02, p.hoss = 0.02, s.mn = 500, s.sd = 100, n.sd.loss = 3.5, n.sd.hoss = 3.5)
+    ),
+    ETX = base::list(
+      loss_hoss   = base::list(loss = 100, hoss = 200, p.loss = 0.02, p.hoss = 0.02, tau.min = NULL, tau.max = NULL),
+      piecewise   = base::list(loss = 100, hoss = 200, p.loss = 0.02, p.hoss = 0.02, tau.anchors = settings$mt + 2.5 * base::c(-settings$st, settings$st) , s.anchors = base::c(125, 175), tau.min = NULL, tau.max = NULL),
+      point_point = base::list(p.loss = 0.02, p.hoss = 0.02, tau.anchors = settings$mt + base::c(-settings$st, settings$st) , s.anchors = base::c(150, 200), tau.min = NULL, tau.max = NULL),
+      point_mean  = base::list(p.loss = 0.02, p.hoss = 0.02, tau.anchor = settings$mt - settings$st, s.anchor = 100, s.mn = 125),
+      point_sd    = base::list(p.loss = 0.02, p.hoss = 0.02, tau.anchor = settings$mt + settings$st, s.anchor = 500, s.sd = 100),
+      mean_sd     = base::list(p.loss = 0.02, p.hoss = 0.02, s.mn = 500, s.sd = 100, n.sd.loss = 3.5, n.sd.hoss = 3.5)
+    )
+  )
+}
+
+#' @rdname sim_scale_default_params
+#' @export
+sim_scale_default_param <- function(model, method, param, settings, value = NULL) {
+  if (!base::is.null(value)) {return(value)}
+  y <- ptp::sim_scale_default_params(settings)
+  y <- y[[model]]
+  y <- y[[method]]
+  y[[param]]
+}
+
+#' @encoding UTF-8
+#' @family sim_scales
 #' @title Simulate a Single Psychometric Scale, a Twin Scale, or an Original and Twin Scale
 #' @description This family of functions simulates item and person psychometric data, estimates a psychometric model, and scales the result.
 #' \cr\cr `sim_scale` does this for a single scale and returns the result. See section *details — `sim_scale`*.
@@ -115,6 +176,9 @@
 #'      \tab `  $ b`           \tab    \tab Vector of \eqn{ n_i } estimated \eqn{ b }-parameters.                                                                                                                                        \cr
 #'      \tab `  $ u`           \tab    \tab Vector of \eqn{ n_p } unprocessed scaled scores.                                                                                                                                             \cr
 #'      \tab `  $ s`           \tab    \tab Vector of \eqn{ n_p } reportable scaled scores.                                                                                                                                              \cr
+#'      \tab `  $ t0`          \tab    \tab Estimated \eqn{ n_p } estimated \eqn{ \theta } parameters before adding any requested skewness.                                                                                              \cr
+#'      \tab `  $ a0`          \tab    \tab Vector of \eqn{ n_i } estimated \eqn{ a }-parameters (models \code{\link[=est_2PL]{2PL}} and \code{\link[=est_ETX]{ETX}}) before conversion to lognormal and rescaling.                      \cr
+#'      \tab `  $ b0`          \tab    \tab Vector of \eqn{ n_i } estimated \eqn{ b }-parameters parameters before adding any requested skewness.                                                                                        \cr
 #'      \tab `$ lookup`        \tab    \tab **SCORE LOOKUP TIBBLE** (`NULL` for model \code{\link[=est_2PL]{2PL}}).                                                                                                                      \cr
 #'      \tab `  $ e`           \tab    \tab \eqn{ E \left( \hat{ \theta } | x \right) } (model \code{\link[=est_ETX]{ETX}}).                                                                                                             \cr
 #'      \tab `  $ t`           \tab    \tab \eqn{ \hat { \theta } } (model \code{\link[=est_1PL]{1PL}}).                                                                                                                                 \cr
@@ -128,6 +192,7 @@
 #'      \tab `  $ x.max`       \tab    \tab Maximum \eqn{ x } (total raw score) associated with \eqn{ s }.                                                                                                                               \cr
 #'      \tab `$ params`        \tab    \tab **SCALING PARAMETERS**                                                                                                                                                                       \cr
 #'      \tab `  $ method`      \tab    \tab Value of argument `method`.                                                                                                                                                                  \cr
+#'      \tab `  $ tau`         \tab    \tab Underlying score scale from `c('x', 't', 'e')`.                                                                                                                                              \cr
 #'      \tab `  $ K`           \tab    \tab Maximum possible total raw score \eqn{x} (method \code{\link{asin_vet}}).                                                                                                                    \cr
 #'      \tab `  $ A`           \tab    \tab Calculated slope scaling constant (methods \code{\link{loss_hoss}}, \code{\link{point_point}}, \code{\link{point_mean}}, or \code{\link{point_sd}}).                                         \cr
 #'      \tab `  $ B`           \tab    \tab Calculated intercept scaling constant. (methods \code{\link{loss_hoss}}, \code{\link{point_point}}, or \code{\link{point_sd}}).                                                              \cr
@@ -159,7 +224,6 @@
 #'      \tab `$ settings`      \tab    \tab **SIMULATION SETTINGS**                                                                                                                                                                      \cr
 #'      \tab `  $ model`       \tab    \tab Value of argument `model`.                                                                                                                                                                   \cr
 #'      \tab `  $ gen`         \tab    \tab Data generating psychometric model from `c('1PL', '2PL')`.                                                                                                                                   \cr
-#'      \tab `  $ tau`         \tab    \tab Underlying score scale from `c('x', 't', 'e')`.                                                                                                                                              \cr
 #'      \tab `  $ np`          \tab    \tab Value of named `...` argument `np`.                                                                                                                                                          \cr
 #'      \tab `  $ ni`          \tab    \tab Value of named `...` argument `ni`.                                                                                                                                                          \cr
 #'      \tab `  $ mt`          \tab    \tab Value of named `...` argument `mt`.                                                                                                                                                          \cr
@@ -184,22 +248,27 @@
 #' @export
 sim_scale <- function(model, method, ...) {
 
-  base::cat("\n\nSIMULATE", model, "-BASED DATA AND SCALED VIA", method)
+  base::cat(base::paste0("\n\nSIMULATE ", model, "-BASED DATA SCALED VIA ", base::toupper(method)))
 
   model  <- base::toupper(model)
   method <- base::tolower(method)
+  dots   <- base::list(...)
+  labs   <- base::names(dots)
 
   # abbrevs for convenience
-  ctt <- model  == "CTT"         ;  etx <- model  == "ETX"
-  one <- model  == "1PL" & !ctt  ;  lh  <- method == "loss_hoss"
-  pw  <- method == "piecewise"   ;  pp  <- method == "point_point"
-  pm  <- method == "point_mean"  ;  ps  <- method == "point_sd"
-  ms  <- method == "mean_sd"     ;  av  <- method == "asin_vet"
+  ctt <- model  == "CTT"      ;  etx <- model  == "ETX"        ;  one <- model  == "1PL" & !ctt
+  two <- model == "2PL"       ;  lh  <- method == "loss_hoss"  ;  ar  <- method == "arcsin"
+  pw  <- method == "piecewise";  pp  <- method == "point_point";  pm  <- method == "point_mean"
+  ps  <- method == "point_sd" ;  ms  <- method == "mean_sd"
+
+  if (!(ctt | one | two | etx)) {stop("Unrecognized psychometric model '", model, '".')}
+  if (!(lh  | pw  | ar  | pp | pm | ps | ms)) {stop("Unrecognized scaling method '", method, "'.")}
 
   # internal function to extract user settings from [...]
   user_settings <- function() {
     dots <- base::list(...)
     labs <- base::names(dots)
+    gen  <- ptp::fork(ctt | one, "1PL", "2PL")
     np   <- ptp::fork("np"  %in% labs, dots$np , 100000)
     ni   <- ptp::fork("ni"  %in% labs, dots$ni , 100   )
     mt   <- ptp::fork("mt"  %in% labs, dots$mt , 0     )
@@ -211,8 +280,8 @@ sim_scale <- function(model, method, ...) {
     gt   <- ptp::fork("gt"  %in% labs, dots$gt , 0     )
     gb   <- ptp::fork("gb"  %in% labs, dots$gb , 0     )
     rab  <- ptp::fork("rab" %in% labs, dots$rab, 0.85  )
-    if (ctt | one) {base::list(model = model, np = np, ni = ni, mt = mt, mb = mb, st = st, sb = sb, gt = gt, gb = gb)}
-    else {base::list(model = model, np = np, ni = ni, mt = mt, ma = ma, mb = mb, st = st, sa = sa, sb = sb, gt = gt, gb = gb, rab = rab)}
+    if (ctt | one) {base::list(model = model, gen = gen, np = np, ni = ni, mt = mt, mb = mb, st = st, sb = sb, gt = gt, gb = gb)}
+    else           {base::list(model = model, gen = gen, np = np, ni = ni, mt = mt, ma = ma, mb = mb, st = st, sa = sa, sb = sb, gt = gt, gb = gb, rab = rab)}
   }
 
   # get user-supplied simulation settings
@@ -221,99 +290,75 @@ sim_scale <- function(model, method, ...) {
   # internal function to extract user settings from [...]
   user_params <- function() {
 
-    dots              <- base::list(...)
-    labs              <- base::names(dots)
-    needs.x.anchor    <- needs.K         <- needs.sem.s <- method == "asin_vet"
+    needs.x.anchor    <- needs.K         <- needs.sem.s <- method == "arcsin"
     needs.tau.min     <- needs.tau.max   <- method %in% base::c("loss_hoss" , "piecewise", "point_point")
     needs.loss        <- needs.hoss      <- method %in% base::c("loss_hoss" , "piecewise")
     needs.tau.anchors <- needs.s.anchors <- method %in% base::c("piecewise", "point_point")
     needs.n.sd.loss   <- needs.n.sd.hoss <- method == "mean_sd"
-    needs.tau.anchor  <- method %in% base::c("point_mean", "point_sd", "asin_vet")
-    needs.s.anchor    <- method %in% base::c("point_mean", "point_sd")
+    needs.s.anchor    <- method %in% base::c("point_mean", "point_sd", "arcsin")
+    needs.tau.anchor  <- method %in% base::c("point_mean", "point_sd")
     needs.s.mn        <- method %in% base::c("point_mean", "mean_sd")
     needs.s.sd        <- method %in% base::c("point_sd"  , "mean_sd")
 
-    value <- function(lab, val, loss = NULL, hoss = NULL) {
-      if (base::is.null(val)) {
-        if (lab == "loss") {
-
-        } else if (lab == "hoss") {
-
-        } else if (lab == "p.loss"     ) {ptp::fork(ctt, -0.03                       , 0.1                              )}
-        else if   (lab == "p.hoss"     ) {ptp::fork(ctt, -0.03                       , 0.1                              )}
-        else if   (lab == "tau.min"    ) {ptp::fork(ctt,  0                          , settings$t.mn - 4 * settings$t.sd)}
-        else if   (lab == "tau.max"    ) {ptp::fork(ctt, settings$ni                 , settings$t.mn + 4 * settings$t.sd)}
-        else if   (lab == "tau.anchors") {ptp::fork(ctt, base::round(settings$ni / 2), settings$t.mn                    )}
-        else if   (lab == "tau.anchor" ) {ptp::fork(ctt, base::round(settings$ni / 2), settings$t.mn                    )}
-        else if   (lab == "x.anchor"   ) {ptp::fork(ctt, base::round(settings$ni / 2), settings$t.mn                    )}
-        else if   (lab == "s.anchors"  ) {base::round((loss + hoss) / 2)                                                 }
-        else if   (lab == "s.anchor"   ) {base::round((loss + hoss) / 2)                                                 }
-        else if   (lab == "s.mn"       ) {base::round((loss + hoss) / 2)                                                 }
-        else if   (lab == "s.sd"       ) {base::round((loss + hoss) / 8)                                                 }
-        else if   (lab == "n.sd.loss"  ) {4                                                                              }
-        else if   (lab == "n.sd.hoss"  ) {4                                                                              }
-      } else {val}
-    }
-
-    loss <- value("loss", dots$loss)
-    hoss <- value("hoss", dots$hoss)
-
     base::c(
-      base::list(method                                          = method                                             ),
-      base::list(p.loss                                          = value("p.loss"     , dots$p.loss                 ) ),
-      base::list(p.hoss                                          = value("p.hoss"     , dots$p.hoss                 ) ),
-      ptp::fork(!needs.hoss       , NULL, base::list(loss        = loss                                             ) ),
-      ptp::fork(!needs.loss       , NULL, base::list(hoss        = hoss                                             ) ),
-      ptp::fork(!needs.s.anchors  , NULL, base::list(s.anchors   = value("s.anchors"  , dots$s.anchors  , loss, hoss))),
-      ptp::fork(!needs.s.anchor   , NULL, base::list(s.anchor    = value("s.anchor"   , dots$s.anchor   , loss, hoss))),
-      ptp::fork(!needs.s.mn       , NULL, base::list(s.mn        = value("s.mn"       , dots$s.mn       , loss, hoss))),
-      ptp::fork(!needs.s.sd       , NULL, base::list(s.sd        = value("s.sd"       , dots$s.sd       , hoss, hoss))),
-      ptp::fork(!needs.tau.min    , NULL, base::list(tau.min     = value("tau.min"    , dots$tau.min                ))),
-      ptp::fork(!needs.tau.max    , NULL, base::list(tau.max     = value("tau.max"    , dots$tau.max                ))),
-      ptp::fork(!needs.tau.anchors, NULL, base::list(tau.anchors = value("tau.anchors", dots$tau.anchors            ))),
-      ptp::fork(!needs.tau.anchor , NULL, base::list(tau.anchor  = value("tau.anchor" , dots$tau.anchor             ))),
-      ptp::fork(!needs.x.anchor   , NULL, base::list(x.anchor    = value("x.anchor"   , dots$x.anchor               ))),
-      ptp::fork(!needs.sem.s      , NULL, base::list(sem.s       = value("sem.s"      , dots$sem.s                  ))),
-      ptp::fork(!needs.n.sd.loss  , NULL, base::list(n.sd.loss   = value("n.sd.loss"  , dots$n.sd.loss              ))),
-      ptp::fork(!needs.n.sd.hoss  , NULL, base::list(n.sd.hoss   = value("n.sd.hoss"  , dots$n.sd.hoss              ))),
-      ptp::fork(!needs.K          , NULL, base::list(K           = value("K"          , dots$K                      )))
+      base::list(method                                          = method                                                                                 ),
+      base::list(tau                                             = ptp::fork(model == "CTT", "x", ptp::fork(model == "ETX", "e", "t"                    ))),
+      base::list(p.loss                                          = ptp::sim_scale_default_param(model, method, "p.loss"     , settings, dots$p.loss      )),
+      base::list(p.hoss                                          = ptp::sim_scale_default_param(model, method, "p.hoss"     , settings, dots$p.hoss      )),
+      ptp::fork(!needs.hoss       , NULL, base::list(hoss        = ptp::sim_scale_default_param(model, method, "hoss"       , settings, dots$hoss       ))),
+      ptp::fork(!needs.loss       , NULL, base::list(loss        = ptp::sim_scale_default_param(model, method, "loss"       , settings, dots$loss       ))),
+      ptp::fork(!needs.s.anchors  , NULL, base::list(s.anchors   = ptp::sim_scale_default_param(model, method, "s.anchors"  , settings, dots$s.anchors  ))),
+      ptp::fork(!needs.s.anchor   , NULL, base::list(s.anchor    = ptp::sim_scale_default_param(model, method, "s.anchor"   , settings, dots$s.anchor   ))),
+      ptp::fork(!needs.s.mn       , NULL, base::list(s.mn        = ptp::sim_scale_default_param(model, method, "s.mn"       , settings, dots$s.mn       ))),
+      ptp::fork(!needs.s.sd       , NULL, base::list(s.sd        = ptp::sim_scale_default_param(model, method, "s.sd"       , settings, dots$s.sd       ))),
+      ptp::fork(!needs.tau.min    , NULL, base::list(tau.min     = ptp::sim_scale_default_param(model, method, "tau.min"    , settings, dots$tau.min    ))),
+      ptp::fork(!needs.tau.max    , NULL, base::list(tau.max     = ptp::sim_scale_default_param(model, method, "tau.max"    , settings, dots$tau.max    ))),
+      ptp::fork(!needs.tau.anchors, NULL, base::list(tau.anchors = ptp::sim_scale_default_param(model, method, "tau.anchors", settings, dots$tau.anchors))),
+      ptp::fork(!needs.tau.anchor , NULL, base::list(tau.anchor  = ptp::sim_scale_default_param(model, method, "tau.anchor" , settings, dots$tau.anchor ))),
+      ptp::fork(!needs.x.anchor   , NULL, base::list(x.anchor    = ptp::sim_scale_default_param(model, method, "x.anchor"   , settings, dots$x.anchor   ))),
+      ptp::fork(!needs.sem.s      , NULL, base::list(sem.s       = ptp::sim_scale_default_param(model, method, "sem.s"      , settings, dots$sem.s      ))),
+      ptp::fork(!needs.n.sd.loss  , NULL, base::list(n.sd.loss   = ptp::sim_scale_default_param(model, method, "n.sd.loss"  , settings, dots$n.sd.loss  ))),
+      ptp::fork(!needs.n.sd.hoss  , NULL, base::list(n.sd.hoss   = ptp::sim_scale_default_param(model, method, "n.sd.hoss"  , settings, dots$n.sd.hoss  ))),
+      ptp::fork(!needs.K          , NULL, base::list(K           = ptp::sim_scale_default_param(model, method, "K"          , settings, dots$K          )))
     )
+
   }
 
   # get user-supplied scaling parameters
-  params <- user_params(settings)
-
-  # get value of [tau.min] and [tau.max]
-  tmin <- ptp::fork(ctt & base::is.null(params$tau.min), 0          , params$tau.min)
-  tmax <- ptp::fork(ctt & base::is.null(params$tau.max), settings$ni, params$tau.min)
+  params <- user_params()
 
   # simulate known values, extract observed values, estimate
   if (ctt | one) {
+
     knowns    <- ptp::sim_1PL(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt, mb = settings$mb, sb = settings$sb, gb = settings$gb)
     observeds <- base::list(X = knowns$X, x = knowns$x)
-    knowns    <- base::list(t = knowns$t, b = knowns$b)
+    knowns    <- base::list(t = knowns$t, b = knowns$b, t0 = knowns$t0, b0 = knowns$b0)
     estimates <- ptp::est_1PL(observeds$X)
-  } else {
+
+  } else if (two | etx) {
+
     knowns    <- ptp::sim_2PL(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt, mb = settings$mb, sb = settings$sb, gb = settings$gb)
     observeds <- base::list(X = knowns$X, x = knowns$x)
-    knowns    <- base::list(t = knowns$t, a = knowns$a, b = knowns$b, a.star = knowns$a.star)
+    knowns    <- base::list(t = knowns$t, a = knowns$a, b = knowns$b, t0 = knowns$t0, a0 = knowns$a0, b0 = knowns$b0)
     if (etx) {estimates <- ptp::est_ETX(observeds$X)} else {estimates <- ptp::est_2PL(observeds$X)}
+
   }
 
   # extract observed or estimated values on the underlying score scale
   tau <- ptp::fork(ctt, observeds$x, ptp::fork(etx, estimates$e, estimates$t))
 
   # get full set of scaling parameters
-  if      (pp) {params <- ptp::params_point_point(tau, params$tau.anchors, params$s.anchors, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}
-  else if (pm) {params <- ptp::params_point_mean(tau, params$s.mn, params$s.anchor, params$tau.anchor, params$p.loss, params$p.hoss)}
-  else if (lh) {params <- ptp::params_loss_hoss(tau, params$loss, params$hoss, params$p.loss, params$p.hoss, tau.min = tmin, tau.max = tmax)}
-  else if (pw) {params <- ptp::params_piecewise(tau, params$tau.anchors, params$s.anchors, params$loss, params$hoss, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}
-  else if (ps) {params <- ptp::params_point_sd(tau, params$s.sd, params$s.anchor, params$tau.anchor, params$p.loss, params$p.hoss)}
-  else if (ms) {params <- ptp::params_mean_sd(tau, params$s.mn, params$s.sd, params$n.sd.loss, params$n.sd.hoss)}
-  else         {params <- ptp::params_asin_vet(tau, params$K, params$sem.s, params$s.anchor, params$x.anchor)}
+  if      (pp) {params <- ptp::params_point_point(tau, params$tau, params$tau.anchors, params$s.anchors, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}
+  else if (pm) {params <- ptp::params_point_mean(tau, params$tau, params$s.mn, params$s.anchor, params$tau.anchor, params$p.loss, params$p.hoss)}
+  else if (lh) {params <- ptp::params_loss_hoss(tau, params$tau, params$loss, params$hoss, params$p.loss, params$p.hoss, tau.min = params$tau.min, tau.max = params$tau.max)}
+  else if (pw) {params <- ptp::params_piecewise(tau, params$tau, params$tau.anchors, params$s.anchors, params$loss, params$hoss, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}
+  else if (ps) {params <- ptp::params_point_sd(tau, params$tau, params$s.sd, params$s.anchor, params$tau.anchor, params$p.loss, params$p.hoss)}
+  else if (ms) {params <- ptp::params_mean_sd(tau, params$tau, params$s.mn, params$s.sd, params$n.sd.loss, params$n.sd.hoss)}
+  else if (ar) {params <- ptp::params_arcsin(tau, params$tau, params$K, params$sem.s, params$s.anchor, params$x.anchor)}
+  else         {stop("Unrecognized scaling method '", method, "'")}
 
   # calculate unprocessed and reportable scaled score values
-  estimates   <- base::list(u = ptp::tau2u(observeds$x, params))
+  estimates$u <- ptp::tau2u(tau, params)
   estimates$s <- ptp::u2s(estimates$u, params)
 
   # create lookup table
@@ -327,11 +372,12 @@ sim_scale <- function(model, method, ...) {
 
   # finalize the results
   base::list(knowns = knowns, observeds = observeds, estimates = estimates, lookup = lookup, map = map, settings = settings, params = params)
+
 }
 
 #' @rdname sim_scale
 #' @export
-sim_twin_scale <- function(original, d.mb, d.sb) {
+sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05) {
 
   # for convenience
   x <- original
@@ -345,14 +391,16 @@ sim_twin_scale <- function(original, d.mb, d.sb) {
 
   # extract key lists for convenience
   settings <- x$settings
-  params   <- x$params
-  y        <- x
+  params <- x$params
+  y <- x
 
   # abbrevs for convenience
-  ctt <-  settings$model == "CTT"         ;  etx <-  settings$model == "ETX"
-  one <-  settings$model == "1PL" & !ctt  ;  lh  <-  params$method  == "loss_hoss"
-  pw  <-  params$method == "piecewise"    ;  pp  <-  params$method  == "point_point"
-  pm  <-  params$method == "point_mean"   ;  ps  <-  params$method  == "point_sd"
+  ctt <-  settings$model == "CTT"          ;  etx <-  settings$model == "ETX"
+  one <-  settings$model == "1PL"          ;  two <-  settings$model == "2PL"
+  lh  <-  params$method  == "loss_hoss"    ;  pw  <-  params$method  == "piecewise"
+  pp  <-  params$method  == "point_point"  ;  pm  <-  params$method  == "point_mean"
+  ps  <-  params$method  == "point_sd"     ;  ms  <-  params$method  == "mean_sd"
+  ar  <-  params$method  == "arcsin"
 
   # store the modified mean and standard deviation of b-params
   y$settings$mb <- y$settings$mb + d.mb
@@ -377,18 +425,19 @@ sim_twin_scale <- function(original, d.mb, d.sb) {
   base::gc()
 
   # recalculate the full set of scaling parameters
-  if      (pp) {params <- ptp::params_point_point(tau, params$tau.anchors, params$s.anchors, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}
-  else if (pm) {params <- ptp::params_point_mean(tau, params$s.mn, params$s.anchor, params$tau.anchor, params$p.loss, params$p.hoss)}
-  else if (lh) {params <- ptp::params_loss_hoss(tau, params$loss, params$hoss, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}
-  else if (pw) {params <- ptp::params_piecewise(tau, params$tau.anchors, params$s.anchors, params$loss, params$hoss, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}
-  else if (ps) {params <- ptp::params_point_sd(tau, params$s.sd, params$s.anchor, params$tau.anchor, params$p.loss, params$p.hoss)}
-  else         {params <- ptp::params_mean_sd(tau, params$s.mn, params$s.sd, params$n.sd.loss, params$n.sd.hoss)}
+  if      (pp) {params <- ptp::params_point_point(tau, params$tau, params$tau.anchors, params$s.anchors, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}
+  else if (pm) {params <- ptp::params_point_mean(tau, params$tau, params$s.mn, params$s.anchor, params$tau.anchor, params$p.loss, params$p.hoss)}
+  else if (lh) {params <- ptp::params_loss_hoss(tau, params$tau, params$loss, params$hoss, params$p.loss, params$p.hoss, tau.min = params$tau.min, tau.max = params$tau.max)}
+  else if (pw) {params <- ptp::params_piecewise(tau, params$tau, params$tau.anchors, params$s.anchors, params$loss, params$hoss, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}
+  else if (ps) {params <- ptp::params_point_sd(tau, params$tau, params$s.sd, params$s.anchor, params$tau.anchor, params$p.loss, params$p.hoss)}
+  else if (ms) {params <- ptp::params_mean_sd(tau, params$tau, params$s.mn, params$s.sd, params$n.sd.loss, params$n.sd.hoss)}
+  else if (ar) {params <- ptp::params_arcsin(tau, params$tau, params$K, params$sem.s, params$s.anchor, params$x.anchor)}
 
   # store the recalculated set of scaling parameters
   y$params <- params
 
   # recalculate unprocessed and reportable scaled score values
-  y$estimates   <- base::list(u = ptp::tau2u(y$observeds$x, params))
+  y$estimates$u <- ptp::tau2u(tau, params)
   y$estimates$s <- ptp::u2s(y$estimates$u, params)
 
   # recreate and store lookup table
@@ -400,12 +449,13 @@ sim_twin_scale <- function(original, d.mb, d.sb) {
   # recreate and store the score mapping table
   y$map <- ptp::score_map(y$observeds$x, y$estimates$s)
 
-  y
+  base::list(knowns = y$knowns, observeds = y$observeds, estimates = y$estimates, lookup = ptp::fork(two, NULL, y$lookup), map = y$map, settings = y$settings, params = y$params)
+
 }
 
 #' @rdname sim_scale
 #' @export
-sim_twin_scales <- function(model, method, d.mb, d.sb, ...) {
+sim_twin_scales <- function(model, method, d.mb = 0.05, d.sb = 0.05, ...) {
   original <- ptp::sim_scale(model, method, ...)
   twin     <- ptp::sim_twin_scale(original, d.mb, d.sb)
   delta    <- base::list(d.mb = d.mb, d.sb = d.sb)
@@ -413,62 +463,42 @@ sim_twin_scales <- function(model, method, d.mb, d.sb, ...) {
 }
 
 #' @encoding UTF-8
-#' @name sim_loss_hoss
-#' @title Simulate a Reporting Score Scale Using the *loss-hoss* Method
-#' @description This family of functions is a set of convenience functions to simulate a reporting score scale using  method for different combinations of data generating model, estimated psychometric model, and underlying score scale, as follows:
-#' \tabular{llllllllll}{
-#'      \tab **Scale**             \tab    \tab **Data**                 \tab    \tab **Estimated**            \tab    \tab **Underlying**                                                                  \tab    \tab                                    \cr
-#'      \tab **Simulation**        \tab    \tab **Generating**           \tab    \tab **Psychometric**         \tab    \tab **Score**                                                                       \tab    \tab **Scaling**                        \cr
-#'      \tab **Function**          \tab    \tab **Model**                \tab    \tab **Model**                \tab    \tab **Scale**                                                                       \tab    \tab **Method**                         \cr
-#'      \tab `sim_CTT_loss_hoss`   \tab    \tab \link[=sim_1PL]{1PL IRT} \tab    \tab CTT                      \tab    \tab \eqn{x} (total raw score)                                                       \tab    \tab \link[=loss_hoss]{*loss-hoss*}     \cr
-#'      \tab `sim_CTT_piecewise`   \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=piecewise]{*piecewise*}     \cr
-#'      \tab `sim_CTT_point_point` \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=point_point]{*point-point*} \cr
-#'      \tab `sim_CTT_point_mean`  \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=point_mean]{*point-mean*}   \cr
-#'      \tab `sim_CTT_point_sd`    \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=point_sd]{*point-sd*}       \cr
-#'      \tab `sim_CTT_mean_sd`     \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=mean_sd]{*mean-sd*}         \cr
-#'      \tab `sim_CTT_asin_vet`    \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=asin_vet]{*asin-vet*}       \cr
-#'      \tab `sim_1PL_loss_hoss`   \tab    \tab \link[=sim_1PL]{1PL IRT} \tab    \tab \link[=est_1PL]{1PL IRT} \tab    \tab \eqn{ \hat{ \theta }_{ 1PL } }                                                  \tab    \tab \link[=loss_hoss]{*loss-hoss*}     \cr
-#'      \tab `sim_1PL_piecewise`   \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=piecewise]{*piecewise*}     \cr
-#'      \tab `sim_1PL_point_point` \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=point_point]{*point-point*} \cr
-#'      \tab `sim_1PL_point_mean`  \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=point_mean]{*point-mean*}   \cr
-#'      \tab `sim_1PL_point_sd`    \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=point_sd]{*point-sd*}       \cr
-#'      \tab `sim_1PL_mean_sd`     \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=mean_sd]{*mean-sd*}         \cr
-#'      \tab `sim_2PL_loss_hoss`   \tab    \tab \link[=sim_2PL]{2PL IRT} \tab    \tab \link[=est_2PL]{2PL IRT} \tab    \tab \eqn{ \hat{ \theta }_{ 2PL } }                                                  \tab    \tab \link[=loss_hoss]{*loss-hoss*}     \cr
-#'      \tab `sim_2PL_piecewise`   \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=piecewise]{*piecewise*}     \cr
-#'      \tab `sim_2PL_point_point` \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=point_point]{*point-point*} \cr
-#'      \tab `sim_2PL_point_mean`  \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=point_mean]{*point-mean*}   \cr
-#'      \tab `sim_2PL_point_sd`    \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=point_sd]{*point-sd*}       \cr
-#'      \tab `sim_2PL_mean_sd`     \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=mean_sd]{*mean-sd*}         \cr
-#'      \tab `sim_ETX_loss_hoss`   \tab    \tab \link[=sim_2PL]{2PL IRT} \tab    \tab \link[=est_2PL]{2PL IRT} \tab    \tab \eqn{ E \left( \hat{ \theta }_{ 2PL } \right) } `[`see \code{\link{est_ETX}}`]` \tab    \tab \link[=loss_hoss]{*loss-hoss*}     \cr
-#'      \tab `sim_ETX_piecewise`   \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=piecewise]{*piecewise*}     \cr
-#'      \tab `sim_ETX_point_point` \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=point_point]{*point-point*} \cr
-#'      \tab `sim_ETX_point_mean`  \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=point_mean]{*point-mean*}   \cr
-#'      \tab `sim_ETX_point_sd`    \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=point_sd]{*point-sd*}       \cr
-#'      \tab `sim_ETX_mean_sd`     \tab    \tab "                        \tab    \tab "                        \tab    \tab "                                                                               \tab    \tab \link[=mean_sd]{*mean-sd*}
-#' }
-#' @param np Integer scalar number of persons for whom to simulate data.
-#' @param ni Integer scalar number of items for which to simulate data.
-#' @inheritParams sim_t
-#' @inheritParams sim_ab
-#' @inheritParams tau_loss
-#' @return See the *value* section of the documentation for \code{\link{sim_scale}}.
+#' @family sim_scales
+#' @title Simulate Scales Using All Combinations of Psychometric Model and Scaling Method
+#' @description Simulates scales using default simulation settings and default scaling parameters for all combinations of psychometric model from `c('CTT', '1PL', '2PL', 'ETX')` and scaling method from `c('loss_hoss', 'piecewise', 'point_point', 'point_mean', 'point_sd', 'mean_sd', 'arcsin')`.
+#' \cr\cr When `ideal = TRUE`, replaces the default values of `p.loss` and `p.hoss` with zero and ensures that the number of reportable scaled score values is equal to the number of potential total raw score values.
+#' @param dir Character scalar directories in which to save simulated datasets and plots. If directories and subdirectories do not exist, creates them to allow for saving data and plot files.
+#' @param ideal Logical scalar indicating whether to ensure that each total raw score value maps to a non-truncated reportable scaled score value and the number of potential reportable scaled score values equals the number of potential total raw score values.
+#' @return `NULL`. Called for the side effect of generating and saving simulated data and associated plots.
 #' @export
-sim_CTT_loss_hoss <- function(np = 100000, ni = 100, loss = 100, hoss = 200, p.loss = -0.05, p.hoss = -0.05, mt = 0, st = 1, gt = 0, mb = 0, sb = 1, gb = 0) {ptp::sim_scale("CTT", "loss_hoss", np = np, ni = ni, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = 0, tau.max = ni)}
-
-#' @rdname sim_loss_hoss
-#' @export
-sim_1PL_loss_hoss <- function(np = 100000, ni = 100, loss = 100, hoss = 200, p.loss = 0.05, p.hoss = 0.05, tau.min = NULL, tau.max = NULL, mt = 0, st = 1, gt = 0, mb = 0, sb = 1, gb = 0) {ptp::sim_scale("1PL", "loss_hoss", np = np, ni = ni, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max)}
-
-#' @rdname sim_loss_hoss
-#' @export
-sim_2PL_loss_hoss <- function(np = 100000, ni = 100, loss = 100, hoss = 200, p.loss = 0.05, p.hoss = 0.05, tau.min = NULL, tau.max = NULL, mt = 0, st = 1, gt = 0, ma = 0, sa = 0.2, mb = 0, sb = 1, gb = 0, rab = 0.8) {ptp::sim_scale("2PL", "loss_hoss", np = np, ni = ni, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max)}
-
-#' @rdname sim_loss_hoss
-#' @export
-sim_ETX_loss_hoss <- function(np = 100000, ni = 100, loss = 100, hoss = 200, p.loss = 0.05, p.hoss = 0.05, tau.min = NULL, tau.max = NULL, mt = 0, st = 1, gt = 0, ma = 0, sa = 0.2, mb = 0, sb = 1, gb = 0, rab = 0.8) {ptp::sim_scale("ETX", "loss_hoss", np = np, ni = ni, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max)}
-
-
-sim_CTT_loss_hoss_twins <- function(d.mb = 0.05, d.sb = 0.05, np = 100000, ni = 100, loss = 100, hoss = 200, p.loss = -0.05, p.hoss = -0.05, mt = 0, st = 1, gt = 0, mb = 0, sb = 1, gb = 0) {ptp::sim_twin_scales("CTT", "loss_hoss", d.mb, d.sb, np = np, ni = ni, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = 0, tau.max = ni)}
-sim_1PL_loss_hoss_twins <- function(d.mb = 0.05, d.sb = 0.05, np = 100000, ni = 100, loss = 100, hoss = 200, p.loss = 0.05, p.hoss = 0.05, tau.min = NULL, tau.max = NULL, mt = 0, st = 1, gt = 0, mb = 0, sb = 1, gb = 0) {ptp::sim_twin_scales("1PL", "loss_hoss", d.mb, d.sb, np = np, ni = ni, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max)}
-sim_2PL_loss_hoss_twins <- function(d.mb = 0.05, d.sb = 0.05, np = 100000, ni = 100, loss = 100, hoss = 200, p.loss = 0.05, p.hoss = 0.05, tau.min = NULL, tau.max = NULL, mt = 0, st = 1, gt = 0, ma = 0, sa = 0.2, mb = 0, sb = 1, gb = 0, rab = 0.8) {ptp::sim_twin_scales("2PL", "loss_hoss", d.mb, d.sb, np = np, ni = ni, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max)}
-sim_ETX_loss_hoss_twins <- function(d.mb = 0.05, d.sb = 0.05, np = 100000, ni = 100, loss = 100, hoss = 200, p.loss = 0.05, p.hoss = 0.05, tau.min = NULL, tau.max = NULL, mt = 0, st = 1, gt = 0, ma = 0, sa = 0.2, mb = 0, sb = 1, gb = 0, rab = 0.8) {ptp::sim_twin_scales("ETX", "loss_hoss", d.mb, d.sb, np = np, ni = ni, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max)}
+sim_all_scales <- function(dir = getwd(), ideal = FALSE) {
+  sep      <- base::.Platform$file.sep
+  methods0 <- base::c("loss_hoss", "piecewise", "point_point", "point_mean", "point_sd", "mean_sd")
+  models   <- base::c("CTT", "1PL", "2PL", "ETX")
+  rootdir  <- base::paste0(base::c(dir, "results"), collapse = sep)
+  datadir  <- base::paste0(base::c(rootdir, "data"), collapse = sep)
+  plotdir  <- base::paste0(base::c(rootdir, "plots"), collapse = sep)
+  if (!base::dir.exists(rootdir)) {base::dir.create(rootdir)}
+  if (!base::dir.exists(datadir)) {base::dir.create(datadir)}
+  if (!base::dir.exists(plotdir)) {base::dir.create(plotdir)}
+  for (mod in models) {
+    methods <- base::c(methods0, ptp::fork(mod == "CTT", "arcsin", NULL))
+    for (met in methods) {
+      base::cat(base::paste0("\nPSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n"))
+      MET  <- base::sub("_", ".", met, fixed = T)
+      lab  <- base::paste0(base::c("scale", mod, MET, ptp::fork(ideal, "ideal", NULL), "twins"), collapse = "_")
+      obj  <- ptp::fork(ideal, ptp::sim_twin_scales(mod, met, p.loss = 0, p.hoss = 0), ptp::sim_twin_scales(mod, met))
+      file <- base::paste0(datadir, sep, lab, ".Robj")
+      base::assign(lab, obj)
+      base::save(list = lab, file = file)
+      base::rm(list = lab)
+      base::gc()
+      subdir <- base::paste0(mod, "_", MET)
+      savdir <- base::paste0(base::c(plotdir, subdir), collapse = sep)
+      if (!base::dir.exists(savdir)) {base::dir.create(savdir)}
+      ptp::plot_twin_scales(obj, dir = savdir)
+      base::rm(obj)
+      base::gc()
+    }
+  }
+}

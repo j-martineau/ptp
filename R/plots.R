@@ -1,5 +1,184 @@
 #' @encoding UTF-8
 #' @family plots
+#' @family sim_irt
+#' @title Create Plot Subtitles Based on Simulation Settings
+#' @description Creates a subtitle describing simulation settings for use in plotting. Formatted to appear correctly with monospaced font.
+#' @param scale A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.
+#' @return Character scalar.
+#' @export
+simulation_subtitles <- function(scale) {
+  if (scale$settings$model == "CTT") {
+    y <- tibble::tribble(
+      ~col, ~lab              , ~val                                                                                              ,
+      1   , "underlying scale", " = x"                                                                                            ,
+      1   , "generating model", " = 1PL IRT"                                                                                      ,
+      1   , "estimated model" , " = CTT"                                                                                          ,
+      2   , "(np, ni)"        , base::sprintf(" = (%0.0f, %0.0f)"       , scale$settings$np, scale$settings$ni                   ),
+      2   , "(mt, st, gt)"    , base::sprintf(" = (%0.2f, %0.2f, %0.2f)", scale$settings$mt, scale$settings$st, scale$settings$gt),
+      2   , "(mb, sb, gb)"    , base::sprintf(" = (%0.2f, %0.2f, %0.2f)", scale$settings$mb, scale$settings$sb, scale$settings$gb)
+    )
+  } else if (scale$settings$model == "1PL") {
+    y <- tibble::tribble(
+      ~col, ~lab                , ~val                                                                                              ,
+      1   , "underlying scale"  , " = theta-hat"                                                                                    ,
+      1   , "generating model"  , " = 1PL IRT"                                                                                      ,
+      1   , "estimated model"   , " = 1PL IRT"                                                                                      ,
+      2   , "(np, ni)"          , base::sprintf(" = (%0.0f, %0.0f)"       , scale$settings$np, scale$settings$ni                   ),
+      2   , "(mt, st, gt)"      , base::sprintf(" = (%0.2f, %0.2f, %0.2f)", scale$settings$mt, scale$settings$st, scale$settings$gt),
+      2   , "(mb, sb, gb)"      , base::sprintf(" = (%0.2f, %0.2f, %0.2f)", scale$settings$mb, scale$settings$sb, scale$settings$gb)
+    )
+  } else if (scale$settings$model == "2PL") {
+    y <- tibble::tribble(
+      ~col, ~lab                , ~val                                                                                               ,
+      1   , "underlying scale"  , " = theta-hat"                                                                                     ,
+      1   , "generating model"  , " = 2PL IRT"                                                                                       ,
+      1   , "estimated model"   , " = 2PL IRT"                                                                                       ,
+      1   , ""                  , ""                                                                                                 ,
+      2   , "(np, ni)"          , base::sprintf(" = (%0.0f, %0.0f)"       , scale$settings$np, scale$settings$ni                    ),
+      2   , "(mt, st, gt)"      , base::sprintf(" = (%0.2f, %0.2f, %0.2f)", scale$settings$mt, scale$settings$st, scale$settings$gt ),
+      2   , "(mb, sb, gb)"      , base::sprintf(" = (%0.2f, %0.2f, %0.2f)", scale$settings$mb, scale$settings$sb, scale$settings$gb ),
+      2   , "(ma, sa, rab)"     , base::sprintf(" = (%0.2f, %0.2f, %0.2f)", scale$settings$ma, scale$settings$sa, scale$settings$rab)
+    )
+  } else {
+    y <- tibble::tribble(
+      ~col, ~lab                , ~val                                                                                               ,
+      1   , "underlying scale"  , " = E(theta-hat|x)"                                                                                ,
+      1   , "generating model"  , " = 2PL IRT"                                                                                       ,
+      1   , "estimated model"   , " = 2PL IRT"                                                                                       ,
+      1   , ""                  , ""                                                                                                 ,
+      2   , "(np, ni)"          , base::sprintf(" = (%0.0f, %0.0f)"       , scale$settings$np, scale$settings$ni                    ),
+      2   , "(mt, st, gt)"      , base::sprintf(" = (%0.2f, %0.2f, %0.2f)", scale$settings$mt, scale$settings$st, scale$settings$gt ),
+      2   , "(mb, sb, gb)"      , base::sprintf(" = (%0.2f, %0.2f, %0.2f)", scale$settings$mb, scale$settings$sb, scale$settings$gb ),
+      2   , "(ma, sa, rab)"     , base::sprintf(" = (%0.2f, %0.2f, %0.2f)", scale$settings$ma, scale$settings$sa, scale$settings$rab)
+    )
+  }
+  i1    <- y$col == 1
+  i2    <- y$col == 2
+  labs1 <- base::paste0(" ", ptp::atoms(y$lab[i1]))
+  labs2 <- base::paste0(" ", ptp::atoms(y$lab[i2]))
+  vals1 <- ptp::atoms(y$val[i1])
+  vals2 <- ptp::atoms(y$val[i2])
+  labs1 <- stringr::str_pad(labs1, base::max(base::nchar(labs1)), side = "left")
+  labs2 <- stringr::str_pad(labs2, base::max(base::nchar(labs2)), side = "left")
+  vals1 <- stringr::str_pad(vals1, base::max(base::nchar(vals1)), side = "right")
+  vals2 <- stringr::str_pad(vals2, base::max(base::nchar(vals2)), side = "right")
+  base::paste0(labs1, vals1, " |", labs2, vals2)
+}
+
+#' @encoding UTF-8
+#' @family plots
+#' @family scaling
+#' @title Create Plot Subtitles Based on Simulation Settings and Scaling Parameters
+#' @description Creates a subtitle describing minimal simulation settings and all scaling parameters for use in plotting. Formatted to appear correctly with monospaced font.
+#' @param scale A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.
+#' @return Character scalar.
+#' @export
+scaling_subtitles <- function(scale) {
+  tau <- ptp::fork(scale$settings$model == "CTT", " = x", ptp::fork(scale$settings$model == "ETX", " = E(theta-hat|x)", " = theta-hat"))
+  if (scale$params$method == "loss_hoss") {
+    y <- tibble::tribble(
+      ~col, ~lab                , ~val                                                                          ,
+      1   , "underlying scale"  , tau                                                                           ,
+      1   , "generating model"  , base::paste0(" = ", scale$settings$gen)                                       ,
+      1   , "estimated model"   , base::paste0(" = ", scale$settings$model)                                     ,
+      1   , "scaling method"    , " = loss-hoss"                                                                ,
+      2   , "(tau.min, tau.max)", base::sprintf(" = (%0.3f, %0.3f)", scale$params$tau.min, scale$params$tau.min),
+      2   , "(p.loss, p.hoss)"  , base::sprintf(" = (%0.3f, %0.3f)", scale$params$p.loss , scale$params$p.hoss ),
+      2   , "(loss, hoss)"      , base::sprintf(" = (%0.0f, %0.0f)", scale$params$loss   , scale$params$hoss   ),
+      2   , ""                  , ""
+    )
+  } else if (scale$params$method == "piecewise") {
+    y <- tibble::tribble(
+      ~col, ~lab                , ~val                                                                                                      ,
+      1   , "underlying scale"  , tau                                                                                                       ,
+      1   , "generating model"  , base::paste0(" = ", scale$settings$gen)                                                                   ,
+      1   , "estimated model"   , base::paste0(" = ", scale$settings$model)                                                                 ,
+      1   , "scaling method"    , " = piecewise"                                                                                            ,
+      1   , ""                  , ""                                                                                                        ,
+      2   , "(p.loss, p.hoss)"  , base::sprintf(" = (%0.3f, %0.3f)", scale$params$p.loss , scale$params$p.hoss                             ),
+      2   , "(loss, hoss)"      , base::sprintf(" = (%0.0f, %0.0f)", scale$params$loss   , scale$params$hoss                               ),
+      2   , "(tau.min, tau.max)", base::sprintf(" = (%0.3f, %0.3f)", scale$params$tau.min, scale$params$tau.min                            ),
+      2   , "(tau.anchors)"     , base::paste0(" = (", base::paste0(base::sprintf("%0.3f", scale$params$tau.anchors), collapse = ", "), ")"),
+      2   , "(s.anchors)"       , base::paste0(" = (", base::paste0(base::sprintf("%0.0f", scale$params$s.anchors  ), collapse = ", "), ")")
+    )
+  } else if (scale$params$method == "point_point") {
+    y <- tibble::tribble(
+      ~col, ~lab                , ~val                                                                                                      ,
+      1   , "underlying scale"  , tau                                                                                                       ,
+      1   , "generating model"  , base::paste0(" = ", scale$settings$gen)                                                                   ,
+      1   , "estimated model"   , base::paste0(" = ", scale$settings$model)                                                                 ,
+      1   , "scaling method"    , " = point-point"                                                                                          ,
+      1   , ""                  , ""                                                                                                        ,
+      2   , "(tau.min, tau.max)", base::sprintf(" = (%0.3f, %0.3f)", scale$params$tau.min, scale$params$tau.min                            ),
+      2   , "(p.loss, p.hoss)"  , base::sprintf(" = (%0.3f, %0.3f)", scale$params$p.loss , scale$params$p.hoss                             ),
+      2   , "(loss, hoss)"      , base::sprintf(" = (%0.0f, %0.0f)", scale$params$loss   , scale$params$hoss                               ),
+      2   , "(tau.anchors)"     , base::paste0(" = (", base::paste0(base::sprintf("%0.3f", scale$params$tau.anchors), collapse = ", "), ")"),
+      2   , "(s.anchors)"       , base::paste0(" = (", base::paste0(base::sprintf("%0.0f", scale$params$s.anchors  ), collapse = ", "), ")")
+    )
+  } else if (scale$params$method == "point_mean") {
+    y <- tibble::tribble(
+      ~col, ~lab              , ~val                                                                        ,
+      1   , "underlying scale", tau                                                                         ,
+      1   , "generating model", base::paste0(" = ", scale$settings$gen)                                     ,
+      1   , "estimated model" , base::paste0(" = ", scale$settings$model)                                   ,
+      1   , "scaling method"  , " = point-mean"                                                             ,
+      2   , "(p.loss, p.hoss)", base::sprintf(" = (%0.3f, %0.3f)", scale$params$p.loss, scale$params$p.hoss),
+      2   , "tau.anchor"      , base::sprintf(" = %0.3f", scale$params$tau.anchor                          ),
+      2   , "s.anchor"        , base::sprintf(" = %0.0f", scale$params$s.anchor                            ),
+      2   , "s.mn"            , base::sprintf(" = %0.0f", scale$params$s.mn                                )
+    )
+  } else if (scale$params$method == "point_sd") {
+    y <- tibble::tribble(
+      ~col, ~lab              , ~val                                                                        ,
+      1   , "underlying scale", tau                                                                         ,
+      1   , "generating model", base::paste0(" = ", scale$settings$gen)                                     ,
+      1   , "estimated model" , base::paste0(" = ", scale$settings$model)                                   ,
+      1   , "scaling method"  , " = point-sd"                                                               ,
+      2   , "(p.loss, p.hoss)", base::sprintf(" = (%0.3f, %0.3f)", scale$params$p.loss, scale$params$p.hoss),
+      2   , "tau.anchor"      , base::sprintf(" = %0.3f", scale$params$tau.anchor                          ),
+      2   , "s.anchor"        , base::sprintf(" = %0.0f", scale$params$s.anchor                            ),
+      2   , "s.sd"            , base::sprintf(" = %0.0f", scale$params$s.mn                                )
+    )
+  } else if (scale$params$method == "mean_sd") {
+    y <- tibble::tribble(
+      ~col, ~lab              , ~val                                             ,
+      1   , "underlying scale", tau                                              ,
+      1   , "generating model", base::paste0(" = ", scale$settings$gen)          ,
+      1   , "estimated model" , base::paste0(" = ", scale$settings$model)        ,
+      1   , "scaling method"  , " = mean-sd"                                     ,
+      2   , "n.sd.loss"       , base::sprintf(" = %0.2f", scale$params$n.sd.loss),
+      2   , "n.sd.hoss"       , base::sprintf(" = %0.2f", scale$params$n.sd.hoss),
+      2   , "s.mn"            , base::sprintf(" = %0.0f", scale$params$s.mn     ),
+      2   , "s.sd"            , base::sprintf(" = %0.1f", scale$params$s.sd     )
+    )
+  } else if (scale$params$method == "arcsin") {
+    y <- tibble::tribble(
+      ~col, ~lab              , ~val                                            ,
+      1   , "underlying scale", tau                                             ,
+      1   , "generating model", base::paste0(" = ", scale$settings$gen)         ,
+      1   , "estimated model" , base::paste0(" = ", scale$settings$model)       ,
+      1   , "scaling method"  , " = arcsin"                                     ,
+      2   , "x.anchor"        , base::sprintf(" = %0.0f", scale$params$x.anchor),
+      2   , "s.anchor"        , base::sprintf(" = %0.0f", scale$params$s.anchor),
+      2   , "sem.s"           , base::sprintf(" = %0.2f", scale$params$sem.s   ),
+      2   , ""                , ""
+    )
+  }
+  i1    <- y$col == 1
+  i2    <- y$col == 2
+  labs1 <- base::paste0(" ", ptp::atoms(y$lab[i1]))
+  labs2 <- base::paste0(" ", ptp::atoms(y$lab[i2]))
+  vals1 <- ptp::atoms(y$val[i1])
+  vals2 <- ptp::atoms(y$val[i2])
+  labs1 <- stringr::str_pad(labs1, base::max(base::nchar(labs1)), side = "left")
+  labs2 <- stringr::str_pad(labs2, base::max(base::nchar(labs2)), side = "left")
+  vals1 <- stringr::str_pad(vals1, base::max(base::nchar(vals1)), side = "right")
+  vals2 <- stringr::str_pad(vals2, base::max(base::nchar(vals2)), side = "right")
+  base::paste0(labs1, vals1, " |", labs2, vals2)
+}
+
+#' @encoding UTF-8
+#' @family plots
 #' @family plot_sizing
 #' @title Get and Set Plotting Groups
 #' @description Plotting groups determine whether a plot occurs by itself, as part of a set of two, three, four, five, six, seven, eight, or nine plots.
@@ -347,21 +526,22 @@ scale_reg <- function(x, min.val, max.val, reg.min, reg.max) {
 process_plots <- function(plots, save, print, h = NULL, w = NULL, dir = getwd(), sub.dir = NULL, prefix = NULL, dev = "png", dpi = 300) {
   if (save | print) {                                                                                                    # IF printing or saving is requested
     if (save) {                                                                                                          # : IF saving is requested
+      if (!base::dir.exists(dir)) {stop(base::paste0("The specified directory [dir = '", dir, "'] does not exist."))}    # : : IF the base directory does not exist, thrown an error
       sep <- base::.Platform$file.sep                                                                                    # : : the platform-specific file/directory separator
-      dir <- base::paste0(ptp::atoms(dir, sub.dir), collapse = sep)                                                   # : : create the complete directory in which to save plots
-      if (!base::dir.exists(dir)) {stop(base::paste0("The specified directory '", dir, "' does not exist."))}            # : : IF the directory does not exist: throw an error
+      dir <- base::paste0(ptp::atoms(dir, sub.dir), collapse = sep)                                                      # : : create the complete directory in which to save plots
+      if (!base::dir.exists(dir)) {base::dir.create(dir, recursive = T)}                                                 # : : IF the sub directories don't exist, create them
     }                                                                                                                    # : END IF
     base::cat("\nRender and/or save requested plots")                                                                    # : major user update
-    prefix <- ptp::atoms(prefix)                                                                                      # : atomize [prefix]
-    if (base::is.null(prefix)) {prefix <- ""} else {prefix <- base::paste0(base::c(prefix, "_"), collapse = "")}         # : IF there is no prefix, make it a blank string ELSE collapse it to a character scalar
+    prefix <- ptp::atoms(prefix)                                                                                         # : atomize [prefix]
+    if (base::is.null(prefix)) {prefix <- ""} else {prefix <- base::paste0(base::paste0(prefix, collapse = ""), "_")}    # : IF there is no prefix, make it a blank string ELSE collapse it to a character scalar
     labs <- base::paste0(prefix, base::names(plots))                                                                     # : get plot names
     for (i in 1:base::length(plots)) {                                                                                   # : FOR each plot
       base::cat(".")                                                                                                     # : minor using update
       p <- plots[[i]]                                                                                                    # : : extract the plot
       if (save) {                                                                                                        # : : IF saving is requested
         lab    <- labs[i]                                                                                                # : : : get its name
-        groups <- ptp::get_groups(p)                                                                                  # : : : get plotting groups
-        size   <- ptp::plot_size(groups, h = h, w = w)                                                                # : : : calculate plot size from plotting groups
+        groups <- ptp::get_groups(p)                                                                                     # : : : get plotting groups
+        size   <- ptp::plot_size(groups, h = h, w = w)                                                                   # : : : calculate plot size from plotting groups
         path   <- base::paste0(dir, sep, lab, ".", dev)                                                                  # : : : build the path for saving the plot
         ggplot2::ggsave(path, plot = p, device = dev, dpi = dpi, width = size$w, height = size$h, units = "in")          # : : : save the plot
       }                                                                                                                  # : : END IF
@@ -377,7 +557,7 @@ process_plots <- function(plots, save, print, h = NULL, w = NULL, dir = getwd(),
 #' @description Attach title, subtitle, axis titles, and/or caption and apply common thematic plot elements.
 #' @param p A `ggplot` plot object.
 #' @param lab An optional character scalar plot title (rendered in bold black text).
-#' @param sub An optional character scalar plot subtitle (rendered in italic 75% black/25% white text).
+#' @param sub An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.
 #' @param x.lab An optional character scalar \eqn{x}-axis title (rendered in bold black text).
 #' @param y.lab An optional character scalar \eqn{y}-axis title (rendered in bold black text).
 #' @param cap An optional character scalar plot caption (rendered in italic 50% black/50% white text).
@@ -386,25 +566,26 @@ process_plots <- function(plots, save, print, h = NULL, w = NULL, dir = getwd(),
 #' @param border Valid color representation (including `NA` for no border).
 #' @param cex Positive numeric scalar character expansion value (how much to shrink default text size if `cex < 1` or how much to enlarge text size if `cex > 1`).
 #' @param identity Logical scalar indicating whether an identity line was added to the plot via \code{\link{add_identity}}.
-#' @return The argument `p` with any titles attached and common thematic elements applied
+#' @return The argument `p` with any titling annotations attached and common thematic elements applied.
 #' @export
 polish_plot <- function(p, lab = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, cap = NULL, panel = TRUE, blank = FALSE, border = "black", cex = 1, identity = FALSE) {
-  if (base::is.list(sub)) {                                                                                              # IF a subtitle is specified
+  if (base::is.list(sub)) {                                                                                              # IF a subtitle is specified as a (named) list
     labels <- base::names(sub)                                                                                           # : get the value labels
     values <- base::unlist(sub, T, F)                                                                                    # : atomize the elements of sub (the values)
-    sub <- base::paste0("     ", labels, " = ", values)                                                                  # : paste each element into a '<label>: <value>' pair
+    sub <- base::paste0("  ", labels, " = ", values)                                                                     # : paste each element into a '<label>: <value>' pair
     sub <- base::c(sub, " ")                                                                                             # : add non-breaking space for a trailing blank line
     sub <- base::paste0(sub, collapse = "\n")                                                                            # : collapse into a multiline subtitle
-  } else if (!base::is.null(lab)) {sub <- " "}                                                                           # ELSE subtitle is just a non-breaking space (to ensure space between title and plot panel)
-  if (identity) {p <- p + ggplot2::labs(title = lab, subtitle = sub, caption = cap)}                                     # attach titling annotations without x-axis and y-axis (alread attached by [add_identity])
-  else          {p <- p + ggplot2::labs(x = x.lab, y = y.lab, title = lab, subtitle = sub, caption = cap)}               # attach titling annotations
+  } else if (base::is.character(sub)) {sub <- base::paste0(base::paste0(sub, collapse = "\n"), "\n")}                    # ELSE if subtitle is specified as a character object, collapse using newlines and add a blank line
+  else {sub <- " "}                                                                                                      # ELSE subtitle is just a non-breaking space (to ensure space between title and plot panel)
+  if (identity) {p <- p + ggplot2::labs(                      title = lab, subtitle = sub, caption = cap)}               # IF identity line has been added, attach titling annotations without x-axis and y-axis (already attached by [add_identity])
+  else          {p <- p + ggplot2::labs(x = x.lab, y = y.lab, title = lab, subtitle = sub, caption = cap)}               # ELSE attach titling annotations
   if (blank) {                                                                                                           # IF the plot should be drawn on a blank canvas
     p <- p + ggplot2::theme_void()                                                                                       # : set the base plot theme to the void theme (no standard annotations)
     p <- p + ggplot2::theme(                                                                                             # : MODIFY the theme to
       plot.background  = ggplot2::element_rect(color =  border , fill = "grey95", linewidth = 2),                        # :     ...format the plot background
-      title            = ggplot2::element_text(color = "black" , face = "bold"  , size = 15),                            # :     ...format the plot title
-      plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = 14),                            # :     ...format the plot subtitle
-      plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = 12),                            # :     ...format the plot caption
+      title            = ggplot2::element_text(color = "black" , face = "bold"  , size = 12),                            # :     ...format the plot title
+      plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = 10, family = "mono"),           # :     ...format the plot subtitle
+      plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = 10),                            # :     ...format the plot caption
       panel.background = ggplot2::element_blank(),                                                                       # :     ...suppress the panel background
       axis.title       = ggplot2::element_blank(),                                                                       # :     ...suppress axis titles
       axis.ticks       = ggplot2::element_blank(),                                                                       # :     ...suppress axis tick marks
@@ -418,10 +599,10 @@ polish_plot <- function(p, lab = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, c
         plot.title.position = "plot",                                                                                    # : :    ...position the title to the left edge
         plot.background  = ggplot2::element_rect(color =  border , fill = "grey95", linewidth = 2),                      # : :    ...format the plot background
         panel.background = ggplot2::element_rect(color = "grey95", fill = "grey95", linewidth = 1),                      # : :    ...format the panel background to be invisible
-        plot.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = 15),                          # : :    ...format the plot title
-        plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = 14),                          # : :    ...format the plot subtitle
-        axis.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = 13),                          # : :    ...format the axis titles
-        plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = 12),                          # : :    ...format the plot caption
+        plot.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = 12),                          # : :    ...format the plot title
+        axis.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = 11),                          # : :    ...format the axis titles
+        plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = 10, family = "mono"),         # : :    ...format the plot subtitle
+        plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = 10),                          # : :    ...format the plot caption
         panel.border     = ggplot2::element_rect(color =  NA     , fill =  NA),                                          # : :    ...suppress the panel border
         axis.text        = ggplot2::element_blank(),                                                                     # : :    ...suppress axis tick labels
         axis.ticks       = ggplot2::element_blank(),                                                                     # : :    ...suppress axis tick marks
@@ -433,10 +614,10 @@ polish_plot <- function(p, lab = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, c
         plot.background  = ggplot2::element_rect(color =  border , fill = "grey95", linewidth = 2),                      # : :    ...format the plot background
         panel.background = ggplot2::element_rect(color = "black" , fill = "white" , linewidth = 1),                      # : :    ...format the panel background
         panel.border     = ggplot2::element_rect(color = "black" , fill =  NA     , linewidth = 1),                      # : :    ...suppress the panel border
-        plot.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = 15),                          # : :    ...format the plot title
-        plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = 14),                          # : :    ...format the plot subtitle
-        plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = 13),                          # : :    ...format the plot caption
-        axis.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = 12),                          # : :    ...format the axis titles
+        plot.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = 12),                          # : :    ...format the plot title
+        axis.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = 11),                          # : :    ...format the axis titles
+        plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = 10, family = "mono"),         # : :    ...format the plot subtitle
+        plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = 10),                          # : :    ...format the plot caption
         panel.grid.major = ggplot2::element_line(color = "grey80", linewidth = 0.1),                                     # : :    ...format the major panel grid lines
         panel.grid.minor = ggplot2::element_line(color = "grey90", linewidth = 0.1)                                      # : :    ...format the minor panel grid lines
       )                                                                                                                  # : : END MODIFY
@@ -490,7 +671,7 @@ plot_column <- function(x, lab, x.lab, n = NULL, sub = NULL, cap = NULL, border 
     .y                                                                                                                   # | return remapped data
   }                                                                                                                      # END SUB
   if (base::is.null(n)) {                                                                                                # IF frequencies are not provided
-    data <- base::as.data.frame(base::table(ptp::atoms(x)))                                                           # : get a frequency table
+    data <- base::as.data.frame(base::table(ptp::atoms(x)))                                                              # : get a frequency table
     data <- base::data.frame(x = base::as.numeric(base::as.character(data$x)), y = data$Freq)                            # : restore original values and store results
   } else {data <- .recount(x, n)}                                                                                        # ELSE consolidate duplicate small sample values in the same column
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a plot
@@ -514,12 +695,12 @@ plot_clean <- function(x, y, lab, x.lab, y.lab, n = NULL, sub = NULL, cap = NULL
   if (base::is.null(n)) {                                                                                                # IF frequencies are not provided
     data <- base::data.frame(x = x, y = y)                                                                               # : store x and y
     p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                              # : initialize a plot
-    if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                     # : plot an identity line if requested
+    if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                        # : plot an identity line if requested
     p <- p + ggplot2::geom_point(shape = shape, color = col, alpha = 0.5, na.rm = T)                                     # : add a point geom to the plot
   } else {                                                                                                               # ELSE
     data <- base::data.frame(x = x, y = y)                                                                               # : store x, y, and frequencies as a data.frame
     p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y, alpha = n))                                   # : initialize a plot
-    if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                     # : plot an identity line if requested
+    if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                        # : plot an identity line if requested
     p <- p + ggplot2::geom_point(shape = shape, color = col, show.legend = base::c(n = show.leg), na.rm = T)             # : add a point geom to the plot
     p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                         # : set the minimum transparency 65%
   }                                                                                                                      # END IF
@@ -537,10 +718,10 @@ plot_clean <- function(x, y, lab, x.lab, y.lab, n = NULL, sub = NULL, cap = NULL
 #' @return A `ggplot` plot object.
 #' @export
 plot_busy <- function(x, y, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1, col = "darkblue", identity = FALSE, shape = ".") {
-  size <- ptp::fork(shape == ".", 1, 0.5)                                                                             # normal size for period, half size for all other shapes
+  size <- ptp::fork(shape == ".", 1, 0.5)                                                                                # normal size for period, half size for all other shapes
   data <- base::unique(base::data.frame(x = x, y = y))                                                                   # store x and y as a data frame
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a plot
-  if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                       # plot an identity line if requested
+  if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                          # plot an identity line if requested
   p <- p + ggplot2::geom_point(shape = shape, color = col, alpha = 0.3, size = size, na.rm = T)                          # add a point geom to the plot
   p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                           # set the minimum transparency 65%
   ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, border = border, cex = cex, identity = identity)
@@ -598,9 +779,9 @@ plot_normality <- function(x, var, mn, sd, sub = NULL, border = "black", cex = 1
   type     <- base::c(base::rep("Q-Q Plot", 4), base::rep("P-P Plot", 4))                                                # facet identifiers for which facet each pin applies to
   pins     <- base::data.frame(x = pinsX, y = pinsY, type = type)                                                        # data frame for the pins.
   clear    <- "#FFFFFF01"                                                                                                # white, but 99.6% transparent (alpha = 255/256)
-  cap      <- " \nbefore conversion to another distribution, if requested"                                               # footnote
-  xLab     <- " \nreference distribution value"                                                                          # x axis title
-  yLab     <- "sample distribution value\n "                                                                             # y axis title
+  cap      <- " \n* before any requested transformation"                                                                 # footnote
+  xLab     <- " \nreference distribution value*"                                                                         # x axis title
+  yLab     <- "sample distribution value*\n "                                                                            # y axis title
   lab      <- base::paste0("normality( ", var, " )")                                                                     # plot title
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a ggplot object
   p <- p + ggplot2::geom_point(shape = 16, color = col1, alpha = 0.5, na.rm = T)                                         # draw the PP and QQ points on the plot with a dark orange x shape
@@ -621,7 +802,7 @@ plot_normality <- function(x, var, mn, sd, sub = NULL, border = "black", cex = 1
 #' @return A `ggplot` plot object.
 #' @export
 plot_density <- function(x, lab, x.lab, sub = NULL, cap = NULL, border = "black", cex = 1, col = "darkblue") {
-  data <- stats::density(ptp::atoms(x))                                                                               # : estimate the density
+  data <- stats::density(ptp::atoms(x), na.rm = T)                                                                       # : estimate the density
   data <- base::data.frame(x = data$x, y = data$y)                                                                       # : store x and y
   yLab <- "estimated density"                                                                                            # : y-axis label
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # : initialize a plot

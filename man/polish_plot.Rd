@@ -24,7 +24,7 @@ polish_plot(
 
 \item{lab}{An optional character scalar plot title (rendered in bold black text).}
 
-\item{sub}{An optional character scalar plot subtitle (rendered in italic 75\% black/25\% white text).}
+\item{sub}{An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.}
 
 \item{x.lab}{An optional character scalar \eqn{x}-axis title (rendered in bold black text).}
 
@@ -43,7 +43,7 @@ polish_plot(
 \item{identity}{Logical scalar indicating whether an identity line was added to the plot via \code{\link{add_identity}}.}
 }
 \value{
-The argument \code{p} with any titles attached and common thematic elements applied
+The argument \code{p} with any titling annotations attached and common thematic elements applied.
 }
 \description{
 Attach title, subtitle, axis titles, and/or caption and apply common thematic plot elements.
@@ -65,6 +65,8 @@ Other plots:
 \code{\link{plot_size}()},
 \code{\link{process_plots}()},
 \code{\link{scale_reg}()},
-\code{\link{set_groups}()}
+\code{\link{scaling_subtitles}()},
+\code{\link{set_groups}()},
+\code{\link{simulation_subtitles}()}
 }
 \concept{plots}

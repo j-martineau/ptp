@@ -9,6 +9,7 @@
 \usage{
 params_loss_hoss(
   tau,
+  tau.lab,
   loss,
   hoss,
   p.loss,
@@ -19,6 +20,7 @@ params_loss_hoss(
 
 scale_loss_hoss(
   tau,
+  tau.lab,
   loss,
   hoss,
   p.loss,
@@ -30,6 +32,8 @@ scale_loss_hoss(
 \arguments{
 \item{tau}{Numeric vector of underlying score scale values (\eqn{ \tau }).}
 
+\item{tau.lab}{Character scalar name of the variable used as \eqn{ \tau } (from \code{c('x', 't', 'e')} for total raw score \eqn{ x }, theta-hat \eqn{ \hat{ \theta } }, and expected theta-hat at total raw score \eqn{ E \left( \hat{ \theta } | x \right) }, respectively.}
+
 \item{loss, hoss}{Positive integer scalars less giving the lower and upper bounds on reportable scaled scores, respectively (\code{loss} must be less than \code{hoss}).}
 
 \item{p.loss, p.hoss}{Numeric scalar proportions specifying the degree of capping (\code{p.loss < 0}, \code{p.hoss < 0}) or expansion (\code{p.loss > 0}, \code{p.hoss > 0}) of the reportable score scale on the bottom and top ends, respectively.}
@@ -40,6 +44,7 @@ scale_loss_hoss(
 A list of the following values
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method    'loss_hoss'
+  $ tau       underlying score scale
   $ A         slope scaling constant
   $ B         intercept scaling constant.
   $ loss      value of argument [loss]
@@ -80,7 +85,7 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 
 \seealso{
 Other scaling: 
-\code{\link{asin_vet}},
+\code{\link{arcsin}},
 \code{\link{clip_lookup}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
@@ -93,6 +98,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()}

@@ -6,11 +6,29 @@
 \title{Garbage Collection/Cleanup}
 \usage{
 cleanup()
+
+cleanup()
+}
+\arguments{
+\item{x}{Character vector to be collapsed into a character scalar and interpreted as R code.}
+}
+\value{
+\code{NULL}. Called for side effect of running code built from a character vector.
 }
 \description{
 Garbage Collection/Cleanup
+
+Run Text as Code
 }
 \seealso{
+Other utilities: 
+\code{\link{atoms}()},
+\code{\link{caller}()},
+\code{\link{fdot}()},
+\code{\link{fork}()},
+\code{\link{save_obj}()},
+\code{\link{xplot}()}
+
 Other utilities: 
 \code{\link{atoms}()},
 \code{\link{caller}()},
