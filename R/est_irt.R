@@ -28,7 +28,7 @@
 #' @return A vector of \eqn{ n_p } \eqn{ E \left( \hat{ \theta } | x \right) } values.
 #' @export
 approx_ETX <- function(X, t, a, b) {
-  x    <- base::rowSums(X, na.rm = T)                                                                                    # total raw scores vector
+  x    <- ptp::atoms(base::rowSums(X, na.rm = T))                                                                        # atomic total raw scores vector
   nB   <- 100000                                                                                                         # number of brute-force cases
   nP   <- base::nrow(X)                                                                                                  # extract number of estimated thetas
   nI   <- base::ncol(X)                                                                                                  # extract number of items
@@ -37,19 +37,19 @@ approx_ETX <- function(X, t, a, b) {
   tMin <- base::min(t[OK])                                                                                               # update max theta to min finite theta
   tMax <- base::max(t[OK])                                                                                               # update max theta to max finite theta
   tRng <- tMax - tMin                                                                                                    # range of non-infinite theta values
-  eMin <- tMin - tRng / 2                                                                                                # expand the range by 50 percent
-  eMax <- tMax + tRng / 2                                                                                                #   ...
+  eMin <- tMin - tRng / 5                                                                                                # expand the range by 50 percent
+  eMax <- tMax + tRng / 5                                                                                                #   ...
   bt   <- base::seq(eMin, eMax, length.out = nB)                                                                         # create a vector of brute-force thetas
   bx   <- base::rep(0, nB)                                                                                               # initialize a vector of brute-force expected raw scores
-  for (i in 1:nI) {bx <- bx + (1 / (1 + base::exp(-a[i] * (bt - b[i]))))}                                                # FOR each item: update the expected raw score for each brute force theta valuer
+  for (i in 1:nI) {bx <- bx + 1 / (1 + base::exp(-a[i] * (bt - b[i])))}                                                  # FOR each item: update the expected raw score for each brute force theta valuer
   etx <- NULL                                                                                                            # initialize a running return value (expected theta associated with unique raw scores [ux])
-  for (x in ux) {                                                                                                        # FOR each unique raw score
-    dbx <- base::abs(bx - x)                                                                                             # : get the delta between it and the vector of brute-force expected raw score
+  for (xx in ux) {                                                                                                       # FOR each unique raw score
+    dbx <- base::abs(bx - xx)                                                                                            # : get the delta between it and the vector of brute-force expected raw score
     i   <- base::which(dbx == base::min(dbx, na.rm = T))[1]                                                              # : get the index number of the first value of [dBruteX] at its minimum value
     etx <- base::c(etx, bt[i])                                                                                           # : append the matching brute force theta to the running result
   }                                                                                                                      # END FOR
-  loMin <- base::min(etx) <= eMin                                                                                        # there is an unreasonably low expected theta
-  hiMax <- base::max(etx) >= eMax                                                                                        # there is an unreasonably high expected theta
+  loMin <- base::min(etx) < eMin                                                                                         # there is an unreasonably low expected theta
+  hiMax <- base::max(etx) > eMax                                                                                         # there is an unreasonably high expected theta
   if (loMin | hiMax) {                                                                                                   # IF either is true
     eNearMin <- ptp::fork(loMin, base::min(etx[etx > eMin]), base::min(etx))                                             # : get the next to minimum value
     eNearMax <- ptp::fork(hiMax, base::max(etx[etx < eMax]), base::max(etx))                                             # : get the next to maximum value
@@ -153,8 +153,8 @@ est_2PL <- function(X) {
 #' }
 #' @export
 est_ETX <- function(X) {
-  y <- ptp::est_2PL(X)
-  base::cat("\nApproximate dichotomous 2-PL IRT model for expected theta-hat at total raw score")
-  e <- ptp::approx_ETX(X, y$t, y$a, y$b)
+  y <- ptp::est_2PL(X)                                                                            # estimate a 2-PL IRT mdoel
+  base::cat("\nApproximate dichotomous 2-PL IRT model for expected theta-hat at total raw score") # update user
+  e <- ptp::approx_ETX(X, y$t, y$a, y$b)                                                          # approximate expected theta-hat given x
   base::list(e = e, t = y$t, a = y$a, b = y$b)
 }

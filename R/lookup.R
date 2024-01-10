@@ -16,14 +16,14 @@
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
 lookup_CTT <- function(x, ni, params) {
-  base::cat("\nGenerate a CTT scoring lookup table")
-  ux  <- 0:ni
-  nux <- base::length(ux)
-  out <- tibble::tibble(x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)
-  for (i in 1:nux) {out$n[i] <- base::length(base::which(x == ux[i]))}
-  out$u <- ptp::tau2u(out$x, params)
-  out$s <- ptp::u2s(out$u, params)
-  out
+  base::cat("\nGenerate a CTT scoring lookup table")                                                                     # update user
+  ux  <- 0:ni                                                                                                            # sorted vector of unique possible total raw score values
+  nux <- base::length(ux)                                                                                                # number of unique total raw score values
+  y <- tibble::tibble(x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)                                             # allocate result tibble
+  for (i in 1:nux) {y$n[i] <- base::length(base::which(x == ux[i]))}                                                     # FOR each unique total raw score, store the number of persons with that score
+  y$u <- ptp::tau2u(y$x, params)                                                                                         # calculate and store unprocessed scaled score
+  y$s <- ptp::u2s(y$u, params)                                                                                           # calculate and store reportable scaled score
+  y                                                                                                                      #
 }
 
 #' @encoding UTF-8
@@ -46,18 +46,18 @@ lookup_CTT <- function(x, ni, params) {
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
 lookup_1PL <- function(x, t, ni, params) {
-  base::cat("\nGenerate a 1-PL IRT scoring lookup table")
-  ux  <- 0:ni
-  nux <- base::length(ux)
-  out <- tibble::tibble(t = NA_real_, x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)
-  for (i in 1:nux) {
-    j <- base::which(x == ux[i])
-    out$n[i] <- base::length(j)
-    if (base::length(j) > 0) {out$t[i] <- t[j[1]]}
-  }
-  out$u <- ptp::tau2u(out$t, params)
-  out$s <- ptp::u2s(out$u, params)
-  out
+  base::cat("\nGenerate a 1-PL IRT scoring lookup table")                                                                # update user
+  ux  <- 0:ni                                                                                                            # sorted vector of all possible unique total raw scores
+  nux <- base::length(ux)                                                                                                # number of unique possible total raw scores
+  y <- tibble::tibble(t = NA_real_, x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)                               # allocate the result tibble
+  for (i in 1:nux) {                                                                                                     # FOR each unique total raw score value
+    j <- base::which(x == ux[i])                                                                                         # : index persons with that total raw score
+    y$n[i] <- base::length(j)                                                                                            # : store the number of matching persons
+    if (base::length(j) > 0) {y$t[i] <- t[j[1]]}                                                                         # : if there are any, store the matching theta-hat value
+  }                                                                                                                      # END FOR
+  y$u <- ptp::tau2u(y$t, params)                                                                                         # calculate and store unprocessed scaled scores
+  y$s <- ptp::u2s(y$u, params)                                                                                           # calculate and store reportable scaled scores
+  y                                                                                                                      #
 }
 
 #' @encoding UTF-8
@@ -80,16 +80,16 @@ lookup_1PL <- function(x, t, ni, params) {
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
 lookup_ETX <- function(x, e, ni, params) {
-  base::cat("\nGenerate a 2-PL IRT E(theta|x) scoring lookup table")
-  ux  <- 0:ni
-  nux <- base::length(ux)
-  out <- tibble::tibble(e = NA_real_, x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)
-  for (i in 1:nux) {
-    j <- base::which(x == ux[i])
-    out$n[i] <- base::length(j)
-    if (base::length(j) > 0) {out$e[i] <- e[j[1]]}
-  }
-  out$u <- ptp::tau2u(out$e, params)
-  out$s <- ptp::u2s(out$u, params)
-  out
+  base::cat("\nGenerate a 2-PL IRT E(theta|x) scoring lookup table")                                                     # update user
+  ux  <- 0:ni                                                                                                            # all possible unique total raw scores
+  nux <- base::length(ux)                                                                                                # number of unique total raw scores
+  y <- tibble::tibble(e = NA_real_, x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)                               # allocate result
+  for (i in 1:nux) {                                                                                                     # FOR each unique total raw score value
+    j <- base::which(x == ux[i])                                                                                         # : index persons with that total raw score
+    y$n[i] <- base::length(j)                                                                                            # : store the number of matching persons
+    if (base::length(j) > 0) {y$e[i] <- e[j[1]]}                                                                         # : if there are any matching persons, store the expected theta value
+  }                                                                                                                      # END FOR
+  y$u <- ptp::tau2u(y$e, params)                                                                                         # calculate unprocessed scaled score
+  y$s <- ptp::u2s(y$u, params)                                                                                           # calculate reportable scaled score
+  y                                                                                                                      # return the result
 }

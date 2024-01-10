@@ -46,6 +46,7 @@ Divides the item score matrix \eqn{ X } (given in the argument \code{X}) into \c
 Other plots: 
 \code{\link{add_identity}()},
 \code{\link{n_plots}()},
+\code{\link{plot_LRvLE}()},
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},
 \code{\link{plot_column}()},
@@ -66,6 +67,7 @@ Other plots:
 Other scaling: 
 \code{\link{arcsin}},
 \code{\link{clip_lookup}()},
+\code{\link{g_of_x}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},

@@ -5,6 +5,7 @@
 \alias{loss_hoss}
 \alias{params_loss_hoss}
 \alias{scale_loss_hoss}
+\alias{lh}
 \title{Create a Reporting Scale Anchored by \code{loss} and \code{hoss}}
 \usage{
 params_loss_hoss(
@@ -28,6 +29,8 @@ scale_loss_hoss(
   tau.min = NULL,
   tau.max = NULL
 )
+
+lh(tau, tau.lab, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau.max = NULL)
 }
 \arguments{
 \item{tau}{Numeric vector of underlying score scale values (\eqn{ \tau }).}
@@ -43,7 +46,7 @@ scale_loss_hoss(
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method    'loss_hoss'
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method    'loss-hoss'
   $ tau       underlying score scale
   $ A         slope scaling constant
   $ B         intercept scaling constant.
@@ -67,6 +70,7 @@ A list of the following values
 }\if{html}{\out{</div>}}
 
 Where \code{tau.loss} and \code{tau.hoss} are calculated as described in the \emph{mapping} \code{loss} \emph{onto} \code{tau} and the \emph{mapping} \code{hoss} \emph{onto} \code{tau} sections.
+\cr\cr \strong{\code{ls}} is an alias for \code{params_loss_hoss}.
 \cr\cr \strong{\code{scale_loss_hoss}} scales \code{tau} by calling \code{params_loss_hoss} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
 }
 \section{Mapping \code{hoss} onto \code{tau}}{
@@ -87,6 +91,7 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 Other scaling: 
 \code{\link{arcsin}},
 \code{\link{clip_lookup}()},
+\code{\link{g_of_x}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},

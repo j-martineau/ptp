@@ -5,35 +5,43 @@
 \alias{arcsin}
 \alias{params_arcsin}
 \alias{scale_arcsin}
+\alias{arc}
 \title{Calculate Scaling Parameters for a Reporting Scale Based on an arcsine Variance-Equalizing Transformation of Total Raw Scores}
 \usage{
-params_arcsin(x, tau.lab, K, sem.s, s.anchor, x.anchor)
+params_arcsin(x, tau.lab, K, x0, s0, s.sem)
 
-scale_arcsin(x, tau.lab, K, sem.s, x.anchor, s.anchor)
+scale_arcsin(x, tau.lab, K, x0, s0, s.sem)
+
+arc(x, tau.lab, K, x0, s0, s.sem)
 }
 \arguments{
 \item{x}{A vector of total raw scores (\eqn{ x }).}
 
-\item{sem.s}{Numeric scalar desired standard error of measurement of reported scores (\eqn{ sem_s }).}
+\item{x0}{Integer scalar total raw score mapped to \code{s0} (\eqn{ x_0 }).}
 
-\item{s.anchor}{Integer scalar reportable scaled score used to anchor the scale (\eqn{ s_p }).}
+\item{s0}{Integer scalar reportable scaled score used to anchor the scale (\eqn{ s_0 }).}
 
-\item{x.anchor}{Integer scalar total raw score mapped to \code{s.anchor} (\eqn{ x_p }).}
+\item{s.sem}{Numeric scalar desired standard error of measurement of reported scores (\eqn{ sem_s }).}
 }
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method     'arcsin'
-  $ tau        'x' (underlying score scale)
-  $ A          slope scaling constant
-  $ B          slope scaling constant
-  $ K          number of items
-  $ loss       reporting scale value mapped onto by total raw score of 0
-  $ hoss       reporting scale value mapped onto by total raw score of K
-  $ sem.s      desired SEM of reported scores [g]
-  $ sem.g      estimated SEM of intermediate step [g(x)]
-  $ x.anchor   total raw score value [x] mapped to [s.anchor]
-  $ s.anchor   anchor value on reporting scale [s]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method    'arcsin'
+  $ tau       'x' (underlying score scale)
+  $ A         slope scaling constant
+  $ B         slope scaling constant
+  $ K         number of items
+  $ x0        value of argument [x0]
+  $ s0        value of argument [s0]
+  $ g0        anchor point on the intermediate scale [g(x0)]
+  $ loss      reporting scale value mapped onto by total raw score of 0
+  $ hoss      reporting scale value mapped onto by total raw score of K
+  $ s.sem     desired SEM of reported scores [s]
+  $ g.sem     estimated SEM of intermediate scale [g(x)]
+  $ tau.min   0
+  $ tau.max   K
+  $ tau.loss  0
+  $ tau.hoss  K
 }\if{html}{\out{</div>}}
 }
 \description{
@@ -51,25 +59,27 @@ where \eqn{ \sigma_G^2 } is the variance of the random variable \eqn{G} instanti
 with
 \deqn{ A = sem_s / sem_{ g( x ) } }
 and
-\deqn{ B = s_p - A g( x_p ) }
+\deqn{ B = s_0 - A g( x_0 ) }
 where
 \tabular{lrll}{
-   \tab \eqn{ sem_s } \tab    \tab is the desired standard error of measurement on the reporting scale (supplied in the argument \code{sem.s}),    \cr
-   \tab               \tab    \tab                                                                                                            \cr
-   \tab \eqn{ s_p }   \tab    \tab is a fixed value on the reporting scale (supplied in the argument \code{s.anchor}), and                         \cr
-   \tab               \tab    \tab                                                                                                            \cr
-   \tab \eqn{ g_p }   \tab    \tab is the arcsin transformed value of a fixed value of total raw score (supplied in the argument \code{x.anchor}).
+   \tab \eqn{ sem_s }    \tab    \tab is the desired standard error of measurement on the reporting scale (supplied in the argument \code{sem.s}), \cr
+   \tab                  \tab    \tab                                                                                                         \cr
+   \tab \eqn{ s_0 }      \tab    \tab is a fixed value on the reporting scale (supplied in the argument s0), and                              \cr
+   \tab                  \tab    \tab                                                                                                         \cr
+   \tab \eqn{ g( X_0 ) } \tab    \tab is the arcsin transformed value of a fixed value of total raw score (supplied in the argument \code{x0}).
 }
-\cr \strong{\code{scale_arcsin}} scales \code{tau} / \eqn{ \tau } by calling \code{params_arcsin} and using the resulting scaling parameters to calculate unprocessed scaled scores (\eqn{ u }) and reportable scaled scores (\eqn{ s }).
+\cr \strong{\code{arc}} is an alias for \code{params_arcsin}.
+\cr\cr \strong{\code{scale_arcsin}} scales \code{tau} / \eqn{ \tau } by calling \code{params_arcsin} and using the resulting scaling parameters to calculate unprocessed scaled scores (\eqn{ u }) and reportable scaled scores (\eqn{ s }).
 }
 \section{References}{
  Jarjoura, D. (1985). Tolerance intervals for true scores. \emph{Journal of Educational Statistics}, \emph{10}(1), 1-17.
-\cr\cr Kolen, M. J. (2006). Scaling and Norming. In R. L. Brennan (Ed.), \emph{Educational Measurement}, 155-196.
+\cr\cr               Kolen, M. J. (2006). Scaling and Norming. In R. L. Brennan (Ed.), \emph{Educational Measurement}, 155-196.
 }
 
 \seealso{
 Other scaling: 
 \code{\link{clip_lookup}()},
+\code{\link{g_of_x}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},

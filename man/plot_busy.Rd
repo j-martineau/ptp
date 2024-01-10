@@ -41,6 +41,7 @@ Create a Scatterplot with Thousands of Points
 Other plots: 
 \code{\link{add_identity}()},
 \code{\link{n_plots}()},
+\code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
 \code{\link{plot_clean}()},
 \code{\link{plot_column}()},

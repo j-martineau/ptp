@@ -12,11 +12,14 @@ sim_b(ni = 100, mb = 0, sb = 0.7, gb = 0)
 
 \item{mb, sb}{Numeric scalar mean (\eqn{ \mu_b }) and standard deviation (\eqn{ \sigma_b }) of the normal distribution known values of \eqn{ b } are initially drawn from.}
 
-\item{gb}{Numeric scalar skewness added to known values of \eqn{ b }. No skew is added when \code{gb = 0}.
+\item{gb}{Numeric scalar skewness added to known values of \eqn{ b }. No skew is added when \code{gb = 0}.}
+}
+\value{
+A list with the following elements:
 \tabular{llll}{
    \tab \verb{$b}  \tab    \tab vector of known \eqn{ b } parameters \cr
    \tab \verb{$b0} \tab    \tab \verb{$b} before adding any requested skewness
-}}
+}
 }
 \description{
 Generates Known IRT item difficulty (\eqn{ b })-parameter values as \eqn{ \sim N \left( \mu_b, \sigma_b \right) }.
@@ -28,6 +31,8 @@ Other sim_IRT:
 \code{\link{sim_1PL}()},
 \code{\link{sim_X}()},
 \code{\link{sim_ab}()},
+\code{\link{sim_bs}()},
+\code{\link{sim_ts}()},
 \code{\link{sim_t}()}
 }
 \concept{sim_IRT}

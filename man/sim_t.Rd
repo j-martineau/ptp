@@ -31,6 +31,8 @@ Other sim_IRT:
 \code{\link{sim_1PL}()},
 \code{\link{sim_X}()},
 \code{\link{sim_ab}()},
-\code{\link{sim_b}()}
+\code{\link{sim_bs}()},
+\code{\link{sim_b}()},
+\code{\link{sim_ts}()}
 }
 \concept{sim_IRT}

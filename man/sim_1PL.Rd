@@ -17,6 +17,8 @@ sim_1PL(np = 1e+05, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 0.7, gb = 0)
 \item{mb, sb}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).}
 
 \item{gb}{Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.}
+
+\item{ci.b}{Optional vector of known common-item difficulty parameters.}
 }
 \value{
 A list with the following elements:
@@ -41,7 +43,9 @@ Other sim_IRT:
 \code{\link{add_skew}()},
 \code{\link{sim_X}()},
 \code{\link{sim_ab}()},
+\code{\link{sim_bs}()},
 \code{\link{sim_b}()},
+\code{\link{sim_ts}()},
 \code{\link{sim_t}()}
 }
 \concept{sim_IRT}

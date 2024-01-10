@@ -16,7 +16,9 @@ sim_2PL(
   sa = 0.2,
   mb = 0,
   sb = 0.7,
-  gb = 0
+  gb = 0,
+  ci.a = NULL,
+  ci.b = NULL
 )
 }
 \arguments{
@@ -33,6 +35,10 @@ sim_2PL(
 \item{mb, sb}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).}
 
 \item{gb}{Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.}
+
+\item{ci.a}{Optional vector of known common-item discrimination parameters.}
+
+\item{ci.b}{Optional vector of known common-item difficulty parameters.}
 }
 \value{
 A list with the following elements:

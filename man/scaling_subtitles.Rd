@@ -20,6 +20,7 @@ Creates a subtitle describing minimal simulation settings and all scaling parame
 Other plots: 
 \code{\link{add_identity}()},
 \code{\link{n_plots}()},
+\code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},
@@ -40,6 +41,7 @@ Other plots:
 Other scaling: 
 \code{\link{arcsin}},
 \code{\link{clip_lookup}()},
+\code{\link{g_of_x}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},

@@ -212,6 +212,7 @@ See the \emph{canvas configurations} section for information about how this is o
 Other plots: 
 \code{\link{add_identity}()},
 \code{\link{n_plots}()},
+\code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},

@@ -5,11 +5,14 @@
 \alias{point_sd}
 \alias{params_point_sd}
 \alias{scale_point_sd}
+\alias{ps}
 \title{Create a Reporting Scale for a Specified Anchor Point and a Specified Standard Deviation}
 \usage{
-params_point_sd(tau, tau.lab, s.sd, tau.anchor, s.anchor, p.loss, p.hoss)
+params_point_sd(tau, tau.lab, s.sd, tau0, s0, p.loss, p.hoss)
 
-scale_point_sd(tau, tau.lab, s.sd, tau.anchor, s.anchor, p.loss, p.hoss)
+scale_point_sd(tau, tau.lab, s.sd, tau0, s0, p.loss, p.hoss)
+
+ps(tau, tau.lab, s.sd, tau0, s0, p.loss, p.hoss)
 }
 \arguments{
 \item{tau}{A vector of scores on the underlying score scale.}
@@ -18,19 +21,22 @@ scale_point_sd(tau, tau.lab, s.sd, tau.anchor, s.anchor, p.loss, p.hoss)
 
 \item{s.sd}{Numeric scalar mean the reporting score scale should have \emph{for the population of students who took the base form}.}
 
+\item{tau0}{Numeric scalar value of the underlying score scale to anchor a other point on the scale other than the mean.}
+
+\item{s0}{Numeric scalar value of the reporting score scale to anchor a other point on the scale other than the mean.}
+
 \item{p.loss, p.hoss}{Numeric scalar proportions specifying the degree of capping (\code{p.loss < 0}, \code{p.hoss < 0}) or expansion (\code{p.loss > 0}, \code{p.hoss > 0}) of the reportable score scale on the bottom and top ends, respectively.}
-
-\item{t}{Numeric scalar value of the underlying score scale to anchor the other point on the scale (besides the mean).}
-
-\item{s}{Numeric scalar value of the reporting score scale to anchor the other point on the scale (besides the mean).}
 }
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method      'point_sd'
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method      'point-sd'
   $ tau         underlying score scale
   $ A           calculated slope scaling constant
   $ B           calculated intercept scaling constant
+  $ s0          value of argument [s0]
+  $ tau0        value of argument [tau0]
+  $ s.sd        value of argument [s.sd]
   $ loss        calculated value [B + A * tau.loss]
   $ hoss        calculated value [B + A * tau.hoss]
   $ p.loss      value of argument [p.loss]
@@ -40,13 +46,18 @@ A list of the following values
   $ tau.max     calculated value of [tau.max]
   $ tau.loss    calculated value of [tau.loss]
   $ tau.hoss    calculated value of [tau.hoss]
-  $ s.sd        value of argument [s.sd]
-  $ s.anchor    value of argument [s.anchor]
-  $ tau.anchor  value of argument [t.anchor]
 }\if{html}{\out{</div>}}
 }
 \description{
 \strong{\code{params_point_sd}} calculates scaling parameters for a reporting scale anchored by a specified scaled score value mapped to a specified underlying score value and a specified standard deviation of the reporting scale.
+\cr\cr Scaling constants are calculated as
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  A = s.sd / sd(tau)
+
+  B = (s0 - s.sd) - A * (tau0 - sd(tau))
+}\if{html}{\out{</div>}}
+
+\cr\cr \strong{\code{ps}} is an alias for \code{params_point_sd}.
 \cr\cr \strong{\code{scale_point_sd}} scales \code{tau} by calling \code{params_point_sd} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
 }
 \section{Mapping \code{loss} onto \code{tau}}{
@@ -81,6 +92,7 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 Other scaling: 
 \code{\link{arcsin}},
 \code{\link{clip_lookup}()},
+\code{\link{g_of_x}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},

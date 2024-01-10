@@ -27,9 +27,12 @@ Save/Load an R Object
 Other utilities: 
 \code{\link{atoms}()},
 \code{\link{caller}()},
+\code{\link{chars}()},
 \code{\link{cleanup}()},
 \code{\link{fdot}()},
 \code{\link{fork}()},
+\code{\link{replace_chars}()},
+\code{\link{spfs}()},
 \code{\link{xplot}()}
 }
 \concept{utilities}

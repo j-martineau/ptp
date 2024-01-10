@@ -12,7 +12,7 @@ scale_reg(x, min.val, max.val, reg.min, reg.max)
 
 \item{min.val}{A numeric scalar minimum possible non-scaled value (i.e., the location of the left/bottom edge).}
 
-\item{max.val}{A numeric scalar maximum possible non-scaled value (i.e., the location of teh right/top edge.}
+\item{max.val}{A numeric scalar maximum possible non-scaled value (i.e., the location of the right/top edge).}
 
 \item{reg.min}{A numeric scalar minimum possible scaled region value.}
 
@@ -28,6 +28,7 @@ Scales a vector of values to a plot location given the minimum and maximum possi
 Other plots: 
 \code{\link{add_identity}()},
 \code{\link{n_plots}()},
+\code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},

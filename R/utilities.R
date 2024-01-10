@@ -55,7 +55,7 @@ save_obj <- function(x, dir = getwd(), sub.dir = NULL) {
   if (!base::exists(name, envir = base::parent.frame(), inherits = F)) {                                                 # IF there is no object of that name in the calling environment
     base::stop(base::paste0("There is no object named '", name, "' in the calling environment."))                        # : thrown an error
   }                                                                                                                      # END IF
-  dir <- base::paste0(ptp::atoms(dir, sub.dir), collapse = sep)                                                       # append sub-directories
+  dir <- base::paste0(ptp::atoms(dir, sub.dir), collapse = sep)                                                          # append sub-directories
   if (!base::dir.exists(dir)) {stop(base::paste0("The specified directory '", dir, "' does not exist."))}                # IF the specified directory does not exist: throw an error
   file <- base::paste0(dir, sep, name, ".Robj")                                                                          # construct the complete file path
   base::save(list = name, file = file, envir = base::parent.frame())                                                     # save the object
@@ -88,14 +88,89 @@ caller <- function() {
 
 #' @encoding UTF-8
 #' @family utilities
-#' @title Garbage Collection/Cleanup
+#' @title Conduct Garbage Collection and Clear All Graphics
 #' @export
-cleanup <- function() {base::gc()}
+cleanup <- function() {
+  xplot()
+  base::gc()
+}
 
 #' @encoding UTF-8
 #' @family utilities
-#' @title Run Text as Code
-#' @param x Character vector to be collapsed into a character scalar and interpreted as R code.
-#' @return `NULL`. Called for side effect of running code built from a character vector.
+#' @title Wrappers for `sprintf`
+#' @description Functions in this family take a template in `x` and inserts numeric values from `...` using the minimum number of decimal places possible to format all values in `...` (with an upper bound of 3 on the number of decimal places). The character `%` serves as the escape sequence in `fmt`.
+#' \cr\cr **`spf`** is a thin wrapper for \code{\link[base]{sprintf}} in that it functions exactly the same.
+#' \cr\cr **`spfs`** is a wrapper for \code{\link[base]{sprintf}} that expects as many escape sequences in `fmt` as there are atomic values in `...`. This function returns a character scalar.
+#' \cr\cr **`spfv`** is a wrapper for \code{\link[base]{sprintf}} that expects a single escape sequence in `fmt`. This function returns a character vector with as many values as there are atomic values in `...`.
+#' @param x A character scalar template with escape sequence `'%'` where each value of `...` will be inserted, formatted with decimal places matching the granularity of the collection of all values in `...`.
+#' @param ... One or more numeric values with the number of values equal to the number of escape sequences in `x`. \code{\link[=atoms]{Atomized}} (reduced) to an atomic vector with no attributes.
+#' @return A character scalar (`spfs`) or a character vector (`spfv`).
+#' @examples
+#' scalar.template <- "My guesses are %, %, and %."
+#' vector.template <- "My guess is %."
+#'
+#' spfs(scalar.template, 0, 1, 100)
+#' spfs(scalar.template, 0, 1, 1.2)
+#' spfs(scalar.template, 1, pi, exp(1))
+#'
+#' spfv(vector.template, 0, 1, 100)
+#' spfv(vector.template, 0, 1, 1.2)
+#' spfv(vector.template, 1, pi, exp(1))
 #' @export
-cleanup <- function() {base::gc()}
+spfs <- function(fmt, ...) {
+  vals <- ptp::atoms(base::list(...))
+  if      (base::all(base::round(vals, digits = 0) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.0f", fmt, fixed = T)}
+  else if (base::all(base::round(vals, digits = 1) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.1f", fmt, fixed = T)}
+  else if (base::all(base::round(vals, digits = 2) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.2f", fmt, fixed = T)}
+  else                                                                       {fmt <- base::gsub("%", "%0.3f", fmt, fixed = T)}
+  code <- base::paste0("base::sprintf(fmt, ", base::paste0(vals, collapse = ", "), ")")
+  base::eval(base::parse(text = code))
+}
+
+#' @rdname spfs
+#' @export
+spfv <- function(fmt, ...) {
+  vals <- ptp::atoms(base::list(...))
+  if      (base::all(base::round(vals, digits = 0) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.0f", fmt, fixed = T)}
+  else if (base::all(base::round(vals, digits = 1) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.1f", fmt, fixed = T)}
+  else if (base::all(base::round(vals, digits = 2) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.2f", fmt, fixed = T)}
+  else                                                                       {fmt <- base::gsub("%", "%0.3f", fmt, fixed = T)}
+  base::sprintf(fmt, vals)
+}
+
+#' @rdname spfs
+#' @export
+spf <- base::sprintf
+
+#' @encoding UTF-8
+#' @family utilities
+#' @title Split Strings into Constituent Characters
+#' @description \code{\link[=atoms]{Atomizes}} `...`, collapses the result into a character scalar, and returns a character vector of elements each containing each single character of the result.
+#' @param ... Any objects (all atomic elements are converted to mode character).
+#' @return A character vector of single-character values.
+#' @export
+chars <- function(...) {
+  x <- ptp::atoms(...)
+  x <- base::as.character(x)
+  x <- base::paste0(x, collapse = "")
+  ptp::atoms(base::strsplit(x, "", fixed = T))
+}
+
+#' @encoding UTF-8
+#' @family utilities
+#' @title Single-Functionality Wrapper for `gsub`
+#' @description Substitutes replacement characters (`new`) for specific characters (`old`) in `x`.
+#' @param x An atomic character object.
+#' @param old A character scalar containing all characters to be replaced.
+#' @param new A character scalar containing either `1` character or the same number of characters as `old`.
+#' @return An atomic character object of structure identical to `x`.
+#' @export
+replace_chars <- function(x, old, new) {
+  old  <- ptp::chars(old)
+  new  <- ptp::chars(new)
+  nNew <- base::length(new)
+  nOld <- base::length(old)
+  if (nNew == 1) {new <- base::rep(new, nOld)}
+  for (i in 1:nOld) {x <- base::gsub(old[i], new[i], x, fixed = T)}
+  x
+}

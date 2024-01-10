@@ -41,6 +41,7 @@ Other lookup:
 Other scaling: 
 \code{\link{arcsin}},
 \code{\link{clip_lookup}()},
+\code{\link{g_of_x}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},
 \code{\link{loss_hoss}},

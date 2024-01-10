@@ -46,6 +46,7 @@ Create a Plot of Two Variables with Y-axis Values being Point Estimate and Confi
 Other plots: 
 \code{\link{add_identity}()},
 \code{\link{n_plots}()},
+\code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},

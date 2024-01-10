@@ -5,11 +5,14 @@
 \alias{mean_sd}
 \alias{params_mean_sd}
 \alias{scale_mean_sd}
+\alias{ms}
 \title{Create a Reporting Scale for a Specified Mean and a Specified Standard Deviation}
 \usage{
 params_mean_sd(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
 
 scale_mean_sd(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
+
+ms(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
 }
 \arguments{
 \item{tau}{A vector of scores on the underlying score scale.}
@@ -23,26 +26,37 @@ A list of the following values
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method     'mean_sd'
   $ tau        underlying score scale
-  $ A          slope scaling constant
-  $ B          intercept scaling constant
+  $ A          slope scaling constant (s.sd / sd(tau))
+  $ B          intercept scaling constant (s.mn - s.sd) - A * (tau.mn - tau.sd)
   $ loss       calculated value [s.mn - n.sd.loss * s.sd]
   $ hoss       calculated value [s.mn + n.sd.hoss * s.sd]
   $ s.mn       value of argument [s.mn]
   $ s.sd       value of argument [s.sd]
   $ tau.sd     observed sd of [tau]
   $ tau.mn     observed mean of [tau]
+  $ tau.loss   calculated value [tau.mn - n.sd.loss * tau.sd]
+  $ tau.hoss   calculated value [tau.mn + n.sd.hoss * tau.sd]
   $ n.sd.loss  value of argument [n.sd.loss]
   $ n.sd.hoss  value of argument [n.sd.hoss]
 }\if{html}{\out{</div>}}
 }
 \description{
 \strong{\code{params_mean_sd}} calculates scaling parameters for a reporting scale anchored by a specified reporting scale mean and a specified reporting scale standard deviation.
+\cr\cr Scaling constants are calculated as
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  A = s.sd / sd(tau)
+
+  B = (s.mn - s.sd) - A * (mean(tau) - sd(tau))
+}\if{html}{\out{</div>}}
+
+\cr\cr \strong{\code{ms}} is an alias for \code{params_mean_sd}.
 \cr\cr \strong{\code{scale_mean_sd}} scales \code{tau} by calling \code{params_mean_sd} and using the resulting scaling parameters to calculate unprocessed scaled scores (\code{u}) and reportable scaled scores (\code{s}).
 }
 \seealso{
 Other scaling: 
 \code{\link{arcsin}},
 \code{\link{clip_lookup}()},
+\code{\link{g_of_x}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},

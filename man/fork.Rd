@@ -24,9 +24,12 @@ Expects a logical scalar \code{test} argument but can handle any value. If \code
 Other utilities: 
 \code{\link{atoms}()},
 \code{\link{caller}()},
+\code{\link{chars}()},
 \code{\link{cleanup}()},
 \code{\link{fdot}()},
+\code{\link{replace_chars}()},
 \code{\link{save_obj}()},
+\code{\link{spfs}()},
 \code{\link{xplot}()}
 }
 \concept{utilities}

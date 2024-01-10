@@ -27,6 +27,7 @@ Adds an identity line to a plot and ensures that the identity line runs throught
 \seealso{
 Other plots: 
 \code{\link{n_plots}()},
+\code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},

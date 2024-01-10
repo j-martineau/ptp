@@ -38,10 +38,37 @@ add_skew <- function(x, mx, sx, gx) {
 #' }
 #' @export
 sim_t <- function(np = 100000, mt = 0, st = 1, gt = 0) {
-  base::cat("\nSimulate theta-parameters for", np, "persons")
-  t0 <- base::sort(stats::rnorm(np, mean = mt, sd = st))
-  t <- ptp::add_skew(t0, mt, st, gt)
+  base::cat("\nSimulate theta-parameters for", np, "persons")                                                            # update user
+  t0 <- base::sort(stats::rnorm(np, mean = mt, sd = st))                                                                 # get a sorted sample drawn from the specified normal distribution
+  t <- ptp::add_skew(t0, mt, st, gt)                                                                                     # add skewness to that result
   base::list(t = t, t0 = t0)
+}
+
+#' @encoding UTF-8
+#' @family sim_IRT
+#' @title Generate Correlated IRT \eqn{ \theta }-Estimates as Approximately Skewnormal
+#' @description Generates two correlated vectors of IRT \eqn{ \theta }-parameter values as multivariate normal with correlation `rt`, mean vector `mt`, standard deviation `st`, and skewness `gt`.
+#' \cr\cr After initial sampling adds skewness to \eqn{ \theta }-values and rescales to have mean `mt` and standard deviation `st`.
+#' @param np Positive whole number scalar count of persons for whom to simulate data.
+#' @param mt,st Numeric scalar mean (\eqn{ \mu_{ \theta } }) and standard deviation (\eqn{ \sigma_{ \theta } }) of the normal distribution known values of \eqn{ \theta } are initially drawn from.
+#' @param gt Numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when `gt = 0`.
+#' @return A two-element list with the following structure:
+#' \tabular{llll}{
+#'      \tab `$t1` \tab    \tab vector of known \eqn{ \theta } parameters. \cr
+#'      \tab `$t2` \tab    \tab correlated vector of known \eqn{ \theta } parameters.
+#' }
+#' @export
+sim_ts <- function(np = 100000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0)) {
+  base::cat("\nSimulate correlated theta-values for", np, "persons")
+  cv <- rt * st[1] * st[2]
+  sg <- base::matrix(base::c(st[1], cv, cv, st[2]), ncol = 2)
+  t  <- MASS::mvrnorm(n = np, mu = mt, Sigma = sg)
+  t1 <- ptp::atoms(t[ , 1])
+  t2 <- ptp::atoms(t[ , 2])
+  t1 <- ptp::add_skew(t1, mt[1], st[1], gt[1])
+  t2 <- ptp::add_skew(t2, mt[2], st[2], gt[2])
+  rm(t); gc()
+  base::list(t1 = t1, t2 = t2)
 }
 
 #' @encoding UTF-8
@@ -52,16 +79,46 @@ sim_t <- function(np = 100000, mt = 0, st = 1, gt = 0) {
 #' @param ni Positive whole number scalar count of items for which to simulate data.
 #' @param mb,sb Numeric scalar mean (\eqn{ \mu_b }) and standard deviation (\eqn{ \sigma_b }) of the normal distribution known values of \eqn{ b } are initially drawn from.
 #' @param gb Numeric scalar skewness added to known values of \eqn{ b }. No skew is added when `gb = 0`.
+#' @return A list with the following elements:
 #' \tabular{llll}{
 #'      \tab `$b`  \tab    \tab vector of known \eqn{ b } parameters \cr
 #'      \tab `$b0` \tab    \tab `$b` before adding any requested skewness
 #' }
 #' @export
 sim_b <- function(ni = 100, mb = 0, sb = 0.7, gb = 0) {
-  base::cat("\nSimulate b-parameters for", ni, "items")
-  b0 <- base::sort(stats::rnorm(ni, mean = mb, sd = sb))
-  b <- ptp::add_skew(b0, mb, sb, gb)
+  base::cat("\nSimulate b-parameters for", ni, "items")                                                                  # update user
+  b0  <- base::sort(stats::rnorm(ni, mean = mb, sd = sb))                                                                # get a sorted sample drawn from the specified normal distribution
+  b   <- ptp::add_skew(b0, mb, sb, gb)                                                                                   # add skewness to that result
+  ord <- base::order(b0)                                                                                                 # index sorted b0s
+  b0  <- b0[ord]                                                                                                         # sort the b0s
+  b   <- b[ord]                                                                                                          # sort the bs
   base::list(b = b, b0 = b0)
+}
+
+#' @encoding UTF-8
+#' @family sim_IRT
+#' @title Generate Correlated IRT \eqn{ b }-Estimates as Approximately Skewnormal
+#' @description Generates two correlated vectors of IRT \eqn{ b }-parameter values as multivariate normal with correlation `rb`, mean vector `mb`, standard deviation `sb`, and skewness `gb`.
+#' \cr\cr After initial sampling adds skewness to \eqn{ b }-values and rescales to have mean `mb` and standard deviation `sb`.
+#' @param ni Positive whole number scalar count of items for which to simulate data.
+#' @param mb,sb Numeric scalar mean (\eqn{ \mu_{ b } }) and standard deviation (\eqn{ \sigma_{ b } }) of the normal distribution known values of \eqn{ b } are initially drawn from.
+#' @param gb Numeric scalar skewness added to known values of \eqn{ b }. No skew is added when `gb = 0`.
+#' @return A two-element list with the following structure:
+#' \tabular{llll}{
+#'      \tab `$b1` \tab    \tab vector of known \eqn{ b } parameters. \cr
+#'      \tab `$b2` \tab    \tab correlated vector of known \eqn{ b } parameters.
+#' }
+#' @export
+sim_bs <- function(ni = 100000, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0)) {
+  base::cat("\nSimulate correlated b-values for", ni, "items")
+  cv <- rb * sb[1] * sb[2]
+  sg <- base::matrix(base::c(sb[1], cv, cv, sb[2]), ncol = 2)
+  b  <- MASS::mvrnorm(n = ni, mu = mb, Sigma = sg)
+  b1 <- ptp::atoms(b[ , 1])
+  b2 <- ptp::atoms(b[ , 2])
+  b1 <- ptp::add_skew(b1, mb[1], sb[1], gb[1])
+  b2 <- ptp::add_skew(b2, mb[2], sb[2], gb[2])
+  base::list(b1 = b1, b2 = b2)
 }
 
 #' @encoding UTF-8
@@ -77,6 +134,7 @@ sim_b <- function(ni = 100, mb = 0, sb = 0.7, gb = 0) {
 #' @param rab Numeric scalar correlation of \eqn{ a } and \eqn{ b } before transforming \eqn{ a } to lognormal and \eqn{ b } to skewnormal.
 #' @param ma,sa Numeric scalar mean and standard deviation of the normal distribution from which to draw values of \eqn{ a } (before transformation to lognormal).
 #' @param mb,sb,gb Numeric scalar location/mean, scale/standard deviation, and skewness of the skewnormal distribution from which to dray values of \eqn{ b }. When `gb = 0`, the distribution is the normal distribution with the specified mean and standard deviation.
+#' @return A list with the following elements:
 #' \tabular{llll}{
 #'      \tab `$a`  \tab    \tab vector of known \eqn{ a } parameters              \cr
 #'      \tab `$b`  \tab    \tab vector of known \eqn{ b } parameters              \cr
@@ -86,22 +144,22 @@ sim_b <- function(ni = 100, mb = 0, sb = 0.7, gb = 0) {
 #' @export
 sim_ab <- function(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0) {
   base::cat("\nSimulate a and b parameters for", ni, "items")                                                            # update user
-  va    <- sa ^ 2                                                                                                        # population variance of a-values before transformation to lognormal
-  vb    <- sb ^ 2                                                                                                        # population variance of b-values
-  mab   <- base::c(ma, mb)                                                                                               # vector of variable means
-  vab   <- rab * sa * sb                                                                                                 # covariance = correlation times the standard deviation of each variable
-  cab   <- base::c(va, vab, vab, vb)                                                                                     # create a vector of covariances to be placed in a matrix
-  cab   <- base::matrix(cab, nrow = 2)                                                                                   # place the covariance vector into a covariance matrix
-  ab    <- MASS::mvrnorm(n = ni, mu = mab, Sigma = cab)                                                                  # generate a bivariate normal sample matrix with the specific mean vector and covariance matrix
-  a0    <- ab[ , 1]                                                                                                      # get the generated a-parameters before transformation to lognormal
-  b0    <- ab[ , 2]                                                                                                      # get the generated b-parameters
-  ord   <- base::order(b0)                                                                                               # index bs as ordered small to large
-  a0    <- a0[ord]                                                                                                       # order [a.star] on that index
-  b0    <- b0[ord]                                                                                                       # order [b] on that index
-  a     <- base::exp(a0)                                                                                                 # transform a.star-values (in column 1) to a (lognormal)
-  p     <- (a - base::min(a)) / (base::max(a) - base::min(a))                                                            # proportional distance between min and max a values
-  a     <- 0.4 + p * 1.5                                                                                                 # rescale a-values to the interval [0.4, 1.5]
-  b     <- ptp::add_skew(b0, mb, sb, gb)                                                                                 # add any requested skew to b-values
+  va  <- sa ^ 2                                                                                                          # population variance of a-values before transformation to lognormal
+  vb  <- sb ^ 2                                                                                                          # population variance of b-values
+  mab <- base::c(ma, mb)                                                                                                 # vector of variable means
+  vab <- rab * sa * sb                                                                                                   # covariance = correlation times the standard deviation of each variable
+  cab <- base::c(va, vab, vab, vb)                                                                                       # create a vector of covariances to be placed in a matrix
+  cab <- base::matrix(cab, nrow = 2)                                                                                     # place the covariance vector into a covariance matrix
+  ab  <- MASS::mvrnorm(n = ni, mu = mab, Sigma = cab)                                                                    # generate a bivariate normal sample matrix with the specific mean vector and covariance matrix
+  a0  <- ab[ , 1]                                                                                                        # get the generated a-parameters before transformation to lognormal
+  b0  <- ab[ , 2]                                                                                                        # get the generated b-parameters before adding skewness
+  ord <- base::order(b0)                                                                                                 # index bs as ordered small to large
+  a0  <- a0[ord]                                                                                                         # order [a0] on that index
+  b0  <- b0[ord]                                                                                                         # order [b0] on that index
+  a   <- base::exp(a0)                                                                                                   # transform a0-values (in column 1) to a (lognormal)
+  p   <- (a - base::min(a)) / (base::max(a) - base::min(a))                                                              # proportional distance between min and max a values
+  a   <- 0.4 + p * 1.5                                                                                                   # rescale a-values to the interval [0.4, 1.5]
+  b   <- ptp::add_skew(b0, mb, sb, gb)                                                                                   # add any requested skew to b-values
   base::list(a = a, b = b, a0 = a0, b0 = b0)
 }
 
@@ -123,7 +181,7 @@ sim_X <- function(model, t, b, a = NULL) {
   pid <- base::paste0("person.", 1:np)                                                                                   # store person IDs
   t   <- base::matrix(base::rep(t, ni), ncol = ni)                                                                       # place replicates of the theta vector into each column of an [np] x [ni] matrix
   b   <- base::matrix(base::rep(b, np), ncol = ni, byrow = T)                                                            # place replicates of the b vector into each row of an [np] x [ni] matrix
-  if (base::toupper(model) == "2PL") {                                                                                   # IF model is 2PL
+  if (base::toupper(model) %in% base::c("2PL", "ETX")) {                                                                 # IF model is 2PL
     a <- base::matrix(base::rep(a, np), ncol = ni, byrow = T)                                                            # : place replicates of the b vector into each row of an [np] x [ni] matrix
     z <- a * (t - b)                                                                                                     # : calculate the exponent in the 2PL IRT model for each combination of person and item
   } else {z  <- t - b}                                                                                                   # ELSE calculate the exponent in the Rasch model for each combination of person and item
@@ -150,6 +208,7 @@ sim_X <- function(model, t, b, a = NULL) {
 #' @param mb,sb Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).
 #' @param gt Numeric scalar skewness to add to values of \eqn{ \theta } after sampling from a normal distribution.
 #' @param gb Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.
+#' @param ci.b Optional vector of known common-item difficulty parameters.
 #' @return A list with the following elements:
 #' ```
 #'   $t ... Sorted numeric vector of [np] known [theta] values
@@ -159,11 +218,11 @@ sim_X <- function(model, t, b, a = NULL) {
 #' ```
 #' @export
 sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 0.7, gb = 0) {
-  base::cat("\nSimulate data for a 1-PL IRT model")
-  t <- ptp::sim_t(np = np, mt = 0, st = 1, gt = 0)
-  b <- ptp::sim_b(ni = ni, mb = 0, sb = 1, gb = 0)
-  X <- ptp::sim_X("1PL", t$t, b$b)
-  x <- base::rowSums(X, na.rm = T)
+  base::cat("\nSimulate data for a 1-PL IRT model")                                                                      # update user
+  t <- ptp::sim_t(np = np, mt = 0, st = 1, gt = 0)                                                                       # simulate known thetas
+  b <- ptp::sim_b(ni = ni, mb = 0, sb = 1, gb = 0)                                                                       # simulate known bs
+  X <- ptp::sim_X("1PL", t$t, b$b)                                                                                       # simulate observed score matrix
+  x <- ptp::atoms(base::rowSums(X, na.rm = T))                                                                           # calculate observed total raw score vector
   base::list(t = t$t, b = b$b, X = X, x = x, t0 = t$t0, b0 = b$b0)
 }
 
@@ -184,6 +243,8 @@ sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 
 #' @param gt Numeric scalar skewness to add to values of \eqn{ \theta } after sampling from a normal distribution.
 #' @param gb Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.
 #' @param rab Numeric scalar correlation among \eqn{ a }- and \eqn{ b }-parameters before conversion from normal to lognormal and skewnormal, respectively.
+#' @param ci.a Optional vector of known common-item discrimination parameters.
+#' @param ci.b Optional vector of known common-item difficulty parameters.
 #' @return A list with the following elements:
 #' ```
 #'   $t ... Sorted numeric vector of [np] known [theta] values
@@ -196,11 +257,11 @@ sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 
 #' ```
 #' * Kept alongside associated sorted values of \eqn{b}.
 #' @export
-sim_2PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0) {
-  base::cat("\nSimulate data for a 2-PL IRT model")
-  t  <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt)
-  ab <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb)
-  X  <- ptp::sim_X("2PL", t$t, ab$b, a = ab$a)
-  x  <- base::rowSums(X, na.rm = T)
+sim_2PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0, ci.a = NULL, ci.b = NULL) {
+  base::cat("\nSimulate data for a 2-PL IRT model")                                                                      # update user
+  t  <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt)                                                                   # simulate known thetas
+  ab <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, ci.a = ci.a, ci.b = ci.b)           # simulate known a and b parameters
+  X  <- ptp::sim_X("2PL", t$t, ab$b, a = ab$a)                                                                           # simulate observed score matrix
+  x  <- ptp::atoms(base::rowSums(X, na.rm = T))                                                                          # calculate observed total raw score vector
   base::list(t = t$t, a = ab$a, b = ab$b, X = X, x = x, t0 = t$t0, a0 = ab$a0, b0 = ab$b0)
 }

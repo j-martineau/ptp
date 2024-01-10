@@ -21,6 +21,7 @@ Copy the Complete Lookup Table or an Extract of the Lookup Table
 \seealso{
 Other scaling: 
 \code{\link{arcsin}},
+\code{\link{g_of_x}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},

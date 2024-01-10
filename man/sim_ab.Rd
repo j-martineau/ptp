@@ -14,13 +14,16 @@ sim_ab(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0)
 
 \item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw values of \eqn{ a } (before transformation to lognormal).}
 
-\item{mb, sb, gb}{Numeric scalar location/mean, scale/standard deviation, and skewness of the skewnormal distribution from which to dray values of \eqn{ b }. When \code{gb = 0}, the distribution is the normal distribution with the specified mean and standard deviation.
+\item{mb, sb, gb}{Numeric scalar location/mean, scale/standard deviation, and skewness of the skewnormal distribution from which to dray values of \eqn{ b }. When \code{gb = 0}, the distribution is the normal distribution with the specified mean and standard deviation.}
+}
+\value{
+A list with the following elements:
 \tabular{llll}{
    \tab \verb{$a}  \tab    \tab vector of known \eqn{ a } parameters              \cr
    \tab \verb{$b}  \tab    \tab vector of known \eqn{ b } parameters              \cr
    \tab \verb{$a0} \tab    \tab \verb{$a} before conversion to lognormal and rescaling \cr
    \tab \verb{$b0} \tab    \tab \verb{$b} before adding any requested skewness
-}}
+}
 }
 \description{
 Conducts simulation using the following steps:
@@ -35,7 +38,9 @@ Other sim_IRT:
 \code{\link{add_skew}()},
 \code{\link{sim_1PL}()},
 \code{\link{sim_X}()},
+\code{\link{sim_bs}()},
 \code{\link{sim_b}()},
+\code{\link{sim_ts}()},
 \code{\link{sim_t}()}
 }
 \concept{sim_IRT}

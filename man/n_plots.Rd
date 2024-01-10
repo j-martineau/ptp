@@ -22,6 +22,7 @@ Coders of this package can insert a new \verb{else if \{...\}} statement into th
 \seealso{
 Other plots: 
 \code{\link{add_identity}()},
+\code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},

@@ -11,17 +11,17 @@
 #' ```
 #' @export
 score_map <- function(s, x) {
-  base::cat("\nBuild total raw score to reportable scaled score map")
-  j <- !base::is.na(x) & !base::is.na(s) & !base::is.infinite(x) & !base::is.infinite(s)
-  x <- x[j]
+  base::cat("\nBuild total raw score to reportable scaled score map")                                                    # update user
+  j <- !base::is.na(x) & !base::is.na(s) & !base::is.infinite(x) & !base::is.infinite(s)                                 # index non-missing, finite cases on both [s] and [x]
+  x <- x[j]                                                                                                              # reduce to just the indexed values
   s <- s[j]
-  us <- base::sort(base::unique(s))
-  out <- tibble::tibble(s = us, x.min = NA_integer_, x.max = NA_integer_)
-  for (i in 1:base::length(us)) {
-    ix <- x[s == us[i]]
-    if (base::length(ix) > 0) {
-      out$x.min[i] <- base::min(ix)
-      out$x.max[i] <- base::max(ix)
-  }}
-  out
+  us <- base::sort(base::unique(s))                                                                                      # get sorted, unique values of [s]
+  y <- tibble::tibble(s = us, x.min = NA_integer_, x.max = NA_integer_)                                                  # preallocate the results tibble
+  for (i in 1:base::length(us)) {                                                                                        # FOR each unique value of [s]
+    ix <- x[s == us[i]]                                                                                                  # : get values of [x] associated with the unique value of [s]
+    if (base::length(ix) > 0) {                                                                                          # : IF there are any
+      y$x.min[i] <- base::min(ix)                                                                                        # : : store the minimum value of [x] associated with the unique value of [x]
+      y$x.max[i] <- base::max(ix)                                                                                        # : : store the maximum value of [x] associated with the unique value of [x]
+  }}                                                                                                                     # END IF : END FOR
+  y
 }
