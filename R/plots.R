@@ -404,7 +404,7 @@ n_plots <- function(groups) {
 #' @return A list in the form `list(h = < height in inches >, w = < width in inches >)`.
 #' @export
 plot_size <- function(groups, h = NULL, w = NULL) {
-  n <- ptp:::n_plots(groups)                                                                                             # number of plots in the set
+  n <- ptp::fork(base::is.null(groups), 1, ptp:::n_plots(groups))                                                        # number of plots in the set
   if      (n == 1) {xw <- 0.7; xh <- 0.0; nr <- 1; nc <- 1; nvp <- 2; nhp <- 3}                                          # set variable values for...1 plot
   else if (n == 2) {xw <- 0.0; xh <- 0.7; nr <- 1; nc <- 2; nvp <- 3; nhp <- 3}                                          #                        ...2 plots
   else if (n == 3) {xw <- 0.0; xh <- 0.0; nr <- 2; nc <- 2; nvp <- 3; nhp <- 3}                                          #                        ...3 plots
@@ -552,7 +552,6 @@ process_plots <- function(plots, save, print, h = NULL, w = NULL, dir = getwd(),
       if (print) {print(p)}                                                                                              # : : IF print is requested: print the plot to the current graphics device
     }                                                                                                                    # : END FOR
   }                                                                                                                      # END IF
-  NULL
 }
 
 #' @encoding UTF-8
@@ -642,8 +641,8 @@ polish_plot <- function(p, lab = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, c
 #' @return `p` with the added identity line.
 #' @export
 add_identity <- function(p, x, y, x.lab, y.lab, col = "grey25", lw = 0.2) {
-  minVal <- base::min(base::c(x, y), na.rm = T)                                                                          # joint x-/y-axis minimum observed value
-  maxVal <- base::max(base::c(x, y), na.rm = T)                                                                          # joint x-/y-axis maximum observed value
+  minVal <- ptp::min0(x, y)                                                                                              # joint x-/y-axis minimum observed value
+  maxVal <- ptp::max0(x, y)                                                                                              # joint x-/y-axis maximum observed value
   pad    <- (maxVal - minVal) / 50                                                                                       # the magnitude of a 2% pad on the min and max values
   lims   <- base::c(minVal - pad, maxVal + pad)                                                                          # joint min and max value (including 2% pads)
   p <- p + ggplot2::scale_x_continuous(name = x.lab, limits = lims, expand = ggplot2::expansion())                       # make sure the x-axis runs from the joint min to the joint max value
@@ -669,7 +668,7 @@ plot_column <- function(x, lab, x.lab, n = NULL, sub = NULL, cap = NULL, border 
       .matchingNvals <- .n[.x == .uxVal]                                                                                 # | : get the matching values of n.var
       .matchingNvals <- .matchingNvals[!base::is.na(.matchingNvals)]                                                     # | : remove any missing values
       .nMatchingVals <- base::length(.matchingNvals)                                                                     # | : get the number of matching values
-      if (.nMatchingVals > 0) {.nSum <- base::sum(.matchingNvals, na.rm = T)} else {.nSum <- 0}                          # | : sum the frequencies from all matching x-values
+      if (.nMatchingVals > 0) {.nSum <- ptp::sum0(.matchingNvals)} else {.nSum <- 0}                                     # | : sum the frequencies from all matching x-values
       .y$y[.k] <- .nSum                                                                                                  # | : store the sum
     }                                                                                                                    # | END FOR
     .y                                                                                                                   # | return remapped data

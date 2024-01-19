@@ -36,11 +36,11 @@ Conducts simulation using the following steps:
 \seealso{
 Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{simX}},
 \code{\link{sim_1PL}()},
-\code{\link{sim_X}()},
-\code{\link{sim_bs}()},
 \code{\link{sim_b}()},
-\code{\link{sim_ts}()},
-\code{\link{sim_t}()}
+\code{\link{sim_t}()},
+\code{\link{sim_xs}()},
+\code{\link{sim_x}()}
 }
 \concept{sim_IRT}

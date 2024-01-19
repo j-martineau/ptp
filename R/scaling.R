@@ -231,8 +231,8 @@ lh <- params_loss_hoss
 #' ```
 #' @export
 params_piecewise <- function(tau, tau.lab, tau0, s0, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
-  if (base::is.null(tau.min)) {tau.min <- base::min(tau[!base::is.infinite(tau)], na.rm = T)}                            # if min value of [tau] is not supplied, make it the min observed value
-  if (base::is.null(tau.max)) {tau.max <- base::max(tau[!base::is.infinite(tau)], na.rm = T)}                            # if max value of [tau] is not supplied, make it the max observed value
+  if (base::is.null(tau.min)) {tau.min <- ptp::min0(tau[!base::is.infinite(tau)])}                                       # if min value of [tau] is not supplied, make it the min observed value
+  if (base::is.null(tau.max)) {tau.max <- ptp::max0(tau[!base::is.infinite(tau)])}                                       # if max value of [tau] is not supplied, make it the max observed value
   tau.loss <- ptp::tau_loss(tau, p.loss, tau.min, tau.max)                                                               # calculate the value of [tau] to map to [loss]
   tau.hoss <- ptp::tau_hoss(tau, p.hoss, tau.min, tau.max)                                                               # calculate the value of [tau] to map to [hoss]
   N        <- base::length(tau0)                                                                                         # get the number of anchor points (one less than the number of segments)
@@ -309,8 +309,8 @@ pw <- params_piecewise
 #' ```
 #' @export
 params_point_point <- function(tau, tau.lab, tau1, tau2, s1, s2, p.loss, p.hoss, tau.min = NULL, tau.max = NULL) {
-  if (base::is.null(tau.min)) {tau.min <- base::min(tau[!base::is.infinite(tau)], na.rm = T)}                            # if min value of [tau] is not supplied, make it the min observed value
-  if (base::is.null(tau.max)) {tau.max <- base::max(tau[!base::is.infinite(tau)], na.rm = T)}                            # if max value of [tau] is not supplied, make it the max observed value
+  if (base::is.null(tau.min)) {tau.min <- ptp::min0(tau[!base::is.infinite(tau)])}                                       # if min value of [tau] is not supplied, make it the min observed value
+  if (base::is.null(tau.max)) {tau.max <- ptp::max0(tau[!base::is.infinite(tau)])}                                       # if max value of [tau] is not supplied, make it the max observed value
   tau.loss <- ptp::tau_loss(tau, p.loss, tau.min, tau.max)                                                               # calculate value of [tau] to be mapped to [loss]
   tau.hoss <- ptp::tau_hoss(tau, p.hoss, tau.min, tau.max)                                                               # calculate value of [tau] to be mapped to [hoss]
   A <- (s2 - s1) / (tau2 - tau1)                                                                                         # calculate slope scaling constant
@@ -375,9 +375,9 @@ pp <- params_point_point
 #' ```
 #' @export
 params_point_mean <- function(tau, tau.lab, s.mn, s0, tau0, p.loss, p.hoss) {
-  tau.mn   <- base::mean(tau[!base::is.infinite(tau)], na.rm = T)                                                        # observed mean of non-infinite values of tau
-  tau.min  <- base::min( tau[!base::is.infinite(tau)], na.rm = T)                                                        # observed minimum non-infinite value of tau
-  tau.max  <- base::max( tau[!base::is.infinite(tau)], na.rm = T)                                                        # observed maximum non-infinite value of tau
+  tau.mn   <- ptp::mean0(tau[!base::is.infinite(tau)])                                                                   # observed mean of non-infinite values of tau
+  tau.min  <- ptp::min0( tau[!base::is.infinite(tau)])                                                                   # observed minimum non-infinite value of tau
+  tau.max  <- ptp::max0( tau[!base::is.infinite(tau)])                                                                   # observed maximum non-infinite value of tau
   A        <- base::abs(s0 - s.mn) / base::abs(tau0 - tau.mn)                                                            # calculate slope scaling constant
   B        <- ptp::fork(tau0 > tau.mn, s.mn - A * tau.mn, s0 - A * tau0)                                                 # calculate intercept scaling constant
   tau.loss <- ptp::tau_loss(tau, p.loss, tau.min, tau.max)                                                               # calculate value of [tau] to map to [loss]
@@ -441,9 +441,9 @@ pm <- params_point_mean
 #' ```
 #' @export
 params_point_sd <- function(tau, tau.lab, s.sd, tau0, s0, p.loss, p.hoss) {
-  tau.sd      <- stats::sd( tau[!base::is.infinite(tau)], na.rm = T)                                                     # sd, min, and max of finite values of [tau]
-  tau.min     <- base::min( tau[!base::is.infinite(tau)], na.rm = T)
-  tau.max     <- base::max( tau[!base::is.infinite(tau)], na.rm = T)
+  tau.sd      <- ptp::sd0( tau[!base::is.infinite(tau)])                                                                 # sd, min, and max of finite values of [tau]
+  tau.min     <- ptp::min0(tau[!base::is.infinite(tau)])
+  tau.max     <- ptp::max0(tau[!base::is.infinite(tau)])
   A           <- s.sd / tau.sd                                                                                           # calculate scaling constants
   B           <- (s0 - s.sd) - A * (tau0 - tau.sd)
   tau.loss    <- ptp::tau_loss(tau, p.loss, tau.min, tau.max)                                                            # calculate values of [tau] to map to loss and hoss
@@ -503,8 +503,8 @@ ps <- params_point_sd
 params_mean_sd <- function(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss) {
   loss     <- base::round(s.mn - n.sd.loss * s.sd)                                                                       # calculate loss and hoss
   hoss     <- base::round(s.mn + n.sd.hoss * s.sd)                                                                       #   ...
-  tau.mn   <- base::mean(tau, na.rm = T)                                                                                 # calculate mean and sd of tau
-  tau.sd   <- stats::sd(tau, na.rm = T)                                                                                  #   ...
+  tau.mn   <- ptp::mean0(tau)                                                                                            # calculate mean and sd of tau
+  tau.sd   <- ptp::sd0(tau)                                                                                              #   ...
   tau.loss <- tau.mn - n.sd.loss * tau.sd                                                                                # calculate values of tau mapping onto loss and hoss
   tau.hoss <- tau.mn + n.sd.hoss * tau.sd                                                                                #   ...
   A        <- s.sd / tau.sd                                                                                              #   ...
@@ -582,7 +582,7 @@ ms <- params_mean_sd
 #' @export
 params_arcsin <- function(x, tau.lab, K, x0, s0, s.sem) {
   g      <- ptp::g_of_x(x, K)                                                                                            # calculate the intermediate step
-  vg     <- stats::var(g, na.rm = TRUE)                                                                                  # get the variance of the result
+  vg     <- ptp::var0(g)                                                                                                 # get the variance of the result
   K2     <- 4 * K + 2                                                                                                    # transformation of K used to calculate the SEM of g
   g.sem  <- (1 - (1 / (vg * K2))) / base::sqrt(K2)                                                                       # SEM of g as given in Jarjoura (1985)
   g0     <- ptp::g_of_x(x0, K)                                                                                           # intermediate form of the scale anchor point

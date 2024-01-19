@@ -3,36 +3,53 @@
 \encoding{UTF-8}
 \name{sim_b}
 \alias{sim_b}
+\alias{sim_bs}
 \title{Generate Known 1-PL IRT \eqn{ b }-Parameters as Approximately Skewnormal}
 \usage{
 sim_b(ni = 100, mb = 0, sb = 0.7, gb = 0)
+
+sim_bs(ni = 100, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0))
 }
 \arguments{
 \item{ni}{Positive whole number scalar count of items for which to simulate data.}
 
-\item{mb, sb}{Numeric scalar mean (\eqn{ \mu_b }) and standard deviation (\eqn{ \sigma_b }) of the normal distribution known values of \eqn{ b } are initially drawn from.}
+\item{mb}{For \code{sim_b}, a numeric scalar mean of the normal distribution from which to draw known \eqn{ b } values.
+\cr\cr For \code{sim_bs}, a two-element numeric vector means of the normal distributions from which to draw known \eqn{ b } values.}
 
-\item{gb}{Numeric scalar skewness added to known values of \eqn{ b }. No skew is added when \code{gb = 0}.}
+\item{sb}{For \code{sim_b}, a numeric scalar standard deviation of the normal distribution from which to draw known \eqn{ b } values.
+\cr\cr For \code{sim_bs}, a two-element numeric vector standard deviations of the normal distributions from which to draw known \eqn{ b } values.}
+
+\item{gb}{For \code{sim_b}, a numeric scalar skewness added to known values of \eqn{ b }. No skew is added when \code{gb = 0}.
+\cr\cr For \code{sim_bs}, a two-element numeric vector of skewness added to known values of \eqn{ b }.}
+
+\item{rb}{Numeric scalar correlation (\eqn{ \rho_{ b_{ 1 } b_{ 2 } } }) of the two vectors of known item difficulty parameters to be simulated.}
 }
 \value{
-A list with the following elements:
+\strong{\code{sim_b}} returns a two-element list with the following structure:
 \tabular{llll}{
    \tab \verb{$b}  \tab    \tab vector of known \eqn{ b } parameters \cr
    \tab \verb{$b0} \tab    \tab \verb{$b} before adding any requested skewness
 }
+\strong{\code{sim_bs}} returns a two-element list with the following structure:
+\tabular{llll}{
+   \tab \verb{$b1} \tab    \tab vector of known \eqn{ b } parameters. \cr
+   \tab \verb{$b2} \tab    \tab correlated vector of known \eqn{ b } parameters.
+}
 }
 \description{
-Generates Known IRT item difficulty (\eqn{ b })-parameter values as \eqn{ \sim N \left( \mu_b, \sigma_b \right) }.
-\cr\cr After initial sampling add skewness \eqn{ \gamma_b } and rescales to have mean \eqn{ \mu_b } and standard deviation \eqn{ \sigma_b }.
+\strong{\code{sim_tb}}
+\cr\cr Generates Known IRT \eqn{ b }-parameter values as \eqn{ \sim N \left( \mu_{ b }, \sigma_{ b } \right) }.
+\cr\cr After initial sampling add skewness \eqn{ \gamma_{ b } } and rescales to have mean \eqn{ \mu_{ b } } and standard deviation \eqn{ \sigma_{ b } }.
+\strong{\code{sim_bs}}\verb{\\cr\\cr Generates two correlated vectors of IRT \eqn{ b }-parameter values as multivariate normal with correlation}rb\verb{, mean vector }mb\verb{, standard deviation }sb\verb{, and skewness }gb\verb{. \\cr\\cr After initial sampling adds skewness to \eqn{ b } values and rescales to have mean }mb\verb{and standard deviation}sb`.
 }
 \seealso{
 Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{simX}},
 \code{\link{sim_1PL}()},
-\code{\link{sim_X}()},
 \code{\link{sim_ab}()},
-\code{\link{sim_bs}()},
-\code{\link{sim_ts}()},
-\code{\link{sim_t}()}
+\code{\link{sim_t}()},
+\code{\link{sim_xs}()},
+\code{\link{sim_x}()}
 }
 \concept{sim_IRT}

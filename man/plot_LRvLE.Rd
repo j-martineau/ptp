@@ -91,7 +91,7 @@ plot_LRvLE_thetas(
 \code{NULL} (called for side effect of building and saving plots).
 }
 \description{
-Simulates values to be equated (either total raw scores, 1PL IRT item difficulty, or 1PL person trait) and creates six plots all of the same size, all of which plot new-form value (\eqn{ \pi_{ n } }) on the \eqn{ x }-axis versus reference-form value (\eqn{ \pi_{ r } }) on the \eqn{ y }-axis. The plots also include lines of best fit for regression or equating to address all of the following:
+Simulates values to be equated and creates six plots all of the same size, all of which plot new-form value (\eqn{ \pi_{ n } }) on the \eqn{ x }-axis versus reference-form value (\eqn{ \pi_{ r } }) on the \eqn{ y }-axis. Values to be plotted are either total raw scores (\eqn{ x }), item difficulty parameter estimates (\eqn{ \hat{ b } }), or person trait estimates (\eqn{ \hat{ \theta } }). The plots also include lines of best fit for regression or equating to address all of the following:
 \itemize{
 \item Linear regression of \eqn{ \pi_{ r } } on              \eqn{ \pi_{ n } }.
 \item Linear regression of \eqn{ \pi_{ n } } on              \eqn{ \pi_{ r } }.
@@ -135,6 +135,7 @@ Other plots:
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
+\code{\link{plot_eqp_equate}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},

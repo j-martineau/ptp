@@ -29,6 +29,7 @@ Other plots:
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
+\code{\link{plot_eqp_equate}()},
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},

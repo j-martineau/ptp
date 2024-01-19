@@ -174,3 +174,76 @@ replace_chars <- function(x, old, new) {
   for (i in 1:nOld) {x <- base::gsub(old[i], new[i], x, fixed = T)}
   x
 }
+
+#' @encoding UTF-8
+#' @name stats0
+#' @title Calculate Basic Statistics, Removing `NA` Values
+#' @description Calculate min, max, mean, variance, standard deviation, sum, correlation, and row sum statistics ignoring `NA` values.
+#' \cr\cr **`pwr_moms0`** calculates the power-moments of `x`
+#' and any remaining moments \eqn{ m } as \eqn{ \frac{ \sum_{ i = 1 }^{ N } \left( x - \bar{ x }_{ i } \right)^{ m } }{ N \sigma^{ m } } }.
+#' @param ... An arbitrary number of objects, flattened into a single atomic vector of numeric values.
+#' @param x Numeric matrix (for `rsums0`). Numeric vector otherwise.
+#' @param y Numeric vector.
+#' @param m Integer scalar indicating the highest power-moment to be calculated (and the length of the return value).
+#' @return For `rsums0` and `pwr_moms0`, a numeric vector. Otherwise, a numeric scalar.
+#' @export
+min0 <- function(...) {base::min(ptp::atoms(...), na.rm = T)}
+
+#' @rdname stats0
+#' @export
+max0 <- function(...) {base::max(ptp::atoms(...), na.rm = T)}
+
+#' @rdname stats0
+#' @export
+mean0 <- function(...) {base::mean(ptp::atoms(...), na.rm = T)}
+
+#' @rdname stats0
+#' @export
+var0 <- function(...) {stats::var(ptp::atoms(...), na.rm = T)}
+
+#' @rdname stats0
+#' @export
+sd0 <- function(...) {stats::sd(ptp::atoms(...), na.rm = T)}
+
+#' @rdname stats0
+#' @export
+sum0 <- function(...) {base::sum(ptp::atoms(...), na.rm = T)}
+
+#' @rdname stats0
+#' @export
+cor0 <- function(x, y) {stats::cor(x, y = y, use = "complete.obs")}
+
+#' @rdname stats0
+#' @export
+rsums0 <- function(x) {base::rowSums(x, na.rm = T)}
+
+#' @rdname stats0
+#' @export
+pwr_moms0 <- function(x, m) {
+  x <- x[!base::is.na(x)]
+  n <- base::length(x)
+  y <- NULL
+  for (m in 1:m) {y <- base::c(y, base::sum(x ^ m) / n)}
+  y
+}
+
+#' @encoding UTF-8
+#' @title Calculate Power Moments from Frequency Distribution
+#' @description The \eqn{ m }-th power-moment is calculated as \eqn{ \sum_{ k } x_{ k }^{ m } n_{ k } / N } where
+#' \tabular{lrll}{
+#'      \tab \eqn{ k }       \tab    \tab is an indicator for attainable total raw score value (\eqn{ x }), \cr
+#'      \tab \eqn{ x_{ k } } \tab    \tab is the \eqn{ k }-th value of \eqn{ x },                           \cr
+#'      \tab \eqn{ n_{ k } } \tab    \tab is the frequency of the \eqn{ k }-th value of \eqn{ x }, and      \cr
+#'      \tab \eqn{ N }       \tab    \tab is \eqn{ \sum_{ k } n_{ k } }.
+#' }
+#' @param x Numeric vector \eqn{ x }.
+#' @param n Numeric vector \eqn{ n }.
+#' @param m Integer scalar maximum power moment to calculate.
+#' @return A numeric vector of length `m`.
+#' @export
+pwr_moms_from_freqs <- function(x, n, m) {
+  N <- base::sum(n)
+  y <- NULL
+  for (m in 1:m) {y <- base::c(y, base::sum(n * x ^ m) / N)}
+  y
+}

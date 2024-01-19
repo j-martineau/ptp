@@ -41,11 +41,11 @@ Simulates 1-parameter logistic IRT data following these steps:
 \seealso{
 Other sim_IRT: 
 \code{\link{add_skew}()},
-\code{\link{sim_X}()},
+\code{\link{simX}},
 \code{\link{sim_ab}()},
-\code{\link{sim_bs}()},
 \code{\link{sim_b}()},
-\code{\link{sim_ts}()},
-\code{\link{sim_t}()}
+\code{\link{sim_t}()},
+\code{\link{sim_xs}()},
+\code{\link{sim_x}()}
 }
 \concept{sim_IRT}

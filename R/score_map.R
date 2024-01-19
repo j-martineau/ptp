@@ -20,8 +20,8 @@ score_map <- function(s, x) {
   for (i in 1:base::length(us)) {                                                                                        # FOR each unique value of [s]
     ix <- x[s == us[i]]                                                                                                  # : get values of [x] associated with the unique value of [s]
     if (base::length(ix) > 0) {                                                                                          # : IF there are any
-      y$x.min[i] <- base::min(ix)                                                                                        # : : store the minimum value of [x] associated with the unique value of [x]
-      y$x.max[i] <- base::max(ix)                                                                                        # : : store the maximum value of [x] associated with the unique value of [x]
+      y$x.min[i] <- ptp::min0(ix)                                                                                        # : : store the minimum value of [x] associated with the unique value of [x]
+      y$x.max[i] <- ptp::max0(ix)                                                                                        # : : store the maximum value of [x] associated with the unique value of [x]
   }}                                                                                                                     # END IF : END FOR
   y
 }

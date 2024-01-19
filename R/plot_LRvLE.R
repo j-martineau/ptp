@@ -1,7 +1,7 @@
 #' @encoding UTF-8
 #' @family plots
 #' @title Build and Save Plots of the Results of Linear Equating vs. Linear Regression with One Predictor
-#' @description Simulates values to be equated (either total raw scores, 1PL IRT item difficulty, or 1PL person trait) and creates six plots all of the same size, all of which plot new-form value (\eqn{ \pi_{ n } }) on the \eqn{ x }-axis versus reference-form value (\eqn{ \pi_{ r } }) on the \eqn{ y }-axis. The plots also include lines of best fit for regression or equating to address all of the following:
+#' @description Simulates values to be equated and creates six plots all of the same size, all of which plot new-form value (\eqn{ \pi_{ n } }) on the \eqn{ x }-axis versus reference-form value (\eqn{ \pi_{ r } }) on the \eqn{ y }-axis. Values to be plotted are either total raw scores (\eqn{ x }), item difficulty parameter estimates (\eqn{ \hat{ b } }), or person trait estimates (\eqn{ \hat{ \theta } }). The plots also include lines of best fit for regression or equating to address all of the following:
 #' \itemize{
 #'   \item Linear regression of \eqn{ \pi_{ r } } on              \eqn{ \pi_{ n } }.
 #'   \item Linear regression of \eqn{ \pi_{ n } } on              \eqn{ \pi_{ r } }.
@@ -160,12 +160,6 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
   lab.both.reg  <- base::c(lab.n2r.reg, lab.r2n.reg)                                                                             ;  hj.both.reg <- 0:1  ;  vj.both.reg <- 1:0  ;  x.both.reg <- base::c(lb.xy, ub.xy)  ;  y.both.reg <- base::c(ub.xy, lb.xy)
   lab.both.eq   <- base::c(lab.n2r.eq , lab.r2n.eq )                                                                             ;  hj.both.eq  <- 0:1  ;  vj.both.eq  <- 1:0  ;  x.both.eq  <- base::c(lb.xy, ub.xy)  ;  y.both.eq  <- base::c(ub.xy, lb.xy)
 
-  pt.n.v.r      <- insert("base::expression(italic(%[new])~vs~italic(%[ref]))")
-  pt.rhat.v.r   <- insert("base::expression(Predicted~italic(%[ref])~vs~italic(%[ref]))")
-  pt.n.v.nhat   <- insert("base::expression(italic(%[new])~vs~Predicted~italic(%[new]))")
-  pt.rprime.v.r <- insert("base::expression(Equated~italic(%[new])~vs~italic(%[ref]))")
-  pt.n.v.nprime <- insert("base::expression(italic(%[new])~vs~Equated~italic(%[ref]))")
-
   # plot reg lines polish: ggplot initialization                                                              + add points                                                    + set color for b-values vs. pin points         + set the x-axis scale........title..............without expansion beyond pins      + set the y-axis scale........title..............without expansion beyond pins      + add the regression line(s)                                                                                                       + add a plot title              + add labels in corner(s) for conversion constants
   plot.n2r.reg  <- polish(ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = new, y = ref, color = col)) + ggplot2::geom_point(shape = shape, size = 1, show.legend = F) + ggplot2::scale_color_manual(values = col.pts) + ggplot2::scale_x_continuous(name = at.new.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::scale_y_continuous(name = at.ref.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::geom_abline(slope =  A.n2r.reg , intercept =  B.n2r.reg , color = col.new , linewidth = lwd.new , linetype = type.new ) + ggplot2::ggtitle(pt.n2r.reg ) + ggplot2::annotate("text", x = x.n2r.reg , y = y.n2r.reg , label = lab.n2r.reg , hjust = hj.n2r.reg , vjust = vj.n2r.reg , family = "mono", parse = T))
   plot.r2n.reg  <- polish(ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = new, y = ref, color = col)) + ggplot2::geom_point(shape = shape, size = 1, show.legend = F) + ggplot2::scale_color_manual(values = col.pts) + ggplot2::scale_x_continuous(name = at.new.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::scale_y_continuous(name = at.ref.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::geom_abline(slope = AA.r2n.reg , intercept = BB.r2n.reg , color = col.ref , linewidth = lwd.ref , linetype = type.ref ) + ggplot2::ggtitle(pt.r2n.reg ) + ggplot2::annotate("text", x = x.r2n.reg , y = y.r2n.reg , label = lab.r2n.reg , hjust = hj.r2n.reg , vjust = vj.r2n.reg , family = "mono", parse = T))
@@ -237,3 +231,4 @@ plot_LRvLE_thetas <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1),
   base::gc()
   ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = t1, new = t2, scale = "theta")
 }
+

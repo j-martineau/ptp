@@ -15,10 +15,10 @@ add_skew <- function(x, mx, sx, gx) {
   if (gx == 0) {return(x)}
   pNorm <- stats::pnorm(x, mean = mx, sd = sx)                                                                           # get the probability (area under curve up to) each normal value
   ySkew <- sn::qsn(pNorm, xi = mx, omega = sx, alpha = gx)                                                               # get the associated quantile of the skewnormal distribution
-  xMean <- base::mean(x, na.rm = T)                                                                                      # calculate the mean of the originally-sampled values
-  xStDv <- stats::sd( x, na.rm = T)                                                                                      # calculate the stdev of the originally sampled values
-  yMean <- base::mean(ySkew, na.rm = T)                                                                                  # calculate the mean of the skewed values
-  yStDv <- stats::sd( ySkew, na.rm = T)                                                                                  # calculate the stdev of the skewed values
+  xMean <- ptp::mean0(x)                                                                                                 # calculate the mean of the originally-sampled values
+  xStDv <- ptp::sd0(x)                                                                                                   # calculate the stdev of the originally sampled values
+  yMean <- ptp::mean0(ySkew)                                                                                             # calculate the mean of the skewed values
+  yStDv <- ptp::sd0(ySkew)                                                                                               # calculate the stdev of the skewed values
   zSkew <- (ySkew - yMean) / yStDv                                                                                       # calculate z-scores of the skewed values
   xMean + xStDv * zSkew                                                                                                  # rescale the skewed values to have mean [mn] and stdev [sd]
 }
@@ -26,15 +26,29 @@ add_skew <- function(x, mx, sx, gx) {
 #' @encoding UTF-8
 #' @family sim_IRT
 #' @title Generate Known IRT \eqn{ \theta }-Parameters as Approximately Skewnormal
-#' @description Generates Known IRT \eqn{ \theta }-parameter values as \eqn{ \sim N \left( \mu_{ \theta }, \sigma_{ \theta } \right) }.
+#' @description **`sim_t`**
+#' \cr\cr Generates Known IRT \eqn{ \theta }-parameter values as \eqn{ \sim N \left( \mu_{ \theta }, \sigma_{ \theta } \right) }.
 #' \cr\cr After initial sampling add skewness \eqn{ \gamma_{\theta} } and rescales to have mean \eqn{ \mu_{ \theta } } and standard deviation \eqn{ \sigma_{ \theta } }.
+#' **`sim_ts`**`
+#' \cr\cr Generates two correlated vectors of IRT \eqn{ \theta }-parameter values as multivariate normal with correlation `rt`, mean vector `mt`, standard deviation `st`, and skewness `gt`.
+#' \cr\cr After initial sampling adds skewness to \eqn{ \theta } values and rescales to have mean `mt` and standard deviation `st`.
 #' @param np Positive whole number scalar count of persons for whom to simulate data.
-#' @param mt,st Numeric scalar mean (\eqn{ \mu_{ \theta } }) and standard deviation (\eqn{ \sigma_{ \theta } }) of the normal distribution known values of \eqn{ \theta } are initially drawn from.
-#' @param gt Numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when `gt = 0`.
-#' @return A two-element list with the following structure:
+#' @param rt Numeric scalar correlation of the two vectors of known \eqn{ \theta }-values to be generated.
+#' @param mt For `sim_t`, a numeric scalar mean of the normal distribution from which to draw known \eqn{ \theta } values.
+#'           \cr\cr For `sim_ts`, a two-element numeric vector means of the normal distributions from which to draw known \eqn{ \theta } values.
+#' @param st For `sim_t`, a numeric scalar standard deviation of the normal distribution from which to draw known \eqn{ \theta } values.
+#'           \cr\cr For `sim_ts`, a two-element numeric vector standard deviations of the normal distributions from which to draw known \eqn{ \theta } values.
+#' @param gt For `sim_t`, a numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when `gt = 0`.
+#'           \cr\cr For `sim_ts`, a two-element numeric vector of skewness added to known values of \eqn{ \theta }.
+#' @return **`sim_t`** returns a two-element list with the following structure:
 #' \tabular{llll}{
 #'      \tab `$t`  \tab    \tab vector of known \eqn{ \theta } parameters \cr
 #'      \tab `$t0` \tab    \tab `$t` before adding any requested skewness
+#' }
+#' **`sim_ts`** returns a two-element list with the following structure:
+#' \tabular{llll}{
+#'      \tab `$t1` \tab    \tab vector of known \eqn{ \theta } parameters. \cr
+#'      \tab `$t2` \tab    \tab correlated vector of known \eqn{ \theta } parameters.
 #' }
 #' @export
 sim_t <- function(np = 100000, mt = 0, st = 1, gt = 0) {
@@ -44,27 +58,13 @@ sim_t <- function(np = 100000, mt = 0, st = 1, gt = 0) {
   base::list(t = t, t0 = t0)
 }
 
-#' @encoding UTF-8
-#' @family sim_IRT
-#' @title Generate Correlated IRT \eqn{ \theta }-Estimates as Approximately Skewnormal
-#' @description Generates two correlated vectors of IRT \eqn{ \theta }-parameter values as multivariate normal with correlation `rt`, mean vector `mt`, standard deviation `st`, and skewness `gt`.
-#' \cr\cr After initial sampling adds skewness to \eqn{ \theta }-values and rescales to have mean `mt` and standard deviation `st`.
-#' @param np Positive whole number scalar count of persons for whom to simulate data.
-#' @param mt,st Numeric scalar mean (\eqn{ \mu_{ \theta } }) and standard deviation (\eqn{ \sigma_{ \theta } }) of the normal distribution known values of \eqn{ \theta } are initially drawn from.
-#' @param gt Numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when `gt = 0`.
-#' @return A two-element list with the following structure:
-#' \tabular{llll}{
-#'      \tab `$t1` \tab    \tab vector of known \eqn{ \theta } parameters. \cr
-#'      \tab `$t2` \tab    \tab correlated vector of known \eqn{ \theta } parameters.
-#' }
+#' @rdname sim_t
 #' @export
 sim_ts <- function(np = 100000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0)) {
   base::cat("\nSimulate correlated theta-values for", np, "persons")
-  cv <- rt * st[1] * st[2]
-  sg <- base::matrix(base::c(st[1], cv, cv, st[2]), ncol = 2)
-  t  <- MASS::mvrnorm(n = np, mu = mt, Sigma = sg)
-  t1 <- ptp::atoms(t[ , 1])
-  t2 <- ptp::atoms(t[ , 2])
+  t  <- MASS::mvrnorm(n = np, mu = base::c(0, 0), Sigma = base::matrix(base::c(1, rt, rt, 1), nrow = 2))
+  t1 <- mt[1] + st[1] * ptp::atoms(t[ , 1])
+  t2 <- mt[2] + st[2] * ptp::atoms(t[ , 2])
   t1 <- ptp::add_skew(t1, mt[1], st[1], gt[1])
   t2 <- ptp::add_skew(t2, mt[2], st[2], gt[2])
   rm(t); gc()
@@ -74,15 +74,29 @@ sim_ts <- function(np = 100000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt =
 #' @encoding UTF-8
 #' @family sim_IRT
 #' @title Generate Known 1-PL IRT \eqn{ b }-Parameters as Approximately Skewnormal
-#' @description Generates Known IRT item difficulty (\eqn{ b })-parameter values as \eqn{ \sim N \left( \mu_b, \sigma_b \right) }.
-#' \cr\cr After initial sampling add skewness \eqn{ \gamma_b } and rescales to have mean \eqn{ \mu_b } and standard deviation \eqn{ \sigma_b }.
+#' @description **`sim_tb`**
+#' \cr\cr Generates Known IRT \eqn{ b }-parameter values as \eqn{ \sim N \left( \mu_{ b }, \sigma_{ b } \right) }.
+#' \cr\cr After initial sampling add skewness \eqn{ \gamma_{ b } } and rescales to have mean \eqn{ \mu_{ b } } and standard deviation \eqn{ \sigma_{ b } }.
+#' **`sim_bs`**`
+#' \cr\cr Generates two correlated vectors of IRT \eqn{ b }-parameter values as multivariate normal with correlation `rb`, mean vector `mb`, standard deviation `sb`, and skewness `gb`.
+#' \cr\cr After initial sampling adds skewness to \eqn{ b } values and rescales to have mean `mb` and standard deviation `sb`.
 #' @param ni Positive whole number scalar count of items for which to simulate data.
-#' @param mb,sb Numeric scalar mean (\eqn{ \mu_b }) and standard deviation (\eqn{ \sigma_b }) of the normal distribution known values of \eqn{ b } are initially drawn from.
-#' @param gb Numeric scalar skewness added to known values of \eqn{ b }. No skew is added when `gb = 0`.
-#' @return A list with the following elements:
+#' @param rb Numeric scalar correlation (\eqn{ \rho_{ b_{ 1 } b_{ 2 } } }) of the two vectors of known item difficulty parameters to be simulated.
+#' @param mb For `sim_b`, a numeric scalar mean of the normal distribution from which to draw known \eqn{ b } values.
+#'           \cr\cr For `sim_bs`, a two-element numeric vector means of the normal distributions from which to draw known \eqn{ b } values.
+#' @param sb For `sim_b`, a numeric scalar standard deviation of the normal distribution from which to draw known \eqn{ b } values.
+#'           \cr\cr For `sim_bs`, a two-element numeric vector standard deviations of the normal distributions from which to draw known \eqn{ b } values.
+#' @param gb For `sim_b`, a numeric scalar skewness added to known values of \eqn{ b }. No skew is added when `gb = 0`.
+#'           \cr\cr For `sim_bs`, a two-element numeric vector of skewness added to known values of \eqn{ b }.
+#' @return **`sim_b`** returns a two-element list with the following structure:
 #' \tabular{llll}{
 #'      \tab `$b`  \tab    \tab vector of known \eqn{ b } parameters \cr
 #'      \tab `$b0` \tab    \tab `$b` before adding any requested skewness
+#' }
+#' **`sim_bs`** returns a two-element list with the following structure:
+#' \tabular{llll}{
+#'      \tab `$b1` \tab    \tab vector of known \eqn{ b } parameters. \cr
+#'      \tab `$b2` \tab    \tab correlated vector of known \eqn{ b } parameters.
 #' }
 #' @export
 sim_b <- function(ni = 100, mb = 0, sb = 0.7, gb = 0) {
@@ -95,27 +109,13 @@ sim_b <- function(ni = 100, mb = 0, sb = 0.7, gb = 0) {
   base::list(b = b, b0 = b0)
 }
 
-#' @encoding UTF-8
-#' @family sim_IRT
-#' @title Generate Correlated IRT \eqn{ b }-Estimates as Approximately Skewnormal
-#' @description Generates two correlated vectors of IRT \eqn{ b }-parameter values as multivariate normal with correlation `rb`, mean vector `mb`, standard deviation `sb`, and skewness `gb`.
-#' \cr\cr After initial sampling adds skewness to \eqn{ b }-values and rescales to have mean `mb` and standard deviation `sb`.
-#' @param ni Positive whole number scalar count of items for which to simulate data.
-#' @param mb,sb Numeric scalar mean (\eqn{ \mu_{ b } }) and standard deviation (\eqn{ \sigma_{ b } }) of the normal distribution known values of \eqn{ b } are initially drawn from.
-#' @param gb Numeric scalar skewness added to known values of \eqn{ b }. No skew is added when `gb = 0`.
-#' @return A two-element list with the following structure:
-#' \tabular{llll}{
-#'      \tab `$b1` \tab    \tab vector of known \eqn{ b } parameters. \cr
-#'      \tab `$b2` \tab    \tab correlated vector of known \eqn{ b } parameters.
-#' }
+#' @rdname sim_b
 #' @export
-sim_bs <- function(ni = 100000, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0)) {
+sim_bs <- function(ni = 100, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0)) {
   base::cat("\nSimulate correlated b-values for", ni, "items")
-  cv <- rb * sb[1] * sb[2]
-  sg <- base::matrix(base::c(sb[1], cv, cv, sb[2]), ncol = 2)
-  b  <- MASS::mvrnorm(n = ni, mu = mb, Sigma = sg)
-  b1 <- ptp::atoms(b[ , 1])
-  b2 <- ptp::atoms(b[ , 2])
+  b  <- MASS::mvrnorm(n = ni, mu = base::c(0, 0), Sigma = base::matrix(base::c(1, rb, rb, 1), nrow = 2))
+  b1 <- mb[1] + sb[1] * ptp::atoms(b[ , 1])
+  b2 <- mb[2] + sb[2] * ptp::atoms(b[ , 2])
   b1 <- ptp::add_skew(b1, mb[1], sb[1], gb[1])
   b2 <- ptp::add_skew(b2, mb[2], sb[2], gb[2])
   base::list(b1 = b1, b2 = b2)
@@ -164,6 +164,7 @@ sim_ab <- function(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb 
 }
 
 #' @encoding UTF-8
+#' @name simX
 #' @family sim_IRT
 #' @title Generate a Dichotomous Item Score Matrix \eqn{ X } from Known Person and Item Parameters of a 1-PL or 2-PL IRT model
 #' @description Simulates a matrix of dichotomous item scores (\eqn{ X }) based on the 1-PL or 2-PL logistic IRT model \deqn{ P \left( x_{ ij } 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right)^{ -1} } where \eqn{ x_{ ij } } is the score of person \eqn{ j } on item \eqn{ i }, \eqn{ \theta_j } is the trait of person \eqn{ j }, \eqn{ a_i } is the discrimination parameter of item \eqn{ i }, and \eqn{ b_i } is the difficulty parameter of item \eqn{ i }. For the 1-PL model, \eqn{ a_i } is fixed at `1`.
@@ -195,6 +196,63 @@ sim_X <- function(model, t, b, a = NULL) {
 
 #' @encoding UTF-8
 #' @family sim_IRT
+#' @title Calculate Total Raw Scores from a Dichotomous Item Score Matrix \eqn{ X } Generated from Known Person and Item Parameters of a 1-PL or 2-PL IRT Model
+#' @description First, simulates a matrix of dichotomous item scores (\eqn{ X }) based on the 1-PL or 2-PL logistic IRT model \deqn{ P \left( x_{ ij } 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right)^{ -1} } where \eqn{ x_{ ij } } is the score of person \eqn{ j } on item \eqn{ i }, \eqn{ \theta_j } is the trait of person \eqn{ j }, \eqn{ a_i } is the discrimination parameter of item \eqn{ i }, and \eqn{ b_i } is the difficulty parameter of item \eqn{ i }. For the 1-PL model, \eqn{ a_i } is fixed at `1`.
+#' \cr\cr Second, calculates total raw scores (\eqn{ x }) from the item score matrix (\eqn{ X }) and returns those total raw scores.
+#' @inheritParams simX
+#' @return A `length(t)` vector of non-negative integer total raw scores.
+#' @export
+sim_x <- function(model, t, b, a = NULL) {
+  base::cat("\nSimulate total raw scores")                                                                               # update user
+  X <- ptp::sim_X(model, t, b, a)
+  base::cat("\nCalculate total raw scores from item score matrix")
+  ptp::rsums0(X)
+}
+
+#' @encoding UTF-8
+#' @family sim_IRT
+#' @title Calculate Total Raw Scores from Two Dichotomous Item Score Matrices Generated from Known Person and Item Parameters of a 1-PL IRT Model
+#' @description First, simulates correlated vectors of `ni` known item difficulty parameters (\eqn{ b_1 } and \eqn{ b_2 }) with correlation \eqn{ \rho_{ b_{ 1 },b_{ 2 } } }, mean vector \eqn{ \mu_b }, standard deviation vector \eqn{ \sigma_b }, and skewness vector \eqn{ \gamma_b }.
+#' \cr\cr Second, simulates correlated vectors of `np` known person trait parameters (\eqn{ \theta_{1}, \theta{ 2 }}) with correlation \eqn{ \rho_{ \theta_{ 1 },\theta_{ 2 } } }, mean vector \eqn{ \mu_{ \theta } }, standard deviation vector \eqn{ \sigma_{ \theta } }, and skewness vector \eqn{ \gamma_{ \theta } }.
+#' \cr\cr Third, simulates \eqn{ n_p } by \eqn{ n_i } matrices of item scores (\eqn{ X_1 } simulated from \eqn{ b_1 } and \eqn{ \theta_1 } using a 1-PL IRT model; \eqn{ X_2 } simulated from \eqn{ b_2 } and \eqn{ \theta_2 } using a 1-PL IRT model.)
+#' \cr\cr Fourth, calculates total raw scores \eqn{ x_1 } and \eqn{ x_2 } as row sums of \eqn{ X_1 } and \eqn{ X_2 }, respectively.
+#' @param ni Integer scalar number of items for which to simulate known \eqn{ b } parameters.
+#' @param np Integer scalar number of persons for which to simulate known \eqn{ \theta } parameters
+#' @param rt Numeric scalar \eqn{ \rho_{ \theta_{ 1 },\theta_{ 2 } } }.
+#' @param mt Two-element numeric vector \eqn{ \mu_{ \theta } }.
+#' @param st Two-element numeric vector \eqn{ \sigma_{ \theta } }.
+#' @param gt Two-element numeric vector \eqn{ \gamma_{ \theta } }.
+#' @param rb Numeric scalar \eqn{ \rho_{ b_{ 1 },b_{ 2 } } }.
+#' @param mb Two-element numeric vector \eqn{ \mu_b }.
+#' @param sb Two-element numeric vector \eqn{ \sigma_b }.
+#' @param gb Two-element numeric vector \eqn{ \gamma_b }.
+#' @return A two-element list of the structure
+#' ```
+#'   $ x1  A vector of np total raw scores
+#'   $ x2  A vector of np total raw scores
+#' ```
+#' @export
+sim_xs <- function(ni = 50, np = 100000, rt = 1, mt = c(0, 0), st = c(1, 1), gt = c(0, 0), rb = 0.95, mb = c(-0.4, 0.4), sb = c(0.7, 0.7), gb = c(0, 0)) {
+  b <- ptp::sim_bs(ni = ni, rb = rb, mb = mb, sb = sb, gb = gb)
+  t <- ptp::sim_ts(np = np, rt = rt, mt = mt, st = st, gt = gt)
+  ob <- base::order(b$b1 + b$b2)
+  ot <- base::order(t$t1 + t$t2)
+  b1 <- b$b1[ob]
+  b2 <- b$b2[ob]
+  t1 <- t$t1[ot]
+  t2 <- t$t2[ot]
+  X1 <- ptp::sim_X("1PL", t1, b1)
+  X2 <- ptp::sim_X("1PL", t2, b2)
+  x1 <- ptp::atoms(ptp::rsums0(X1))
+  x2 <- ptp::atoms(ptp::rsums0(X2))
+  y  <- base::list(x1 = x1, x2 = x2)
+  base::rm(b, t, b1, b2, t1, t2, X1, X2, x1, x2)
+  base::gc()
+  y
+}
+
+#' @encoding UTF-8
+#' @family sim_IRT
 #' @title Generate Data for a 1-Parameter Logistic Item Response Theory (1PL IRT) Model
 #' @description Simulates 1-parameter logistic IRT data following these steps:
 #' \enumerate{
@@ -222,7 +280,7 @@ sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 
   t <- ptp::sim_t(np = np, mt = 0, st = 1, gt = 0)                                                                       # simulate known thetas
   b <- ptp::sim_b(ni = ni, mb = 0, sb = 1, gb = 0)                                                                       # simulate known bs
   X <- ptp::sim_X("1PL", t$t, b$b)                                                                                       # simulate observed score matrix
-  x <- ptp::atoms(base::rowSums(X, na.rm = T))                                                                           # calculate observed total raw score vector
+  x <- ptp::rsums0(X)                                                                                                    # calculate observed total raw score vector
   base::list(t = t$t, b = b$b, X = X, x = x, t0 = t$t0, b0 = b$b0)
 }
 
@@ -243,8 +301,6 @@ sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 
 #' @param gt Numeric scalar skewness to add to values of \eqn{ \theta } after sampling from a normal distribution.
 #' @param gb Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.
 #' @param rab Numeric scalar correlation among \eqn{ a }- and \eqn{ b }-parameters before conversion from normal to lognormal and skewnormal, respectively.
-#' @param ci.a Optional vector of known common-item discrimination parameters.
-#' @param ci.b Optional vector of known common-item difficulty parameters.
 #' @return A list with the following elements:
 #' ```
 #'   $t ... Sorted numeric vector of [np] known [theta] values
@@ -257,11 +313,11 @@ sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 
 #' ```
 #' * Kept alongside associated sorted values of \eqn{b}.
 #' @export
-sim_2PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0, ci.a = NULL, ci.b = NULL) {
+sim_2PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0) {
   base::cat("\nSimulate data for a 2-PL IRT model")                                                                      # update user
   t  <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt)                                                                   # simulate known thetas
-  ab <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, ci.a = ci.a, ci.b = ci.b)           # simulate known a and b parameters
+  ab <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb)                                     # simulate known a and b parameters
   X  <- ptp::sim_X("2PL", t$t, ab$b, a = ab$a)                                                                           # simulate observed score matrix
-  x  <- ptp::atoms(base::rowSums(X, na.rm = T))                                                                          # calculate observed total raw score vector
+  x  <- ptp::rsums0(X)                                                                                                   # calculate observed total raw score vector
   base::list(t = t$t, a = ab$a, b = ab$b, X = X, x = x, t0 = t$t0, a0 = ab$a0, b0 = ab$b0)
 }

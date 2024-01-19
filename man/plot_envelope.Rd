@@ -52,6 +52,7 @@ Other plots:
 \code{\link{plot_clean}()},
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
+\code{\link{plot_eqp_equate}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},

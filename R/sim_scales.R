@@ -439,7 +439,7 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05) {
   # resimulate the item score, store it, and store the new total raw score vector
   X <- ptp::sim_X(model = y$settings$model, y$knowns$t, y$knowns$b, y$knowns$a)
   y$observeds$X <- X
-  y$observeds$x <- base::rowSums(X, na.rm = T)
+  y$observeds$x <- ptp::rsums(X)
 
   # re-estimate the psychometric model
   y$estimates <- ptp::fork(ctt | one, ptp::est_1PL(X), ptp::fork(etx, ptp::est_ETX(X), ptp::est_2PL(X)))

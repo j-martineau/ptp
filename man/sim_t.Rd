@@ -3,36 +3,53 @@
 \encoding{UTF-8}
 \name{sim_t}
 \alias{sim_t}
+\alias{sim_ts}
 \title{Generate Known IRT \eqn{ \theta }-Parameters as Approximately Skewnormal}
 \usage{
 sim_t(np = 1e+05, mt = 0, st = 1, gt = 0)
+
+sim_ts(np = 1e+05, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0))
 }
 \arguments{
 \item{np}{Positive whole number scalar count of persons for whom to simulate data.}
 
-\item{mt, st}{Numeric scalar mean (\eqn{ \mu_{ \theta } }) and standard deviation (\eqn{ \sigma_{ \theta } }) of the normal distribution known values of \eqn{ \theta } are initially drawn from.}
+\item{mt}{For \code{sim_t}, a numeric scalar mean of the normal distribution from which to draw known \eqn{ \theta } values.
+\cr\cr For \code{sim_ts}, a two-element numeric vector means of the normal distributions from which to draw known \eqn{ \theta } values.}
 
-\item{gt}{Numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when \code{gt = 0}.}
+\item{st}{For \code{sim_t}, a numeric scalar standard deviation of the normal distribution from which to draw known \eqn{ \theta } values.
+\cr\cr For \code{sim_ts}, a two-element numeric vector standard deviations of the normal distributions from which to draw known \eqn{ \theta } values.}
+
+\item{gt}{For \code{sim_t}, a numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when \code{gt = 0}.
+\cr\cr For \code{sim_ts}, a two-element numeric vector of skewness added to known values of \eqn{ \theta }.}
+
+\item{rt}{Numeric scalar correlation of the two vectors of known \eqn{ \theta }-values to be generated.}
 }
 \value{
-A two-element list with the following structure:
+\strong{\code{sim_t}} returns a two-element list with the following structure:
 \tabular{llll}{
    \tab \verb{$t}  \tab    \tab vector of known \eqn{ \theta } parameters \cr
    \tab \verb{$t0} \tab    \tab \verb{$t} before adding any requested skewness
 }
+\strong{\code{sim_ts}} returns a two-element list with the following structure:
+\tabular{llll}{
+   \tab \verb{$t1} \tab    \tab vector of known \eqn{ \theta } parameters. \cr
+   \tab \verb{$t2} \tab    \tab correlated vector of known \eqn{ \theta } parameters.
+}
 }
 \description{
-Generates Known IRT \eqn{ \theta }-parameter values as \eqn{ \sim N \left( \mu_{ \theta }, \sigma_{ \theta } \right) }.
+\strong{\code{sim_t}}
+\cr\cr Generates Known IRT \eqn{ \theta }-parameter values as \eqn{ \sim N \left( \mu_{ \theta }, \sigma_{ \theta } \right) }.
 \cr\cr After initial sampling add skewness \eqn{ \gamma_{\theta} } and rescales to have mean \eqn{ \mu_{ \theta } } and standard deviation \eqn{ \sigma_{ \theta } }.
+\strong{\code{sim_ts}}\verb{\\cr\\cr Generates two correlated vectors of IRT \eqn{ \theta }-parameter values as multivariate normal with correlation}rt\verb{, mean vector }mt\verb{, standard deviation }st\verb{, and skewness }gt\verb{. \\cr\\cr After initial sampling adds skewness to \eqn{ \theta } values and rescales to have mean }mt\verb{and standard deviation}st`.
 }
 \seealso{
 Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{simX}},
 \code{\link{sim_1PL}()},
-\code{\link{sim_X}()},
 \code{\link{sim_ab}()},
-\code{\link{sim_bs}()},
 \code{\link{sim_b}()},
-\code{\link{sim_ts}()}
+\code{\link{sim_xs}()},
+\code{\link{sim_x}()}
 }
 \concept{sim_IRT}

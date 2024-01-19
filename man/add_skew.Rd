@@ -26,12 +26,12 @@ Adds skewness to values sampled from a normal distribution with mean \eqn{ \mu_x
 }
 \seealso{
 Other sim_IRT: 
+\code{\link{simX}},
 \code{\link{sim_1PL}()},
-\code{\link{sim_X}()},
 \code{\link{sim_ab}()},
-\code{\link{sim_bs}()},
 \code{\link{sim_b}()},
-\code{\link{sim_ts}()},
-\code{\link{sim_t}()}
+\code{\link{sim_t}()},
+\code{\link{sim_xs}()},
+\code{\link{sim_x}()}
 }
 \concept{sim_IRT}
