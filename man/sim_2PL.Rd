@@ -28,7 +28,7 @@ sim_2PL(
 
 \item{rab}{Numeric scalar correlation among \eqn{ a }- and \eqn{ b }-parameters before conversion from normal to lognormal and skewnormal, respectively.}
 
-\item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ a } (before conversion to lognormal and rescaling to the interval \eqn{ \left[ 0.4, 1.9 \right] }).}
+\item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ a } (before conversion to lognormal and rescaling to the interval \eqn{ \left[ 0.7, 1.9 \right] }).}
 
 \item{mb, sb}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).}
 

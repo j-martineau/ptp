@@ -27,6 +27,12 @@ Creates a scoring lookup \code{\link[tibble]{tibble}} for CTT psychometrics with
 }
 }
 \seealso{
+Other CTT: 
+\code{\link{analyze_ctt_mc}()},
+\code{\link{ctt_mc_subtitles}()},
+\code{\link{plot_ctt_mc_analysis}()},
+\code{\link{sim_ctt_mc}()}
+
 Other lookup: 
 \code{\link{clip_lookup}()},
 \code{\link{lookup_1PL}()},

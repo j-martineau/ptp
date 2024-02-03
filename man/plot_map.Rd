@@ -5,15 +5,7 @@
 \alias{plot_map}
 \title{Visualize the Mapping of Total Raw Scores and Reportable Scaled Scores}
 \usage{
-plot_map(
-  scale,
-  sub = NULL,
-  cap = NULL,
-  border = "black",
-  cex = 1,
-  col.x = "darkblue",
-  col.s = "darkorange3"
-)
+plot_map(scale, sub = NULL, cap = NULL, border = "black", cex = 1)
 }
 \arguments{
 \item{scale}{List resulting from a call to a \code{\link{sim_ctt}}, \code{\link{sim_one}}, \code{\link{sim_exp}}, or \code{\link{sim_pat}} function.}
@@ -25,10 +17,6 @@ plot_map(
 \item{border}{Valid color representation (including \code{NA} for no border).}
 
 \item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
-
-\item{col.x}{A color representation. The color to use for plotting total raw scores.}
-
-\item{col.s}{A color representation. The color to use for plotting scaled scores.}
 }
 \value{
 A \code{ggplot} plot object.
@@ -39,6 +27,7 @@ Visualize the Mapping of Total Raw Scores and Reportable Scaled Scores
 \seealso{
 Other plots: 
 \code{\link{add_identity}()},
+\code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
 \code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
@@ -48,12 +37,18 @@ Other plots:
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
 \code{\link{plot_eqp_equate}()},
+\code{\link{plot_freq_smooth}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
 \code{\link{plot_size}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_test}},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
+\code{\link{ptp_colors}()},
+\code{\link{ptp_linetypes}()},
 \code{\link{scale_reg}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{set_groups}()},

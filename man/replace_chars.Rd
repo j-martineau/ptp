@@ -22,12 +22,16 @@ Substitutes replacement characters (\code{new}) for specific characters (\code{o
 }
 \seealso{
 Other utilities: 
+\code{\link{N}()},
 \code{\link{atoms}()},
 \code{\link{caller}()},
 \code{\link{chars}()},
 \code{\link{cleanup}()},
+\code{\link{collapse}()},
 \code{\link{fdot}()},
 \code{\link{fork}()},
+\code{\link{named_scalar_list}()},
+\code{\link{p0}()},
 \code{\link{save_obj}()},
 \code{\link{spfs}()},
 \code{\link{xplot}()}

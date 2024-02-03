@@ -5,16 +5,18 @@
 \alias{sim_x}
 \title{Calculate Total Raw Scores from a Dichotomous Item Score Matrix \eqn{ X } Generated from Known Person and Item Parameters of a 1-PL or 2-PL IRT Model}
 \usage{
-sim_x(model, t, b, a = NULL)
+sim_x(model, t, b, a = NULL, c = NULL)
 }
 \arguments{
-\item{model}{Character scalar type of generating model (from \code{c('CTT', 'Rasch', '2PL')}).}
+\item{model}{Character scalar type of generating model (from \code{c('CTT', '1PL', '2PL', '3PL')}).}
 
 \item{t}{Vector of skewnormal \eqn{ \theta }-parameters (e.g., the result of calling \code{\link{sim_t}}).}
 
 \item{b}{Vector of skewnormal \eqn{ b }-parameters (e.g., the result of calling either \code{\link{sim_b}} or an element in the result of calling \code{\link{sim_ab}}).}
 
-\item{a}{Optional vector of length-\code{length(b)} lognormal \eqn{ a }-parameters (e.g., an element in the result of calling \code{\link{sim_ab}}).}
+\item{a}{Optional vector of \code{length(b)} \eqn{ a }-parameters (e.g., an element in the result of calling \code{\link{sim_ab}}).}
+
+\item{c}{Optional vector of \code{length(b)} \eqn{ c }-parameters (e.g., the result of calling \code{\link{sim_c}}).}
 }
 \value{
 A \code{length(t)} vector of non-negative integer total raw scores.
@@ -30,6 +32,7 @@ Other sim_IRT:
 \code{\link{sim_1PL}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b}()},
+\code{\link{sim_c}()},
 \code{\link{sim_t}()},
 \code{\link{sim_xs}()}
 }

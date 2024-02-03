@@ -22,11 +22,15 @@ If there is a \code{...} argument named \code{lab}, return its value, otherwise 
 }
 \seealso{
 Other utilities: 
+\code{\link{N}()},
 \code{\link{atoms}()},
 \code{\link{caller}()},
 \code{\link{chars}()},
 \code{\link{cleanup}()},
+\code{\link{collapse}()},
 \code{\link{fork}()},
+\code{\link{named_scalar_list}()},
+\code{\link{p0}()},
 \code{\link{replace_chars}()},
 \code{\link{save_obj}()},
 \code{\link{spfs}()},

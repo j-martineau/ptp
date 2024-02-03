@@ -59,6 +59,7 @@ Other sim_IRT:
 \code{\link{sim_1PL}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b}()},
+\code{\link{sim_c}()},
 \code{\link{sim_t}()},
 \code{\link{sim_x}()}
 }

@@ -257,8 +257,8 @@ plot_eqp_equate <- function(x, border = "black", save = TRUE, print = FALSE, h =
   P.ND   <- ggplot2::ggplot(X.ND , ggplot2::aes(x = x, y = y, color = `Degree of\nLoglinear\nPresmoothing`,                                               linetype = `Degree of\nLoglinear\nPresmoothing`))
   p.r2n  <- ggplot2::ggplot(x.r2n, ggplot2::aes(x = x, y = y, color = `Degree of\nLoglinear\nPresmoothing`, shape = `Degree of\nLoglinear\nPresmoothing`                                                 ))
   p.n2r  <- ggplot2::ggplot(x.n2r, ggplot2::aes(x = x, y = y, color = `Degree of\nLoglinear\nPresmoothing`, shape = `Degree of\nLoglinear\nPresmoothing`                                                 ))
-  P.RN   <- P.RN  + ggplot2::geom_col(color = "white", fill = "blue3")
-  P.NN   <- P.NN  + ggplot2::geom_col(color = "white", fill = "blue3")
+  P.RN   <- P.RN  + ggplot2::geom_col(color = "white", fill = col[1])
+  P.NN   <- P.NN  + ggplot2::geom_col(color = "white", fill = col[1])
   p.rn   <- p.rn  + ggplot2::geom_point(size = 1.25, stroke = 0.3, na.rm = T) + ggplot2::geom_line(linewidth = 0.4, na.rm = T)
   p.nn   <- p.nn  + ggplot2::geom_point(size = 1.25, stroke = 0.3, na.rm = T) + ggplot2::geom_line(linewidth = 0.4, na.rm = T)
   p.rp   <- p.rp  + ggplot2::geom_point(size = 1.25, stroke = 0.3, na.rm = T) + ggplot2::geom_line(linewidth = 0.4, na.rm = T)
@@ -267,8 +267,8 @@ plot_eqp_equate <- function(x, border = "black", save = TRUE, print = FALSE, h =
   P.ND   <- P.ND  + ggplot2::geom_hline(yintercept = 0, color = "black", linewidth = 0.2) + ggplot2::geom_line(linewidth = 0.4, na.rm = T)
   p.r2n  <- p.r2n + ggplot2::geom_abline(slope = 1, intercept = 0, color = "black", linewidth = 0.2) + ggplot2::geom_point(size = 1.25, stroke = 0.3, na.rm = T)
   p.n2r  <- p.n2r + ggplot2::geom_abline(slope = 1, intercept = 0, color = "black", linewidth = 0.2) + ggplot2::geom_point(size = 1.25, stroke = 0.3, na.rm = T)
-  col    <- base::c("blue3", "darkorange", "magenta2", "forestgreen", "red2", "burlywood4")
-  COL    <- base::c(         "darkorange", "magenta2", "forestgreen", "red2", "burlywood4")
+  col    <- ptp::ptp_colors(6)
+  COL    <- col[2:6]
   shp    <- base::rep(base::c(0, 1, 2, 5, 6), times = n)[1:n]
   lty    <- base::rep(base::c(0, 1, 3, 4, 5), times = n)[1:n]
   LTY    <- base::rep(base::c(1, 3, 4, 5, 6), times = n)[1:n]

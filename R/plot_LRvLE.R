@@ -81,7 +81,7 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
   # calculate descriptive stats and assign colors to new and reference form b-values
   mean.new <- base::mean(new)       ;  mean.ref <- base::mean(ref)
   sd.new   <- stats::sd(new)        ;  sd.ref   <- stats::sd(ref)
-  col.new  <- "blue"                ;  col.ref  <- "darkorange3"
+  col.new  <- ptp::ptp_colors(1)    ;  col.ref  <- ptp::ptp_colors(2)[2]
   r.obs    <- stats::cor(new, ref)
 
 

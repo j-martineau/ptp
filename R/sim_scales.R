@@ -497,7 +497,7 @@ sim_all_scales <- function(dir = getwd(), ...) {ptp::sim_scales(models = ptp::si
 
 #' @rdname sim_scales
 #' @export
-sim_all_maps <- function(h = 6.3, w = 11.93, dir = getwd(), dev = "png", dpi = 300, sub = NULL, cap = NULL, border = NA, cex = 1, col.x = "darkblue", col.s = "darkorange3", ...) {
+sim_all_maps <- function(h = 6.3, w = 11.93, dir = getwd(), dev = "png", dpi = 300, sub = NULL, cap = NULL, border = NA, cex = 1, ...) {
   sep      <- base::.Platform$file.sep                                                                                   # for convenience
   methods0 <- base::c("loss-hoss", "piecewise", "point-point", "point-mean", "point-sd", "mean-sd")                      # all scaling methods except for arcsin
   models   <- base::c("CTT", "1PL", "2PL", "ETX")                                                                        # all data models
@@ -516,7 +516,7 @@ sim_all_maps <- function(h = 6.3, w = 11.93, dir = getwd(), dev = "png", dpi = 3
       subdir <- base::paste0(mod, "_", MET)                                                                              # : : create a partial path to a subdirectory for the combination of model and method
       savdir <- base::paste0(base::c(plotdir, subdir), collapse = sep)                                                   # : : create the full path to that subdirectory
       if (!base::dir.exists(savdir)) {base::dir.create(savdir)}                                                          # : : IF it doesn't already exist, create it
-      p <- base::list(MAP = ptp::set_groups(ptp::plot_map(scale, sub = sub, cap = cap, border = border, cex = cex, col.x = col.x, col.s = col.s)))
+      p <- base::list(MAP = ptp::set_groups(ptp::plot_map(scale, sub = sub, cap = cap, border = border, cex = cex)))
       ptp::process_plots(p, T, F, h = h, w = w, dir = savdir, dev = dev, dpi = dpi)
       base::gc()                                                                                                         # : : and do garbage collection
   }}                                                                                                                     # END FOR:FOR

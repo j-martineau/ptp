@@ -5,17 +5,7 @@
 \alias{plot_X}
 \title{Visualize the Item Score Matrix}
 \usage{
-plot_X(
-  X,
-  lab,
-  x.lab,
-  y.lab,
-  sub = NULL,
-  cap = NULL,
-  border = "black",
-  cex = 1,
-  col = "darkblue"
-)
+plot_X(X, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1)
 }
 \arguments{
 \item{X}{A person by item matrix of dichotomous item scores.}
@@ -33,8 +23,6 @@ plot_X(
 \item{border}{Valid color representation (including \code{NA} for no border).}
 
 \item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
-
-\item{col}{A color representation for filling the combined person-item bins according to count of correct responses.}
 }
 \value{
 A \code{ggplot} plot object.
@@ -45,6 +33,7 @@ Divides the item score matrix \eqn{ X } (given in the argument \code{X}) into \c
 \seealso{
 Other plots: 
 \code{\link{add_identity}()},
+\code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
 \code{\link{plot_LRvLE}()},
 \code{\link{plot_busy}()},
@@ -53,13 +42,19 @@ Other plots:
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
 \code{\link{plot_eqp_equate}()},
+\code{\link{plot_freq_smooth}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
 \code{\link{plot_size}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_test}},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
+\code{\link{ptp_colors}()},
+\code{\link{ptp_linetypes}()},
 \code{\link{scale_reg}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{set_groups}()},

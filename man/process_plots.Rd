@@ -15,7 +15,8 @@ process_plots(
   sub.dir = NULL,
   prefix = NULL,
   dev = "png",
-  dpi = 300
+  dpi = 300,
+  quiet = FALSE
 )
 }
 \arguments{
@@ -36,6 +37,8 @@ process_plots(
 \item{dev}{Character scalar graphics device name.}
 
 \item{dpi}{Dots per inch of resolution.}
+
+\item{quiet}{Logical scalar to supress user updates}
 }
 \value{
 \code{NULL} (called for the side effect of saving a plot)
@@ -49,6 +52,7 @@ Plot height is calculated as \code{ph * (h - xh)} and plot width is calculated a
 \seealso{
 Other plots: 
 \code{\link{add_identity}()},
+\code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
 \code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
@@ -58,12 +62,18 @@ Other plots:
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
 \code{\link{plot_eqp_equate}()},
+\code{\link{plot_freq_smooth}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
 \code{\link{plot_size}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_test}},
 \code{\link{polish_plot}()},
+\code{\link{ptp_colors}()},
+\code{\link{ptp_linetypes}()},
 \code{\link{scale_reg}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{set_groups}()},

@@ -12,6 +12,18 @@ atoms <- function(...) {
 
 #' @encoding UTF-8
 #' @family utilities
+#' @title Thin Wrapper for \code{\link[base]{length}}
+#' @export
+N <- base::length
+
+#' @encoding UTF-8
+#' @family utilities
+#' @title Thin Wrapper for \code{\link[base]{paste0}}
+#' @export
+p0 <- base::paste0
+
+#' @encoding UTF-8
+#' @family utilities
 #' @title Single-Value `ifelse` Test
 #' @description Expects a logical scalar `test` argument but can handle any value. If `test` is a logical scalar `TRUE`, returns `yes`. Otherwise returns `no`. `yes` and `no` need not be scalar or of the same length.
 #' @param test Expects a logical scalar, but can handle any value.
@@ -48,7 +60,6 @@ xplot <- function() {grDevices::graphics.off()}
 #' @return `NULL` (called for the side effect of saving an object to a file).
 #' @export
 save_obj <- function(x, dir = getwd(), sub.dir = NULL) {
-  browser()
   base::on.exit(base::gc(verbose = F))                                                                                   # housekeeping
   sep <- base::.Platform$file.sep                                                                                        # directory separator
   name <- base::as.character(base::match.call())[2]                                                                      # get quoted name from unquoted name
@@ -79,27 +90,24 @@ load_obj <- function(x, dir = getwd(), sub.dir = NULL) {
 #' @return A character scalar.
 #' @export
 caller <- function() {
-  x <- base::rev(base::as.character(base::sys.calls()))
-  if (base::length(x) < 3) {return("command.line")}
-  x <- x[3]
-  i <- ptp::atoms(base::regexpr("(", x, fixed = T))
-  base::substr(x, 1, i - 1)
+  x <- base::rev(base::as.character(base::sys.calls()))                                                                  # get the function call stack
+  if (base::length(x) < 3) {return("command.line")}                                                                      # less than three calls: called from command line
+  x <- x[3]                                                                                                              # get the third call (the environment in which this function was called)
+  i <- ptp::atoms(base::regexpr("(", x, fixed = T))                                                                      # locate the "("
+  base::substr(x, 1, i - 1)                                                                                              # return just the part before the "("
 }
 
 #' @encoding UTF-8
 #' @family utilities
 #' @title Conduct Garbage Collection and Clear All Graphics
 #' @export
-cleanup <- function() {
-  xplot()
-  base::gc()
-}
+cleanup <- function() {xplot(); base::gc()}
 
 #' @encoding UTF-8
 #' @family utilities
 #' @title Wrappers for `sprintf`
 #' @description Functions in this family take a template in `x` and inserts numeric values from `...` using the minimum number of decimal places possible to format all values in `...` (with an upper bound of 3 on the number of decimal places). The character `%` serves as the escape sequence in `fmt`.
-#' \cr\cr **`spf`** is a thin wrapper for \code{\link[base]{sprintf}} in that it functions exactly the same.
+#' \cr\cr **`spf`** is a thin wrapper, functioning exactly the same as \code{\link[base]{sprintf}}.
 #' \cr\cr **`spfs`** is a wrapper for \code{\link[base]{sprintf}} that expects as many escape sequences in `fmt` as there are atomic values in `...`. This function returns a character scalar.
 #' \cr\cr **`spfv`** is a wrapper for \code{\link[base]{sprintf}} that expects a single escape sequence in `fmt`. This function returns a character vector with as many values as there are atomic values in `...`.
 #' @param x A character scalar template with escape sequence `'%'` where each value of `...` will be inserted, formatted with decimal places matching the granularity of the collection of all values in `...`.
@@ -118,24 +126,24 @@ cleanup <- function() {
 #' spfv(vector.template, 1, pi, exp(1))
 #' @export
 spfs <- function(fmt, ...) {
-  vals <- ptp::atoms(base::list(...))
-  if      (base::all(base::round(vals, digits = 0) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.0f", fmt, fixed = T)}
-  else if (base::all(base::round(vals, digits = 1) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.1f", fmt, fixed = T)}
-  else if (base::all(base::round(vals, digits = 2) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.2f", fmt, fixed = T)}
-  else                                                                       {fmt <- base::gsub("%", "%0.3f", fmt, fixed = T)}
-  code <- base::paste0("base::sprintf(fmt, ", base::paste0(vals, collapse = ", "), ")")
-  base::eval(base::parse(text = code))
+  vals <- ptp::atoms(base::list(...))                                                                                          # get the values to be inserted into the format
+  if      (base::all(base::round(vals, digits = 0) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.0f", fmt, fixed = T)} # if      0 decimal places are needed, substitute a zero-decimal escape sequence in place of the
+  else if (base::all(base::round(vals, digits = 1) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.1f", fmt, fixed = T)} # else if 1 decimal place  is  needed, ...1-decimal...
+  else if (base::all(base::round(vals, digits = 2) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.2f", fmt, fixed = T)} # else if 2 decimal places are needed, ...2-decimal...
+  else                                                                       {fmt <- base::gsub("%", "%0.3f", fmt, fixed = T)} # otherwise                            ...4-decimal...
+  code <- base::paste0("base::sprintf(fmt, ", base::paste0(vals, collapse = ", "), ")")                                        # create meta-code to call sprintf
+  base::eval(base::parse(text = code))                                                                                         # run the meta-code
 }
 
 #' @rdname spfs
 #' @export
 spfv <- function(fmt, ...) {
-  vals <- ptp::atoms(base::list(...))
-  if      (base::all(base::round(vals, digits = 0) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.0f", fmt, fixed = T)}
-  else if (base::all(base::round(vals, digits = 1) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.1f", fmt, fixed = T)}
-  else if (base::all(base::round(vals, digits = 2) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.2f", fmt, fixed = T)}
-  else                                                                       {fmt <- base::gsub("%", "%0.3f", fmt, fixed = T)}
-  base::sprintf(fmt, vals)
+  vals <- ptp::atoms(base::list(...))                                                                                          # get the values to be inserted into the format
+  if      (base::all(base::round(vals, digits = 0) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.0f", fmt, fixed = T)} # if      0 decimal places are needed, substitute a zero-decimal escape sequence in place of the
+  else if (base::all(base::round(vals, digits = 1) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.1f", fmt, fixed = T)} # else if 1 decimal place  is  needed, ...1-decimal...
+  else if (base::all(base::round(vals, digits = 2) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.2f", fmt, fixed = T)} # else if 2 decimal places are needed, ...2-decimal...
+  else                                                                       {fmt <- base::gsub("%", "%0.3f", fmt, fixed = T)} # otherwise                            ...4-decimal...
+  base::sprintf(fmt, vals)                                                                                                     # call sprintf to insert the values
 }
 
 #' @rdname spfs
@@ -149,12 +157,17 @@ spf <- base::sprintf
 #' @param ... Any objects (all atomic elements are converted to mode character).
 #' @return A character vector of single-character values.
 #' @export
-chars <- function(...) {
-  x <- ptp::atoms(...)
-  x <- base::as.character(x)
-  x <- base::paste0(x, collapse = "")
-  ptp::atoms(base::strsplit(x, "", fixed = T))
-}
+chars <- function(...) {ptp::atoms(base::strsplit(base::paste0(base::as.character(ptp::atoms(...)), collapse = ""), "", fixed = T))}
+
+#' @encoding UTF-8
+#' @family utilities
+#' @title Collapse All Atomic Values in `...` to Create a Character Scalar
+#' @description Creates a single-element list object with the value of argument `x` and names the single element by flattening all atomic elements of `...` into a character scalar.
+#' @param x An object to become the single element of the resulting list.
+#' @param ... Objects to be flattened into a character scalar via `paste0(atoms(...), collapse = "")` and to be applied as the name of the single-element of the resulting list.
+#' @return A named single-element list.
+#' @export
+collapse <- function(...) {base::paste0(ptp::atoms(...), collapse = "")}
 
 #' @encoding UTF-8
 #' @family utilities
@@ -166,84 +179,21 @@ chars <- function(...) {
 #' @return An atomic character object of structure identical to `x`.
 #' @export
 replace_chars <- function(x, old, new) {
-  old  <- ptp::chars(old)
-  new  <- ptp::chars(new)
-  nNew <- base::length(new)
-  nOld <- base::length(old)
-  if (nNew == 1) {new <- base::rep(new, nOld)}
-  for (i in 1:nOld) {x <- base::gsub(old[i], new[i], x, fixed = T)}
+  old  <- ptp::chars(old)                                                                                                # split the string of characters to be replaced into individual characters
+  new  <- ptp::chars(new)                                                                                                # split the string of characters to replace old values into individual characters
+  nNew <- base::length(new)                                                                                              # the new of old chars
+  nOld <- base::length(old)                                                                                              # split the string of characters to replace old values into individual characters
+  if (nNew == 1) {new <- base::rep(new, nOld)}                                                                           # recycle new if needed
+  for (i in 1:nOld) {x <- base::gsub(old[i], new[i], x, fixed = T)}                                                      # FOR each old character to replace: replace it with the new character
   x
 }
 
 #' @encoding UTF-8
-#' @name stats0
-#' @title Calculate Basic Statistics, Removing `NA` Values
-#' @description Calculate min, max, mean, variance, standard deviation, sum, correlation, and row sum statistics ignoring `NA` values.
-#' \cr\cr **`pwr_moms0`** calculates the power-moments of `x`
-#' and any remaining moments \eqn{ m } as \eqn{ \frac{ \sum_{ i = 1 }^{ N } \left( x - \bar{ x }_{ i } \right)^{ m } }{ N \sigma^{ m } } }.
-#' @param ... An arbitrary number of objects, flattened into a single atomic vector of numeric values.
-#' @param x Numeric matrix (for `rsums0`). Numeric vector otherwise.
-#' @param y Numeric vector.
-#' @param m Integer scalar indicating the highest power-moment to be calculated (and the length of the return value).
-#' @return For `rsums0` and `pwr_moms0`, a numeric vector. Otherwise, a numeric scalar.
+#' @family utilities
+#' @title Create a Named Single-Element List
+#' @description Creates a single-element list object with the value of argument `x` and names the single element by flattening all atomic elements of `...` into a character scalar.
+#' @param x An object to become the single element of the resulting list.
+#' @param ... Objects to be flattened into a character scalar via `paste0(atoms(...), collapse = "")` and to be applied as the name of the single-element of the resulting list.
+#' @return A named single-element list.
 #' @export
-min0 <- function(...) {base::min(ptp::atoms(...), na.rm = T)}
-
-#' @rdname stats0
-#' @export
-max0 <- function(...) {base::max(ptp::atoms(...), na.rm = T)}
-
-#' @rdname stats0
-#' @export
-mean0 <- function(...) {base::mean(ptp::atoms(...), na.rm = T)}
-
-#' @rdname stats0
-#' @export
-var0 <- function(...) {stats::var(ptp::atoms(...), na.rm = T)}
-
-#' @rdname stats0
-#' @export
-sd0 <- function(...) {stats::sd(ptp::atoms(...), na.rm = T)}
-
-#' @rdname stats0
-#' @export
-sum0 <- function(...) {base::sum(ptp::atoms(...), na.rm = T)}
-
-#' @rdname stats0
-#' @export
-cor0 <- function(x, y) {stats::cor(x, y = y, use = "complete.obs")}
-
-#' @rdname stats0
-#' @export
-rsums0 <- function(x) {base::rowSums(x, na.rm = T)}
-
-#' @rdname stats0
-#' @export
-pwr_moms0 <- function(x, m) {
-  x <- x[!base::is.na(x)]
-  n <- base::length(x)
-  y <- NULL
-  for (m in 1:m) {y <- base::c(y, base::sum(x ^ m) / n)}
-  y
-}
-
-#' @encoding UTF-8
-#' @title Calculate Power Moments from Frequency Distribution
-#' @description The \eqn{ m }-th power-moment is calculated as \eqn{ \sum_{ k } x_{ k }^{ m } n_{ k } / N } where
-#' \tabular{lrll}{
-#'      \tab \eqn{ k }       \tab    \tab is an indicator for attainable total raw score value (\eqn{ x }), \cr
-#'      \tab \eqn{ x_{ k } } \tab    \tab is the \eqn{ k }-th value of \eqn{ x },                           \cr
-#'      \tab \eqn{ n_{ k } } \tab    \tab is the frequency of the \eqn{ k }-th value of \eqn{ x }, and      \cr
-#'      \tab \eqn{ N }       \tab    \tab is \eqn{ \sum_{ k } n_{ k } }.
-#' }
-#' @param x Numeric vector \eqn{ x }.
-#' @param n Numeric vector \eqn{ n }.
-#' @param m Integer scalar maximum power moment to calculate.
-#' @return A numeric vector of length `m`.
-#' @export
-pwr_moms_from_freqs <- function(x, n, m) {
-  N <- base::sum(n)
-  y <- NULL
-  for (m in 1:m) {y <- base::c(y, base::sum(n * x ^ m) / N)}
-  y
-}
+named_scalar_list <- function(x, ...) {x <- base::list(x); base::names(x) <- ptp::collapse(...); x}

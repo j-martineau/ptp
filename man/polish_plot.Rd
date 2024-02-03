@@ -12,11 +12,13 @@ polish_plot(
   x.lab = NULL,
   y.lab = NULL,
   cap = NULL,
-  panel = TRUE,
-  blank = FALSE,
+  panel = T,
+  blank = F,
   border = "black",
   cex = 1,
-  identity = FALSE
+  identity = F,
+  hide.leg.lab = F,
+  leg.pos = "right"
 )
 }
 \arguments{
@@ -41,6 +43,10 @@ polish_plot(
 \item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
 
 \item{identity}{Logical scalar indicating whether an identity line was added to the plot via \code{\link{add_identity}}.}
+
+\item{hide.leg.lab}{Logical scalar indicating whethe to hide the legend title.}
+
+\item{leg.pos}{Character scalar from \verb{c('left', 'right', 'bottom', 'top'}.}
 }
 \value{
 The argument \code{p} with any titling annotations attached and common thematic elements applied.
@@ -51,6 +57,7 @@ Attach title, subtitle, axis titles, and/or caption and apply common thematic pl
 \seealso{
 Other plots: 
 \code{\link{add_identity}()},
+\code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
 \code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
@@ -60,12 +67,18 @@ Other plots:
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
 \code{\link{plot_eqp_equate}()},
+\code{\link{plot_freq_smooth}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
 \code{\link{plot_size}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_test}},
 \code{\link{process_plots}()},
+\code{\link{ptp_colors}()},
+\code{\link{ptp_linetypes}()},
 \code{\link{scale_reg}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{set_groups}()},

@@ -6,9 +6,16 @@
 \alias{sim_bs}
 \title{Generate Known 1-PL IRT \eqn{ b }-Parameters as Approximately Skewnormal}
 \usage{
-sim_b(ni = 100, mb = 0, sb = 0.7, gb = 0)
+sim_b(ni = 100, mb = 0, sb = 0.7, gb = 0, quiet = F)
 
-sim_bs(ni = 100, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0))
+sim_bs(
+  ni = 100,
+  rb = 0.85,
+  mb = c(-0.1, 0.1),
+  sb = c(0.7, 0.7),
+  gb = c(0, 0),
+  quiet = F
+)
 }
 \arguments{
 \item{ni}{Positive whole number scalar count of items for which to simulate data.}
@@ -21,6 +28,8 @@ sim_bs(ni = 100, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0))
 
 \item{gb}{For \code{sim_b}, a numeric scalar skewness added to known values of \eqn{ b }. No skew is added when \code{gb = 0}.
 \cr\cr For \code{sim_bs}, a two-element numeric vector of skewness added to known values of \eqn{ b }.}
+
+\item{quiet}{Logical scalar indicating whether to mute progress updates.}
 
 \item{rb}{Numeric scalar correlation (\eqn{ \rho_{ b_{ 1 } b_{ 2 } } }) of the two vectors of known item difficulty parameters to be simulated.}
 }
@@ -48,6 +57,7 @@ Other sim_IRT:
 \code{\link{simX}},
 \code{\link{sim_1PL}()},
 \code{\link{sim_ab}()},
+\code{\link{sim_c}()},
 \code{\link{sim_t}()},
 \code{\link{sim_xs}()},
 \code{\link{sim_x}()}

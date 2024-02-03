@@ -5,7 +5,7 @@
 \alias{add_identity}
 \title{Add an Identity Line to a Plot}
 \usage{
-add_identity(p, x, y, x.lab, y.lab, col = "grey25", lw = 0.2)
+add_identity(p, x, y, x.lab, y.lab, lw = 0.2)
 }
 \arguments{
 \item{p}{A \code{ggplot} plot object.}
@@ -13,8 +13,6 @@ add_identity(p, x, y, x.lab, y.lab, col = "grey25", lw = 0.2)
 \item{x, y}{All x and y values to be plotted.}
 
 \item{x.lab, y.lab}{Character scalar x-axis and y-axis titles.}
-
-\item{col}{A valid color designation.}
 
 \item{lw}{Positive numeric scalar linewidth.}
 }
@@ -26,6 +24,7 @@ Adds an identity line to a plot and ensures that the identity line runs throught
 }
 \seealso{
 Other plots: 
+\code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
 \code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
@@ -35,13 +34,19 @@ Other plots:
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
 \code{\link{plot_eqp_equate}()},
+\code{\link{plot_freq_smooth}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
 \code{\link{plot_size}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_test}},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
+\code{\link{ptp_colors}()},
+\code{\link{ptp_linetypes}()},
 \code{\link{scale_reg}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{set_groups}()},

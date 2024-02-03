@@ -9,12 +9,12 @@ plot_column(
   x,
   lab,
   x.lab,
+  y.lab = "Frequency",
   n = NULL,
   sub = NULL,
   cap = NULL,
   border = "black",
-  cex = 1,
-  col = "darkblue"
+  cex = 1
 )
 }
 \arguments{
@@ -23,6 +23,8 @@ plot_column(
 \item{lab}{An optional character scalar plot title (rendered in bold black text).}
 
 \item{x.lab}{An optional character scalar \eqn{x}-axis title (rendered in bold black text).}
+
+\item{y.lab}{An optional character scalar \eqn{y}-axis title (rendered in bold black text).}
 
 \item{n}{Optional integer vector of frequencies of length \code{length(x)}.}
 
@@ -33,8 +35,6 @@ plot_column(
 \item{border}{Valid color representation (including \code{NA} for no border).}
 
 \item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
-
-\item{col}{A valid color designation (the color of the outline of plot columns and, with some transparency, the fill as well).}
 }
 \value{
 \code{NULL} (called for side effect of printing and/or saving a plot).
@@ -45,6 +45,7 @@ Visualize Discrete Value Frequencies
 \seealso{
 Other plots: 
 \code{\link{add_identity}()},
+\code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
 \code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
@@ -53,13 +54,19 @@ Other plots:
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
 \code{\link{plot_eqp_equate}()},
+\code{\link{plot_freq_smooth}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
 \code{\link{plot_size}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_test}},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
+\code{\link{ptp_colors}()},
+\code{\link{ptp_linetypes}()},
 \code{\link{scale_reg}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{set_groups}()},

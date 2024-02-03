@@ -23,7 +23,7 @@ A character scalar (\code{spfs}) or a character vector (\code{spfv}).
 }
 \description{
 Functions in this family take a template in \code{x} and inserts numeric values from \code{...} using the minimum number of decimal places possible to format all values in \code{...} (with an upper bound of 3 on the number of decimal places). The character \verb{\%} serves as the escape sequence in \code{fmt}.
-\cr\cr \strong{\code{spf}} is a thin wrapper for \code{\link[base]{sprintf}} in that it functions exactly the same.
+\cr\cr \strong{\code{spf}} is a thin wrapper, functioning exactly the same as \code{\link[base]{sprintf}}.
 \cr\cr \strong{\code{spfs}} is a wrapper for \code{\link[base]{sprintf}} that expects as many escape sequences in \code{fmt} as there are atomic values in \code{...}. This function returns a character scalar.
 \cr\cr \strong{\code{spfv}} is a wrapper for \code{\link[base]{sprintf}} that expects a single escape sequence in \code{fmt}. This function returns a character vector with as many values as there are atomic values in \code{...}.
 }
@@ -41,12 +41,16 @@ spfv(vector.template, 1, pi, exp(1))
 }
 \seealso{
 Other utilities: 
+\code{\link{N}()},
 \code{\link{atoms}()},
 \code{\link{caller}()},
 \code{\link{chars}()},
 \code{\link{cleanup}()},
+\code{\link{collapse}()},
 \code{\link{fdot}()},
 \code{\link{fork}()},
+\code{\link{named_scalar_list}()},
+\code{\link{p0}()},
 \code{\link{replace_chars}()},
 \code{\link{save_obj}()},
 \code{\link{xplot}()}

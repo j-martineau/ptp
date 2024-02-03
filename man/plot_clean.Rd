@@ -17,7 +17,6 @@ plot_clean(
   show.leg = TRUE,
   border = "black",
   cex = 1,
-  col = "darkblue",
   identity = FALSE
 )
 }
@@ -27,8 +26,6 @@ plot_clean(
 \item{n}{Integer vector of length \code{length(x)} frequencies of length \code{length(x)} (mapped to alpha opacity level if provided).}
 
 \item{show.leg}{Logical scalar indicating whether to draw a legend interpreting alpha transparency level according to values of \code{n}.}
-
-\item{col}{A valid color designation for plotted points.}
 
 \item{identity}{Logical scalar whether to plot an identity line underneat the points.}
 
@@ -43,6 +40,7 @@ Create a Clean (non-busy) Scatter Plot of Two Variables with Optional Weights
 \seealso{
 Other plots: 
 \code{\link{add_identity}()},
+\code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
 \code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
@@ -51,13 +49,19 @@ Other plots:
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
 \code{\link{plot_eqp_equate}()},
+\code{\link{plot_freq_smooth}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
 \code{\link{plot_size}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_test}},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
+\code{\link{ptp_colors}()},
+\code{\link{ptp_linetypes}()},
 \code{\link{scale_reg}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{set_groups}()},

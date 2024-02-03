@@ -5,7 +5,16 @@
 \alias{sim_ab}
 \title{Simulate Known Correlated 2-PL IRT Model \eqn{ a } and \eqn{ b } Item Parameters as Lognormal and Approximately Skewnormal, Respectively}
 \usage{
-sim_ab(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0)
+sim_ab(
+  ni = 100,
+  rab = 0.85,
+  ma = 0,
+  sa = 0.2,
+  mb = 0,
+  sb = 0.7,
+  gb = 0,
+  quiet = FALSE
+)
 }
 \arguments{
 \item{ni}{A positive whole number count of items.}
@@ -15,6 +24,8 @@ sim_ab(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0)
 \item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw values of \eqn{ a } (before transformation to lognormal).}
 
 \item{mb, sb, gb}{Numeric scalar location/mean, scale/standard deviation, and skewness of the skewnormal distribution from which to dray values of \eqn{ b }. When \code{gb = 0}, the distribution is the normal distribution with the specified mean and standard deviation.}
+
+\item{quiet}{Logical scalar indicating whether to suppres progress messages.}
 }
 \value{
 A list with the following elements:
@@ -30,7 +41,7 @@ Conducts simulation using the following steps:
 \itemize{
 \item \eqn{ n_i } known values of \eqn{ a } and \eqn{ b } are sampled as \eqn{ N \sim \left[ \left( { \mu_a } \atop { \mu_b } \right), \left( { { \sigma_a^2 } \atop { \rho_{ ab } \sigma_a \sigma_b } } ~ { { \rho_{ ab } \sigma_a \sigma_b } \atop { \sigma_b^2 } } \right) \right] }.
 \item skewness of \eqn{ \gamma_b } is added to known values of \eqn{ b }, and
-\item known values of \eqn{ a } are converted to lognormal and rescaled to the interval \eqn{ \left[ 0.4, 1.9 \right] }.
+\item known values of \eqn{ a } are converted to lognormal and rescaled to the interval \eqn{ \left[ 0.7, 1.9 \right] } (plus a small amount of noise).
 }
 }
 \seealso{
@@ -39,6 +50,7 @@ Other sim_IRT:
 \code{\link{simX}},
 \code{\link{sim_1PL}()},
 \code{\link{sim_b}()},
+\code{\link{sim_c}()},
 \code{\link{sim_t}()},
 \code{\link{sim_xs}()},
 \code{\link{sim_x}()}

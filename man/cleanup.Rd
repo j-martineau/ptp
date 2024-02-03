@@ -12,11 +12,15 @@ Conduct Garbage Collection and Clear All Graphics
 }
 \seealso{
 Other utilities: 
+\code{\link{N}()},
 \code{\link{atoms}()},
 \code{\link{caller}()},
 \code{\link{chars}()},
+\code{\link{collapse}()},
 \code{\link{fdot}()},
 \code{\link{fork}()},
+\code{\link{named_scalar_list}()},
+\code{\link{p0}()},
 \code{\link{replace_chars}()},
 \code{\link{save_obj}()},
 \code{\link{spfs}()},

@@ -35,8 +35,6 @@ sim_all_maps(
   cap = NULL,
   border = NA,
   cex = 1,
-  col.x = "darkblue",
-  col.s = "darkorange3",
   ...
 )
 }

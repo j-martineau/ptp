@@ -1,5 +1,111 @@
 #' @encoding UTF-8
 #' @family plots
+#' @title Package-Specific Color Palette
+#' @param n The number of colors to place in the palette.
+#' @param nu The number of unique colors to place in the palette (max value is 6).
+#' @return Character vector of color names of length `n`.
+#' @export
+ptp_colors <- function(n, nu = 5) {base::rep(base::c("blue", "darkorange3", "darkmagenta", "darkgreen", "red3")[1:base::min(5, nu)], n)[1:n]}
+
+#' @encoding UTF-8
+#' @family plots
+#' @title Package-Specific Linetype Palette
+#' @param n The number of linetypes to place in the palette.
+#' @param nu The number of unique linetypes to place in the palette (max value is 7).
+#' @return Character vector of linetype specifiers of length `n`.
+#' @export
+ptp_linetypes <- function(n, nu = 7) {base::rep(base::c("22", "44", "31", "51", "2111", "4111", "3111")[1:base::min(6, nu)], n)[1:n]}
+
+#' @encoding UTF-8
+#' @family plots
+#' @family CTT
+#' @family MC
+#' @title Create Item-Level Plot Subtitles for CTT Analysis of a Simulated Multiple Choice Test
+#' @description Creates a subtitle describing simulation settings for use in plotting. Formatted to appear correctly with monospaced font.
+#' @param x A list resulting from a call to a \code{\link{sim_ctt_mc}} function or a call to \code{\link{ctt_mc_problems}}.
+#' @param i Integer scalar item number for which to create the plot subtitle.
+#' @return Character scalar.
+#' @export
+ctt_mc_subtitles <- function(x, i) {
+
+  # internal function to format a data table
+  fmt <- function(.x, .extra = "") {
+    .pad <- "  "
+    for (.k in 1:base::max(.x$col)) {
+      .iK   <- .x$col == .k
+      .labs <- base::paste0(.x$lab[.iK])
+      .side <- .x$side[.iK][1]
+      .len  <- base::max(base::nchar(.labs)) + ptp::fork(.extra == "", 1, 0)
+      .labs <- stringr::str_pad(.labs, .len, side = .side)
+      .labs <- base::paste0(.pad, .labs)
+      .odd  <- (.k / 2) != base::round(.k / 2)
+      .sub  <- ptp::fork(.k == 1, .labs, ptp::fork(.odd, base::paste0(.sub, .labs), base::paste0(.sub, .labs, .extra)))
+    }
+    base::paste0(.sub, collapse = "\n")
+  }
+
+  # internal function to format to a specified number of decimal places
+  float <- function(.x, .n) {
+    .ok      <- !base::is.na(.x) & !base::is.nan(.x)
+    .fmt     <- base::paste0("%0.", .n, "f")
+    .x[ .ok] <- ptp::spf(.fmt, .x[.ok])
+    .x[!.ok] <- "-"
+    .x
+  }
+
+  # value labels for second data table
+  ipLab    <- "Average Item Score"         ;  ivLab   <- "Item Score Variance"
+  irbLab   <- "Biserial Correlation"       ;  irpbLab <- "Point-Biserial Correlation"
+  awLab    <- "Alpha with this item"       ;  awoLab  <- "Alpha without this item"
+
+  # values for second data table
+  itemP    <- ptp::spf("%0.3f", x$p[  i])  ;  itemVar <- ptp::spf("%0.3f", x$vi[i])
+  itemRpb  <- ptp::spf("%0.3f", x$rpb[i])  ;  itemRb  <- ptp::spf("%0.3f", x$rb[i])
+  alphaW   <- ptp::spf("%0.3f", x$alpha )  ;  alphaWO <- ptp::spf("%0.3f", x$alpha.without[i])
+
+  # first data table
+  opts     <- base::c(x$x$options, "Omt (o)", "NR  (n)", "TOTAL")                                                        # row labels for first data table
+  nOpts    <- base::length(opts)                                                                                         # number of data rows in first table
+  nrA      <- nOpts + 2                                                                                                  # total number of rows in first table (with 2 header rows)
+  key      <- x$x$keys[i]                                                                                                # the item key
+  totN     <- ptp::sum0(ptp::atoms(x$n.opt[i, ]))                                                                        # the number of test takers
+  optNs    <- base::c(ptp::atoms(x$n.opt[  i, ])      , totN)  ;  optNs    <- float(optNs  , 0)                          # response option frequencies
+  optPs    <- base::c(ptp::atoms(x$p.opt[  i, ]) * 100, 100 )  ;  optPs    <- float(optPs  , 2)                          # response option proportions
+  optMns   <- base::c(ptp::atoms(x$mn.opt[ i, ])      , x$mx)  ;  optMns   <- float(optMns , 2)                          # response option criterion score means
+  optSDs   <- base::c(ptp::atoms(x$sd.opt[ i, ])      , x$sx)  ;  optSDs   <- float(optSDs , 2)                          # response option criterion score SDs
+  optTops  <- base::c(ptp::atoms(x$p.top10[i, ]) * 100, 100 )  ;  optTops  <- float(optTops, 2)                          # response option top 10% proportion choosing
+  optRpbs  <- base::c(ptp::atoms(x$rpb.opt[i, ])      , NA  )  ;  optRpbs  <- float(optRpbs, 3)                          # response option point-biserial
+  optRbs   <- base::c(ptp::atoms(x$rb.opt[ i, ])      , NA  )  ;  optRbs   <- float(optRbs , 3)                          # response option biserial
+  j        <- opts == key                                                                                                # index number of keyed response
+  R        <- "right"                                                                                                    # right-justification abbrev
+  L        <- "left"                                                                                                     # left-justification abbrev
+  opts[ j] <- base::paste0("*", opts[ j])                                                                                # prefix the keyed response with an asterisk
+  opts[!j] <- base::paste0(" ", opts[!j])                                                                                # prefix the incorrect responses with an space
+  headA1   <- base::c(" "       , " ", " "   , "CRIT", "CRIT", "TOP", "OPTION", "OPTION")                                # first row of column headers
+  headA2   <- base::c("RESPONSE", "N", "%TOT", "MEAN", "SD"  , "10%", "R.PBIS", "R.BIS" )                                # second row of column headers
+  labA1    <- base::c(headA1[1], headA2[1], opts   )  ;  colA1 <- base::rep(1, nrA)  ;  sideA1 <- base::rep(R, nrA)      # data table A, col 1 labels, col nums, and justification
+  labA2    <- base::c(headA1[2], headA2[2], optNs  )  ;  colA2 <- base::rep(2, nrA)  ;  sideA2 <- base::rep(L, nrA)      # data table A, col 2 labels, col nums, and justification
+  labA3    <- base::c(headA1[3], headA2[3], optPs  )  ;  colA3 <- base::rep(3, nrA)  ;  sideA3 <- base::rep(L, nrA)      # data table A, col 3 labels, col nums, and justification
+  labA4    <- base::c(headA1[4], headA2[4], optMns )  ;  colA4 <- base::rep(4, nrA)  ;  sideA4 <- base::rep(L, nrA)      # data table A, col 4 labels, col nums, and justification
+  labA5    <- base::c(headA1[5], headA2[5], optSDs )  ;  colA5 <- base::rep(5, nrA)  ;  sideA5 <- base::rep(L, nrA)      # data table A, col 5 labels, col nums, and justification
+  labA6    <- base::c(headA1[6], headA2[6], optTops)  ;  colA6 <- base::rep(6, nrA)  ;  sideA6 <- base::rep(L, nrA)      # data table A, col 6 labels, col nums, and justification
+  labA7    <- base::c(headA1[7], headA2[7], optRpbs)  ;  colA7 <- base::rep(7, nrA)  ;  sideA7 <- base::rep(L, nrA)      # data table A, col 7 labels, col nums, and justification
+  labA8    <- base::c(headA1[8], headA2[8], optRbs )  ;  colA8 <- base::rep(8, nrA)  ;  sideA8 <- base::rep(L, nrA)      # data table A, col 8 labels, col nums, and justification
+  labB1    <- base::c(ipLab    , irbLab   , awLab  )  ;  colB1 <- base::rep(1, 3  )  ;  sideB1 <- base::rep(R, 3  )      # data table B, col 1 labels, col nums, and justification
+  labB2    <- base::c(itemP    , itemRb   , alphaW )  ;  colB2 <- base::rep(2, 3  )  ;  sideB2 <- base::rep(L, 3  )      # data table B, col 2 labels, col nums, and justification
+  labB3    <- base::c(ivLab    , irpbLab  , awoLab )  ;  colB3 <- base::rep(3, 3  )  ;  sideB3 <- base::rep(R, 3  )      # data table B, col 3 labels, col nums, and justification
+  labB4    <- base::c(itemVar  , itemRpb  , alphaWO)  ;  colB4 <- base::rep(4, 3  )  ;  sideB4 <- base::rep(L, 3  )      # data table B, col 4 labels, col nums, and justification
+  A <- tibble::tibble(lab  = base::c( labA1,  labA2,  labA3,  labA4,  labA5,  labA6,  labA7,  labA8),                    # data table A in tibble form
+                      col  = base::c( colA1,  colA2,  colA3,  colA4,  colA5,  colA6,  colA7,  colA8),
+                      side = base::c(sideA1, sideA2, sideA3, sideA4, sideA5, sideA6, sideA7, sideA8))
+  B <- tibble::tibble(lab  = base::c( labB1,  labB2,  labB3,  labB4),                                                    # data table B in tibble form
+                      col  = base::c( colB1,  colB2,  colB3,  colB4),
+                      side = base::c(sideB1, sideB2, sideB3, sideB4))
+  base::paste0("\n", fmt(A), "\n\n", fmt(B, .extra = "   "), "\n ")                                                      # format the data tables and collapse everything into a character scalar subtitle
+}
+
+#' @encoding UTF-8
+#' @family plots
 #' @family sim_irt
 #' @title Create Plot Subtitles Based on Simulation Settings
 #' @description Creates a subtitle describing simulation settings for use in plotting. Formatted to appear correctly with monospaced font.
@@ -210,9 +316,9 @@ get_groups <- function(x) {base::attr(x, "plot.groups")}
 #' @return A positive integer scalar in the interval `[1, 9]`.
 #' @export
 n_plots <- function(groups) {
-  if (base::is.null(groups$group) | groups$group == "default") {1}
-  else if (groups$group == "scaling") {ptp::fork(groups$sub.sub.group %in% base::c("X", "map"), 1, 2)}
-  else {1}
+  if (base::is.null(groups$group) | groups$group == "default") {1}                                                       # IF      there is no group or the group is the default, one plot in the group
+  else if (groups$group == "scaling") {ptp::fork(groups$sub.sub.group %in% base::c("X", "map"), 1, 2)}                   # ELSE IF the group is scaling plots, X and map plots have one in the group, otherwise, always two in the group
+  else {1}                                                                                                               # ELSE    one plot in the group
 }
 
 #' @encoding UTF-8
@@ -456,7 +562,7 @@ plot_labs <- function() {
     th  = "theta-hat",
     u   = "u (unprocessed scaled score)",
     x   = "x (total raw score)",
-    AA  = "scatter(a, a-hat)",                                                                                         # plot filenames and titles
+    AA  = "scatter(a, a-hat)",                                                                                           # plot file names and titles
     AB  = "scatter(a, b)",
     AD  = "density(a)",
     AN  = "normality(a)",
@@ -525,9 +631,10 @@ scale_reg <- function(x, min.val, max.val, reg.min, reg.max) {
 #' @param prefix Optional character objects flattened and prefixed to file names.
 #' @param dev Character scalar graphics device name.
 #' @param dpi Dots per inch of resolution.
+#' @param quiet Logical scalar to supress user updates
 #' @return `NULL` (called for the side effect of saving a plot)
 #' @export
-process_plots <- function(plots, save, print, h = NULL, w = NULL, dir = getwd(), sub.dir = NULL, prefix = NULL, dev = "png", dpi = 300) {
+process_plots <- function(plots, save, print, h = NULL, w = NULL, dir = getwd(), sub.dir = NULL, prefix = NULL, dev = "png", dpi = 300, quiet = FALSE) {
   if (save | print) {                                                                                                    # IF printing or saving is requested
     if (save) {                                                                                                          # : IF saving is requested
       if (!base::dir.exists(dir)) {stop(base::paste0("The specified directory [dir = '", dir, "'] does not exist."))}    # : : IF the base directory does not exist, thrown an error
@@ -535,12 +642,12 @@ process_plots <- function(plots, save, print, h = NULL, w = NULL, dir = getwd(),
       dir <- base::paste0(ptp::atoms(dir, sub.dir), collapse = sep)                                                      # : : create the complete directory in which to save plots
       if (!base::dir.exists(dir)) {base::dir.create(dir, recursive = T)}                                                 # : : IF the sub directories don't exist, create them
     }                                                                                                                    # : END IF
-    base::cat("\nRender and/or save requested plots")                                                                    # : major user update
+    if (!quiet) {base::cat("\nRender and/or save requested plots")}                                                      # : major user update
     prefix <- ptp::atoms(prefix)                                                                                         # : atomize [prefix]
     if (base::is.null(prefix)) {prefix <- ""} else {prefix <- base::paste0(base::paste0(prefix, collapse = ""), "_")}    # : IF there is no prefix, make it a blank string ELSE collapse it to a character scalar
     labs <- base::paste0(prefix, base::names(plots))                                                                     # : get plot names
     for (i in 1:base::length(plots)) {                                                                                   # : FOR each plot
-      base::cat(".")                                                                                                     # : minor using update
+      base::cat(".")                                                                                                     # : minor user update
       p <- plots[[i]]                                                                                                    # : : extract the plot
       if (save) {                                                                                                        # : : IF saving is requested
         lab    <- labs[i]                                                                                                # : : : get its name
@@ -569,9 +676,11 @@ process_plots <- function(plots, save, print, h = NULL, w = NULL, dir = getwd(),
 #' @param border Valid color representation (including `NA` for no border).
 #' @param cex Positive numeric scalar character expansion value (how much to shrink default text size if `cex < 1` or how much to enlarge text size if `cex > 1`).
 #' @param identity Logical scalar indicating whether an identity line was added to the plot via \code{\link{add_identity}}.
+#' @param hide.leg.lab Logical scalar indicating whethe to hide the legend title.
+#' @param leg.pos Character scalar from `c('left', 'right', 'bottom', 'top'`.
 #' @return The argument `p` with any titling annotations attached and common thematic elements applied.
 #' @export
-polish_plot <- function(p, lab = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, cap = NULL, panel = TRUE, blank = FALSE, border = "black", cex = 1, identity = FALSE) {
+polish_plot <- function(p, lab = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, cap = NULL, panel = T, blank = F, border = "black", cex = 1, identity = F, hide.leg.lab = F, leg.pos = "right") {
   if (base::is.list(sub)) {                                                                                              # IF a subtitle is specified as a (named) list
     labels <- base::names(sub)                                                                                           # : get the value labels
     values <- base::unlist(sub, T, F)                                                                                    # : atomize the elements of sub (the values)
@@ -586,14 +695,17 @@ polish_plot <- function(p, lab = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, c
     p <- p + ggplot2::theme_void()                                                                                       # : set the base plot theme to the void theme (no standard annotations)
     p <- p + ggplot2::theme(                                                                                             # : MODIFY the theme to
       plot.background  = ggplot2::element_rect(color =  border , fill = "grey95", linewidth = 2),                        # :     ...format the plot background
-      title            = ggplot2::element_text(color = "black" , face = "bold"  , size = 12),                            # :     ...format the plot title
-      plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = 10, family = "mono"),           # :     ...format the plot subtitle
-      plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = 10),                            # :     ...format the plot caption
+      title            = ggplot2::element_text(color = "black" , face = "bold"  , size = cex * 12),                      # :     ...format the plot title
+      plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = cex * 10, family = "mono"),     # :     ...format the plot subtitle
+      plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = cex * 10),                      # :     ...format the plot caption
+      legend.title     = ptp::fork(hide.leg.lab, ggplot2::element_blank(), ggplot2::element_text(size = cex * 10)),      # :     ...either suppress the legend title or not
+      legend.text      = ggplot2::element_text(size = cex * 9),                                                        # : :    ...either suppress the legend title or not
       panel.background = ggplot2::element_blank(),                                                                       # :     ...suppress the panel background
       axis.title       = ggplot2::element_blank(),                                                                       # :     ...suppress axis titles
       axis.ticks       = ggplot2::element_blank(),                                                                       # :     ...suppress axis tick marks
       axis.text        = ggplot2::element_blank(),                                                                       # :     ...suppress axis tick labels
-      panel.grid       = ggplot2::element_blank()                                                                        # :     ...suppress panel grid lines
+      panel.grid       = ggplot2::element_blank(),                                                                       # :     ...suppress panel grid lines
+      legend.position  = leg.pos                                                                                         # :     ...locate the legend
     )                                                                                                                    # : END MODIFY
   } else {                                                                                                               # ELSE
     p <- p + ggplot2::theme_linedraw()                                                                                   # : set the base plot theme to the ggplot linedraw theme
@@ -602,14 +714,17 @@ polish_plot <- function(p, lab = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, c
         plot.title.position = "plot",                                                                                    # : :    ...position the title to the left edge
         plot.background  = ggplot2::element_rect(color =  border , fill = "grey95", linewidth = 2),                      # : :    ...format the plot background
         panel.background = ggplot2::element_rect(color = "grey95", fill = "grey95", linewidth = 1),                      # : :    ...format the panel background to be invisible
-        plot.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = 12),                          # : :    ...format the plot title
-        axis.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = 11),                          # : :    ...format the axis titles
-        plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = 10, family = "mono"),         # : :    ...format the plot subtitle
-        plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = 10),                          # : :    ...format the plot caption
+        plot.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = cex * 12),                    # : :    ...format the plot title
+        axis.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = cex * 11),                    # : :    ...format the axis titles
+        plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = cex * 10, family = "mono"),   # : :    ...format the plot subtitle
+        plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = cex * 10),                    # : :    ...format the plot caption
         panel.border     = ggplot2::element_rect(color =  NA     , fill =  NA),                                          # : :    ...suppress the panel border
+        legend.title     = ptp::fork(hide.leg.lab, ggplot2::element_blank(), ggplot2::element_text(size = cex * 10)),    # : :    ...either suppress the legend title or not
+        legend.text      = ggplot2::element_text(size = cex * 9),                                                        # : :    ...either suppress the legend title or not
         axis.text        = ggplot2::element_blank(),                                                                     # : :    ...suppress axis tick labels
         axis.ticks       = ggplot2::element_blank(),                                                                     # : :    ...suppress axis tick marks
-        panel.grid       = ggplot2::element_blank()                                                                      # : :    ...suppress panel grid lines
+        panel.grid       = ggplot2::element_blank(),                                                                     # : :    ...suppress panel grid lines
+        legend.position  = leg.pos                                                                                       # : :   ...locate the legend
       )                                                                                                                  # : : END MODIFY
     } else {                                                                                                             # : ELSE
       p <- p + ggplot2::theme(                                                                                           # : : MODIFY the theme to
@@ -617,12 +732,15 @@ polish_plot <- function(p, lab = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, c
         plot.background  = ggplot2::element_rect(color =  border , fill = "grey95", linewidth = 2),                      # : :    ...format the plot background
         panel.background = ggplot2::element_rect(color = "black" , fill = "white" , linewidth = 1),                      # : :    ...format the panel background
         panel.border     = ggplot2::element_rect(color = "black" , fill =  NA     , linewidth = 1),                      # : :    ...suppress the panel border
-        plot.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = 12),                          # : :    ...format the plot title
-        axis.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = 11),                          # : :    ...format the axis titles
-        plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = 10, family = "mono"),         # : :    ...format the plot subtitle
-        plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = 10),                          # : :    ...format the plot caption
+        plot.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = cex * 12),                    # : :    ...format the plot title
+        axis.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = cex * 11),                    # : :    ...format the axis titles
+        plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = cex * 10, family = "mono"),   # : :    ...format the plot subtitle
+        plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = cex * 10),                    # : :    ...format the plot caption
         panel.grid.major = ggplot2::element_line(color = "grey80", linewidth = 0.1),                                     # : :    ...format the major panel grid lines
-        panel.grid.minor = ggplot2::element_line(color = "grey90", linewidth = 0.1)                                      # : :    ...format the minor panel grid lines
+        panel.grid.minor = ggplot2::element_line(color = "grey90", linewidth = 0.1),                                     # : :    ...format the minor panel grid lines
+        legend.title     = ptp::fork(hide.leg.lab, ggplot2::element_blank(), ggplot2::element_text(size = cex * 10)),    # : :   ...either suppress the legend title or not
+        legend.text      = ggplot2::element_text(size = cex * 9),                                                        # : :    ...either suppress the legend title or not
+        legend.position  = leg.pos                                                                                       # : :   ...locate the legend
       )                                                                                                                  # : : END MODIFY
     }                                                                                                                    # : END IF
   }                                                                                                                      # END IF
@@ -636,18 +754,17 @@ polish_plot <- function(p, lab = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, c
 #' @param p A `ggplot` plot object.
 #' @param x,y All x and y values to be plotted.
 #' @param x.lab,y.lab Character scalar x-axis and y-axis titles.
-#' @param col A valid color designation.
 #' @param lw Positive numeric scalar linewidth.
 #' @return `p` with the added identity line.
 #' @export
-add_identity <- function(p, x, y, x.lab, y.lab, col = "grey25", lw = 0.2) {
+add_identity <- function(p, x, y, x.lab, y.lab, lw = 0.2) {
   minVal <- ptp::min0(x, y)                                                                                              # joint x-/y-axis minimum observed value
   maxVal <- ptp::max0(x, y)                                                                                              # joint x-/y-axis maximum observed value
   pad    <- (maxVal - minVal) / 50                                                                                       # the magnitude of a 2% pad on the min and max values
   lims   <- base::c(minVal - pad, maxVal + pad)                                                                          # joint min and max value (including 2% pads)
   p <- p + ggplot2::scale_x_continuous(name = x.lab, limits = lims, expand = ggplot2::expansion())                       # make sure the x-axis runs from the joint min to the joint max value
   p <- p + ggplot2::scale_y_continuous(name = y.lab, limits = lims, expand = ggplot2::expansion())                       # make sure the y-axis runs from the joint min to the joint max value
-  p + ggplot2::geom_abline(slope = 1, intercept = 0, color = col, linewidth = lw)                                        # add the identity line
+  p + ggplot2::geom_abline(slope = 1, intercept = 0, color = "grey25", linewidth = lw)                                   # add the identity line
 }
 
 #' @encoding UTF-8
@@ -655,11 +772,11 @@ add_identity <- function(p, x, y, x.lab, y.lab, col = "grey25", lw = 0.2) {
 #' @title Visualize Discrete Value Frequencies
 #' @param x Numeric vector to be plotted.
 #' @param n Optional integer vector of frequencies of length `length(x)`.
-#' @param col A valid color designation (the color of the outline of plot columns and, with some transparency, the fill as well).
 #' @inheritParams polish_plot
 #' @return `NULL` (called for side effect of printing and/or saving a plot).
 #' @export
-plot_column <- function(x, lab, x.lab, n = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, col = "darkblue") {
+plot_column <- function(x, lab, x.lab, y.lab = "Frequency", n = NULL, sub = NULL, cap = NULL, border = "black", cex = 1) {
+  col <- ptp::ptp_colors(1)                                                                                              # first color in the ptp palette
   .recount <- function(.x, .n) {                                                                                         # SUB-FUNCTION to consolidate duplicate small sample-bars for the same x-variable value
     .ux <- base::sort(base::unique(.x[!base::is.na(.x)]))                                                                # | unique values of the x-variable
     .y <- base::data.frame(x = .ux, y = NA_integer_)                                                                     # | allocate output DF
@@ -679,7 +796,7 @@ plot_column <- function(x, lab, x.lab, n = NULL, sub = NULL, cap = NULL, border 
   } else {data <- .recount(x, n)}                                                                                        # ELSE consolidate duplicate small sample values in the same column
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a plot
   p <- p + ggplot2::geom_col(color = col, fill = scales::alpha(col, 0.25), linewidth = 0.15, na.rm = T)                  # add a column geom to the plot
-  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = "frequency", sub = sub, cap = cap, border = border, cex = cex)
+  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, cap = cap, border = border, cex = cex)         # polish the plot appearance
 }
 
 #' @encoding UTF-8
@@ -688,46 +805,46 @@ plot_column <- function(x, lab, x.lab, n = NULL, sub = NULL, cap = NULL, border 
 #' @param x,y Numeric vectors of equal length to be plotted.
 #' @param n Integer vector of length `length(x)` frequencies of length `length(x)` (mapped to alpha opacity level if provided).
 #' @param show.leg Logical scalar indicating whether to draw a legend interpreting alpha transparency level according to values of `n`.
-#' @param col A valid color designation for plotted points.
 #' @param identity Logical scalar whether to plot an identity line underneat the points.
 #' @param inheritParams polish_plot
 #' @return A `ggplot` plot object.
 #' @export
-plot_clean <- function(x, y, lab, x.lab, y.lab, n = NULL, sub = NULL, cap = NULL, show.leg = TRUE, border = "black", cex = 1, col = "darkblue", identity = FALSE) {
-  if (base::length(x) > 200 | base::length(y) > 200) {shape <- "."} else {shape <- 1}                                    # dynamically select the dot (. for large number of points)
-  if (base::is.null(n)) {                                                                                                # IF frequencies are not provided
-    data <- base::data.frame(x = x, y = y)                                                                               # : store x and y
-    p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                              # : initialize a plot
-    if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                        # : plot an identity line if requested
-    p <- p + ggplot2::geom_point(shape = shape, color = col, alpha = 0.5, na.rm = T)                                     # : add a point geom to the plot
-  } else {                                                                                                               # ELSE
-    data <- base::data.frame(x = x, y = y)                                                                               # : store x, y, and frequencies as a data.frame
-    p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y, alpha = n))                                   # : initialize a plot
-    if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                        # : plot an identity line if requested
-    p <- p + ggplot2::geom_point(shape = shape, color = col, show.legend = base::c(n = show.leg), na.rm = T)             # : add a point geom to the plot
-    p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                         # : set the minimum transparency 65%
-  }                                                                                                                      # END IF
-  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, border = border, cex = cex, identity = identity)
+plot_clean <- function(x, y, lab, x.lab, y.lab, n = NULL, sub = NULL, cap = NULL, show.leg = TRUE, border = "black", cex = 1, identity = FALSE) {
+  col <- ptp::ptp_colors(1)                                                                                                # first color in the ptp palette
+  if (base::length(x) > 200 | base::length(y) > 200) {shape <- "."} else {shape <- 1}                                      # dynamically select the dot (. for large number of points)
+  if (base::is.null(n)) {                                                                                                  # IF frequencies are not provided
+    data <- base::data.frame(x = x, y = y)                                                                                 # : store x and y
+    p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # : initialize a plot
+    if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                          # : plot an identity line if requested
+    p <- p + ggplot2::geom_point(shape = shape, color = col, alpha = 0.5, na.rm = T)                                       # : add a point geom to the plot
+  } else {                                                                                                                 # ELSE
+    data <- base::data.frame(x = x, y = y)                                                                                 # : store x, y, and frequencies as a data.frame
+    p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y, alpha = n))                                     # : initialize a plot
+    if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                          # : plot an identity line if requested
+    p <- p + ggplot2::geom_point(shape = shape, color = col, show.legend = base::c(n = show.leg), na.rm = T)               # : add a point geom to the plot
+    p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                           # : set the minimum transparency 65%
+  }                                                                                                                        # END IF
+  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, border = border, cex = cex, identity = identity) # polish the plot appearance
 }
 
 #' @encoding UTF-8
 #' @family plots
 #' @title Create a Scatterplot with Thousands of Points
 #' @param x,y Numeric vectors of equal length to be plotted.
-#' @param col A valid color designation for plotted points.
 #' @param identity Logical scalar whether to plot an identity line underneath the points.
 #' @param shape See the `pch` entry in the *details* section of the help page for \code{\link[base]{points}}.
 #' @param inheritParams polish_plot
 #' @return A `ggplot` plot object.
 #' @export
-plot_busy <- function(x, y, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1, col = "darkblue", identity = FALSE, shape = ".") {
-  size <- ptp::fork(shape == ".", 1, 0.5)                                                                                # normal size for period, half size for all other shapes
-  data <- base::unique(base::data.frame(x = x, y = y))                                                                   # store x and y as a data frame
-  p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a plot
-  if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                          # plot an identity line if requested
-  p <- p + ggplot2::geom_point(shape = shape, color = col, alpha = 0.3, size = size, na.rm = T)                          # add a point geom to the plot
-  p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                           # set the minimum transparency 65%
-  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, border = border, cex = cex, identity = identity)
+plot_busy <- function(x, y, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1, identity = FALSE, shape = ".") {
+  col  <- ptp::ptp_colors(1)                                                                                               # first color in the ptp palette
+  size <- ptp::fork(shape == ".", 1, 0.5)                                                                                  # normal size for period, half size for all other shapes
+  data <- base::unique(base::data.frame(x = x, y = y))                                                                     # store x and y as a data frame
+  p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                  # initialize a plot
+  if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                            # plot an identity line if requested
+  p <- p + ggplot2::geom_point(shape = shape, color = col, alpha = 0.3, size = size, na.rm = T)                            # add a point geom to the plot
+  p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                             # set the minimum transparency 65%
+  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, border = border, cex = cex, identity = identity) # polish plot appearance
 }
 
 #' @encoding UTF-8
@@ -737,20 +854,19 @@ plot_busy <- function(x, y, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = 
 #' @param y Numeric vector of mean values to plot on the \eqn{y}-axis (of length equal to `x`)
 #' @param lb Numeric vector of lower bounds on the values of `y`.
 #' @param ub Numeric vector of upper bounds on the values of `y`.
-#' @param col1 Color for the outline (and with some transparency, the fill) of the confidence envelope.
-#' @param col2 Color for the point-estimate points and line.
 #' @param inheritParams polish_plot
 #' @return A `ggplot` plot object.
 #' @export
-plot_envelope <- function(x, y, lb, ub, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1, col1 = "darkblue", col2 = "darkorange4") {
-  ok <- !base::is.na(x + y + lb + ub)                                                                                    # whether envelope values are OK to be plotted
-  OK <- !base::is.na(x + y)                                                                                              # whether point values are OK to be plotted
-  data <- base::data.frame(x = x[ok], y = y[ok], ymin = lb[ok], ymax = ub[ok])                                           # store x and ci bounds
-  p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, ymin = ymin, ymax = ymax))                             # initialize a plot
-  p <- p + ggplot2::geom_ribbon(color = col2, fill = scales::alpha(col2, alpha = 0.2))                                   # add a ribbon geom to the plot (the envelope)
-  p <- p + ggplot2::annotate(geom = "line", x = x[OK], y = y[OK], color = col1, na.rm = T)                               # add a line geom to the plot (the means)
-  p <- p + ggplot2::annotate(geom = "point", x = x[OK], y = y[OK], shape = 21, color = col1, fill = "white", na.rm = T)  # add a point geom to the plot (the means)
-  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, border = border, cex = cex)
+plot_envelope <- function(x, y, lb, ub, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1) {
+  cols <- ptp::ptp_colors(2)                                                                                                # first two colors in the ptp palette
+  ok   <- !base::is.na(x + y + lb + ub)                                                                                     # whether envelope values are OK to be plotted
+  OK   <- !base::is.na(x + y)                                                                                               # whether point values are OK to be plotted
+  data <- base::data.frame(x = x[ok], y = y[ok], ymin = lb[ok], ymax = ub[ok])                                              # store x and ci bounds
+  p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, ymin = ymin, ymax = ymax))                                # initialize a plot
+  p <- p + ggplot2::geom_ribbon(color = cols[2], fill = scales::alpha(cols[2], alpha = 0.2))                                # add a ribbon geom to the plot (the envelope)
+  p <- p + ggplot2::annotate(geom = "line", x = x[OK], y = y[OK], color = cols[1], na.rm = T)                               # add a line geom to the plot (the means)
+  p <- p + ggplot2::annotate(geom = "point", x = x[OK], y = y[OK], shape = 21, color = cols[1], fill = "white", na.rm = T)  # add a point geom to the plot (the means)
+  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, border = border, cex = cex)                       # polish plot appearance
 }
 
 #' @encoding UTF-8
@@ -760,12 +876,11 @@ plot_envelope <- function(x, y, lb, ub, lab, x.lab, y.lab, sub = NULL, cap = NUL
 #' @param var Character scalar name of the variable being plotted.
 #' @param mn Numeric scalar mean of the normal distribution from which values of `x` were drawn.
 #' @param sd Positive numeric scalar standar deviation of the normal distribution from which values of `x` were drawn.
-#' @param col1 A color representation. The color of the points and connecting lines of the QQ and PP plots.
-#' @param col2 A color representation. The color of the identity line.
 #' @inheritParams polish_plot
 #' @return A `ggplot` plot object.
 #' @export
-plot_normality <- function(x, var, mn, sd, sub = NULL, border = "black", cex = 1, col1 = "darkblue", col2 = "darkorange4") {
+plot_normality <- function(x, var, mn, sd, sub = NULL, border = "black", cex = 1) {
+  colors   <- ptp::ptp_colors(2)                                                                                         # first two colors in the ptp palette
   x        <- base::sort(x)                                                                                              # sort low to high
   nVals    <- base::length(x)                                                                                            # number of generated values
   genProbs <- stats::pnorm(x, mean = mn, sd = sd)                                                                        # cumulative probability associated with each generated known theta-parameter
@@ -787,28 +902,52 @@ plot_normality <- function(x, var, mn, sd, sub = NULL, border = "black", cex = 1
   yLab     <- "sample distribution value*\n "                                                                            # y axis title
   lab      <- base::paste0("normality( ", var, " )")                                                                     # plot title
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a ggplot object
-  p <- p + ggplot2::geom_point(shape = 16, color = col1, alpha = 0.5, na.rm = T)                                         # draw the PP and QQ points on the plot with a dark orange x shape
-  p <- p + ggplot2::geom_line(color = col1, linewidth = 0.25, na.rm = T)                                                 # draw the PP and QQ points on the plot with a dark orange x shape
+  p <- p + ggplot2::geom_point(shape = 16, color = colors[1], alpha = 0.5, na.rm = T)                                    # draw the PP and QQ points on the plot with a dark orange x shape
+  p <- p + ggplot2::geom_line(color = colors[1], linewidth = 0.25, na.rm = T)                                            # draw the PP and QQ points on the plot with a dark orange x shape
   p <- p + ggplot2::geom_point(data = pins, mapping = ggplot2::aes(x = x, y = y), color = clear)                         # draw the pins in a clear color (to ensure identity line ends in corners, but pins don't obscure the plot)
   p <- p + ggplot2::geom_abline(slope = 1, intercept = 0, color = "white", linewidth = 0.75)                             # draw an identity reference line in dark blue
-  p <- p + ggplot2::geom_abline(slope = 1, intercept = 0, color = col2, linewidth = 0.25)                                # draw an identity reference line in dark blue
+  p <- p + ggplot2::geom_abline(slope = 1, intercept = 0, color = colors[2], linewidth = 0.25)                           # draw an identity reference line in dark blue
   p <- p + ggplot2::facet_wrap(facets = ggplot2::vars(type), ncol = 2, scales = "free")                                  # facet the plot with two columns, allowing axis limits to vary by facet
-  ptp::polish_plot(p, lab = lab, x.lab = xLab, y.lab = yLab, sub = sub, cap = cap, border = border, cex = cex)
+  ptp::polish_plot(p, lab = lab, x.lab = xLab, y.lab = yLab, sub = sub, cap = cap, border = border, cex = cex)           # polish the plot appearance
 }
 
 #' @encoding UTF-8
 #' @family plots
 #' @title Build an Estimated Density Plot
 #' @param x Numeric vector to be plotted.
-#' @param col Color of the density outline and (with some transparency) the density fill.
 #' @inheritParams polish_plot
 #' @return A `ggplot` plot object.
 #' @export
-plot_density <- function(x, lab, x.lab, sub = NULL, cap = NULL, border = "black", cex = 1, col = "darkblue") {
-  data <- stats::density(ptp::atoms(x), na.rm = T)                                                                       # : estimate the density
-  data <- base::data.frame(x = data$x, y = data$y)                                                                       # : store x and y
-  yLab <- "estimated density"                                                                                            # : y-axis label
-  p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # : initialize a plot
-  p <- p + ggplot2::geom_area(color = col, fill = scales::alpha(col, 0.25), na.rm = T)                                   # : add a point geom to the plot
-  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = yLab, sub = sub, cap = cap, border = border, cex = cex)
+plot_density <- function(x, lab, x.lab, sub = NULL, cap = NULL, border = "black", cex = 1) {
+  col  <- ptp::ptp_colors(1)                                                                                             # first color in the ptp palette
+  data <- stats::density(ptp::atoms(x), na.rm = T)                                                                       # estimate the density
+  data <- base::data.frame(x = data$x, y = data$y)                                                                       # store x and y
+  yLab <- "estimated density"                                                                                            # y-axis label
+  p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a plot
+  p <- p + ggplot2::geom_area(color = col, fill = scales::alpha(col, 0.25), na.rm = T)                                   # add a point geom to the plot
+  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = yLab, sub = sub, cap = cap, border = border, cex = cex)          # polish the plot appearance
 }
+
+#' @encoding UTF-8
+#' @family plots
+#' @title Visualize Discrete Value Frequencies as a Column Plot with a Smoothed Frequency Curve
+#' @param x Numeric vector of \eqn{ x }-axis values to be plotted.
+#' @param n Integer vector of frequencies of length `length(x)`.
+#' @param m Number of power-moments to be matched in loglinear smoothing of frequencies (i.e., the `degree` parameter of \code{\link[SNSequate:loglin.smooth]{SNSequate::loglin.smooth}}). Ignored when `n.smooth` is not `NULL`.
+#' @param n.smooth Optional numeric vector of smoothed frequencies of length `length(x)`. If not supplied, smoothed frequencies are calculated via \code{\link[SNSequate:loglin.smooth]{SNSequate::loglin.smooth}}.
+#' @inheritParams polish_plot
+#' @return `NULL` (called for side effect of printing and/or saving a plot).
+#' @export
+plot_freq_smooth <- function(x, n, lab, x.lab, y.lab = "Frequency", m = 4, n.smooth = NULL, sub = NULL, cap = NULL, border = "black", cex = 1) {
+  colors <- ptp::ptp_colors(2)                                                                                            # first two colors in ptp palette
+  x <- ptp::atoms(x)                                                                                                      # atomic values in [x] (avoids lingering properties)
+  n <- ptp::atoms(n)                                                                                                      # atomic values in [n] (avoids lingering properties)
+  if (base::is.null(n.smooth)) {n.smooth <- ptp::sum0(n) * SNSequate::loglin.smooth(n, degree = m, design = "EG")$sp.est} # IF not supplied: calculated smoothed frequencies
+  x <- tibble::tibble(x = x, y = n, n.smooth = n.smooth)                                                                  # create data tibble for plotting
+  p <- ggplot2::ggplot(data = x, mapping = ggplot2::aes(x = x, y = y))                                                    # initialize a plot
+  p <- p + ggplot2::geom_col(color = colors[1], fill = scales::alpha(colors[1], 0.25), linewidth = 0.15, na.rm = T)       # add a column geom to the plot
+  p <- p + ggplot2::annotate(geom = "line", x = x$x, y = x$n.smooth, color = "white"  , linewidth = 1.5)                  # add a wide white background smoothed curve
+  p <- p + ggplot2::annotate(geom = "line", x = x$x, y = x$n.smooth, color = colors[2], linewidth = 0.5)                  # add a narrow, non-white foreground smoothed curve
+  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = "frequency", sub = sub, cap = cap, border = border, cex = cex)    # polish the plot appearance
+}
+

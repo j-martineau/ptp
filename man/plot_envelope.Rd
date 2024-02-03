@@ -16,9 +16,7 @@ plot_envelope(
   sub = NULL,
   cap = NULL,
   border = "black",
-  cex = 1,
-  col1 = "darkblue",
-  col2 = "darkorange4"
+  cex = 1
 )
 }
 \arguments{
@@ -29,10 +27,6 @@ plot_envelope(
 \item{lb}{Numeric vector of lower bounds on the values of \code{y}.}
 
 \item{ub}{Numeric vector of upper bounds on the values of \code{y}.}
-
-\item{col1}{Color for the outline (and with some transparency, the fill) of the confidence envelope.}
-
-\item{col2}{Color for the point-estimate points and line.}
 
 \item{inheritParams}{polish_plot}
 }
@@ -45,6 +39,7 @@ Create a Plot of Two Variables with Y-axis Values being Point Estimate and Confi
 \seealso{
 Other plots: 
 \code{\link{add_identity}()},
+\code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
 \code{\link{plot_LRvLE}()},
 \code{\link{plot_X}()},
@@ -53,13 +48,19 @@ Other plots:
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
 \code{\link{plot_eqp_equate}()},
+\code{\link{plot_freq_smooth}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
 \code{\link{plot_size}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_test}},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
+\code{\link{ptp_colors}()},
+\code{\link{ptp_linetypes}()},
 \code{\link{scale_reg}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{set_groups}()},
