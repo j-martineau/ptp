@@ -5,7 +5,17 @@
 \alias{plot_X}
 \title{Visualize the Item Score Matrix}
 \usage{
-plot_X(X, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1)
+plot_X(
+  X,
+  lab,
+  x.lab,
+  y.lab,
+  sub = NULL,
+  cap = NULL,
+  border = "black",
+  cex = 1,
+  .quiet = F
+)
 }
 \arguments{
 \item{X}{A person by item matrix of dichotomous item scores.}
@@ -23,6 +33,8 @@ plot_X(X, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1)
 \item{border}{Valid color representation (including \code{NA} for no border).}
 
 \item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
 }
 \value{
 A \code{ggplot} plot object.
@@ -36,6 +48,9 @@ Other plots:
 \code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
 \code{\link{plot_LRvLE}()},
+\code{\link{plot_XPL_all}()},
+\code{\link{plot_XPL_items}},
+\code{\link{plot_XPL_test}},
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},
 \code{\link{plot_column}()},
@@ -48,9 +63,6 @@ Other plots:
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
 \code{\link{plot_size}()},
-\code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_items}},
-\code{\link{plot_xpl_test}},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
 \code{\link{ptp_colors}()},

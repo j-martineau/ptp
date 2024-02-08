@@ -5,10 +5,14 @@
 \alias{est_2PL}
 \title{Estimate a Dichotomous 2-PL IRT Model}
 \usage{
-est_2PL(X)
+est_2PL(X, D = 1.702, .quiet = F)
 }
 \arguments{
 \item{X}{An \eqn{ n_p } (number of persons) by \eqn{ n_i } (number of items) matrix of dichotomous item responses.}
+
+\item{D}{Numeric scalar scaling constant (default of 1.702 closely approximates a normal ogive).}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update messages)}
 }
 \value{
 A 3-element list with the following structure:
@@ -26,8 +30,12 @@ Uses \code{\link[mirt]{mirt}} to estimate the following dichotomous 2-parameter 
 \seealso{
 Other est_IRT: 
 \code{\link{est_1PL}()},
+\code{\link{est_3PL}()},
 \code{\link{est_ETX}()},
 \code{\link{prep_X}()}
+
+Other IRT_2PL: 
+\code{\link{est_3PL}()}
 }
 \concept{IRT_2PL}
 \concept{est_IRT}

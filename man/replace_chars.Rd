@@ -23,6 +23,7 @@ Substitutes replacement characters (\code{new}) for specific characters (\code{o
 \seealso{
 Other utilities: 
 \code{\link{N}()},
+\code{\link{as_chr}()},
 \code{\link{atoms}()},
 \code{\link{caller}()},
 \code{\link{chars}()},

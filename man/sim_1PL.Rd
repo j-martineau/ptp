@@ -5,7 +5,20 @@
 \alias{sim_1PL}
 \title{Generate Data for a 1-Parameter Logistic Item Response Theory (1PL IRT) Model}
 \usage{
-sim_1PL(np = 1e+05, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 0.7, gb = 0)
+sim_1PL(
+  np = 1e+05,
+  ni = 100,
+  mt = 0,
+  st = 1,
+  gt = 0,
+  mb = 0,
+  sb = 0.7,
+  gb = 0,
+  D = 1.702,
+  t = NULL,
+  b = NULL,
+  .quiet = F
+)
 }
 \arguments{
 \item{np, ni}{Positive integer scalar counts of persons and items, respectively.}
@@ -18,16 +31,30 @@ sim_1PL(np = 1e+05, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 0.7, gb = 0)
 
 \item{gb}{Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.}
 
-\item{ci.b}{Optional vector of known common-item difficulty parameters.}
+\item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
+
+\item{t}{Optional vector of known \eqn{ \theta } parameters. The arguments \verb{np, mt, st,} and \code{gt} are ignored if this argument is provided.}
+
+\item{b}{Optional vector of known \eqn{ b } parameters. The arguments \verb{ni, mb, sb,} and \code{gb} are ignored if this argument is provided.}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
 }
 \value{
 A list with the following elements:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $t ... Sorted numeric vector of [np] known [theta] values
-  $b ... Sorted numeric vector of [ni] known [b] values
-  $X ... Integer vector of [np] x [ni] dichotomous item scores
-  $x ... Integer vector of [np] total raw scores
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t  ... Sorted numeric vector of [np] known [theta] values
+  $ b  ... Sorted numeric vector of [ni] known [b] values
+  $ X  ... Integer vector of [np] x [ni] dichotomous item scores
+  $ x  ... Integer vector of [np] total raw scores
+  $ t0 ... Sorted† values of [t] before adding any skewness
+  $ b0 ... Sorted* values of [b] before adding any skewness
+  $ D  ... Value of the argument [D]
 }\if{html}{\out{</div>}}
+
+† Kept alongside associated sorted values of \eqn{ t }.
+\itemize{
+\item Kept alongside associated sorted values of \eqn{ b }.
+}
 }
 \description{
 Simulates 1-parameter logistic IRT data following these steps:
@@ -41,6 +68,7 @@ Simulates 1-parameter logistic IRT data following these steps:
 \seealso{
 Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{even_params}},
 \code{\link{simX}},
 \code{\link{sim_ab}()},
 \code{\link{sim_b}()},

@@ -15,13 +15,17 @@ sim_xs(
   rb = 0.95,
   mb = c(-0.4, 0.4),
   sb = c(0.7, 0.7),
-  gb = c(0, 0)
+  gb = c(0, 0),
+  D = 1.702,
+  t = NULL,
+  b = NULL,
+  .quiet = F
 )
 }
 \arguments{
 \item{ni}{Integer scalar number of items for which to simulate known \eqn{ b } parameters.}
 
-\item{np}{Integer scalar number of persons for which to simulate known \eqn{ \theta } parameters}
+\item{np}{Integer scalar number of persons for which to simulate known \eqn{ \theta } parameters.}
 
 \item{rt}{Numeric scalar \eqn{ \rho_{ \theta_{ 1 },\theta_{ 2 } } }.}
 
@@ -38,6 +42,14 @@ sim_xs(
 \item{sb}{Two-element numeric vector \eqn{ \sigma_b }.}
 
 \item{gb}{Two-element numeric vector \eqn{ \gamma_b }.}
+
+\item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
+
+\item{t}{Optional vector of known \eqn{ \theta }-parameters. Arguments \verb{np, mt, st,} and \code{gt} are ignored if this argument is supplied.}
+
+\item{b}{Optional vector of known \eqn{ \theta }-parameters. Arguments \verb{ni, mb, sb,} and \code{gb} are ignored if this argument is supplied.}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
 }
 \value{
 A two-element list of the structure
@@ -55,6 +67,7 @@ First, simulates correlated vectors of \code{ni} known item difficulty parameter
 \seealso{
 Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{even_params}},
 \code{\link{simX}},
 \code{\link{sim_1PL}()},
 \code{\link{sim_ab}()},

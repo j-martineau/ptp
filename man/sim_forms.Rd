@@ -5,7 +5,7 @@
 \alias{sim_forms}
 \title{Simulate Test Data with Common Items}
 \usage{
-sim_forms(model, nf, pci = 0.25, ...)
+sim_forms(model, nf, pci = 0.25, D = 1.702, .quiet = F, ...)
 }
 \arguments{
 \item{model}{Character scalar from \code{c('CTT', '1PL', '2PL', 'ETX')} for classical test theory, 1PL IRT, 2PL IRT, and 2PL IRT with underlying score being \eqn{ E \left( \hat{ \theta} | x \right) }.}
@@ -13,6 +13,10 @@ sim_forms(model, nf, pci = 0.25, ...)
 \item{nf}{Positive integer scalar number of test forms to simulate data for.}
 
 \item{pci}{Numeric scalar proportion of items common across forms.}
+
+\item{D}{Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update message.}
 }
 \value{
 A list with \code{nf + 1} elements of the form

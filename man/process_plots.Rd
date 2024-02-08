@@ -16,7 +16,7 @@ process_plots(
   prefix = NULL,
   dev = "png",
   dpi = 300,
-  quiet = FALSE
+  .quiet = FALSE
 )
 }
 \arguments{
@@ -38,7 +38,7 @@ process_plots(
 
 \item{dpi}{Dots per inch of resolution.}
 
-\item{quiet}{Logical scalar to supress user updates}
+\item{.quiet}{Logical scalar to suppress user updates}
 }
 \value{
 \code{NULL} (called for the side effect of saving a plot)
@@ -55,6 +55,9 @@ Other plots:
 \code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
 \code{\link{plot_LRvLE}()},
+\code{\link{plot_XPL_all}()},
+\code{\link{plot_XPL_items}},
+\code{\link{plot_XPL_test}},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},
@@ -68,9 +71,6 @@ Other plots:
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
 \code{\link{plot_size}()},
-\code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_items}},
-\code{\link{plot_xpl_test}},
 \code{\link{polish_plot}()},
 \code{\link{ptp_colors}()},
 \code{\link{ptp_linetypes}()},

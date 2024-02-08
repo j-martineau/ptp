@@ -1,3 +1,14 @@
+# internals ####
+
+D_value <- function(D) {
+  if      (D == 1    ) {1    }
+  else if (D == 1.7  ) {1.702}
+  else if (D == 1.702) {1.702}
+  else {stop("[D] must be either [1], [1.7], or [1.702].")}
+}
+
+# exported ####
+
 #' @encoding UTF-8
 #' @family sim_IRT
 #' @title Convert Normally-Distributed Values to Approximately Skewnormal
@@ -11,14 +22,15 @@
 #' @param gx Numeric scalar degree of skew (\eqn{ \gamma_x }) to be imparted to `x`. `x` is returned unchanged when `gx = 0`.
 #' @return The argument `x` with any specified skewness applied.
 #' @export
-add_skew <- function(x, mx, sx, gx) {
-  if (gx == 0) {return(x)}
+add_skew <- function(x, mx, sx, gx, .quiet = F) {
+  if (gx == 0) {return(x)}                                                                                               # IF no skewness is specified: return [x] unchanged
+  if (!.quiet) {base::cat(" (and add specified skewness)")}                                                              # update user
   pNorm <- stats::pnorm(x, mean = mx, sd = sx)                                                                           # get the probability (area under curve up to) each normal value
   ySkew <- sn::qsn(pNorm, xi = mx, omega = sx, alpha = gx)                                                               # get the associated quantile of the skewnormal distribution
   xMean <- ptp::mean0(x)                                                                                                 # calculate the mean of the originally-sampled values
-  xStDv <- ptp::sd0(x)                                                                                                   # calculate the stdev of the originally sampled values
+  xStDv <- ptp::sd0(x)                                                                                                   # calculate the SD of the originally sampled values
   yMean <- ptp::mean0(ySkew)                                                                                             # calculate the mean of the skewed values
-  yStDv <- ptp::sd0(ySkew)                                                                                               # calculate the stdev of the skewed values
+  yStDv <- ptp::sd0(ySkew)                                                                                               # calculate the SD of the skewed values
   zSkew <- (ySkew - yMean) / yStDv                                                                                       # calculate z-scores of the skewed values
   xMean + xStDv * zSkew                                                                                                  # rescale the skewed values to have mean [mn] and stdev [sd]
 }
@@ -52,22 +64,22 @@ add_skew <- function(x, mx, sx, gx) {
 #'      \tab `$t2` \tab    \tab correlated vector of known \eqn{ \theta } parameters.
 #' }
 #' @export
-sim_t <- function(np = 100000, mt = 0, st = 1, gt = 0, quiet = F) {
-  if (!quiet) {base::cat("\nSimulate theta-parameters for", np, "persons")}                                              # update user
+sim_t <- function(np = 100000, mt = 0, st = 1, gt = 0, .quiet = F) {
+  if (!.quiet) {base::cat("\nSimulate theta-parameters for", np, "persons")}                                             # update user
   t0 <- base::sort(stats::rnorm(np, mean = mt, sd = st))                                                                 # get a sorted sample drawn from the specified normal distribution
-  t <- ptp::add_skew(t0, mt, st, gt)                                                                                     # add skewness to that result
+  t <- ptp::add_skew(t0, mt, st, gt, .quiet = .quiet)                                                                    # add skewness to that result
   base::list(t = t, t0 = t0)
 }
 
 #' @rdname sim_t
 #' @export
-sim_ts <- function(np = 100000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), quiet = F) {
-  if (!quiet) {base::cat("\nSimulate correlated theta-values for", np, "persons")}
+sim_ts <- function(np = 100000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), .quiet = F) {
+  if (!.quiet) {base::cat("\nSimulate correlated theta-values for", np, "persons")}
   t  <- MASS::mvrnorm(n = np, mu = base::c(0, 0), Sigma = base::matrix(base::c(1, rt, rt, 1), nrow = 2))
   t1 <- mt[1] + st[1] * ptp::atoms(t[ , 1])
   t2 <- mt[2] + st[2] * ptp::atoms(t[ , 2])
-  t1 <- ptp::add_skew(t1, mt[1], st[1], gt[1])
-  t2 <- ptp::add_skew(t2, mt[2], st[2], gt[2])
+  t1 <- ptp::add_skew(t1, mt[1], st[1], gt[1], .quiet = .quiet)
+  t2 <- ptp::add_skew(t2, mt[2], st[2], gt[2], .quiet = T)
   rm(t); gc()
   base::list(t1 = t1, t2 = t2)
 }
@@ -101,10 +113,10 @@ sim_ts <- function(np = 100000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt =
 #'      \tab `$b2` \tab    \tab correlated vector of known \eqn{ b } parameters.
 #' }
 #' @export
-sim_b <- function(ni = 100, mb = 0, sb = 0.7, gb = 0, quiet = F) {
-  if (!quiet) {base::cat("\nSimulate b-parameters for", ni, "items")}                                                    # update user
+sim_b <- function(ni = 100, mb = 0, sb = 0.7, gb = 0, .quiet = F) {
+  if (!.quiet) {base::cat("\nSimulate b-parameters for", ni, "items")}                                                   # update user
   b0  <- base::sort(stats::rnorm(ni, mean = mb, sd = sb))                                                                # get a sorted sample drawn from the specified normal distribution
-  b   <- ptp::add_skew(b0, mb, sb, gb)                                                                                   # add skewness to that result
+  b   <- ptp::add_skew(b0, mb, sb, gb, .quiet = .quiet)                                                                  # add skewness to that result
   ord <- base::order(b0)                                                                                                 # index sorted b0s
   b0  <- b0[ord]                                                                                                         # sort the b0s
   b   <- b[ord]                                                                                                          # sort the bs
@@ -113,13 +125,13 @@ sim_b <- function(ni = 100, mb = 0, sb = 0.7, gb = 0, quiet = F) {
 
 #' @rdname sim_b
 #' @export
-sim_bs <- function(ni = 100, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0), quiet = F) {
-  if (!quiet) {base::cat("\nSimulate correlated b-values for", ni, "items")}
+sim_bs <- function(ni = 100, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0), .quiet = F) {
+  if (!.quiet) {base::cat("\nSimulate correlated b-values for", ni, "items")}
   b  <- MASS::mvrnorm(n = ni, mu = base::c(0, 0), Sigma = base::matrix(base::c(1, rb, rb, 1), nrow = 2))
   b1 <- mb[1] + sb[1] * ptp::atoms(b[ , 1])
   b2 <- mb[2] + sb[2] * ptp::atoms(b[ , 2])
-  b1 <- ptp::add_skew(b1, mb[1], sb[1], gb[1])
-  b2 <- ptp::add_skew(b2, mb[2], sb[2], gb[2])
+  b1 <- ptp::add_skew(b1, mb[1], sb[1], gb[1], .quiet = .quiet)
+  b2 <- ptp::add_skew(b2, mb[2], sb[2], gb[2], .quiet = T)
   base::list(b1 = b1, b2 = b2)
 }
 
@@ -145,8 +157,8 @@ sim_bs <- function(ni = 100, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb 
 #'      \tab `$b0` \tab    \tab `$b` before adding any requested skewness
 #' }
 #' @export
-sim_ab <- function(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0, quiet = FALSE) {
-  if (!quiet) {base::cat("\nSimulate a and b parameters for", ni, "items")}                                              # update user
+sim_ab <- function(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0, .quiet = FALSE) {
+  if (!.quiet) {base::cat("\nSimulate correlated a and b parameters for", ni, "items")}                                  # update user
   va  <- sa ^ 2                                                                                                          # population variance of a-values before transformation to lognormal
   vb  <- sb ^ 2                                                                                                          # population variance of b-values
   mab <- base::c(ma, mb)                                                                                                 # vector of variable means
@@ -159,10 +171,12 @@ sim_ab <- function(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb 
   ord <- base::order(b0)                                                                                                 # index bs as ordered small to large
   a0  <- a0[ord]                                                                                                         # order [a0] on that index
   b0  <- b0[ord]                                                                                                         # order [b0] on that index
+  if (!.quiet) {base::cat("\nConvert a-parameters to lognormal")}                                                        # update user
   a   <- base::exp(a0)                                                                                                   # transform a0-values (in column 1) to a (lognormal)
   p   <- (a - base::min(a)) / (base::max(a) - base::min(a))                                                              # proportional distance between min and max a values
   a   <- (0.7 + p * 1.2) - 0.05 + 0.1 * stats::runif(ni)                                                                 # rescale a-values to the interval [0.7, 1.9] plus a very small amount of noise
-  b   <- ptp::add_skew(b0, mb, sb, gb)                                                                                   # add any requested skew to b-values
+  if (!.quiet) {base::cat("\nFinalize b parameters")}                                                                    # update user
+  b   <- ptp::add_skew(b0, mb, sb, gb, .quiet = .quiet)                                                                  # add any requested skew to b-values
   base::list(a = a, b = b, a0 = a0, b0 = b0)
 }
 
@@ -179,8 +193,8 @@ sim_ab <- function(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb 
 #' @param quiet Logical scalar indicating whether to suppres progress messages.
 #' @return A numeric vector of `ni` 3-PL item response theory \eqn{ c }-parameters.
 #' @export
-sim_c <- function(ni = 100, no = 4, quiet = F) {
-  if (!quiet) {base::cat("\nSimulate c parameters for", ni, "items")}                                                    # update user
+sim_c <- function(ni = 100, no = 4, .quiet = F) {
+  if (!.quiet) {base::cat("\nSimulate c parameters for", ni, "items")}                                                   # update user
   mc <- 1 / no / 2                                                                                                       # mean of c parameters
   sc <- mc / 3                                                                                                           # sd of c parameters
   base::pmax(0, base::pmin(0.4, stats::rnorm(ni, mean = mc, sd = sc)))                                                   # bounded and randomly generated
@@ -196,14 +210,16 @@ sim_c <- function(ni = 100, no = 4, quiet = F) {
 #' @param b Vector of skewnormal \eqn{ b }-parameters (e.g., the result of calling either \code{\link{sim_b}} or an element in the result of calling \code{\link{sim_ab}}).
 #' @param a Optional vector of `length(b)` \eqn{ a }-parameters (e.g., an element in the result of calling \code{\link{sim_ab}}).
 #' @param c Optional vector of `length(b)` \eqn{ c }-parameters (e.g., the result of calling \code{\link{sim_c}}).
+#' @param D Numeric scalar scaling constant (default value closely approximates a normal ogive).
 #' @return A `length(t)` by `nrow(ip)` matrix of simulated dichotomous item scores.
 #' @export
-sim_X <- function(model, t, b, a = NULL, c = NULL) {
-  base::cat("\nSimulate item score matrix")                                                                              # update user
-  ni  <- base::length(b)                                                                                                 # obtain the number of items
-  np  <- base::length(t)                                                                                                 # obtain the number of persons
-  iid <- base::paste0("item.", 1:ni)                                                                                     # store item IDs
-  pid <- base::paste0("person.", 1:np)                                                                                   # store person IDs
+sim_X <- function(model, t, b, a = NULL, c = NULL, D = 1.702, .quiet = F) {
+  D <- ptp:::D_value(D)
+  if (!.quiet) {base::cat("\nSimulate item score matrix")}                                                               # update user
+  ni  <- ptp::N(b)                                                                                                       # obtain the number of items
+  np  <- ptp::N(t)                                                                                                       # obtain the number of persons
+  iid <- ptp::p0("item.", 1:ni)                                                                                          # store item IDs
+  pid <- ptp::p0("person.", 1:np)                                                                                        # store person IDs
   t   <- base::matrix(base::rep(t, ni), ncol = ni)                                                                       # place replicates of the theta vector into each column of an [np] x [ni] matrix
   b   <- base::matrix(base::rep(b, np), ncol = ni, byrow = T)                                                            # place replicates of the b vector into each row of an [np] x [ni] matrix
   if (base::is.null(a)) {a <- base::rep(1, ni)}                                                                          # replace NULL [a] with vector of 1s
@@ -218,12 +234,12 @@ sim_X <- function(model, t, b, a = NULL, c = NULL) {
     a <- base::matrix(1, ncol = ni, byrow = T)                                                                           # : set a-parameters to 1
     c <- base::matrix(0, ncol = ni, byrow = T)                                                                           # : set c-parameters to 0
   }                                                                                                                      # END IF
-  z <- a * (t - b)                                                                                                       # calculate the exponent of the 2PL IRT model for each combination of person and item
+  z <- D * a * (t - b)                                                                                                   # calculate the exponent of the 2PL IRT model for each combination of person and item
   p <- c + (1 - c) / (1 + base::exp(-z))                                                                                 # calculate correct score probabilities
   r <- base::matrix(stats::runif(np * ni), nrow = np)                                                                    # generate an [np] by ni [matrix] of [0, 1] uniformly distributed random variate
   X <- (r <= p) / 1                                                                                                      # generate each item score as 1 if a uniform random value is less than its corresponding probability of correct response, 0 otherwise
-  base::rownames(X) <- pid                                                                                               # apply the person and item IDs
-  base::colnames(X) <- iid
+  base::rownames(X) <- pid                                                                                               # apply the person IDs
+  base::colnames(X) <- iid                                                                                               # apply the item IDs
   X
 }
 
@@ -235,10 +251,10 @@ sim_X <- function(model, t, b, a = NULL, c = NULL) {
 #' @inheritParams simX
 #' @return A `length(t)` vector of non-negative integer total raw scores.
 #' @export
-sim_x <- function(model, t, b, a = NULL, c = NULL) {
-  base::cat("\nSimulate total raw scores")                                                                               # update user
-  X <- ptp::sim_X(model, t, b, a = a, c = c)
-  base::cat("\nCalculate total raw scores from item score matrix")
+sim_x <- function(model, t, b, a = NULL, c = NULL, D = 1.702, .quiet = F) {
+  D <- ptp:::D_value(D)
+  X <- ptp::sim_X(model, t, b, a = a, c = c, D = D, .quiet = .quiet)
+  if (!.quiet) {base::cat("\nCalculate total raw scores from item score matrix")}
   ptp::rsums0(X)
 }
 
@@ -250,7 +266,7 @@ sim_x <- function(model, t, b, a = NULL, c = NULL) {
 #' \cr\cr Third, simulates \eqn{ n_p } by \eqn{ n_i } matrices of item scores (\eqn{ X_1 } simulated from \eqn{ b_1 } and \eqn{ \theta_1 } using a 1-PL IRT model; \eqn{ X_2 } simulated from \eqn{ b_2 } and \eqn{ \theta_2 } using a 1-PL IRT model.)
 #' \cr\cr Fourth, calculates total raw scores \eqn{ x_1 } and \eqn{ x_2 } as row sums of \eqn{ X_1 } and \eqn{ X_2 }, respectively.
 #' @param ni Integer scalar number of items for which to simulate known \eqn{ b } parameters.
-#' @param np Integer scalar number of persons for which to simulate known \eqn{ \theta } parameters
+#' @param np Integer scalar number of persons for which to simulate known \eqn{ \theta } parameters.
 #' @param rt Numeric scalar \eqn{ \rho_{ \theta_{ 1 },\theta_{ 2 } } }.
 #' @param mt Two-element numeric vector \eqn{ \mu_{ \theta } }.
 #' @param st Two-element numeric vector \eqn{ \sigma_{ \theta } }.
@@ -259,28 +275,34 @@ sim_x <- function(model, t, b, a = NULL, c = NULL) {
 #' @param mb Two-element numeric vector \eqn{ \mu_b }.
 #' @param sb Two-element numeric vector \eqn{ \sigma_b }.
 #' @param gb Two-element numeric vector \eqn{ \gamma_b }.
+#' @param D Numeric scalar scaling constant (default value closely approximates a normal ogive).
+#' @param t Optional vector of known \eqn{ \theta }-parameters. Arguments `np, mt, st,` and `gt` are ignored if this argument is supplied.
+#' @param b Optional vector of known \eqn{ \theta }-parameters. Arguments `ni, mb, sb,` and `gb` are ignored if this argument is supplied.
+#' @param .quiet Logical scalar indicating whether to suppress user update messages.
 #' @return A two-element list of the structure
 #' ```
 #'   $ x1  A vector of np total raw scores
 #'   $ x2  A vector of np total raw scores
 #' ```
 #' @export
-sim_xs <- function(ni = 50, np = 100000, rt = 1, mt = c(0, 0), st = c(1, 1), gt = c(0, 0), rb = 0.95, mb = c(-0.4, 0.4), sb = c(0.7, 0.7), gb = c(0, 0)) {
-  b <- ptp::sim_bs(ni = ni, rb = rb, mb = mb, sb = sb, gb = gb)
-  t <- ptp::sim_ts(np = np, rt = rt, mt = mt, st = st, gt = gt)
-  ob <- base::order(b$b1 + b$b2)
-  ot <- base::order(t$t1 + t$t2)
-  b1 <- b$b1[ob]
-  b2 <- b$b2[ob]
-  t1 <- t$t1[ot]
-  t2 <- t$t2[ot]
-  X1 <- ptp::sim_X("1PL", t1, b1)
-  X2 <- ptp::sim_X("1PL", t2, b2)
-  x1 <- ptp::atoms(ptp::rsums0(X1))
-  x2 <- ptp::atoms(ptp::rsums0(X2))
-  y  <- base::list(x1 = x1, x2 = x2)
-  base::rm(b, t, b1, b2, t1, t2, X1, X2, x1, x2)
-  base::gc()
+sim_xs <- function(ni = 50, np = 100000, rt = 1, mt = c(0, 0), st = c(1, 1), gt = c(0, 0), rb = 0.95, mb = c(-0.4, 0.4), sb = c(0.7, 0.7), gb = c(0, 0), D = 1.702, t = NULL, b = NULL, .quiet = F) {
+  D <- ptp:::D_value(D)
+  if (!.quiet) {base::cat("\nSimulate total raw scores for two forms")}                                                  # user update
+  b <- ptp::fork(base::is.null(b), ptp::sim_bs(ni = ni, rb = rb, mb = mb, sb = sb, gb = gb, .quiet = .quiet), b)         # generate b-params, if not supplied
+  t <- ptp::fork(base::is.null(t), ptp::sim_ts(np = np, rt = rt, mt = mt, st = st, gt = gt, .quiet = .quiet), t)         # generate theta-params, if not supplied
+  ob <- base::order(b$b1 + b$b2)                                                                                         # order for sorting b-params
+  ot <- base::order(t$t1 + t$t2)                                                                                         # order for sorting theta-params
+  b1 <- b$b1[ob]                                                                                                         # sort vector 1 of b-params
+  b2 <- b$b2[ob]                                                                                                         # sort vector 2 of b-params
+  t1 <- t$t1[ot]                                                                                                         # sort vector 1 of theta-params
+  t2 <- t$t2[ot]                                                                                                         # sort vector 2 of theta-params
+  X1 <- ptp::sim_X("1PL", t1, b1, D = D, .quiet = .quiet)                                                                # simulate 1st item-score matrix
+  X2 <- ptp::sim_X("1PL", t2, b2, D = D, .quiet = .quiet)                                                                # simulate 2nd item-score matrix
+  x1 <- ptp::atoms(ptp::rsums0(X1))                                                                                      # calculate 1st total raw score vector
+  x2 <- ptp::atoms(ptp::rsums0(X2))                                                                                      # calculate 2nd total raw score vector
+  y  <- base::list(x1 = x1, x2 = x2, D = D)                                                                              # store return list
+  base::rm(b, t, b1, b2, t1, t2, X1, X2, x1, x2)                                                                         # housekeeping
+  base::gc()                                                                                                             # ...
   y
 }
 
@@ -299,22 +321,31 @@ sim_xs <- function(ni = 50, np = 100000, rt = 1, mt = c(0, 0), st = c(1, 1), gt 
 #' @param mb,sb Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).
 #' @param gt Numeric scalar skewness to add to values of \eqn{ \theta } after sampling from a normal distribution.
 #' @param gb Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.
-#' @param ci.b Optional vector of known common-item difficulty parameters.
+#' @param D Numeric scalar scaling constant (default value closely approximates a normal ogive).
+#' @param t Optional vector of known \eqn{ \theta } parameters. The arguments `np, mt, st,` and `gt` are ignored if this argument is provided.
+#' @param b Optional vector of known \eqn{ b } parameters. The arguments `ni, mb, sb,` and `gb` are ignored if this argument is provided.
+#' @param .quiet Logical scalar indicating whether to suppress user update messages.
 #' @return A list with the following elements:
 #' ```
-#'   $t ... Sorted numeric vector of [np] known [theta] values
-#'   $b ... Sorted numeric vector of [ni] known [b] values
-#'   $X ... Integer vector of [np] x [ni] dichotomous item scores
-#'   $x ... Integer vector of [np] total raw scores
+#'   $ t  ... Sorted numeric vector of [np] known [theta] values
+#'   $ b  ... Sorted numeric vector of [ni] known [b] values
+#'   $ X  ... Integer vector of [np] x [ni] dichotomous item scores
+#'   $ x  ... Integer vector of [np] total raw scores
+#'   $ t0 ... Sorted† values of [t] before adding any skewness
+#'   $ b0 ... Sorted* values of [b] before adding any skewness
+#'   $ D  ... Value of the argument [D]
 #' ```
+#' † Kept alongside associated sorted values of \eqn{ t }.
+#' * Kept alongside associated sorted values of \eqn{ b }.
 #' @export
-sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 0.7, gb = 0) {
-  base::cat("\nSimulate data for a 1-PL IRT model")                                                                      # update user
-  t <- ptp::sim_t(np = np, mt = 0, st = 1, gt = 0)                                                                       # simulate known thetas
-  b <- ptp::sim_b(ni = ni, mb = 0, sb = 1, gb = 0)                                                                       # simulate known bs
-  X <- ptp::sim_X("1PL", t$t, b$b)                                                                                       # simulate observed score matrix
-  x <- ptp::rsums0(X)                                                                                                    # calculate observed total raw score vector
-  base::list(t = t$t, b = b$b, X = X, x = x, t0 = t$t0, b0 = b$b0)
+sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 0.7, gb = 0, D = 1.702, t = NULL, b = NULL, .quiet = F) {
+  D <- ptp:::D_value(D)
+  if (!.quiet) {base::cat("\nSimulate data for a 1-PL IRT model")}                                                          # update user
+  t <- ptp::fork(base::is.null(t), ptp::sim_t(np = np, mt = 0, st = 1, gt = 0, .quiet = .quiet), base::list(t = t, t0 = t)) # simulate known thetas, if not provided
+  b <- ptp::fork(base::is.null(b), ptp::sim_b(ni = ni, mb = 0, sb = 1, gb = 0, .quiet = .quiet), base::list(b = b, b0 = b)) # simulate known bs, if not provided
+  X <- ptp::sim_X("1PL", t$t, b$b, D = D, .quiet = .quiet)                                                                  # simulate observed score matrix
+  x <- ptp::rsums0(X)                                                                                                       # calculate observed total raw score vector
+  base::list(t = t$t, b = b$b, X = X, x = x, t0 = t$t0, b0 = b$b0, D = D)
 }
 
 #' @encoding UTF-8
@@ -327,30 +358,93 @@ sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 
 #'   \item Generate an \eqn{ n_p } x \eqn{ n_i } matrix of observed dichotomous item scores.
 #'   \item Calculate a vector of \eqn{ n_p } total raw scores as the row sums of the item score matrix.
 #' }
-#' @param np,ni Positive integer scalar count of persons (\eqn{ n_p }) and count of items (\eqn{ n_i }), respectively.
-#' @param mt,st Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ \theta } (before adding any requested skewness).
-#' @param mb,sb Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).
+#' @inheritParams sim_1PL
 #' @param ma,sa Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ a } (before conversion to lognormal and rescaling to the interval \eqn{ \left[ 0.7, 1.9 \right] }).
-#' @param gt Numeric scalar skewness to add to values of \eqn{ \theta } after sampling from a normal distribution.
-#' @param gb Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.
 #' @param rab Numeric scalar correlation among \eqn{ a }- and \eqn{ b }-parameters before conversion from normal to lognormal and skewnormal, respectively.
+#' @param b Optional numeric vector of known \eqn{ b } parameters. The arguments `mb, sb, gb,` and `rab` are ignored if this argument is provided. The argument `ni` is ignored if both `a` and `b` are supplied.
+#' @param a Optional numeric vector of known \eqn{ a }-parameters. The arguments `ma, sa,` and `rab` are ignored if this argument is provided. The argument `ni` is ignored if both `a` and `b` are supplied.
 #' @return A list with the following elements:
 #' ```
-#'   $t ... Sorted numeric vector of [np] known [theta] values
-#'   $a ... Sorted* numeric vector of [ni] known [a] values
-#'   $b ... Sorted numeric vector of [ni] known [b] values
-#'   $X ... Integer vector of [np] x [ni] dichotomous item scores
-#'   $x ... Integer vector of [np] total raw scores
-#'   $A ... Sorted* numeric vector of [ni] known [a] values
-#'          before conversion to lognormal and rescaling
+#'   $ t  ... Sorted numeric vector of [np] known [theta] values
+#'   $ a  ... Sorted* numeric vector of [ni] known [a] values
+#'   $ b  ... Sorted numeric vector of [ni] known [b] values
+#'   $ X  ... Integer vector of [np] x [ni] dichotomous item scores
+#'   $ x  ... Integer vector of [np] total raw scores
+#'   $ t0 ... Sorted† numeric vector of [np] known [theta] values before adding any skewness
+#'   $ b0 ... Sorted* numeric vector of [ni] known [b] values before adding any skewness
+#'   $ a0 ... Sorted* numeric vector of [ni] known [a] values before conversion to lognormal and rescaling
+#'   $ D  ... Value of the argument [D]
 #' ```
-#' * Kept alongside associated sorted values of \eqn{b}.
+#' † Kept alongside associated sorted values of \eqn{ t }.
+#' * Kept alongside associated sorted values of \eqn{ b }.
 #' @export
-sim_2PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0) {
-  base::cat("\nSimulate data for a 2-PL IRT model")                                                                      # update user
-  t  <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt)                                                                   # simulate known thetas
-  ab <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb)                                     # simulate known a and b parameters
-  X  <- ptp::sim_X("2PL", t$t, ab$b, a = ab$a)                                                                           # simulate observed score matrix
+sim_2PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0, D = 1.702, t = NULL, b = NULL, a = NULL, .quiet = F) {
+  D  <- ptp:::D_value(D)
+  if (!.quiet) {base::cat("\nSimulate data for a 2-PL IRT model")}                                                       # update user
+  Ns <- base::c(ptp::N(b), ptp::N(a))                                                                                    # lengths of the [b] and [a] arguments.
+  Ns <- Ns[N != 0]                                                                                                       # remove any non-zero lengths
+  if (ptp::N(Ns) == 2) {base::stop("Arguments [b] and [a] must be of equal length unless one of them is [NULL].")}       # IF both [b] and [a] were supplied, but they are of unequal length: throw an error
+  t  <- ptp::fork(base::is.null(t), ptp::sim_t(np = np, mt = mt, st = st, gt = gt, .quiet = .quiet), t)                  # simulate known thetas, if not supplied
+  if (!base::is.null(a) & base::is.null(b)) {                                                                            # IF [a] is provided, but [b] is not
+    b  <- sim_b(ni = ni, mb = mb, sb = sb, gb = gb, .quiet = .quiet)                                                     # : simulate b-parameters
+    ab <- base::list(a = a, b = b$b, a0 = a, b0 = b$b0)                                                                  # : store [a] and [b] parameters
+  } else if (!base::is.null(b) & base::is.null(a)) {                                                                     # ELSE IF [b] is provided but [a] is not
+    ab <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, .quiet = T)                       # : simulate known a and b parameters
+    ab <- base::list(a = a$a, b = b, a0 = ab$a0, b0 = b)                                                                 # : store the generated a-parameters and supplied b-parameters
+  } else if (!base::is.null(a) & !base::is.null(b)) {ab <- base::list(a = a, b = b, a0 = a, b0 = b)}                     # ELSE IF both are supplied: store then
+  else {ab <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, .quiet = .quiet)}             # ELSE simulate known a and b parameters
+  X  <- ptp::sim_X("2PL", t$t, ab$b, a = ab$a, D = D, .quiet = .quiet)                                                   # simulate observed score matrix
   x  <- ptp::rsums0(X)                                                                                                   # calculate observed total raw score vector
-  base::list(t = t$t, a = ab$a, b = ab$b, X = X, x = x, t0 = t$t0, a0 = ab$a0, b0 = ab$b0)
+  base::list(t = t$t, a = ab$a, b = ab$b, X = X, x = x, t0 = t$t0, a0 = ab$a0, b0 = ab$b0, D = D)                        # store and return the results
+}
+
+#' @encoding UTF-8
+#' @family sim_irt
+#' @title Generate Data for a 2-Parameter Logistic Item Response Theory (2PL IRT) Model
+#' @description Simulates 1-parameter logistic IRT data following these steps:
+#' \enumerate{
+#'   \item Generate a sorted vector of \eqn{ n_p } known person \eqn{ \theta }-parameters.
+#'   \item Generate a sorted matrix of \eqn{ n_i } correlated known item \eqn{ b }-parameters and \eqn{ a }-parameters, sorted on \eqn{ b }.
+#'   \item Generate an \eqn{ n_p } x \eqn{ n_i } matrix of observed dichotomous item scores.
+#'   \item Calculate a vector of \eqn{ n_p } total raw scores as the row sums of the item score matrix.
+#' }
+#' @inheritParams sim_2PL
+#' @param no Number of response options per item.
+#' @param b Optional numeric vector of known \eqn{ b } parameters. The arguments `mb, sb, gb,` and `rab` are ignored if this argument is supplied. The argument `ni` is ignored if `a`, `b`, and `c` are supplied.
+#' @param a Optional numeric vector of known \eqn{ a }-parameters. The arguments `ma, sa,` and `rab` are ignored if this argument is supplied. The argument `ni` is ignored if `a`, `b`, and `c` are supplied.
+#' @param c Optional numeric vector of known \eqn{ c }-parameters. The argument `no` is ignored if this argument is supplied. The argument `ni` is ignored if `a`, `b`, and `c` are supplied.
+#' @return A list with the following elements:
+#' ```
+#'   $ t  ... Sorted numeric vector of [np] known [theta] values
+#'   $ b  ... Sorted numeric vector of [ni] known [b] values
+#'   $ a  ... Sorted* numeric vector of [ni] known [a] values
+#'   $ c  ... Sorted* numeric vector of [ni] known [c] values
+#'   $ X  ... Integer vector of [np] x [ni] dichotomous item scores
+#'   $ x  ... Integer vector of [np] total raw scores
+#'   $ t0 ... Sorted† numeric vector of [np] known [theta] values before adding any skewness
+#'   $ b0 ... Sorted* numeric vector of [ni] known [b] values before adding any skewness
+#'   $ a0 ... Sorted* numeric vector of [ni] known [a] values before conversion to lognormal and rescaling
+#' ```
+#' † Kept alongside associated sorted values of \eqn{ t }.
+#' * Kept alongside associated sorted values of \eqn{ b }.
+#' @export
+sim_3PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0, no = 4, D = 1.702, t = NULL, a = NULL, b = NULL, c = NULL, .quiet = F) {
+  D <- ptp:::D_value(D)
+  if (!.quiet) {base::cat("\nSimulate data for a 3-PL IRT model")}                                                       # update user
+  Ns <- base::c(ptp::N(b), ptp::N(a), ptp::N(c))                                                                         # lengths of the [b] and [a] arguments.
+  Ns <- Ns[N != 0]                                                                                                       # remove any non-zero lengths
+  if (ptp::N(Ns) > 1) {base::stop("Any supplied [b], [a], and /or [c] must be of equal length.")}                        # IF two+ of [b], [a], and [c] were supplied, but they are of unequal length: throw an error
+  t <- ptp::fork(base::is.null(t), ptp::sim_t(np = np, mt = mt, st = st, gt = gt, .quiet = .quiet), t)                   # simulate known thetas, if not supplied
+  c <- ptp::fork(base::is.null(c), ptp::sim_c(ni = ni, no = no                  , .quiet = .quiet), c)                   # simulate known c's, if not supplied
+    if (!base::is.null(a) & base::is.null(b)) {                                                                          # IF [a] is provided, but [b] is not
+    b  <- sim_b(ni = ni, mb = mb, sb = sb, gb = gb, .quiet = .quiet)                                                     # : simulate b-parameters
+    ab <- base::list(a = a, b = b$b, a0 = a, b0 = b$b0)                                                                  # : store [a] and [b] parameters
+  } else if (!base::is.null(b) & base::is.null(a)) {                                                                     # ELSE IF [b] is provided but [a] is not
+    ab <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, .quiet = T)                       # : simulate known a and b parameters
+    ab <- base::list(a = a$a, b = b, a0 = ab$a0, b0 = b)                                                                 # : store the generated a-parameters and supplied b-parameters
+  } else if (!base::is.null(a) & !base::is.null(b)) {ab <- base::list(a = a, b = b, a0 = a, b0 = b)}                     # ELSE IF both are supplied: store then
+  else {ab <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, .quiet = .quiet)}             # ELSE simulate known a and b parameters
+  X <- ptp::sim_X("3PL", t$t, ab$b, a = ab$a, c = c, D = D, .quiet = .quiet)                                             # simulate observed score matrix
+  x <- ptp::rsums0(X)                                                                                                    # calculate observed total raw score vector
+  base::list(t = t$t, a = ab$a, b = ab$b, c = c, X = X, x = x, t0 = t$t0, a0 = ab$a0, b0 = ab$b0, D = D)                 # store and return the results
 }

@@ -19,7 +19,8 @@ plot_ctt_mc_analysis(
   sub.dir = "ctt_mc_stats",
   prefix = NULL,
   dev = "png",
-  dpi = 300
+  dpi = 300,
+  .quiet = F
 )
 }
 \arguments{
@@ -48,6 +49,8 @@ plot_ctt_mc_analysis(
 \item{dev}{Character scalar graphics device name.}
 
 \item{dpi}{Dots per inch of resolution.}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
 }
 \value{
 \code{NULL}. Called for side effects of building and saving/rendering plots.

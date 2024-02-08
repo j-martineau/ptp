@@ -16,15 +16,19 @@ eqp_equate(
   mb = c(-0.15, 0.15),
   sb = c(0.7, 0.7),
   gb = c(0, 0),
+  D = 1.702,
   m = 3,
   x.ref = NULL,
-  x.new = NULL
+  x.new = NULL,
+  t = NULL,
+  b = NULL,
+  .quiet = F
 )
 }
 \arguments{
 \item{ni}{Integer scalar number of items for which to simulate known \eqn{ b } parameters.}
 
-\item{np}{Integer scalar number of persons for which to simulate known \eqn{ \theta } parameters}
+\item{np}{Integer scalar number of persons for which to simulate known \eqn{ \theta } parameters.}
 
 \item{rt}{Numeric scalar \eqn{ \rho_{ \theta_{ 1 },\theta_{ 2 } } }.}
 
@@ -42,9 +46,17 @@ eqp_equate(
 
 \item{gb}{Two-element numeric vector \eqn{ \gamma_b }.}
 
+\item{D}{Numeric scalar IRT scaling constant (default value makes logistic ICCs closely approximate normal ogive ICCs).}
+
 \item{m}{Integer scalar maximum number of power moments which should be preserved in loglinear-smoothed scores.}
 
 \item{x.ref, x.new}{Optional vectors of reference-form and new-form total raw scores. If provided, all other arguments are ignored because they are used to generate total raw scores for a reference form and a new form.}
+
+\item{t}{Optional vector of known \eqn{ \theta }-parameters. Arguments \verb{np, mt, st,} and \code{gt} are ignored if this argument is supplied.}
+
+\item{b}{Optional vector of known \eqn{ b }-parameters. Arguments \verb{ni, mb, sb,} and \code{gb} are ignored if this argument is supplied.}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
 }
 \value{
 A four-element list with structure

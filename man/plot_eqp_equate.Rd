@@ -18,7 +18,8 @@ plot_eqp_equate(
   dev = "png",
   dpi = 300,
   sub = NULL,
-  cap = NULL
+  cap = NULL,
+  .quiet = F
 )
 }
 \arguments{
@@ -45,6 +46,8 @@ plot_eqp_equate(
 \item{sub}{An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.}
 
 \item{cap}{An optional character scalar plot caption (rendered in italic 50\% black/50\% white text).}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
 }
 \value{
 \code{NULL} (called for the side effect of building and saving plots)
@@ -58,6 +61,9 @@ Other plots:
 \code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
 \code{\link{plot_LRvLE}()},
+\code{\link{plot_XPL_all}()},
+\code{\link{plot_XPL_items}},
+\code{\link{plot_XPL_test}},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},
@@ -70,9 +76,6 @@ Other plots:
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
 \code{\link{plot_size}()},
-\code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_items}},
-\code{\link{plot_xpl_test}},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
 \code{\link{ptp_colors}()},

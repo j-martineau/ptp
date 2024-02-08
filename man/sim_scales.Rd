@@ -14,16 +14,26 @@ sim_scales(
   models = sim_models(),
   methods = scaling_methods(),
   dir = getwd(),
+  D = 1.702,
+  .quiet = F,
   ...
 )
 
-sim_scale(model, method, ...)
+sim_scale(model, method, D = 1.702, .quiet = F, ...)
 
-sim_twin_scale(original, d.mb = 0.05, d.sb = 0.05)
+sim_twin_scale(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet = F)
 
-sim_twin_scales(model, method, d.mb = 0.05, d.sb = 0.05, ...)
+sim_twin_scales(
+  model,
+  method,
+  d.mb = 0.05,
+  d.sb = 0.05,
+  D = 1.702,
+  .quiet = F,
+  ...
+)
 
-sim_all_scales(dir = getwd(), ...)
+sim_all_scales(dir = getwd(), D = 1.702, .quiet = F, ...)
 
 sim_all_maps(
   h = 6.3,
@@ -35,6 +45,8 @@ sim_all_maps(
   cap = NULL,
   border = NA,
   cex = 1,
+  D = 1.702,
+  .quiet = F,
   ...
 )
 }
@@ -44,6 +56,10 @@ sim_all_maps(
 \item{methods}{Character vector of scaling methods from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where \code{'lh'} indicates \code{'loss-hoss'}, \code{'pw'} indicates \code{'piecewise'}, \code{'pp'} indicates \code{'point-point'}, \code{'pm'} indicates \code{'point-mean'}, \code{'ps'} indicates \code{'point-sd'}, \code{'ms'} indicates \code{'mean-sd'}, and \code{'arc'} indicates \code{'arcsin'}. Note that method \code{'arcsin'} is implemented only for \code{model = 'CTT'}.}
 
 \item{dir}{Character scalar directories in which to save simulated datasets and plots. If directories and subdirectories do not exist, creates them to allow for saving data and plot files.}
+
+\item{D}{Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).}
+
+\item{.quiet}{Logical scalar to suppress user updates}
 
 \item{...}{Named arguments giving simulation settings and scaling parameters. See sections entitled \emph{dot arguments — simulation settings} and \emph{dot arguments — scaling parameters} for details.}
 
@@ -143,7 +159,7 @@ sim_all_maps(
 }
 \eqn{ ^1 } lh = loss-hoss, pw = piecewise, pp = point-point, pm = point-mean, ps = point-sd, ms = mean-sd, and arc = arcsin.
 \cr\cr\cr \strong{\code{sim_twin_scale}} returns a list identical in structure to the argument \code{original} with the only differences in content attributable to a change in average item difficulty.
-\cr\cr\cr  \strong{\code{sim_twin_scales}} a named list with three elements:
+\cr\cr\cr \strong{\code{sim_twin_scales}} a named list with three elements:
 \tabular{llll}{
    \tab \verb{$original} \tab    \tab A named list containing the result of calling \code{sim_scale}.                                                                                                                                                                    \cr
    \tab             \tab    \tab                                                                                                                                                                                                                               \cr

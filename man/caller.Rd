@@ -16,6 +16,7 @@ Gets the name of the calling function. When called from the command line, return
 \seealso{
 Other utilities: 
 \code{\link{N}()},
+\code{\link{as_chr}()},
 \code{\link{atoms}()},
 \code{\link{chars}()},
 \code{\link{cleanup}()},

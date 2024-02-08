@@ -25,20 +25,22 @@ sim_ctt_mc(
   sa = 0.2,
   mb = 0,
   sb = 1,
-  gb = 0
+  gb = 0,
+  D = 1.702,
+  .quiet
 )
 
-add_miskey(x)
+add_miskey(x, .quiet = F)
 
-add_none(x)
+add_none(x, .quiet = F)
 
-add_double(x)
+add_double(x, .quiet = F)
 
-add_tricky(x)
+add_tricky(x, .quiet = F)
 
-add_omits(x, o.rate = NULL)
+add_omits(x, o.rate = NULL, .quiet = F)
 
-add_nrs(x, n.rate = NULL)
+add_nrs(x, n.rate = NULL, .quiet = F)
 
 sim_ctt_mc_problems(
   name,
@@ -54,14 +56,16 @@ sim_ctt_mc_problems(
   mb = 0,
   sb = 1,
   gb = 0,
+  D = 1.702,
   n.rate = NULL,
-  o.rate = NULL
+  o.rate = NULL,
+  .quiet = F
 )
 }
 \arguments{
 \item{name}{Character scalar name for a simulated test.}
 
-\item{np, ni}{Positive integer scalar count of persons (\eqn{ n_p }) and count of items (\eqn{ n_i }), respectively.}
+\item{np, ni}{Positive integer scalar counts of persons and items, respectively.}
 
 \item{no}{Integer scalar number of response options per MC item.}
 
@@ -76,6 +80,10 @@ sim_ctt_mc_problems(
 \item{mb, sb}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).}
 
 \item{gb}{Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.}
+
+\item{D}{Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user updates.}
 
 \item{x}{The result of a call to \code{sim_ctt_mc}, the result of a call to one of the \code{add_xxxx} functions with the result of a call to \code{sim_ctt_mc}, or the result of a call to \code{ctt_mc_problems}.}
 

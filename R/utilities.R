@@ -24,6 +24,12 @@ p0 <- base::paste0
 
 #' @encoding UTF-8
 #' @family utilities
+#' @title Thin wrapper for \code{\link[base]{as.character}}.
+#' @export
+as_chr <- base::as.character
+
+#' @encoding UTF-8
+#' @family utilities
 #' @title Single-Value `ifelse` Test
 #' @description Expects a logical scalar `test` argument but can handle any value. If `test` is a logical scalar `TRUE`, returns `yes`. Otherwise returns `no`. `yes` and `no` need not be scalar or of the same length.
 #' @param test Expects a logical scalar, but can handle any value.
@@ -62,13 +68,13 @@ xplot <- function() {grDevices::graphics.off()}
 save_obj <- function(x, dir = getwd(), sub.dir = NULL) {
   base::on.exit(base::gc(verbose = F))                                                                                   # housekeeping
   sep <- base::.Platform$file.sep                                                                                        # directory separator
-  name <- base::as.character(base::match.call())[2]                                                                      # get quoted name from unquoted name
+  name <- ptp::as_chr(base::match.call())[2]                                                                             # get quoted name from unquoted name
   if (!base::exists(name, envir = base::parent.frame(), inherits = F)) {                                                 # IF there is no object of that name in the calling environment
-    base::stop(base::paste0("There is no object named '", name, "' in the calling environment."))                        # : thrown an error
+    base::stop(ptp::p0("There is no object named '", name, "' in the calling environment."))                             # : thrown an error
   }                                                                                                                      # END IF
-  dir <- base::paste0(ptp::atoms(dir, sub.dir), collapse = sep)                                                          # append sub-directories
-  if (!base::dir.exists(dir)) {stop(base::paste0("The specified directory '", dir, "' does not exist."))}                # IF the specified directory does not exist: throw an error
-  file <- base::paste0(dir, sep, name, ".Robj")                                                                          # construct the complete file path
+  dir <- ptp::p0(ptp::atoms(dir, sub.dir), collapse = sep)                                                               # append sub-directories
+  if (!base::dir.exists(dir)) {stop(ptp::p0("The specified directory '", dir, "' does not exist."))}                     # IF the specified directory does not exist: throw an error
+  file <- ptp::p0(dir, sep, name, ".Robj")                                                                               # construct the complete file path
   base::save(list = name, file = file, envir = base::parent.frame())                                                     # save the object
 }
 
@@ -77,9 +83,9 @@ save_obj <- function(x, dir = getwd(), sub.dir = NULL) {
 load_obj <- function(x, dir = getwd(), sub.dir = NULL) {
   base::on.exit(base::gc(verbose = F))                                                                                   # housekeeping
   sep <- base::.Platform$file.sep                                                                                        # directory separator
-  name <- base::as.character(base::match.call())[2]                                                                      # get quoted name from unquoted name
-  file <- base::paste0(base::paste0(ptp::atoms(dir, sub.dir, name), collapse = sep), ".Robj")                            # construct the complete file path
-  if (!base::file.exists(file)) {stop(base::paste0("The specified file '", file, "' does not exist."))}                  # IF the file does not exist: throw an error
+  name <- ptp::as_chr(base::match.call())[2]                                                                             # get quoted name from unquoted name
+  file <- ptp::p0(ptp::p0(ptp::atoms(dir, sub.dir, name), collapse = sep), ".Robj")                                      # construct the complete file path
+  if (!base::file.exists(file)) {stop(ptp::p0("The specified file '", file, "' does not exist."))}                       # IF the file does not exist: throw an error
   base::load(file, envir = base::parent.frame())                                                                         # load the object
 }
 
@@ -90,18 +96,19 @@ load_obj <- function(x, dir = getwd(), sub.dir = NULL) {
 #' @return A character scalar.
 #' @export
 caller <- function() {
-  x <- base::rev(base::as.character(base::sys.calls()))                                                                  # get the function call stack
-  if (base::length(x) < 3) {return("command.line")}                                                                      # less than three calls: called from command line
+  x <- base::rev(ptp::as_chr(base::sys.calls()))                                                                         # get the function call stack
+  if (ptp::N(x) < 3) {return("command.line")}                                                                            # less than three calls: called from command line
   x <- x[3]                                                                                                              # get the third call (the environment in which this function was called)
-  i <- ptp::atoms(base::regexpr("(", x, fixed = T))                                                                      # locate the "("
-  base::substr(x, 1, i - 1)                                                                                              # return just the part before the "("
+  i <- ptp::max0(0, ptp::atoms(base::gregexpr(":", x, fixed = T)))                                                       # locate the last colon
+  j <- ptp::atoms(base::regexpr("(", x, fixed = T))                                                                      # locate the "("
+  base::substr(x, i + 1, j - 1)                                                                                          # return just the part after any colon and before the "("
 }
 
 #' @encoding UTF-8
 #' @family utilities
 #' @title Conduct Garbage Collection and Clear All Graphics
 #' @export
-cleanup <- function() {xplot(); base::gc()}
+cleanup <- function() {ptp::xplot(); base::gc()}
 
 #' @encoding UTF-8
 #' @family utilities
@@ -131,7 +138,7 @@ spfs <- function(fmt, ...) {
   else if (base::all(base::round(vals, digits = 1) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.1f", fmt, fixed = T)} # else if 1 decimal place  is  needed, ...1-decimal...
   else if (base::all(base::round(vals, digits = 2) == base::round(vals, 4))) {fmt <- base::gsub("%", "%0.2f", fmt, fixed = T)} # else if 2 decimal places are needed, ...2-decimal...
   else                                                                       {fmt <- base::gsub("%", "%0.3f", fmt, fixed = T)} # otherwise                            ...4-decimal...
-  code <- base::paste0("base::sprintf(fmt, ", base::paste0(vals, collapse = ", "), ")")                                        # create meta-code to call sprintf
+  code <- ptp::p0("base::sprintf(fmt, ", ptp::p0(vals, collapse = ", "), ")")                                                  # create meta-code to call sprintf
   base::eval(base::parse(text = code))                                                                                         # run the meta-code
 }
 
@@ -157,7 +164,7 @@ spf <- base::sprintf
 #' @param ... Any objects (all atomic elements are converted to mode character).
 #' @return A character vector of single-character values.
 #' @export
-chars <- function(...) {ptp::atoms(base::strsplit(base::paste0(base::as.character(ptp::atoms(...)), collapse = ""), "", fixed = T))}
+chars <- function(...) {ptp::atoms(base::strsplit(ptp::p0(ptp::as_chr(ptp::atoms(...)), collapse = ""), "", fixed = T))}
 
 #' @encoding UTF-8
 #' @family utilities
@@ -167,7 +174,7 @@ chars <- function(...) {ptp::atoms(base::strsplit(base::paste0(base::as.characte
 #' @param ... Objects to be flattened into a character scalar via `paste0(atoms(...), collapse = "")` and to be applied as the name of the single-element of the resulting list.
 #' @return A named single-element list.
 #' @export
-collapse <- function(...) {base::paste0(ptp::atoms(...), collapse = "")}
+collapse <- function(...) {ptp::p0(ptp::atoms(...), collapse = "")}
 
 #' @encoding UTF-8
 #' @family utilities
@@ -181,8 +188,8 @@ collapse <- function(...) {base::paste0(ptp::atoms(...), collapse = "")}
 replace_chars <- function(x, old, new) {
   old  <- ptp::chars(old)                                                                                                # split the string of characters to be replaced into individual characters
   new  <- ptp::chars(new)                                                                                                # split the string of characters to replace old values into individual characters
-  nNew <- base::length(new)                                                                                              # the new of old chars
-  nOld <- base::length(old)                                                                                              # split the string of characters to replace old values into individual characters
+  nNew <- ptp::N(new)                                                                                                    # the number of new chars
+  nOld <- ptp::N(old)                                                                                                    # the number of old chars
   if (nNew == 1) {new <- base::rep(new, nOld)}                                                                           # recycle new if needed
   for (i in 1:nOld) {x <- base::gsub(old[i], new[i], x, fixed = T)}                                                      # FOR each old character to replace: replace it with the new character
   x

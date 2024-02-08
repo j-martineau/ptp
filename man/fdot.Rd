@@ -23,6 +23,7 @@ If there is a \code{...} argument named \code{lab}, return its value, otherwise 
 \seealso{
 Other utilities: 
 \code{\link{N}()},
+\code{\link{as_chr}()},
 \code{\link{atoms}()},
 \code{\link{caller}()},
 \code{\link{chars}()},

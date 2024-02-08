@@ -12,6 +12,7 @@ Thin Wrapper for \code{\link[base]{length}}
 }
 \seealso{
 Other utilities: 
+\code{\link{as_chr}()},
 \code{\link{atoms}()},
 \code{\link{caller}()},
 \code{\link{chars}()},

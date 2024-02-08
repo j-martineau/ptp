@@ -13,6 +13,7 @@ Thin Wrapper for \code{\link[base]{paste0}}
 \seealso{
 Other utilities: 
 \code{\link{N}()},
+\code{\link{as_chr}()},
 \code{\link{atoms}()},
 \code{\link{caller}()},
 \code{\link{chars}()},

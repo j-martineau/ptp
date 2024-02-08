@@ -13,7 +13,7 @@ sim_ab(
   mb = 0,
   sb = 0.7,
   gb = 0,
-  quiet = FALSE
+  .quiet = FALSE
 )
 }
 \arguments{
@@ -47,6 +47,7 @@ Conducts simulation using the following steps:
 \seealso{
 Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{even_params}},
 \code{\link{simX}},
 \code{\link{sim_1PL}()},
 \code{\link{sim_b}()},

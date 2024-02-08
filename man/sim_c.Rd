@@ -5,7 +5,7 @@
 \alias{sim_c}
 \title{Simulate Known Three-Parameter Logistic Item Response Theory Item Guessability (\eqn{ c }) Parameters}
 \usage{
-sim_c(ni = 100, no = 4, quiet = F)
+sim_c(ni = 100, no = 4, .quiet = F)
 }
 \arguments{
 \item{ni}{Integer scalar number of items.}
@@ -27,6 +27,7 @@ Conducts simulation using the following steps:
 \seealso{
 Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{even_params}},
 \code{\link{simX}},
 \code{\link{sim_1PL}()},
 \code{\link{sim_ab}()},

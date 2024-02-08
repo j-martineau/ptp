@@ -20,6 +20,7 @@ Ensures that \code{rownames(X)} contain unique person IDs and \code{colnames(X)}
 Other est_IRT: 
 \code{\link{est_1PL}()},
 \code{\link{est_2PL}()},
+\code{\link{est_3PL}()},
 \code{\link{est_ETX}()}
 }
 \concept{est_IRT}

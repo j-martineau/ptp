@@ -5,7 +5,7 @@
 \alias{approx_ETX}
 \title{Approximate Expected Theta-Hat Given Total Raw Score Using an Inverse Test Characteristic Curve Approach}
 \usage{
-approx_ETX(X, t, a, b)
+approx_ETX(X, t, a, b, c = NULL, D = 1.702)
 }
 \arguments{
 \item{X}{An \eqn{ n_p } (number of persons) by \eqn{ n_i } (number of items) dichotomous item score matrix.}
@@ -15,6 +15,10 @@ approx_ETX(X, t, a, b)
 \item{a}{A vector of \eqn{ n_i } \eqn{ \hat{ a } } values.}
 
 \item{b}{A vector of \eqn{ n_i } \eqn{ \hat{ b } } values.}
+
+\item{c}{An optional vector of \eqn{ n_i } \eqn{ \hat{ c } } values.}
+
+\item{D}{Numeric scalar scaling constant (defaults to 1.702 to approximate a normal ogive).}
 }
 \value{
 A vector of \eqn{ n_p } \eqn{ E \left( \hat{ \theta } | x \right) } values.

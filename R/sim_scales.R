@@ -91,6 +91,7 @@ scaling_methods <- function() {base::c("loss-hoss", "piecewise", "point-point", 
 #' @param original A list containing a score scale resulting from a call to `sim_scale` or another call to `sim_twin`.
 #' @param d.mb \eqn{ \mu_{ \Delta b} }, or the mean of the distribution from which to draw random normal deviates to add to `original$knowns$b`.
 #' @param d.sb \eqn{ \sigma_{ \Delta b }}, or the standard deviation of the distribution from which to draw random normal deviates to add to `original$knowns$b`.
+#' @param D Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).
 #' @param ... Named arguments giving simulation settings and scaling parameters. See sections entitled *dot arguments — simulation settings* and *dot arguments — scaling parameters* for details.
 #' @param dir Character scalar directories in which to save simulated datasets and plots. If directories and subdirectories do not exist, creates them to allow for saving data and plot files.
 #' @inheritParams process_plots
@@ -218,7 +219,7 @@ scaling_methods <- function() {base::c("loss-hoss", "piecewise", "point-point", 
 #' }
 #' \eqn{ ^1 } lh = loss-hoss, pw = piecewise, pp = point-point, pm = point-mean, ps = point-sd, ms = mean-sd, and arc = arcsin.
 #' \cr\cr\cr **`sim_twin_scale`** returns a list identical in structure to the argument `original` with the only differences in content attributable to a change in average item difficulty.
-#' \cr\cr\cr  **`sim_twin_scales`** a named list with three elements:
+#' \cr\cr\cr **`sim_twin_scales`** a named list with three elements:
 #' \tabular{llll}{
 #'      \tab `$original` \tab    \tab A named list containing the result of calling `sim_scale`.                                                                                                                                                                    \cr
 #'      \tab             \tab    \tab                                                                                                                                                                                                                               \cr
@@ -230,47 +231,49 @@ scaling_methods <- function() {base::c("loss-hoss", "piecewise", "point-point", 
 #' @export
 #' @rdname sim_scales
 #' @export
-sim_scales <- function(models = sim_models(), methods = scaling_methods(), dir = getwd(), ...) {
-  dots     <- base::list(...)                                                                                            # get [...] arguments
-  both     <- base::all(base::c("p.loss", "p.hoss") %in% base::names(dots))                                              # whether there is both a [...] arg named [p.loss] and one named [p.hoss]
-  ideal    <- ptp::fork(!both, F, ptp::fork(dots$p.loss != 0 , F, dots$p.hoss == 0))                                     # whether this is for an idealized scale
-  sep      <- base::.Platform$file.sep                                                                                   # for convenience
-  rootdir  <- base::paste0(base::c(dir, "results"), collapse = sep)                                                      # path to a [results] folder in the specified directory
-  datadir  <- base::paste0(base::c(rootdir, "data"), collapse = sep)                                                     # path to a [data] folder inside the [results] folder
-  plotdir  <- base::paste0(base::c(rootdir, "plots"), collapse = sep)                                                    # path to a [plots] folder inside the [results] folder
+sim_scales <- function(models = sim_models(), methods = scaling_methods(), dir = getwd(), D = 1.702, .quiet = F, ...) {
+  D       <- ptp:::D_value(D)
+  dots    <- base::list(...)                                                                                             # get [...] arguments
+  both    <- base::all(base::c("p.loss", "p.hoss") %in% base::names(dots))                                               # whether there is both a [...] arg named [p.loss] and one named [p.hoss]
+  ideal   <- ptp::fork(!both, F, ptp::fork(dots$p.loss != 0 , F, dots$p.hoss == 0))                                      # whether this is for an idealized scale
+  sep     <- base::.Platform$file.sep                                                                                    # for convenience
+  rootdir <- ptp::p0(base::c(dir, "results"), collapse = sep)                                                            # path to a [results] folder in the specified directory
+  datadir <- ptp::p0(base::c(rootdir, "data"), collapse = sep)                                                           # path to a [data] folder inside the [results] folder
+  plotdir <- ptp::p0(base::c(rootdir, "plots"), collapse = sep)                                                          # path to a [plots] folder inside the [results] folder
   if (!base::dir.exists(rootdir)) {base::dir.create(rootdir)}                                                            # if the specified folders don't exist, create them
   if (!base::dir.exists(datadir)) {base::dir.create(datadir)}                                                            #   ...
   if (!base::dir.exists(plotdir)) {base::dir.create(plotdir)}                                                            #   ...
   for (mod in models) {                                                                                                  # FOR each model
     mets <- ptp::fork(mod == "CTT", methods, methods[methods != "arcsin"])                                               # : remove the arcsin method if model is not CTT
     for (met in mets) {                                                                                                  # : FOR each method
-      base::cat(base::paste0("\nPSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n"))                          # : : update user
+      if (!.quiet) {base::cat(ptp::p0("\nPSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n"))}                # : : update user
       MET  <- base::sub("-", ".", met, fixed = T)                                                                        # : : replace underscore with period for labeling
-      lab  <- base::paste0(base::c("scale", mod, MET, ptp::fork(ideal, "ideal", NULL), "twins"), collapse = "_")         # : : create a label for an object name
-      obj  <- ptp::sim_twin_scales(mod, met, ...)                                                                        # : : create an object to take that name (simulated twin scales)
-      file <- base::paste0(datadir, sep, lab, ".Robj")                                                                   # : : create the file name for the data object
+      lab  <- ptp::p0(base::c("scale", mod, MET, ptp::fork(ideal, "ideal", NULL), "twins"), collapse = "_")              # : : create a label for an object name
+      obj  <- ptp::sim_twin_scales(mod, met, D = D, ...)                                                                 # : : create an object to take that name (simulated twin scales)
+      file <- ptp::p0(datadir, sep, lab, ".Robj")                                                                        # : : create the file name for the data object
       base::assign(lab, obj)                                                                                             # : : create an objecte with the specified object name
       base::save(list = lab, file = file)                                                                                # : : save it in the [results/data] directory
       base::rm(list = lab)                                                                                               # : : remove the extra object
       base::gc()                                                                                                         # : : and do garbage collection
-      subdir <- base::paste0(mod, "_", MET)                                                                              # : : create a partial path to a subdirectory for the combination of model and method
-      savdir <- base::paste0(base::c(plotdir, subdir), collapse = sep)                                                   # : : create the full path to that subdirectory
+      subdir <- ptp::p0(mod, "_", MET)                                                                                   # : : create a partial path to a subdirectory for the combination of model and method
+      savdir <- ptp::p0(base::c(plotdir, subdir), collapse = sep)                                                        # : : create the full path to that subdirectory
       if (!base::dir.exists(savdir)) {base::dir.create(savdir)}                                                          # : : IF it doesn't already exist, create it
       ptp::plot_twin_scales(obj, dir = savdir)                                                                           # : : plot the
       base::rm(obj)                                                                                                      # : : remove the object
       base::gc()                                                                                                         # : : and do garbage collection
-    }}                                                                                                                     # END FOR:FOR
+  }}                                                                                                                     # END FOR : END FOR
 }
 
 #' @rdname sim_scales
 #' @export
-sim_scale <- function(model, method, ...) {
+sim_scale <- function(model, method, D = 1.702, .quiet = F, ...) {
+  D      <- ptp:::D_value(D)
   model  <- ptp:::update_model(model)
   method <- ptp:::update_method(method)
   dots   <- base::list(...)
   labs   <- base::names(dots)
 
-  base::cat(base::paste0("\n\nSIMULATE ", model, "-BASED DATA SCALED VIA ", base::toupper(method), " TRANSFORMATION"))
+  if (!.quiet) {base::cat(ptp::p0("\n\nSIMULATE ", model, "-BASED DATA SCALED VIA ", base::toupper(method), " TRANSFORMATION"))}
 
   # abbrevs for convenience
   ctt <- model  == "CTT"      ;  etx <- model  == "ETX"        ;  one <- model  == "1PL"
@@ -361,15 +364,15 @@ sim_scale <- function(model, method, ...) {
 
   # simulate known values, extract observed values, estimate
   if (ctt | one) {
-    knowns    <- ptp::sim_1PL(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt, mb = settings$mb, sb = settings$sb, gb = settings$gb)
+    knowns    <- ptp::sim_1PL(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt, mb = settings$mb, sb = settings$sb, gb = settings$gb, D = D)
     observeds <- base::list(X = knowns$X, x = knowns$x)
     knowns    <- base::list(t = knowns$t, b = knowns$b, t0 = knowns$t0, b0 = knowns$b0)
-    estimates <- ptp::est_1PL(observeds$X)
+    estimates <- ptp::est_1PL(observeds$X, D = D)
   } else if (two | etx) {
-    knowns    <- ptp::sim_2PL(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt, mb = settings$mb, sb = settings$sb, gb = settings$gb)
+    knowns    <- ptp::sim_2PL(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt, mb = settings$mb, sb = settings$sb, gb = settings$gb, D = D)
     observeds <- base::list(X = knowns$X, x = knowns$x)
     knowns    <- base::list(t = knowns$t, a = knowns$a, b = knowns$b, t0 = knowns$t0, a0 = knowns$a0, b0 = knowns$b0)
-    if (etx) {estimates <- ptp::est_ETX(observeds$X)} else {estimates <- ptp::est_2PL(observeds$X)}
+    if (etx) {estimates <- ptp::est_ETX(observeds$X, D = D)} else {estimates <- ptp::est_2PL(observeds$X, D = D)}
   }
 
   # extract observed or estimated values on the underlying score scale
@@ -390,10 +393,10 @@ sim_scale <- function(model, method, ...) {
   estimates$s <- ptp::u2s(estimates$u, params)
 
   # create lookup table
-  if      (ctt) {lookup <- ptp::lookup_CTT(observeds$x,              settings$ni, params)}
-  else if (one) {lookup <- ptp::lookup_1PL(observeds$x, estimates$t, settings$ni, params)}
-  else if (etx) {lookup <- ptp::lookup_ETX(observeds$x, estimates$e, settings$ni, params)}
-  else          {lookup <- NULL                                                          }
+  if      (ctt) {lookup <- ptp::lookup_CTT(observeds$x,              settings$ni, params, .quiet = .quiet)}
+  else if (one) {lookup <- ptp::lookup_1PL(observeds$x, estimates$t, settings$ni, params, .quiet = .quiet)}
+  else if (etx) {lookup <- ptp::lookup_ETX(observeds$x, estimates$e, settings$ni, params, .quiet = .quiet)}
+  else          {lookup <- NULL}
 
   # create score mapping table
   map <- ptp::score_map(observeds$x, estimates$s)
@@ -404,7 +407,8 @@ sim_scale <- function(model, method, ...) {
 
 #' @rdname sim_scales
 #' @export
-sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05) {
+sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet = F) {
+  D <- ptp:::D_value(D)
 
   # for convenience
   x <- original
@@ -414,7 +418,7 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05) {
   base::gc()
 
   # notify user
-  base::cat("\n\nSIMULATE A MINIMALLY DIFFERENT VERSION OF A SCALE")
+  if (!.quiet) {base::cat("\n\nSIMULATE A MINIMALLY DIFFERENT VERSION OF A SCALE")}
 
   # extract key lists for convenience
   settings <- x$settings
@@ -437,12 +441,12 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05) {
   y$knowns$b <- y$knowns$b + stats::rnorm(y$settings$ni, d.mb, d.sb)
 
   # resimulate the item score, store it, and store the new total raw score vector
-  X <- ptp::sim_X(model = y$settings$model, y$knowns$t, y$knowns$b, y$knowns$a)
+  X <- ptp::sim_X(model = y$settings$model, y$knowns$t, y$knowns$b, y$knowns$a, D = D, .quiet = .quiet)
   y$observeds$X <- X
   y$observeds$x <- ptp::rsums(X)
 
   # re-estimate the psychometric model
-  y$estimates <- ptp::fork(ctt | one, ptp::est_1PL(X), ptp::fork(etx, ptp::est_ETX(X), ptp::est_2PL(X)))
+  y$estimates <- ptp::fork(ctt | one, ptp::est_1PL(X, D = D), ptp::fork(etx, ptp::est_ETX(X, D = D, .quiet = .quiet), ptp::est_2PL(X, D = D, .quiet = .quiet)))
 
   # re-select the underlying score scale
   tau <- ptp::fork(ctt, y$observeds$x, ptp::fork(etx, y$estimates$e, y$estimates$t))
@@ -458,7 +462,7 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05) {
   else if (pm ) {params <- ptp::pm( tau, params$tau, params$s.mn, params$s0  , params$tau0     , params$p.loss   , params$p.hoss)}
   else if (ps ) {params <- ptp::ps( tau, params$tau, params$s.sd, params$tau0, params$s0       , params$p.loss   , params$p.hoss)}
   else if (ms ) {params <- ptp::ms( tau, params$tau, params$s.mn, params$s.sd, params$n.sd.loss, params$n.sd.hoss)}
-  else if (arc) {params <- ptp::arc(tau, params$tau, params$K   , params$x0  , params$s0       , params$s.sem)}
+  else if (arc) {params <- ptp::arc(tau, params$tau, params$K   , params$x0  , params$s0       , params$s.sem    )}
 
   # store the recalculated set of scaling parameters
   y$params <- params
@@ -468,10 +472,10 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05) {
   y$estimates$s <- ptp::u2s(y$estimates$u, params)
 
   # recreate and store lookup table
-  if      (ctt) {y$lookup <- ptp::lookup_CTT(y$observeds$x,                settings$ni, params)}
-  else if (one) {y$lookup <- ptp::lookup_1PL(y$observeds$x, y$estimates$t, settings$ni, params)}
-  else if (etx) {y$lookup <- ptp::lookup_ETX(y$observeds$x, y$estimates$e, settings$ni, params)}
-  else          {y$lookup <- NULL                                                              }
+  if      (ctt) {y$lookup <- ptp::lookup_CTT(y$observeds$x,                settings$ni, params, .quiet = .quiet)}
+  else if (one) {y$lookup <- ptp::lookup_1PL(y$observeds$x, y$estimates$t, settings$ni, params, .quiet = .quiet)}
+  else if (etx) {y$lookup <- ptp::lookup_ETX(y$observeds$x, y$estimates$e, settings$ni, params, .quiet = .quiet)}
+  else          {y$lookup <- NULL                                                                               }
 
   # recreate and store the score mapping table
   y$map <- ptp::score_map(y$observeds$x, y$estimates$s)
@@ -482,42 +486,44 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05) {
 
 #' @rdname sim_scales
 #' @export
-sim_twin_scales <- function(model, method, d.mb = 0.05, d.sb = 0.05, ...) {
+sim_twin_scales <- function(model, method, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet = F, ...) {
+  D        <- ptp:::D_value(D)
   model    <- ptp:::update_model(model)
   method   <- ptp:::update_method(method)
-  original <- ptp::sim_scale(model, method, ...)
-  twin     <- ptp::sim_twin_scale(original, d.mb, d.sb)
+  original <- ptp::sim_scale(model, method, D = D, .quiet = .quiet, ...)
+  twin     <- ptp::sim_twin_scale(original, d.mb, d.sb, D = D, .quiet = .quiet)
   delta    <- base::list(d.mb = d.mb, d.sb = d.sb)
   base::list(original = original, twin = twin, delta = delta)
 }
 
 #' @rdname sim_scales
 #' @export
-sim_all_scales <- function(dir = getwd(), ...) {ptp::sim_scales(models = ptp::sim_models(), methods = ptp::scaling_methods(), dir = dir, ...)}
+sim_all_scales <- function(dir = getwd(), D = 1.702, .quiet = F, ...) {ptp::sim_scales(models = ptp::sim_models(), methods = ptp::scaling_methods(), dir = dir, D = D, .quiet = .quiet, ...)}
 
 #' @rdname sim_scales
 #' @export
-sim_all_maps <- function(h = 6.3, w = 11.93, dir = getwd(), dev = "png", dpi = 300, sub = NULL, cap = NULL, border = NA, cex = 1, ...) {
+sim_all_maps <- function(h = 6.3, w = 11.93, dir = getwd(), dev = "png", dpi = 300, sub = NULL, cap = NULL, border = NA, cex = 1, D = 1.702, .quiet = F, ...) {
+  D        <- ptp::D_value(D)
   sep      <- base::.Platform$file.sep                                                                                   # for convenience
   methods0 <- base::c("loss-hoss", "piecewise", "point-point", "point-mean", "point-sd", "mean-sd")                      # all scaling methods except for arcsin
   models   <- base::c("CTT", "1PL", "2PL", "ETX")                                                                        # all data models
-  rootdir  <- base::paste0(base::c(dir, "results"), collapse = sep)                                                      # path to a [results] folder in the specified directory
-  datadir  <- base::paste0(base::c(rootdir, "data"), collapse = sep)                                                     # path to a [data] folder inside the [results] folder
-  plotdir  <- base::paste0(base::c(rootdir, "plots"), collapse = sep)                                                    # path to a [plots] folder inside the [results] folder
+  rootdir  <- ptp::p0(base::c(dir, "results"), collapse = sep)                                                           # path to a [results] folder in the specified directory
+  datadir  <- ptp::p0(base::c(rootdir, "data"), collapse = sep)                                                          # path to a [data] folder inside the [results] folder
+  plotdir  <- ptp::p0(base::c(rootdir, "plots"), collapse = sep)                                                         # path to a [plots] folder inside the [results] folder
   if (!base::dir.exists(rootdir)) {base::dir.create(rootdir)}                                                            # if the specified folders don't exist, create them
   if (!base::dir.exists(datadir)) {base::dir.create(datadir)}                                                            #   ...
   if (!base::dir.exists(plotdir)) {base::dir.create(plotdir)}                                                            #   ...
   for (mod in models) {                                                                                                  # FOR each model
     methods <- base::c(methods0, ptp::fork(mod == "CTT", "arcsin", NULL))                                                # : method are existing methods (if not CTT model) vs. existing methods plus arcsin for CTT model
     for (met in methods) {                                                                                               # : FOR each method
-      base::cat(base::paste0("\nPSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n"))                          # : : update user
+      if (!.quiet) {base::cat(ptp::p0("\nPSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n"))}                # : : update user
       MET    <- base::sub("-", ".", met, fixed = T)                                                                      # : : replace underscore with period for labeling
-      scale  <- ptp::sim_scale(mod, met, ...)                                                                            # : : create an object to take that name (simulated twin scales)
-      subdir <- base::paste0(mod, "_", MET)                                                                              # : : create a partial path to a subdirectory for the combination of model and method
-      savdir <- base::paste0(base::c(plotdir, subdir), collapse = sep)                                                   # : : create the full path to that subdirectory
+      scale  <- ptp::sim_scale(mod, met, D = D, .quiet = .quiet, ...)                                                    # : : create an object to take that name (simulated twin scales)
+      subdir <- ptp::p0(mod, "_", MET)                                                                                   # : : create a partial path to a subdirectory for the combination of model and method
+      savdir <- ptp::p0(base::c(plotdir, subdir), collapse = sep)                                                        # : : create the full path to that subdirectory
       if (!base::dir.exists(savdir)) {base::dir.create(savdir)}                                                          # : : IF it doesn't already exist, create it
-      p <- base::list(MAP = ptp::set_groups(ptp::plot_map(scale, sub = sub, cap = cap, border = border, cex = cex)))
-      ptp::process_plots(p, T, F, h = h, w = w, dir = savdir, dev = dev, dpi = dpi)
+      p <- base::list(MAP = ptp::set_groups(ptp::plot_map(scale, sub = sub, cap = cap, border = border, cex = cex, .quiet = .quiet)))
+      ptp::process_plots(p, T, F, h = h, w = w, dir = savdir, dev = dev, dpi = dpi, .quiet = .quiet)
       base::gc()                                                                                                         # : : and do garbage collection
   }}                                                                                                                     # END FOR:FOR
 }

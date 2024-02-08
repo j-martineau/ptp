@@ -42,6 +42,7 @@ spfv(vector.template, 1, pi, exp(1))
 \seealso{
 Other utilities: 
 \code{\link{N}()},
+\code{\link{as_chr}()},
 \code{\link{atoms}()},
 \code{\link{caller}()},
 \code{\link{chars}()},

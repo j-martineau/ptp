@@ -5,7 +5,7 @@
 \alias{lookup_CTT}
 \title{Create a Classical Test Theory (CTT) Scoring Lookup Table}
 \usage{
-lookup_CTT(x, ni, params)
+lookup_CTT(x, ni, params, .quiet)
 }
 \arguments{
 \item{x}{Numeric vector of \eqn{ n_i + 1 } values of total raw score.}
@@ -13,6 +13,8 @@ lookup_CTT(x, ni, params)
 \item{ni}{Positive integer scalar count of items \eqn{ n_i }.}
 
 \item{params}{The result of a call to \code{\link{params_loss_loss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, or \code{\link{params_mean_sd}} with total raw score as the argument \code{tau}.}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update message.}
 }
 \value{
 A \code{\link[tibble]{tibble}}.

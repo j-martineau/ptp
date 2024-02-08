@@ -20,7 +20,8 @@ analyze_ctt_mc(
   sub.dir = "ctt_mc_stats",
   prefix = NULL,
   dev = "png",
-  dpi = 300
+  dpi = 300,
+  .quiet = F
 )
 }
 \arguments{
@@ -51,6 +52,8 @@ analyze_ctt_mc(
 \item{dev}{Character scalar graphics device name.}
 
 \item{dpi}{Dots per inch of resolution.}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
 }
 \value{
 A list of the following structure

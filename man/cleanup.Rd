@@ -13,6 +13,7 @@ Conduct Garbage Collection and Clear All Graphics
 \seealso{
 Other utilities: 
 \code{\link{N}()},
+\code{\link{as_chr}()},
 \code{\link{atoms}()},
 \code{\link{caller}()},
 \code{\link{chars}()},

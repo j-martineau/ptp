@@ -5,7 +5,7 @@
 \alias{sim_x}
 \title{Calculate Total Raw Scores from a Dichotomous Item Score Matrix \eqn{ X } Generated from Known Person and Item Parameters of a 1-PL or 2-PL IRT Model}
 \usage{
-sim_x(model, t, b, a = NULL, c = NULL)
+sim_x(model, t, b, a = NULL, c = NULL, D = 1.702, .quiet = F)
 }
 \arguments{
 \item{model}{Character scalar type of generating model (from \code{c('CTT', '1PL', '2PL', '3PL')}).}
@@ -17,6 +17,8 @@ sim_x(model, t, b, a = NULL, c = NULL)
 \item{a}{Optional vector of \code{length(b)} \eqn{ a }-parameters (e.g., an element in the result of calling \code{\link{sim_ab}}).}
 
 \item{c}{Optional vector of \code{length(b)} \eqn{ c }-parameters (e.g., the result of calling \code{\link{sim_c}}).}
+
+\item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 }
 \value{
 A \code{length(t)} vector of non-negative integer total raw scores.
@@ -28,6 +30,7 @@ First, simulates a matrix of dichotomous item scores (\eqn{ X }) based on the 1-
 \seealso{
 Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{even_params}},
 \code{\link{simX}},
 \code{\link{sim_1PL}()},
 \code{\link{sim_ab}()},

@@ -235,7 +235,7 @@ params_piecewise <- function(tau, tau.lab, tau0, s0, loss, hoss, p.loss, p.hoss,
   if (base::is.null(tau.max)) {tau.max <- ptp::max0(tau[!base::is.infinite(tau)])}                                       # if max value of [tau] is not supplied, make it the max observed value
   tau.loss <- ptp::tau_loss(tau, p.loss, tau.min, tau.max)                                                               # calculate the value of [tau] to map to [loss]
   tau.hoss <- ptp::tau_hoss(tau, p.hoss, tau.min, tau.max)                                                               # calculate the value of [tau] to map to [hoss]
-  N        <- base::length(tau0)                                                                                         # get the number of anchor points (one less than the number of segments)
+  N        <- ptp::N(tau0)                                                                                               # get the number of anchor points (one less than the number of segments)
   A        <- B <- L <- R <- base::rep(NA_real_, N + 1)                                                                  # pre-allocate values to be calculated
   floor    <- base::min(tau.min, tau.loss)                                                                               # absolute floor of tau scale
   ceiling  <- base::max(tau.max, tau.hoss)                                                                               # absolute ceiling of tau scale

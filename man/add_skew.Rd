@@ -5,7 +5,7 @@
 \alias{add_skew}
 \title{Convert Normally-Distributed Values to Approximately Skewnormal}
 \usage{
-add_skew(x, mx, sx, gx)
+add_skew(x, mx, sx, gx, .quiet = F)
 }
 \arguments{
 \item{x}{Numeric vector of values drawn from a normally distributed random variable.}
@@ -26,6 +26,7 @@ Adds skewness to values sampled from a normal distribution with mean \eqn{ \mu_x
 }
 \seealso{
 Other sim_IRT: 
+\code{\link{even_params}},
 \code{\link{simX}},
 \code{\link{sim_1PL}()},
 \code{\link{sim_ab}()},

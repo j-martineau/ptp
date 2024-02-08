@@ -18,7 +18,8 @@ plot_LRvLE(
   dpi = 300,
   ref = NULL,
   new = NULL,
-  scale = "b"
+  scale = "b",
+  .quiet = F
 )
 
 plot_LRvLE_bs(
@@ -32,7 +33,8 @@ plot_LRvLE_bs(
   dir = getwd(),
   dev = "png",
   dpi = 300,
-  scale = "b"
+  scale = "b",
+  .quiet = F
 )
 
 plot_LRvLE_xs(
@@ -50,7 +52,8 @@ plot_LRvLE_xs(
   dir = getwd(),
   dev = "png",
   dpi = 300,
-  scale = "b"
+  scale = "b",
+  .quiet = F
 )
 
 plot_LRvLE_thetas(
@@ -65,7 +68,8 @@ plot_LRvLE_thetas(
   dir = getwd(),
   dev = "png",
   dpi = 300,
-  scale = "b"
+  scale = "b",
+  .quiet = F
 )
 }
 \arguments{
@@ -76,6 +80,8 @@ plot_LRvLE_thetas(
 \item{ref, new}{Optional numeric vector of the same length containing reference-form and new-form values, respectively. The arguments \code{ni} and \code{rho} are ignored if these are supplied.}
 
 \item{scale}{A character scalar indicating the scale values exist on. Must be one of \code{c('x', 'b', 'theta')} for CTT \eqn{x} (total raw score), 1-PL IRT \eqn{ \hat{ b } }, or 1-PL IRT \eqn{ \hat{ \theta } }, respectively.}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
 
 \item{mb, sb}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).}
 
@@ -130,6 +136,9 @@ Other plots:
 \code{\link{add_identity}()},
 \code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
+\code{\link{plot_XPL_all}()},
+\code{\link{plot_XPL_items}},
+\code{\link{plot_XPL_test}},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},
@@ -143,9 +152,6 @@ Other plots:
 \code{\link{plot_normality}()},
 \code{\link{plot_scale}()},
 \code{\link{plot_size}()},
-\code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_items}},
-\code{\link{plot_xpl_test}},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
 \code{\link{ptp_colors}()},

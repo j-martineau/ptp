@@ -20,7 +20,8 @@ plot_scale(
   cex = 1,
   border = NA,
   dev = "png",
-  dpi = 300
+  dpi = 300,
+  .quiet = F
 )
 
 plot_twin_scales(
@@ -37,7 +38,8 @@ plot_twin_scales(
   cex = 1,
   border = NA,
   dev = "png",
-  dpi = 300
+  dpi = 300,
+  .quiet = F
 )
 }
 \arguments{
@@ -66,6 +68,8 @@ plot_twin_scales(
 \item{dev}{Character scalar graphics device name.}
 
 \item{dpi}{Dots per inch of resolution.}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
 
 \item{scales}{A list resulting from a call to \code{\link{sim_twin_scales}}.}
 }
@@ -96,6 +100,9 @@ Other plots:
 \code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
 \code{\link{plot_LRvLE}()},
+\code{\link{plot_XPL_all}()},
+\code{\link{plot_XPL_items}},
+\code{\link{plot_XPL_test}},
 \code{\link{plot_X}()},
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},
@@ -108,9 +115,6 @@ Other plots:
 \code{\link{plot_map}()},
 \code{\link{plot_normality}()},
 \code{\link{plot_size}()},
-\code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_items}},
-\code{\link{plot_xpl_test}},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
 \code{\link{ptp_colors}()},

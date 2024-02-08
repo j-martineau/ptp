@@ -6,7 +6,7 @@
 \alias{sim_X}
 \title{Generate a Dichotomous Item Score Matrix \eqn{ X } from Known Person and Item Parameters of a 1-PL or 2-PL IRT model}
 \usage{
-sim_X(model, t, b, a = NULL, c = NULL)
+sim_X(model, t, b, a = NULL, c = NULL, D = 1.702, .quiet = F)
 }
 \arguments{
 \item{model}{Character scalar type of generating model (from \code{c('CTT', '1PL', '2PL', '3PL')}).}
@@ -18,6 +18,8 @@ sim_X(model, t, b, a = NULL, c = NULL)
 \item{a}{Optional vector of \code{length(b)} \eqn{ a }-parameters (e.g., an element in the result of calling \code{\link{sim_ab}}).}
 
 \item{c}{Optional vector of \code{length(b)} \eqn{ c }-parameters (e.g., the result of calling \code{\link{sim_c}}).}
+
+\item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 }
 \value{
 A \code{length(t)} by \code{nrow(ip)} matrix of simulated dichotomous item scores.
@@ -28,6 +30,7 @@ Simulates a matrix of dichotomous item scores (\eqn{ X }) based on the 1-PL or 2
 \seealso{
 Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{even_params}},
 \code{\link{sim_1PL}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b}()},

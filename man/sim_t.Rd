@@ -6,7 +6,7 @@
 \alias{sim_ts}
 \title{Generate Known IRT \eqn{ \theta }-Parameters as Approximately Skewnormal}
 \usage{
-sim_t(np = 1e+05, mt = 0, st = 1, gt = 0, quiet = F)
+sim_t(np = 1e+05, mt = 0, st = 1, gt = 0, .quiet = F)
 
 sim_ts(
   np = 1e+05,
@@ -14,7 +14,7 @@ sim_ts(
   mt = c(-0.1, 0.1),
   st = c(1, 1),
   gt = c(0, 0),
-  quiet = F
+  .quiet = F
 )
 }
 \arguments{
@@ -29,9 +29,9 @@ sim_ts(
 \item{gt}{For \code{sim_t}, a numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when \code{gt = 0}.
 \cr\cr For \code{sim_ts}, a two-element numeric vector of skewness added to known values of \eqn{ \theta }.}
 
-\item{quiet}{Logical scalar indicating whether to mute progress updates.}
-
 \item{rt}{Numeric scalar correlation of the two vectors of known \eqn{ \theta }-values to be generated.}
+
+\item{quiet}{Logical scalar indicating whether to mute progress updates.}
 }
 \value{
 \strong{\code{sim_t}} returns a two-element list with the following structure:
@@ -54,6 +54,7 @@ sim_ts(
 \seealso{
 Other sim_IRT: 
 \code{\link{add_skew}()},
+\code{\link{even_params}},
 \code{\link{simX}},
 \code{\link{sim_1PL}()},
 \code{\link{sim_ab}()},

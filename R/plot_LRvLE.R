@@ -33,7 +33,7 @@
 #' @inheritParams sim_1PL
 #' @return `NULL` (called for side effect of building and saving plots).
 #' @export
-plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, ref = NULL, new = NULL, scale = "b") {
+plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, ref = NULL, new = NULL, scale = "b", .quiet = F) {
 
   # function to insert the scale in place of "%" and evaluate the result (as an expression)
   insert <- function(x) {base::eval(base::parse(text = base::gsub("%", scale, x, fixed = T)))}
@@ -65,7 +65,7 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
   # locate and/or create directory and sub-directory for saving plots
   tmp <- mk.dir(dir)
   sep <- base::.Platform$file.sep
-  dir <- base::paste0(dir, sep, "lin reg vs lin eq")
+  dir <- ptp::p0(dir, sep, "lin reg vs lin eq")
   tmp <- mk.dir(dir)
 
   # if reference- and new-form values need to be generated...
@@ -137,6 +137,7 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
 
   # function to format thematic elements to polish the plot appearance
   polish <- function(p) {
+    if (!.quiet) {base::cat(".")}
     p <- p + ggplot2::theme(                                                                                             # : : MODIFY the theme to
       plot.title.position = "plot",                                                                                      # : :    ...position the title to the left edge
       plot.background  = ggplot2::element_rect(color = "black" , fill = "grey95", linewidth = 1),                        # : :    ...format the plot background
@@ -161,6 +162,7 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
   lab.both.eq   <- base::c(lab.n2r.eq , lab.r2n.eq )                                                                             ;  hj.both.eq  <- 0:1  ;  vj.both.eq  <- 1:0  ;  x.both.eq  <- base::c(lb.xy, ub.xy)  ;  y.both.eq  <- base::c(ub.xy, lb.xy)
 
   # plot reg lines polish: ggplot initialization                                                              + add points                                                    + set color for b-values vs. pin points         + set the x-axis scale........title..............without expansion beyond pins      + set the y-axis scale........title..............without expansion beyond pins      + add the regression line(s)                                                                                                       + add a plot title              + add labels in corner(s) for conversion constants
+  if (!.quiet) {base::cat("\nBuild equating vs. simple linear regression plots")}
   plot.n2r.reg  <- polish(ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = new, y = ref, color = col)) + ggplot2::geom_point(shape = shape, size = 1, show.legend = F) + ggplot2::scale_color_manual(values = col.pts) + ggplot2::scale_x_continuous(name = at.new.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::scale_y_continuous(name = at.ref.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::geom_abline(slope =  A.n2r.reg , intercept =  B.n2r.reg , color = col.new , linewidth = lwd.new , linetype = type.new ) + ggplot2::ggtitle(pt.n2r.reg ) + ggplot2::annotate("text", x = x.n2r.reg , y = y.n2r.reg , label = lab.n2r.reg , hjust = hj.n2r.reg , vjust = vj.n2r.reg , family = "mono", parse = T))
   plot.r2n.reg  <- polish(ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = new, y = ref, color = col)) + ggplot2::geom_point(shape = shape, size = 1, show.legend = F) + ggplot2::scale_color_manual(values = col.pts) + ggplot2::scale_x_continuous(name = at.new.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::scale_y_continuous(name = at.ref.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::geom_abline(slope = AA.r2n.reg , intercept = BB.r2n.reg , color = col.ref , linewidth = lwd.ref , linetype = type.ref ) + ggplot2::ggtitle(pt.r2n.reg ) + ggplot2::annotate("text", x = x.r2n.reg , y = y.r2n.reg , label = lab.r2n.reg , hjust = hj.r2n.reg , vjust = vj.r2n.reg , family = "mono", parse = T))
   plot.both.reg <- polish(ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = new, y = ref, color = col)) + ggplot2::geom_point(shape = shape, size = 1, show.legend = F) + ggplot2::scale_color_manual(values = col.pts) + ggplot2::scale_x_continuous(name = at.new.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::scale_y_continuous(name = at.ref.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::geom_abline(slope = AA.both.reg, intercept = BB.both.reg, color = col.both, linewidth = lwd.both, linetype = type.both) + ggplot2::ggtitle(pt.both.reg) + ggplot2::annotate("text", x = x.both.reg, y = y.both.reg, label = lab.both.reg, hjust = hj.both.reg, vjust = vj.both.reg, family = "mono", parse = T))
@@ -186,12 +188,12 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
   )
 
   # render and save requested plots
-  base::cat("\nRender and/or save requested plots")                                                                      # major user update
+  if (!.quiet) {base::cat("\nRender and/or save requested plots")}                                                       # major user update
   labs <- base::names(plots)                                                                                             # get the names of the plots
-  for (i in 1:base::length(plots)) {                                                                                     # FOR each plot
-    base::cat(".")                                                                                                       # minor using update
+  for (i in 1:ptp::N(plots)) {                                                                                           # FOR each plot
+    if (!.quiet) {base::cat(".")}                                                                                        # minor using update
     p <- plots[[i]]                                                                                                      # : extract the plot
-    path <- base::paste0(dir, sep, labs[i], ".", dev)                                                                    # : : build the path for saving the plot
+    path <- ptp::p0(dir, sep, labs[i], ".", dev)                                                                         # : : build the path for saving the plot
     ggplot2::ggsave(path, plot = p, device = dev, dpi = dpi, width = w, height = h, units = "in")                        # : : save the plot
   }                                                                                                                      # END FOR
 
@@ -200,35 +202,35 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
 
 #' @describeIn plot_LRvLE Plots linear regression vs. linear equating using estimated1-PL IRT \eqn{ b }-parameters.
 #' @export
-plot_LRvLE_bs <- function(ni = 50, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0), h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b") {
-  b  <- ptp::sim_bs(ni = ni, rb = rb, mb = mb, sb = sb, gb = gb)
+plot_LRvLE_bs <- function(ni = 50, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0), h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
+  b  <- ptp::sim_bs(ni = ni, rb = rb, mb = mb, sb = sb, gb = gb, .quiet = .quiet)
   b1 <- b$b1
   b2 <- b$b2
-  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = b1, new = b2, scale = "x")
+  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = b1, new = b2, scale = "x", .quiet = .quiet)
 }
 
 #' @describeIn plot_LRvLE Plots linear regression vs. linear equating using total raw scores (\eqn{ x }).
 #' @export
-plot_LRvLE_xs <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), mb = 0, sb = 0.7, gb = 0, h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b") {
-  b  <- ptp::sim_b(ni = ni, mb = mb, sb = sb, gb = gb)$b
-  t  <- ptp::sim_ts(np = np, rt = 0.85, mt = mt, st = st, gt = gt)
+plot_LRvLE_xs <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), mb = 0, sb = 0.7, gb = 0, h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
+  b  <- ptp::sim_b(ni = ni, mb = mb, sb = sb, gb = gb, .quiet = .quiet)$b
+  t  <- ptp::sim_ts(np = np, rt = 0.85, mt = mt, st = st, gt = gt, .quiet = .quiet)
   t2 <- t$t2
   t1 <- t$t1
   x1 <- base::rowSums(ptp::sim_X("1PL", t1, b))
   x2 <- base::rowSums(ptp::sim_X("1PL", t2, b))
   base::rm(b, t, t1, t2)
   base::gc()
-  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = x1, new = x2, scale = "x")
+  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = x1, new = x2, scale = "x", .quiet = .quiet)
 }
 
 #' @describeIn plot_LRvLE Plots linear regression vs. linear equating using estimated1-PL IRT \eqn{ \theta }-parameters.
 #' @export
-plot_LRvLE_thetas <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b") {
-  t <- ptp::sim_ts(np = np, rt = rt, mt = mt, st = st, gt = gt)
+plot_LRvLE_thetas <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
+  t <- ptp::sim_ts(np = np, rt = rt, mt = mt, st = st, gt = gt, .quiet = .quiet)
   t1 <- t$t1
   t2 <- t$t2
   base::rm(t)
   base::gc()
-  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = t1, new = t2, scale = "theta")
+  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = t1, new = t2, scale = "theta", .quiet = .quiet)
 }
 

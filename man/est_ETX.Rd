@@ -5,10 +5,16 @@
 \alias{est_ETX}
 \title{Estimate a Theta-Hat at Total Raw Score Dichotomous 2-PL IRT Model}
 \usage{
-est_ETX(X)
+est_ETX(X, two = TRUE, D = 1.702, .quiet = F)
 }
 \arguments{
 \item{X}{An \eqn{ n_p } (number of persons) by \eqn{ n_i } (number of items) matrix of dichotomous item responses.}
+
+\item{two}{Logical scalar indicating whether \code{X} was generated using a 2PL model (\code{TRUE}) rather than a 3PL model (\code{FALSE}).}
+
+\item{D}{Numeric scalar scaling constant (default of 1.702 closely approximates a normal ogive).}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update messages)}
 }
 \value{
 A 4-element list with the following structure:
@@ -19,7 +25,9 @@ A 4-element list with the following structure:
    \tab       \tab    \tab                                                                                   \cr
    \tab \verb{$ a} \tab    \tab is a vector of \eqn{ n_i } item \eqn{ a }-parameter estimates, and                \cr
    \tab       \tab    \tab                                                                                   \cr
-   \tab \verb{$ b} \tab    \tab is a vector of \eqn{ n_i } item \eqn{ b }-parameter estimates.
+   \tab \verb{$ b} \tab    \tab is a vector of \eqn{ n_i } item \eqn{ b }-parameter estimates.                    \cr
+   \tab       \tab    \tab                                                                                   \cr
+   \tab \verb{$ c} \tab    \tab is a vector of \eqn{ n_i } item \eqn{ c }-parameter estimates.
 }
 }
 \description{
@@ -29,6 +37,7 @@ Uses \code{\link[mirt]{mirt}} to estimate the following dichotomous 2-parameter 
 Other est_IRT: 
 \code{\link{est_1PL}()},
 \code{\link{est_2PL}()},
+\code{\link{est_3PL}()},
 \code{\link{prep_X}()}
 
 Other IRT_ETX: 

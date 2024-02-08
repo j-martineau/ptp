@@ -19,6 +19,7 @@ A character vector of single-character values.
 \seealso{
 Other utilities: 
 \code{\link{N}()},
+\code{\link{as_chr}()},
 \code{\link{atoms}()},
 \code{\link{caller}()},
 \code{\link{cleanup}()},

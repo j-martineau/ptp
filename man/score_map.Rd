@@ -5,12 +5,14 @@
 \alias{score_map}
 \title{Create a Total Raw Score / Reportable Scaled Score Mapping Tibble}
 \usage{
-score_map(s, x)
+score_map(s, x, .quiet = F)
 }
 \arguments{
 \item{s}{Numeric vector of \eqn{ n_p } reportable scaled scores (\eqn{ s }).}
 
 \item{x}{Numeric vector of \eqn{ n_p } total raw scores (\eqn{ x }).}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update message.}
 }
 \value{
 A \code{\link[tibble]{tibble}} with the variables
