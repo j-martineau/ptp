@@ -24,7 +24,7 @@ lookup_CTT <- function(x, ni, params, .quiet) {
   for (i in 1:nux) {y$n[i] <- ptp::N(base::which(x == ux[i]))}                                                           # FOR each unique total raw score, store the number of persons with that score
   y$u <- ptp::tau2u(y$x, params)                                                                                         # calculate and store unprocessed scaled score
   y$s <- ptp::u2s(y$u, params)                                                                                           # calculate and store reportable scaled score
-  y                                                                                                                      #
+  y
 }
 
 #' @encoding UTF-8
@@ -59,7 +59,7 @@ lookup_1PL <- function(x, t, ni, params, .quiet) {
   }                                                                                                                      # END FOR
   y$u <- ptp::tau2u(y$t, params)                                                                                         # calculate and store unprocessed scaled scores
   y$s <- ptp::u2s(y$u, params)                                                                                           # calculate and store reportable scaled scores
-  y                                                                                                                      #
+  y
 }
 
 #' @encoding UTF-8
@@ -94,5 +94,6 @@ lookup_ETX <- function(x, e, ni, params, .quiet = F) {
   }                                                                                                                      # END FOR
   y$u <- ptp::tau2u(y$e, params)                                                                                         # calculate unprocessed scaled score
   y$s <- ptp::u2s(y$u, params)                                                                                           # calculate reportable scaled score
-  y                                                                                                                      # return the result
+  y
 }
+

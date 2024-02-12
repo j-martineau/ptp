@@ -5,12 +5,12 @@
 \alias{ptp_linetypes}
 \title{Package-Specific Linetype Palette}
 \usage{
-ptp_linetypes(n, nu = 7)
+ptp_linetypes(n, nu = 4)
 }
 \arguments{
 \item{n}{The number of linetypes to place in the palette.}
 
-\item{nu}{The number of unique linetypes to place in the palette (max value is 7).}
+\item{nu}{The number of unique linetypes to place in the palette (max value is 4).}
 }
 \value{
 Character vector of linetype specifiers of length \code{n}.
@@ -31,9 +31,9 @@ Other plots:
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},
 \code{\link{plot_column}()},
+\code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
-\code{\link{plot_eqp_equate}()},
 \code{\link{plot_freq_smooth}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_map}()},
@@ -43,6 +43,7 @@ Other plots:
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
 \code{\link{ptp_colors}()},
+\code{\link{ptp_shapes}()},
 \code{\link{scale_reg}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{set_groups}()},

@@ -1,3 +1,6 @@
+# internals ####
+
+# internal function to expand abbreviations for scaling methods
 update_method <- function(method) {
   method <- ptp::replace_chars(base::tolower(method), " _.", "-")
   if      (method == "lh" ) {method <- "loss-hoss"  }
@@ -10,12 +13,15 @@ update_method <- function(method) {
   method
 }
 
+# internal function to translate aliases for XPL models
 update_model <- function(model) {
   model <- base::toupper(model)
   if      (model %in% base::c("1", "ONE")) {model <- "1PL"}
   else if (model %in% base::c("2", "TWO")) {model <- "2PL"}
   model
 }
+
+# exported ####
 
 #' @encoding UTF-8
 #' @title Get a Vector of Psychometric Models for Simulation
@@ -267,11 +273,11 @@ sim_scales <- function(models = sim_models(), methods = scaling_methods(), dir =
 #' @rdname sim_scales
 #' @export
 sim_scale <- function(model, method, D = 1.702, .quiet = F, ...) {
-  D      <- ptp:::D_value(D)
-  model  <- ptp:::update_model(model)
-  method <- ptp:::update_method(method)
-  dots   <- base::list(...)
-  labs   <- base::names(dots)
+  D      <- ptp:::D_value(D)             # validate [D]
+  model  <- ptp:::update_model(model)    # finalize the model
+  method <- ptp:::update_method(method)  # finalize the method
+  dots   <- base::list(...)              # simulation settings and scaling params
+  labs   <- base::names(dots)            # names of sim settings and scaling params
 
   if (!.quiet) {base::cat(ptp::p0("\n\nSIMULATE ", model, "-BASED DATA SCALED VIA ", base::toupper(method), " TRANSFORMATION"))}
 
@@ -284,7 +290,7 @@ sim_scale <- function(model, method, D = 1.702, .quiet = F, ...) {
   if (!(ctt | one | two | etx)) {stop("Unrecognized psychometric model '", model, '".')}
   if (!(lh  | pw  | arc | pp | pm | ps | ms)) {stop("Unrecognized scaling method '", method, "'.")}
 
-  # internal function to extract user settings from [...]
+  # internal function to extract simulation settings from [...]
   dots <- base::list(...)
   labs <- base::names(dots)
   settings <- base::list(
@@ -295,24 +301,26 @@ sim_scale <- function(model, method, D = 1.702, .quiet = F, ...) {
     gt    = ptp::fork("gt" %in% labs, dots$gt, 0     ), gb  = ptp::fork("gb" %in% labs, dots$gb , 0  )
   )
 
-  if (two | etx) {settings <- base::c(settings, base::list(ma  = ptp::fork("ma"  %in% labs, dots$ma , 0), sa  = ptp::fork("sa"  %in% labs, dots$sa , 0.2), rab = ptp::fork("rab" %in% labs, dots$rab, 0.85)))}
+  if (two | etx) {settings <- base::c(settings, base::list(ma  = ptp::fork("ma"  %in% labs, dots$ma , 0   ),             # IF this is for 2PL, add a-parameter sim settings either default or supplied
+                                                           sa  = ptp::fork("sa"  %in% labs, dots$sa , 0.2 ),
+                                                           rab = ptp::fork("rab" %in% labs, dots$rab, 0.85)))}
 
-  K   <-  settings$ni
-  st  <-  settings$st
-  mt  <-  settings$mt
-  px  <-  0.02
-  PX  <- -0.01
-  L   <-  100
-  H   <-  200
-  NL  <-  NULL
-  s03 <-  base::c(125, 150, 175)
-  st3 <-  base::c(-2 * st, st, 2 * st)
-  t03 <-  base::round(base::c(0.2 * K, 0.6 * K, 0.75 * K))
-  pst0 <- base::round(0.40 * K)
-  pmt0 <- base::round(0.25 * K)
-  ppt1 <- base::round(0.45 * K)
-  ppt2 <- base::round(0.75 * K)
-  defs <- base::list(
+  K   <-  settings$ni                                                                                                    # max total raw score for arcsine scaling method
+  st  <-  settings$st                                                                                                    # standard deviation of theta (sim setting)
+  mt  <-  settings$mt                                                                                                    # mean of theta (sim setting)
+  px  <-  0.02                                                                                                           # setting to expand range of scale by 2% at each end
+  PX  <- -0.01                                                                                                           # setting to cap scale range to truncate for ~1% of scores
+  L   <-  100                                                                                                            # LOSS for scaling methods that do not auto-calculate LOSS
+  H   <-  200                                                                                                            # HOSS...
+  NL  <-  NULL                                                                                                           # abbrev for convenience
+  s03 <-  base::c(125, 150, 175)                                                                                         # fixed CTT reporting scale anchoring points for piecewise scaling method
+  st3 <-  base::c(-2 * st, st, 2 * st)                                                                                   # fixed IRT underlying...
+  t03 <-  base::round(base::c(0.2 * K, 0.6 * K, 0.75 * K))                                                               # fixed CTT underlying...
+  pst0 <- base::round(0.40 * K)                                                                                          # fixed CTT underlying scale anchoring point for point-sd method
+  pmt0 <- base::round(0.25 * K)                                                                                          # fixed CTT underlying scale anchoring point for point-mean method
+  ppt1 <- base::round(0.45 * K)                                                                                          # fixed CTT underlying scale first  anchoring point for point-point method
+  ppt2 <- base::round(0.75 * K)                                                                                          # fixed CTT underlying scale second anchoring point for point-point method
+  defs <- base::list(                                                                                                    # default values for scaling parameters by psychometric model and scaling method
     `CTT` = base::list(`arcsin`      = base::list(                                                                    K       = K , x0   = 0       ,                 s0   = 1  , s.sem = 2  ),
                        `mean-sd`     = base::list(                    n.sd.loss = 3.5, n.sd.hoss = 3.5,                                                              s.mn = 150, s.sd  = 15 ),
                        `point-sd`    = base::list(                    p.loss    = PX , p.hoss    = PX ,                             tau0 = pst0    ,                 s0   = 150, s.sd  = 15 ),
@@ -339,20 +347,18 @@ sim_scale <- function(model, method, D = 1.702, .quiet = F, ...) {
                        `point-mean`  = base::list(                    p.loss    = px , p.hoss    = px ,                             tau0 = mt - st ,                 s0   = 125, s.mn  = 150),
                        `point-point` = base::list(                    p.loss    = px , p.hoss    = px , tau.min = NL, tau.max = NL, tau1 = mt - st , tau2 = mt + st, s1   = 145, s2    = 175))
   )
-  defs <- defs[[model]][[method]]
+  defs <- defs[[model]][[method]]                                                                                        # defaults for the specified psychometric model and scaling method
 
+  # INTERNAL function to get scaling parameters from supplied and/or defaults
   default <- function(param, value = NULL) {
-    y <- ptp::fork(!base::is.null(value), value, ptp::fork(param %in% base::names(defs), defs[[param]], NULL))
-    if (!base::is.null(y)) {
-      y <- base::list(y)
-      base::names(y) <- param
-    }
+    y <- ptp::fork(!base::is.null(value), value, ptp::fork(param %in% base::names(defs), defs[[param]], NULL))           # IF the supplied value is not [NULL]: return it ELSE IF the parameter is appropriate to the model and method: return the default ELSE return [NULL]
+    if (!base::is.null(y)) {ptp::named_scalar_list(y, param)}                                                            # IF the result is not [NULL]: place it in a named scalar list
     y
   }
 
   # get scaling parameters
-  tau    <- ptp::fork(model == "CTT", "x", ptp::fork(model == "ETX", "e", "t"))
-  params <- base::c(
+  tau    <- ptp::fork(model == "CTT", "x", ptp::fork(model == "ETX", "e", "t"))                                          # infer the underlying score scale
+  params <- base::c(                                                                                                     # get all scaling parameters (will be NULL for most)
     base::list(method = method   ), base::list(tau    = tau            ), default("p.loss"   , dots$p.loss   ),
     default("p.hoss", dots$p.hoss), default("tau.min"  , dots$tau.min  ), default("tau.max"  , dots$tau.max  ),
     default("hoss"  , dots$hoss  ), default("loss"     , dots$loss     ), default("s.mn"     , dots$s.mn     ),
@@ -363,43 +369,45 @@ sim_scale <- function(model, method, D = 1.702, .quiet = F, ...) {
   )
 
   # simulate known values, extract observed values, estimate
-  if (ctt | one) {
-    knowns    <- ptp::sim_1PL(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt, mb = settings$mb, sb = settings$sb, gb = settings$gb, D = D)
-    observeds <- base::list(X = knowns$X, x = knowns$x)
-    knowns    <- base::list(t = knowns$t, b = knowns$b, t0 = knowns$t0, b0 = knowns$b0)
-    estimates <- ptp::est_1PL(observeds$X, D = D)
-  } else if (two | etx) {
-    knowns    <- ptp::sim_2PL(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt, mb = settings$mb, sb = settings$sb, gb = settings$gb, D = D)
-    observeds <- base::list(X = knowns$X, x = knowns$x)
-    knowns    <- base::list(t = knowns$t, a = knowns$a, b = knowns$b, t0 = knowns$t0, a0 = knowns$a0, b0 = knowns$b0)
-    if (etx) {estimates <- ptp::est_ETX(observeds$X, D = D)} else {estimates <- ptp::est_2PL(observeds$X, D = D)}
-  }
+  if (ctt | one) {                                                                                                       # IF this is CTT or 1PL
+    knowns    <- ptp::sim_1PL(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt,  # : generate known values
+                              mb = settings$mb, sb = settings$sb, gb = settings$gb, D = D)                               # :   ...
+    observeds <- base::list(X = knowns$X, x = knowns$x)                                                                  # : get observed values
+    knowns    <- base::list(t = knowns$t, b = knowns$b, t0 = knowns$t0, b0 = knowns$b0)                                  # : reduce known values to IRT params
+    estimates <- ptp::est_1PL(observeds$X, D = D)                                                                        # : estimate a 1PL model and store
+  } else if (two | etx) {                                                                                                # ELSE if this is 2PL or E(theta-hat | x) for 2PL
+    knowns    <- ptp::sim_2PL(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt,  # : generate known values
+                              mb = settings$mb, sb = settings$sb, gb = settings$gb, D = D)                               # :   ...
+    observeds <- base::list(X = knowns$X, x = knowns$x)                                                                  # : get observed values
+    knowns    <- base::list(t = knowns$t, a = knowns$a, b = knowns$b, t0 = knowns$t0, a0 = knowns$a0, b0 = knowns$b0)    # : reduce known values to IRT params
+    if (etx) {estimates <- ptp::est_ETX(observeds$X, D = D)} else {estimates <- ptp::est_2PL(observeds$X, D = D)}        # : estimte the called-form IRT model
+  }                                                                                                                      # END
 
   # extract observed or estimated values on the underlying score scale
-  tau <- ptp::fork(ctt, observeds$x, ptp::fork(etx, estimates$e, estimates$t))
+  tau <- ptp::fork(ctt, observeds$x, ptp::fork(etx, estimates$e, estimates$t))                                           # extract underlying score values
 
   # get full set of scaling parameters
-  if      (pw ) {params <- ptp::pw( tau, params$tau, params$tau0, params$s0, params$loss, params$hoss, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}
-  else if (pp ) {params <- ptp::pp( tau, params$tau, params$tau1, params$tau2, params$s1, params$s2, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}
-  else if (lh ) {params <- ptp::lh( tau, params$tau, params$loss, params$hoss, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}
-  else if (pm ) {params <- ptp::pm( tau, params$tau, params$s.mn, params$s0, params$tau0, params$p.loss, params$p.hoss)}
-  else if (ps ) {params <- ptp::ps( tau, params$tau, params$s.sd, params$tau0, params$s0, params$p.loss, params$p.hoss)}
-  else if (ms ) {params <- ptp::ms( tau, params$tau, params$s.mn, params$s.sd, params$n.sd.loss, params$n.sd.hoss)}
-  else if (arc) {params <- ptp::arc(tau, params$tau, params$K, params$x0, params$s0, params$s.sem)}
-  else          {stop("Unrecognized scaling method '", method, "'")}
+  if      (pw ) {params <- ptp::pw( tau, params$tau, params$tau0, params$s0, params$loss, params$hoss, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)} # IF      piecewise  : calculate piecewise   scaling params
+  else if (pp ) {params <- ptp::pp( tau, params$tau, params$tau1, params$tau2, params$s1, params$s2, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}   # ELSE IF point-point: calculate point-point scaling params
+  else if (lh ) {params <- ptp::lh( tau, params$tau, params$loss, params$hoss, params$p.loss, params$p.hoss, params$tau.min, params$tau.max)}                         # ELSE IF loss-hoss  : calculate loss-hoss   scaling params
+  else if (pm ) {params <- ptp::pm( tau, params$tau, params$s.mn, params$s0, params$tau0, params$p.loss, params$p.hoss)}                                              # ELSE IF point-mean : calculate point-mean  scaling params
+  else if (ps ) {params <- ptp::ps( tau, params$tau, params$s.sd, params$tau0, params$s0, params$p.loss, params$p.hoss)}                                              # ELSE IF point-sd   : calculate point-sd    scaling params
+  else if (ms ) {params <- ptp::ms( tau, params$tau, params$s.mn, params$s.sd, params$n.sd.loss, params$n.sd.hoss)}                                                   # ELSE IF mean-sd    : calculate mean-sd     scaling params
+  else if (arc) {params <- ptp::arc(tau, params$tau, params$K, params$x0, params$s0, params$s.sem)}                                                                   # ELSE IF arcsine    : calculate arcsine     scaling params
+  else          {stop("Unrecognized scaling method '", method, "'")}                                                                                                  # ELSE               : throw error
 
   # calculate unprocessed and reportable scaled score values
-  estimates$u <- ptp::tau2u(tau, params)
-  estimates$s <- ptp::u2s(estimates$u, params)
+  estimates$u <- ptp::tau2u(tau, params)                                                                                 # calculate and store unprocessed scaled scores
+  estimates$s <- ptp::u2s(estimates$u, params)                                                                           # calculate and store reportable scaled scores
 
   # create lookup table
-  if      (ctt) {lookup <- ptp::lookup_CTT(observeds$x,              settings$ni, params, .quiet = .quiet)}
-  else if (one) {lookup <- ptp::lookup_1PL(observeds$x, estimates$t, settings$ni, params, .quiet = .quiet)}
-  else if (etx) {lookup <- ptp::lookup_ETX(observeds$x, estimates$e, settings$ni, params, .quiet = .quiet)}
-  else          {lookup <- NULL}
+  if      (ctt) {lookup <- ptp::lookup_CTT(observeds$x,              settings$ni, params, .quiet = .quiet)}              # IF      model is CTT             : build CTT lookup table
+  else if (one) {lookup <- ptp::lookup_1PL(observeds$x, estimates$t, settings$ni, params, .quiet = .quiet)}              # ELSE IF model is 1PL             : build 1PL lookuptable
+  else if (etx) {lookup <- ptp::lookup_ETX(observeds$x, estimates$e, settings$ni, params, .quiet = .quiet)}              # ELSE IF model is E(theta-hat | x): build ETX lookup table
+  else          {lookup <- NULL}                                                                                         # ELSE    (model is 2PL)           : no lookup table needed
 
   # create score mapping table
-  map <- ptp::score_map(observeds$x, estimates$s)
+  map <- ptp::score_map(observeds$x, estimates$s)                                                                        # build data frame mapping observed scores to reportable scaled scores
 
   # finalize the results
   base::list(knowns = knowns, observeds = observeds, estimates = estimates, lookup = lookup, map = map, settings = settings, params = params)
@@ -441,7 +449,7 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet
   y$knowns$b <- y$knowns$b + stats::rnorm(y$settings$ni, d.mb, d.sb)
 
   # resimulate the item score, store it, and store the new total raw score vector
-  X <- ptp::sim_X(model = y$settings$model, y$knowns$t, y$knowns$b, y$knowns$a, D = D, .quiet = .quiet)
+  X <- ptp::sim_X(y$knowns$t, y$knowns$b, a = y$knowns$a, D = D, .quiet = .quiet)
   y$observeds$X <- X
   y$observeds$x <- ptp::rsums(X)
 
@@ -487,12 +495,12 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet
 #' @rdname sim_scales
 #' @export
 sim_twin_scales <- function(model, method, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet = F, ...) {
-  D        <- ptp:::D_value(D)
-  model    <- ptp:::update_model(model)
-  method   <- ptp:::update_method(method)
-  original <- ptp::sim_scale(model, method, D = D, .quiet = .quiet, ...)
-  twin     <- ptp::sim_twin_scale(original, d.mb, d.sb, D = D, .quiet = .quiet)
-  delta    <- base::list(d.mb = d.mb, d.sb = d.sb)
+  D        <- ptp:::D_value(D)                                                                                           # validate arg
+  model    <- ptp:::update_model(model)                                                                                  # finalize the psychometric model
+  method   <- ptp:::update_method(method)                                                                                # finalize the scaling method
+  original <- ptp::sim_scale(model, method, D = D, .quiet = .quiet, ...)                                                 # simulate a score scale
+  twin     <- ptp::sim_twin_scale(original, d.mb, d.sb, D = D, .quiet = .quiet)                                          # simulate a twin scale
+  delta    <- base::list(d.mb = d.mb, d.sb = d.sb)                                                                       # store delta args for documentation
   base::list(original = original, twin = twin, delta = delta)
 }
 
@@ -521,10 +529,11 @@ sim_all_maps <- function(h = 6.3, w = 11.93, dir = getwd(), dev = "png", dpi = 3
       scale  <- ptp::sim_scale(mod, met, D = D, .quiet = .quiet, ...)                                                    # : : create an object to take that name (simulated twin scales)
       subdir <- ptp::p0(mod, "_", MET)                                                                                   # : : create a partial path to a subdirectory for the combination of model and method
       savdir <- ptp::p0(base::c(plotdir, subdir), collapse = sep)                                                        # : : create the full path to that subdirectory
-      if (!base::dir.exists(savdir)) {base::dir.create(savdir)}                                                          # : : IF it doesn't already exist, create it
-      p <- base::list(MAP = ptp::set_groups(ptp::plot_map(scale, sub = sub, cap = cap, border = border, cex = cex, .quiet = .quiet)))
-      ptp::process_plots(p, T, F, h = h, w = w, dir = savdir, dev = dev, dpi = dpi, .quiet = .quiet)
+      if (!base::dir.exists(savdir)) {base::dir.create(savdir)}                                                          # : : IF it doesn't already exist: create it
+      p <- base::list(MAP = ptp::set_groups(ptp::plot_map(scale, sub = sub, cap = cap, border = border, cex = cex,       # : : build and store score mapping plot
+                                                          .quiet = .quiet)))                                             # : :   ...
+      ptp::process_plots(p, T, F, h = h, w = w, dir = savdir, dev = dev, dpi = dpi, .quiet = .quiet)                     # : : process the plots
       base::gc()                                                                                                         # : : and do garbage collection
-  }}                                                                                                                     # END FOR:FOR
+  }}                                                                                                                     # END FOR : END FOR
 }
 

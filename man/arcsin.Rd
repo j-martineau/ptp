@@ -8,16 +8,16 @@
 \alias{arc}
 \title{Calculate Scaling Parameters for a Reporting Scale Based on an arcsine Variance-Equalizing Transformation of Total Raw Scores}
 \usage{
-params_arcsin(x, tau.lab, K, x0, s0, s.sem)
+params_arcsin(tau, tau.lab, K, tau0, s0, s.sem)
 
-scale_arcsin(x, tau.lab, K, x0, s0, s.sem)
+scale_arcsin(tau, tau.lab, K, tau0, s0, s.sem)
 
-arc(x, tau.lab, K, x0, s0, s.sem)
+arc(tau, tau.lab, K, tau0, s0, s.sem)
 }
 \arguments{
-\item{x}{A vector of total raw scores (\eqn{ x }).}
+\item{tau}{A vector of underlying total raw scores (i.e., \eqn{ \tau = x }).}
 
-\item{x0}{Integer scalar total raw score mapped to \code{s0} (\eqn{ x_0 }).}
+\item{tau0}{Numeric scalar underlying score mapped to \code{s0} (\eqn{ \tau_0 }).}
 
 \item{s0}{Integer scalar reportable scaled score used to anchor the scale (\eqn{ s_0 }).}
 
@@ -27,17 +27,17 @@ arc(x, tau.lab, K, x0, s0, s.sem)
 A list of the following values
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method    'arcsin'
-  $ tau       'x' (underlying score scale)
+  $ tau       'x' (total raw score)
   $ A         slope scaling constant
   $ B         slope scaling constant
   $ K         number of items
-  $ x0        value of argument [x0]
+  $ tau0      value of argument [tau0]
   $ s0        value of argument [s0]
-  $ g0        anchor point on the intermediate scale [g(x0)]
+  $ g0        anchor point on the intermediate scale [g(tau0)]
   $ loss      reporting scale value mapped onto by total raw score of 0
   $ hoss      reporting scale value mapped onto by total raw score of K
   $ s.sem     desired SEM of reported scores [s]
-  $ g.sem     estimated SEM of intermediate scale [g(x)]
+  $ g.sem     estimated SEM of intermediate scale [g(tau)]
   $ tau.min   0
   $ tau.max   K
   $ tau.loss  0
@@ -79,7 +79,8 @@ where
 \seealso{
 Other scaling: 
 \code{\link{clip_lookup}()},
-\code{\link{g_of_x}()},
+\code{\link{g_of_tau}()},
+\code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},
@@ -92,6 +93,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{scale_tau}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},

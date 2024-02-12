@@ -289,12 +289,11 @@ add_nrs <- function(x, n.rate = NULL, .quiet = F) {
 #'    \item Miskeying one item,
 #'    \item Modifying a different item to have no correct response,
 #'    \item Double keying a different item,
-#'    \item Modifying a different item to have incorrect response attractive to high-ability examinees,
-#'    \item Replacing some responses with the omit code for a different item (`'o'`),
-#'    \item Replacing ends of some examinee response strings with strings of not-reached codes (`'n'`), and
-#'    \item Replacing some responses to all items with the not-presented code (`NA`) if `np.rate` is not `NULL`.
+#'    \item Modifying a different item to have an incorrect response attractive to high-ability examinees,
+#'    \item Replacing approximately `100 * o.rate` percent of all responses with the omit code where omits are more likely for harder items and for lower ability examinees, and
+#'    \item Replacing ends of some examinee response strings with strings of not-reached codes (`'n'`) such that approximately `100 * n.rate` percent of item responses are coded as not reached.
 #' }
-#' See other functions for how rates `n.rate`, `o.rate`, `t.rate` are generated if they are not supplied.
+#' See other functions for how rates `n.rate` and `o.rate` are generated if they are not supplied.
 #' @export
 sim_ctt_mc_problems <- function(name, np = 20000, ni = 50, no = 4, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 1, gb = 0, D = 1.702, n.rate = NULL, o.rate = NULL, .quiet = F) {
   D <- ptp:::D_value(D)

@@ -1,28 +1,32 @@
+# helpers ####
+
 #' @encoding UTF-8
 #' @family scaling
-#' @title Calculate g(x) for the Arcsin Variance Equalizing Scaling Method
-#' @description The arcsin variance equalizing transformation method of scaling uses an intermediate step between total raw scores (\eqn{ x }) and unprocessed scaled scores (\eqn{ u }) as
-#' \deqn{ g( x ) = \frac{ 1 }{ 2 } \left( \sqrt{ \sin^{ -1 } \frac{ x }{ K + 1 }} + \sqrt{ \sin^{ -1 } \frac{ x + 1 }{ K + 1 }} \right)}
+#' @title Calculate \eqn{ g \left( \tau \right) } for the Arcsin Variance Equalizing Scaling Method
+#' @description The arcsin variance equalizing transformation method of scaling uses an intermediate step between total raw scores (\eqn{ \tau = x }) and unprocessed scaled scores (\eqn{ u }) as
+#' \deqn{ g \left( \tau \right) = \frac{ 1 }{ 2 } \left( \sqrt{ \sin^{ -1 } \frac{ \tau }{ K + 1 } } + \sqrt{ \sin^{ -1 } \frac{ \tau + 1 }{ K + 1 } } \right) }
 #' where \eqn{ K } is the maximum total raw score.
 #' @section References: Jarjoura, D. (1985). Tolerance intervals for true scores. *Journal of Educational Statistics*, *10*(1), 1-17.
 #' \cr\cr               Kolen, M. J. (2006). Scaling and Norming. In R. L. Brennan (Ed.), *Educational Measurement*, 155-196.
-#' @param x The result of call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.
+#' @param tau One or more underlying score values, which must be on the total raw score scale.
 #' @param K The maximum total raw score.
-#' @return g(x)
+#' @return \eqn{ g \left( \tau \right) }.
 #' @export
-g_of_x <- function(x, K) {
-  term1 <- base::sqrt(base::asin( x      / (K + 1)))
-  term2 <- base::sqrt(base::asin((x + 1) / (K + 1)))
+g_of_tau <- function(tau, K) {
+  term1 <- base::sqrt(base::asin( tau      / (K + 1)))
+  term2 <- base::sqrt(base::asin((tau + 1) / (K + 1)))
   0.5 * (term1 + term2)
 }
 
 #' @encoding UTF-8
 #' @family scaling
 #' @family lookup
-#' @title Copy the Complete Lookup Table or an Extract of the Lookup Table
+#' @family clip
+#' @title Copy the Complete Lookup Table or an Extract of the Lookup Table to the System Clipboard
 #' @param x The result of call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.
 #' @param excerpt Logical scalar indicating whether to copy the entire lookup table (`FALSE`) vs. the first nine lines of the lookup table, a row consisting of vertical ellipsis characters, and the last nine rows of the lookup table (`TRUE`).
 #' @return `NULL` (called for side effect of copying a value to the clipboard).
+#' @export
 clip_lookup <- function(scale, excerpt = TRUE) {
   lookup <- scale$lookup                                                                                                 # get the lookup table
   if (excerpt) {                                                                                                         # IF only an excerpt should be returned
@@ -61,7 +65,7 @@ tau2u <- function(tau, params) {
       u[j] <- B + A * tau[j]                                                                                             # : : store the unprocessed scaled score values for the indexed values of tau
     }                                                                                                                    # : END FOR
   } else if (method == "arcsin") {                                                                                       # ELSE if method is arcsin
-    g <- ptp::g_of_x(tau, params$K)                                                                                      # : calculate intermediate step g(x)
+    g <- ptp::g_of_tau(tau, params$K)                                                                                    # : calculate intermediate step g(x)
     u <- params$B + params$A * (g - params$g0)                                                                           # : calculate unprocessed scaled scores using formula in Jarjoura
   } else {u <- params$B + params$A * tau}                                                                                # ELSE transform tau directly
   u                                                                                                                      # return the result
@@ -101,7 +105,7 @@ u2s <- function(u, params) {base::as.integer(base::round(base::pmax(params$loss,
 #'   \item When `p.hoss < 0`, the top of the range of reportable scaled scores is capped, ensuring that approximately `(100 * (1 - abs(p.hoss)))` percent of scores will be equal to `hoss`.
 #'   \item When `p.hoss > 0`, the top of the range of reportable scaled scores is expanded by `(100 * p.hoss)` percent of its original range, ensuring that all scaled scores will be less than `hoss`.
 #' }
-#' @param tau Numeric vector of underlying score scale values (\eqn{ \tau }).
+#' @param tau Numeric vector of values on the underlying score scale (\eqn{ \tau }).
 #' @param loss,hoss Positive integer scalars less giving the lower and upper bounds on reportable scaled scores, respectively (`loss` must be less than `hoss`).
 #' @param p.loss,p.hoss Numeric scalar proportions specifying the degree of capping (`p.loss < 0`, `p.hoss < 0`) or expansion (`p.loss > 0`, `p.hoss > 0`) of the reportable score scale on the bottom and top ends, respectively.
 #' @param tau.min,tau.max Numeric scalar minimum and maximum underlying score scale values, respectively. `t.max` and `t.max` are ignored when `p.loss < 0` and `p.hoss < 0`, respectively. Default values are the minimum and maximum non-infinite observed scores on the underlying score scale. However, the observed values may not give enough range. For example, it may be desirable to anchor the scale to a score of zero on the bottom end and/or a perfect score on the top end, but it is possible that those scores are not observed.
@@ -120,6 +124,83 @@ tau_hoss <- function(tau, p.hoss, tau.min, tau.max) {
   if (p.hoss < 0) {ptp::atoms(stats::quantile(tau, 1 - base::abs(p.hoss)))} else {tau.max + p.hoss * (tau.max - tau.min)} # if [p.hoss] specifies capping at a quantile, do it, otherwise increase by [p.hoss] times the range of tau
 }
 
+# scaling functions ####
+
+#' @encoding UTF-8
+#' @family scaling
+#' @title Infer Scaling Method from Supplied Arguments and Scale \eqn{ \tau } Using that Method
+#' @description Infers scaling method from supplied arguments, which must have the required values for each method shown in the following table where
+#' \tabular{lrll}{
+#'      \tab `lh`  \tab    \tab indicates the loss-hoss method,          \cr
+#'      \tab `pw`  \tab    \tab indicates the piecewise method,          \cr
+#'      \tab `pp`  \tab    \tab indicates the point-point method,        \cr
+#'      \tab `pm`  \tab    \tab indicates the point-mean method,         \cr
+#'      \tab `ps`  \tab    \tab indicates the point-sd method,           \cr
+#'      \tab `ms`  \tab    \tab indicates the mean-sd method,            \cr
+#'      \tab `arc` \tab    \tab indicates the arcsine method,            \cr
+#'      \tab req   \tab    \tab indicates that the argument is required, \cr
+#'      \tab opt   \tab    \tab indicates the argument is optional, and  \cr
+#'      \tab .     \tab    \tab indicates the argument must be `NULL`.
+#' }
+#' **TABLE OF ARGUMENTS BY SCALING FUNCTION**
+#' \tabular{llllllllllllllll}{
+#'      \tab **Argument** \tab    \tab **`lh`**      \tab    \tab **`pw`**      \tab    \tab **`pp`**      \tab    \tab **`pm`**      \tab    \tab **`ps`**      \tab    \tab **`ms`**      \tab    \tab **`arc`**     \cr
+#'      \tab `tau`        \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^3 } \cr
+#'      \tab `tau.lab`    \tab    \tab req\eqn{ ^2 } \tab    \tab req\eqn{ ^2 } \tab    \tab req\eqn{ ^2 } \tab    \tab req\eqn{ ^2 } \tab    \tab req\eqn{ ^2 } \tab    \tab req\eqn{ ^2 } \tab    \tab req\eqn{ ^4 } \cr
+#'      \tab `loss`       \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
+#'      \tab `hoss`       \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
+#'      \tab `p.loss`     \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \cr
+#'      \tab `p.loss`     \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \cr
+#'      \tab `tau.min`    \tab    \tab opt           \tab    \tab opt           \tab    \tab opt           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
+#'      \tab `tau.max`    \tab    \tab opt           \tab    \tab opt           \tab    \tab opt           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
+#'      \tab `tau0`       \tab    \tab .             \tab    \tab req\eqn{ ^5 } \tab    \tab .             \tab    \tab req\eqn{ ^6 } \tab    \tab req\eqn{ ^6 } \tab    \tab .             \tab    \tab req\eqn{ ^6 } \cr
+#'      \tab `s0`         \tab    \tab .             \tab    \tab req\eqn{ ^5 } \tab    \tab .             \tab    \tab req\eqn{ ^6 } \tab    \tab req\eqn{ ^6 } \tab    \tab .             \tab    \tab req\eqn{ ^6 } \cr
+#'      \tab `tau1`       \tab    \tab .             \tab    \tab .             \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
+#'      \tab `tau2`       \tab    \tab .             \tab    \tab .             \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
+#'      \tab `s1`         \tab    \tab .             \tab    \tab .             \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
+#'      \tab `s2`         \tab    \tab .             \tab    \tab .             \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
+#'      \tab `s.mn`       \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab req           \tab    \tab .             \tab    \tab req           \tab    \tab .             \cr
+#'      \tab `s.sd`       \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab req           \tab    \tab req           \tab    \tab .             \cr
+#'      \tab `n.sd.loss`  \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab req           \tab    \tab .             \cr
+#'      \tab `n.sd.hoss`  \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab req           \tab    \tab .             \cr
+#'      \tab `s.sem`      \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab req           \cr
+#'      \tab `K`          \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab req
+#' }
+#'    \eqn{ ^{ 1. } } Must contain values of either \eqn{ x }, \eqn{ \hat{ \theta } }, or \eqn{ E \left( \hat{ \theta } | x \right) }.
+#' \cr\eqn{ ^{ 2. } } Must be a value in `c('x', 't', 'e')` for \eqn{ x }, \eqn{ \hat{ \theta } }, or \eqn{ E \left( \hat{ \theta } | x \right) }.
+#' \cr\eqn{ ^{ 3. } } Must contain values of \eqn{ x }.
+#' \cr\eqn{ ^{ 4. } } Must be the value `'x'`.
+#' \cr\eqn{ ^{ 5. } } Must be numeric vectors of the same length.
+#' \cr\eqn{ ^{ 6. } } Must be numeric scalars.
+#' @param tau Numeric vector of values on the underlying score scale, or \eqn{ \tau }. Must be on the total raw score scale for the `'arcsine'` scaling method.
+#' @param tau.lab Character scalar name of the variable used as \eqn{ \tau }. Must be a value from from `c('x', 't', 'e')` for \eqn{ x } (total raw score), theta-hat \eqn{ \hat{ \theta } }, or \eqn{ E \left( \hat{ \theta } | x \right) }, respectively. Must be `'x'` for the `'arcsine'` scaling method.
+#' @param loss,hoss For the `'loss-hoss'` and `'piecewise'` scaling methods, the lowest and highest observable scaled score values on the reporting scale, respectively. Must be `NULL` for all other methods.
+#' @param p.loss,p.hoss For the `'loss-hoss'`, `'piecewise'`, `'point-point'`, `'point-mean'`, and, `'point-sd'` scaling methods, proportional degree for capping and/or expanding reportable scaled score values on the low and top end, respectively. Must be `NULL` for all other methods. See the sections *mapping `loss` onto \eqn{ \tau }* and *mapping `hoss` onto \eqn{ \tau }* for details.
+#' @param tau.min,tau.max For the `'loss-hoss'`, `'piecewise'`, and `'point-point'` scaling methods, may be `NULL` or may be supplied to specify the theoretical minimum and maximum values of underlying scores. Must be `NULL` for all other methods.
+#' @param tau0,s0 For the `'piecewise'` scaling method, numeric vector of scale anchoring points on the underlying score scale and the reporting scale, respectively (must be of the same length). For the `'point-mean'` and `'point-sd'` scaling methods, numeric scalar anchoring point on the underlying score scale and the reporting score scale, respectively. Must be `NULL` for all other methods.
+#' @param tau1,tau2 For the `'point-point'` scaling method, numeric scalar anchoring points on the underlying score scale (`tau1` and `tau2`) or the reporting scale (`s1` and `s2`). Must be `NULL` for all other methods.
+#' @param s.mn For the `'point-mean'` and `'mean-sd'` scaling methods, the target mean of the reporting scale. Must be `NULL` for all other methods.
+#' @param s.sd For the `'point-sd'` and `'mean-sd'` scaling methods, the target standard deviation of the reporting scale. Must be `NULL` for all other methods.
+#' @param n.sd.loss,n.sd.hoss For the `'mean-sd'` scaling method, the numbers of standard deviations below and above the mean where the LOSS and HOSS should be located. Must be `NULL` for all other methods.
+#' @param s.sem For the `'arcsine'` scaling method, the target standard error of measurement on the reporting scale. Must be `NULL` for all other methods.
+#' @param K For the `'arcsine'` scaling method, the maximum total raw score. Must be `NULL` for all other methods.
+#' @inheritSection tau_loss Mapping `loss` onto `tau`
+#' @inheritSection tau_loss Mapping `hoss` onto `tau`
+#' @return The return value of the inferred scaling method. See \code{\link{scale_loss_hoss}},  \code{\link{scale_piecewise}},  \code{\link{scale_point_point}},  \code{\link{scale_point_mean}},  \code{\link{scale_point_sd}},  \code{\link{scale_mean_sd}},  \code{\link{scale_arcsin}}.
+#' @export
+scale_tau <- function(tau, tau.lab, loss = NULL, hoss = NULL, p.loss = NULL, p.hoss = NULL, tau.min = NULL, tau.max = NULL, tau0 = NULL, tau1 = NULL, tau2 = NULL, s0 = NULL, s1 = NULL, s2 = NULL, s.mn = NULL, s.sd = NULL, s.sem = NULL, n.sd.loss = NULL, n.sd.hoss = n.sd.loss, K = NULL) {
+  mets <- base::list(lh = ptp::lh, pw = ptp::pw, pp = ptp::pp, pm = ptp::pm, ps = ptp::ps, ms = ptp::ms, arc = ptp::arc)
+  met  <- NULL
+  for (i in 1:ptp::N(mets)) {
+    fun   <- mets[[i]]
+    args  <- base::formals()
+    match <- T
+    for (j in 1:ptp::N(args)) {if (base::missingArg(args[[i]])) {match <- F; break}}
+    if (match) {met <- base::names(mets)[i]; break}
+  }
+  ptp::fork(!base::is.null(met), base::do.call(fun, args), stop("Supplied arguments do not match any scaling method."))
+}
+
 #' @encoding UTF-8
 #' @name loss_hoss
 #' @family scaling
@@ -135,7 +216,6 @@ tau_hoss <- function(tau, p.hoss, tau.min, tau.max) {
 #' \cr\cr **`ls`** is an alias for `params_loss_hoss`.
 #' \cr\cr **`scale_loss_hoss`** scales `tau` by calling `params_loss_hoss` and using the resulting scaling parameters to calculate unprocessed scaled scores (`u`) and reportable scaled scores (`s`).
 #' @inheritParams tau_loss
-#' @param tau.lab Character scalar name of the variable used as \eqn{ \tau } (from `c('x', 't', 'e')` for total raw score \eqn{ x }, theta-hat \eqn{ \hat{ \theta } }, and expected theta-hat at total raw score \eqn{ E \left( \hat{ \theta } | x \right) }, respectively.
 #' @param loss,hoss Positive integer scalars less giving the lower and upper bounds on reportable scaled scores, respectively (`loss` must be less than `hoss`).
 #' @inheritSection tau_loss Mapping `hoss` onto `tau`
 #' @return A list of the following values
@@ -554,41 +634,41 @@ ms <- params_mean_sd
 #' }
 #' \cr **`arc`** is an alias for `params_arcsin`.
 #' \cr\cr **`scale_arcsin`** scales `tau` / \eqn{ \tau } by calling `params_arcsin` and using the resulting scaling parameters to calculate unprocessed scaled scores (\eqn{ u }) and reportable scaled scores (\eqn{ s }).
-#' @section References: Jarjoura, D. (1985). Tolerance intervals for true scores. *Journal of Educational Statistics*, *10*(1), 1-17.
-#' \cr\cr               Kolen, M. J. (2006). Scaling and Norming. In R. L. Brennan (Ed.), *Educational Measurement*, 155-196.
-#' @param x A vector of total raw scores (\eqn{ x }).
+#' @param tau A vector of underlying total raw scores (i.e., \eqn{ \tau = x }).
+#' @param tau0 Numeric scalar underlying score mapped to `s0` (\eqn{ \tau_0 }).
 #' @param s.sem Numeric scalar desired standard error of measurement of reported scores (\eqn{ sem_s }).
 #' @param s0 Integer scalar reportable scaled score used to anchor the scale (\eqn{ s_0 }).
-#' @param x0 Integer scalar total raw score mapped to `s0` (\eqn{ x_0 }).
+#' @section References: Jarjoura, D. (1985). Tolerance intervals for true scores. *Journal of Educational Statistics*, *10*(1), 1-17.
+#' \cr\cr               Kolen, M. J. (2006). Scaling and Norming. In R. L. Brennan (Ed.), *Educational Measurement*, 155-196.
 #' @return A list of the following values
 #' ```
 #'   $ method    'arcsin'
-#'   $ tau       'x' (underlying score scale)
+#'   $ tau       'x' (total raw score)
 #'   $ A         slope scaling constant
 #'   $ B         slope scaling constant
 #'   $ K         number of items
-#'   $ x0        value of argument [x0]
+#'   $ tau0      value of argument [tau0]
 #'   $ s0        value of argument [s0]
-#'   $ g0        anchor point on the intermediate scale [g(x0)]
+#'   $ g0        anchor point on the intermediate scale [g(tau0)]
 #'   $ loss      reporting scale value mapped onto by total raw score of 0
 #'   $ hoss      reporting scale value mapped onto by total raw score of K
 #'   $ s.sem     desired SEM of reported scores [s]
-#'   $ g.sem     estimated SEM of intermediate scale [g(x)]
+#'   $ g.sem     estimated SEM of intermediate scale [g(tau)]
 #'   $ tau.min   0
 #'   $ tau.max   K
 #'   $ tau.loss  0
 #'   $ tau.hoss  K
 #' ```
 #' @export
-params_arcsin <- function(x, tau.lab, K, x0, s0, s.sem) {
-  g      <- ptp::g_of_x(x, K)                                                                                            # calculate the intermediate step
+params_arcsin <- function(tau, tau.lab, K, tau0, s0, s.sem) {
+  g      <- ptp::g_of_tau(tau, K)                                                                                        # calculate the intermediate step
   vg     <- ptp::var0(g)                                                                                                 # get the variance of the result
   K2     <- 4 * K + 2                                                                                                    # transformation of K used to calculate the SEM of g
   g.sem  <- (1 - (1 / (vg * K2))) / base::sqrt(K2)                                                                       # SEM of g as given in Jarjoura (1985)
-  g0     <- ptp::g_of_x(x0, K)                                                                                           # intermediate form of the scale anchor point
+  g0     <- ptp::g_of_tau(tau0, K)                                                                                       # intermediate form of the scale anchor point
   A      <- s.sem / g.sem                                                                                                # slope scaling constant is the ratio of desired SEM to observed SEM
   B      <- s0 - A * g0                                                                                                  # intercept scaling constant is the reportable scaled score anchor point
-  params <- base::list(method = "arcsin", tau = tau.lab, A = A, B = B, K = K, x0 = x0, s0 = s0, g0 = g0, loss = NULL, hoss = NULL, s.sem = s.sem, g.sem = g.sem, tau.min = 0, tau.max = K, tau.loss = 0, tau.hoss = K)
+  params <- base::list(method = "arcsin", tau = tau.lab, A = A, B = B, K = K, tau0 = tau0, s0 = s0, g0 = g0, loss = NULL, hoss = NULL, s.sem = s.sem, g.sem = g.sem, tau.min = 0, tau.max = K, tau.loss = 0, tau.hoss = K)
   params$loss <- base::round(ptp::tau2u(0, params))                                                                      # transform the reportable scaled score loss
   params$hoss <- base::round(ptp::tau2u(K, params))                                                                      # transform the reportable scaled score hoss
   params
@@ -596,9 +676,9 @@ params_arcsin <- function(x, tau.lab, K, x0, s0, s.sem) {
 
 #' @rdname arcsin
 #' @export
-scale_arcsin <- function(x, tau.lab, K, x0, s0, s.sem) {
-  params <- ptp::params_arcsin(x, tau.lab, K, x0, s0, s.sem)                                                             # get the arcsin scaling parameters for the given values
-  u <- ptp::tau2u(x, params)                                                                                             # convert total raw score to unprocessed scale score
+scale_arcsin <- function(tau, tau.lab, K, tau0, s0, s.sem) {
+  params <- ptp::params_arcsin(tau, tau.lab, K, tau0, s0, s.sem)                                                         # get the arcsin scaling parameters for the given values
+  u <- ptp::tau2u(tau, params)                                                                                           # convert total raw score to unprocessed scale score
   s <- ptp::u2s(u, params)                                                                                               # convert unprocessed scaled scores to reportable scaled scores
   base::list(s = s, u = u, params = params)
 }
@@ -606,5 +686,4 @@ scale_arcsin <- function(x, tau.lab, K, x0, s0, s.sem) {
 #' @rdname arcsin
 #' @export
 arc <- params_arcsin
-
 

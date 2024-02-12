@@ -14,8 +14,8 @@
 score_map <- function(s, x, .quiet = F) {
   if (!.quiet) {base::cat("\nBuild total raw score to reportable scaled score map")}                                     # update user
   j <- !base::is.na(x) & !base::is.na(s) & !base::is.infinite(x) & !base::is.infinite(s)                                 # index non-missing, finite cases on both [s] and [x]
-  x <- x[j]                                                                                                              # reduce to just the indexed values
-  s <- s[j]
+  x <- x[j]                                                                                                              # reduce [x] to just the indexed values
+  s <- s[j]                                                                                                              # reduce [s] to just the indexed values
   us <- base::sort(base::unique(s))                                                                                      # get sorted, unique values of [s]
   y <- tibble::tibble(s = us, x.min = NA_integer_, x.max = NA_integer_)                                                  # preallocate the results tibble
   for (i in 1:ptp::N(us)) {                                                                                              # FOR each unique value of [s]

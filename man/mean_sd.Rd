@@ -56,7 +56,8 @@ A list of the following values
 Other scaling: 
 \code{\link{arcsin}},
 \code{\link{clip_lookup}()},
-\code{\link{g_of_x}()},
+\code{\link{g_of_tau}()},
+\code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},
@@ -68,6 +69,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{scale_tau}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},

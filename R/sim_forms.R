@@ -1,13 +1,13 @@
 # internals ####
 
 tib <- function(x) {
-  y <- tibble::tibble(x = 0:x$settings$ni)
-  for (f in 1:x$settings$nf) {
-    lab <- ptp::p0("form", f)
-    n   <- dplyr::summarize(dplyr::group_by(tibble::tibble(x = x[[lab]]$x), x), n = dplyr::n())
-    base::names(n) <- base::c("x", ptp::p0("x.form", f))
-    y   <- dplyr::left_join(y, n, by = dplyr::join_by(x))
-  }
+  y <- tibble::tibble(x = 0:x$settings$ni)                                                                               # initialize return value with just total raw score
+  for (f in 1:x$settings$nf) {                                                                                           # FOR each form
+    lab <- ptp::p0("form", f)                                                                                            # : label the form
+    n   <- dplyr::summarize(dplyr::group_by(tibble::tibble(x = x[[lab]]$x), x), n = dplyr::n())                          # : frequencies of total raw scores on the form
+    base::names(n) <- base::c("x", ptp::p0("x.form", f))                                                                 # : set variable naems
+    y   <- dplyr::left_join(y, n, by = dplyr::join_by(x))                                                                # : join the form frequencies to the output
+  }                                                                                                                      # END FOR
   y
 }
 

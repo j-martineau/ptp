@@ -3,12 +3,18 @@
 \encoding{UTF-8}
 \name{cleanup}
 \alias{cleanup}
-\title{Conduct Garbage Collection and Clear All Graphics}
+\title{Remove Any Specified Objects, Clear All Graphics, and Conduct Garbage Collection to Free Memory}
 \usage{
-cleanup()
+cleanup(...)
+}
+\arguments{
+\item{...}{Objects to be removed from the calling environment.}
+}
+\value{
+\code{NULL} (called for side effect of removing objects, clearing all plots, and calling for garbage collection to free memory).
 }
 \description{
-Conduct Garbage Collection and Clear All Graphics
+Remove Any Specified Objects, Clear All Graphics, and Conduct Garbage Collection to Free Memory
 }
 \seealso{
 Other utilities: 
@@ -22,9 +28,11 @@ Other utilities:
 \code{\link{fork}()},
 \code{\link{named_scalar_list}()},
 \code{\link{p0}()},
+\code{\link{release}()},
 \code{\link{replace_chars}()},
 \code{\link{save_obj}()},
 \code{\link{spfs}()},
+\code{\link{ss}()},
 \code{\link{xplot}()}
 }
 \concept{utilities}

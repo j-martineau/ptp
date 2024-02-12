@@ -28,18 +28,15 @@ plot_map <- function(scale, sub = NULL, cap = NULL, border = "black", cex = 1, .
     lookup <- dplyr::summarize(lookup, n = sum(n, na.rm = T))                                                                                               # : sum the n counts for each group
   }                                                                                                                                                         # END IF
   lookup <- dplyr::ungroup(lookup, x, s)                                                                                                                    # ungroup the lookup table
-
   nX     <- base::data.frame(x = lookup$x, n = lookup$n)  ;  nS     <- base::data.frame(s = lookup$s, n = lookup$n)                                         # [x] and [s] frequency data frames (may have duplicate [x] or [s] values)
   nX     <- dplyr::group_by(nX, x)                        ;  nS     <- dplyr::group_by(nS, s)                                                               # group by the variable to be plotted
   nX     <- dplyr::summarize(nX, n = sum(n))              ;  nS     <- dplyr::summarize(nS, n = sum(n))                                                     # sum their n-counts
   nX     <- dplyr::ungroup(nX)                            ;  nS     <- dplyr::ungroup(nS)                                                                   # ungroup the frequency data frames
-
   for (i in 1:base::nrow(nS)) {                                                                                                                             # FOR EACH reportable scaled score
     sval <- nS$s[i]                                                                                                                                         # : get the reportable scaled score value
     nvals <- lookup$n[lookup$s == sval]                                                                                                                     # : get the matching rows of lookup table counts
     nS$n[i] <- ptp::sum0(nvals)                                                                                                                             # : sum and store the matching counts
   }                                                                                                                                                         # END FOR
-
   # Plotting values (unscaled) and locations (scaled to plot axis limits)
   locMinX    <-  0                                 ;  locMaxX    <-  1                                                                                      # the absolute min and max x-axis locations (used to scale all other x-axis values)
   xbLocMinY  <- -2                                 ;  xbLocMaxY  <- -1.5                                                                                    # absolute locations of bottom and top of raw score boxes (where raw score labels would go if labeled)
@@ -66,7 +63,6 @@ plot_map <- function(scale, sub = NULL, cap = NULL, border = "black", cex = 1, .
   yTickX1    <-  borderX2                          ;  yTickX2    <-  borderX2 + 0.007 * RngLocX
   xLabY      <-  borderY1 - 0.025 * RngLocY        ;  sLabY      <-  borderY2 + 0.025 * RngLocY
   yLabX      <-  borderX2 + 0.015 * RngLocX
-
   # Plotting data frames
   PB <- tibble::tibble(x1 = borderX1, x2 = borderX2, y1 = borderY1, y2 = borderY2)                                                                          # DF for panel border
   XB <- tibble::tibble(                                                                                                                                     # DF for raw score boxes
@@ -93,7 +89,6 @@ plot_map <- function(scale, sub = NULL, cap = NULL, border = "black", cex = 1, .
     y1 = ptp:::scale_reg(sfValsY1, sfMinValY, sfMaxValY, sfLocMinY, sfLocMaxY),                                                                             #  scale bottom edges
     y2 = ptp:::scale_reg(sfValsY2, sfMinValY, sfMaxValY, sfLocMinY, sfLocMaxY)                                                                              #  scale top edges
   )                                                                                                                                                         # END DF
-
   # axis grid and label data frames
   xLabs   <- base::pretty(nX$x            , 10)  ;  xLabs  <-  xLabs[xLabs  >= 0         & xLabs  <=  xbMaxValX]                                            # raw score x-axis labels
   sLabs   <- base::pretty(nS$s            , 10)  ;  sLabs  <-  sLabs[sLabs  >= sbMinValX & sLabs  <=  sbMaxValX]                                            # scaled score x-axis labels
@@ -103,19 +98,16 @@ plot_map <- function(scale, sub = NULL, cap = NULL, border = "black", cex = 1, .
   sLocsX  <- ptp:::scale_reg( sLabs , sbMinValX, sbMaxValX, locMinX  , locMaxX  )                                                                           # x locations for scaled-score x-axis ticks
   xfLocsY <- ptp:::scale_reg(-xfLabs, xfMinValY, xfMaxValY, xfLocMinY, xfLocMaxY)                                                                           # y locations for raw score frequency y-axis ticks
   sfLocsY <- ptp:::scale_reg( sfLabs, sfMinValY, sfMaxValY, sfLocMinY, sfLocMaxY)                                                                           # y locations for raw score frequency y-axis ticks
-
   XT  <- tibble::tibble(x = xLocsX , xend = x      , y = xTickY1, yend = xTickY2)                                                                           # raw score ticks tibble
   ST  <- tibble::tibble(x = sLocsX , xend = x      , y = sTickY1, yend = sTickY2)                                                                           # scaled score ticks tibble
   XFT <- tibble::tibble(x = yTickX1, xend = yTickX2, y = xfLocsY, yend = y      )                                                                           # raw score frequency ticks tibble
   SFT <- tibble::tibble(x = yTickX1, xend = yTickX2, y = sfLocsY, yend = y      )                                                                           # scaled score frequency ticks tibble
   TT  <- base::rbind(XT, ST, XFT, SFT)                                                                                                                      # ticks tibble
-
   XL  <- tibble::tibble(x = xLocsX, y = xLabY  , label = xLabs , color = X100, hjust = 0.5, vjust = 1.0)                                                    # raw score grid labels tibble
   SL  <- tibble::tibble(x = sLocsX, y = sLabY  , label = sLabs , color = S100, hjust = 0.5, vjust = 0.0)                                                    # scaled score grid labels tibble
   XFL <- tibble::tibble(x = yLabX , y = xfLocsY, label = xfLabs, color = X100, hjust = 0.0, vjust = 0.5)                                                    # raw score frequency grid labels tibble
   SFL <- tibble::tibble(x = yLabX , y = sfLocsY, label = sfLabs, color = S100, hjust = 0.0, vjust = 0.5)                                                    # scaled score frequency grid labels tibble
   LT  <- base::rbind(XL, SL, XFL, SFL)                                                                                                                      # labels tibble for x axes
-
   # Labels and plotting locations
   lX <- 0                                                                                                                                                   # x location of plotting labels for raw and scaled scores
   lY <- base::c(-4.5 , -1.75 , 0    , 1.75 , 4.5 )                                                                                                          # y locations of plotting labels for raw and scaled scores
@@ -123,7 +115,6 @@ plot_map <- function(scale, sub = NULL, cap = NULL, border = "black", cex = 1, .
   lC <- base::c( X100,  X100 , K    , S100 , S100)                                                                                                          # colors of plotted labels
   pC <- ptp::fork(is2PL, NA, K50)                                                                                                                           # polygon colors (none for pattern-scored.)
   pins <- base::data.frame(x = base::c(lft, rgt), y = base::c(bot, top))                                                                                    # data frame for plotting invisible dots at anchor points
-
   # Plotting data frame for raw to scaled score mapping
   MP <- NULL                                                                                                                                                # initialize the data frame
   if (is2PL) {                                                                                                                                              # IF not a one-to-one lookup table
@@ -163,7 +154,6 @@ plot_map <- function(scale, sub = NULL, cap = NULL, border = "black", cex = 1, .
       }                                                                                                                                                     # : : END IF
     }                                                                                                                                                       # : END FOR
   }                                                                                                                                                         # END IF
-
   # Build the plot
   p <- ggplot2::ggplot(data = pins, mapping = ggplot2::aes(x = x, y = y))                                                                                      # initialize plot with pins
   p <- p + ggplot2::geom_point(shape = "."   , color = G95, na.rm = T)                                                                                         # plot the pins as grey90 on a grey90 background (see internal function `finish`)
@@ -236,7 +226,6 @@ plot_scale <- function(scale, cap = NULL, return = FALSE, print = FALSE, save = 
   if (!.quiet) {base::cat("\n\nBuild requested plots")}                                                                  # update user
   simSubs <- ptp::simulation_subtitles(scale)                                                                            # build subtitle for plots of simulated (known, observed, and estimated) values
   sclSubs <- ptp::scaling_subtitles(scale)                                                                               # build subtitle for plots involving scaled values
-  # EXTRACT NEEDED ELEMENTS OF [scale]
   mod    <- scale$settings$model                                                                                         # estimated model
   met    <- base::sub("_", ".", scale$params$method, fixed = T)                                                          # scaling method
   tau    <- scale$params$tau                                                                                             # underlying score scale

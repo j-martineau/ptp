@@ -5,7 +5,7 @@
 \alias{plot_LRvLE}
 \alias{plot_LRvLE_bs}
 \alias{plot_LRvLE_xs}
-\alias{plot_LRvLE_thetas}
+\alias{plot_LRvLE_ts}
 \title{Build and Save Plots of the Results of Linear Equating vs. Linear Regression with One Predictor}
 \usage{
 plot_LRvLE(
@@ -47,6 +47,7 @@ plot_LRvLE_xs(
   mb = 0,
   sb = 0.7,
   gb = 0,
+  D = 1.702,
   h = 3.3,
   w = 4.31,
   dir = getwd(),
@@ -56,7 +57,7 @@ plot_LRvLE_xs(
   .quiet = F
 )
 
-plot_LRvLE_thetas(
+plot_LRvLE_ts(
   ni = 50,
   np = 10000,
   rt = 0.85,
@@ -92,6 +93,8 @@ plot_LRvLE_thetas(
 \item{mt, st}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ \theta } (before adding any requested skewness).}
 
 \item{gt}{Numeric scalar skewness to add to values of \eqn{ \theta } after sampling from a normal distribution.}
+
+\item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 }
 \value{
 \code{NULL} (called for side effect of building and saving plots).
@@ -126,9 +129,9 @@ and plots the following:
 \itemize{
 \item \code{plot_LRvLE_bs()}: Plots linear regression vs. linear equating using estimated1-PL IRT \eqn{ b }-parameters.
 
-\item \code{plot_LRvLE_xs()}: Plots linear regression vs. linear equating using total raw scores (\eqn{ x }).
+\item \code{plot_LRvLE_xs()}: Plots linear regression vs. linear equating using total raw scores (\eqn{ x }) from data simulated from a 1PL IRT model.
 
-\item \code{plot_LRvLE_thetas()}: Plots linear regression vs. linear equating using estimated1-PL IRT \eqn{ \theta }-parameters.
+\item \code{plot_LRvLE_ts()}: Plots linear regression vs. linear equating using estimated 1PL IRT \eqn{ \theta }-parameters.
 
 }}
 \seealso{
@@ -143,9 +146,9 @@ Other plots:
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},
 \code{\link{plot_column}()},
+\code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_density}()},
 \code{\link{plot_envelope}()},
-\code{\link{plot_eqp_equate}()},
 \code{\link{plot_freq_smooth}()},
 \code{\link{plot_labs}()},
 \code{\link{plot_map}()},
@@ -156,6 +159,7 @@ Other plots:
 \code{\link{process_plots}()},
 \code{\link{ptp_colors}()},
 \code{\link{ptp_linetypes}()},
+\code{\link{ptp_shapes}()},
 \code{\link{scale_reg}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{set_groups}()},

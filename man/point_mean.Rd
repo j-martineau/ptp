@@ -17,8 +17,6 @@ pm(tau, tau.lab, s.mn, s0, tau0, p.loss, p.hoss)
 \arguments{
 \item{tau}{A vector of scores on the underlying score scale.}
 
-\item{tau.lab}{Character scalar name of the variable used as \eqn{ \tau } (from \code{c('x', 't', 'e')} for total raw score \eqn{ x }, theta-hat \eqn{ \hat{ \theta } }, and expected theta-hat at total raw score \eqn{ E \left( \hat{ \theta } | x \right) }, respectively.}
-
 \item{s.mn}{Numeric scalar mean the reporting score scale should have \emph{for the population of students who took the base form}.}
 
 \item{s0}{Numeric scalar value of the reporting score scale to anchor the other point on the scale (besides the mean).}
@@ -93,7 +91,8 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 Other scaling: 
 \code{\link{arcsin}},
 \code{\link{clip_lookup}()},
-\code{\link{g_of_x}()},
+\code{\link{g_of_tau}()},
+\code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},
@@ -105,6 +104,7 @@ Other scaling:
 \code{\link{plot_scale}()},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{scale_tau}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},

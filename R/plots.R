@@ -5,16 +5,25 @@
 #' @param nu The number of unique colors to place in the palette (max value is 6).
 #' @return Character vector of color names of length `n`.
 #' @export
-ptp_colors <- function(n, nu = 5) {base::rep(base::c("blue", "darkorange3", "darkmagenta", "darkgreen", "red3")[1:base::min(5, nu)], n)[1:n]}
+ptp_colors <- function(n, nu = 6) {base::rep(base::c("blue", "#FF9510", "magenta2", "limegreen", "red", "cyan4")[1:base::min(6, nu)], n)[1:n]}
+
+#' @encoding UTF-8
+#' @family plots
+#' @title Package-Specific Shape Palette
+#' @param n The number of shapes to place in the palette.
+#' @param nu The number of unique shapes to place in the palette (max value is 5).
+#' @return Character vector of color names of length `n`.
+#' @export
+ptp_shapes <- function(n, nu = 5) {base::rep(base::c(0, 1, 2, 5, 6)[1:base::min(5, nu)], n)[1:n]}
 
 #' @encoding UTF-8
 #' @family plots
 #' @title Package-Specific Linetype Palette
 #' @param n The number of linetypes to place in the palette.
-#' @param nu The number of unique linetypes to place in the palette (max value is 7).
+#' @param nu The number of unique linetypes to place in the palette (max value is 4).
 #' @return Character vector of linetype specifiers of length `n`.
 #' @export
-ptp_linetypes <- function(n, nu = 7) {base::rep(base::c("22", "44", "31", "51", "2111", "4111", "3111")[1:base::min(6, nu)], n)[1:n]}
+ptp_linetypes <- function(n, nu = 4) {base::rep(base::c(2, 4, 5, 6)[1:base::min(4, nu)], n)[1:n]}
 
 #' @encoding UTF-8
 #' @family plots

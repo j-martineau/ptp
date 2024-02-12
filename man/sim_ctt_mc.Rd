@@ -151,12 +151,11 @@ Probability of correct response on item \eqn{ i } for person \eqn{ j } is genera
 \item Miskeying one item,
 \item Modifying a different item to have no correct response,
 \item Double keying a different item,
-\item Modifying a different item to have incorrect response attractive to high-ability examinees,
-\item Replacing some responses with the omit code for a different item (\code{'o'}),
-\item Replacing ends of some examinee response strings with strings of not-reached codes (\code{'n'}), and
-\item Replacing some responses to all items with the not-presented code (\code{NA}) if \code{np.rate} is not \code{NULL}.
+\item Modifying a different item to have an incorrect response attractive to high-ability examinees,
+\item Replacing approximately \code{100 * o.rate} percent of all responses with the omit code where omits are more likely for harder items and for lower ability examinees, and
+\item Replacing ends of some examinee response strings with strings of not-reached codes (\code{'n'}) such that approximately \code{100 * n.rate} percent of item responses are coded as not reached.
 }
-See other functions for how rates \code{n.rate}, \code{o.rate}, \code{t.rate} are generated if they are not supplied.
+See other functions for how rates \code{n.rate} and \code{o.rate} are generated if they are not supplied.
 
 }}
 \seealso{

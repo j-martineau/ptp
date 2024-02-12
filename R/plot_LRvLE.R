@@ -84,7 +84,6 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
   col.new  <- ptp::ptp_colors(1)    ;  col.ref  <- ptp::ptp_colors(2)[2]
   r.obs    <- stats::cor(new, ref)
 
-
   # calculate conversion constants
   # A.reg = cor(xy) * sd(y) / sd(x)             ;  A.eq = sd(y) / sd(x)
   # B.reg = mean(y) - A.reg * mean(x)           ;  B.eq = mean(y) - A.eq * mean(x)
@@ -124,6 +123,7 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
   # y-slope     = A   |   x-slope     =  1 / A
   # y.intercept = B   |   x-intercept = -B / A
   # convert y regression on x intercept and slope to x-intercept and x-slope
+  #
   BB.r2n.reg  <- -B.r2n.reg / A.r2n.reg          ;  BB.r2n.eq  <- -B.r2n.eq / A.r2n.eq
   AA.r2n.reg  <-  1         / A.r2n.reg          ;  AA.r2n.eq  <-  1        / A.r2n.eq
   AA.both.reg <- base::c(A.n2r.reg, AA.r2n.reg)  ;  AA.both.eq <- base::c(A.n2r.eq, AA.r2n.eq)
@@ -190,11 +190,12 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
   # render and save requested plots
   if (!.quiet) {base::cat("\nRender and/or save requested plots")}                                                       # major user update
   labs <- base::names(plots)                                                                                             # get the names of the plots
+
   for (i in 1:ptp::N(plots)) {                                                                                           # FOR each plot
-    if (!.quiet) {base::cat(".")}                                                                                        # minor using update
+    if (!.quiet) {base::cat(".")}                                                                                        # : minor user update
     p <- plots[[i]]                                                                                                      # : extract the plot
-    path <- ptp::p0(dir, sep, labs[i], ".", dev)                                                                         # : : build the path for saving the plot
-    ggplot2::ggsave(path, plot = p, device = dev, dpi = dpi, width = w, height = h, units = "in")                        # : : save the plot
+    path <- ptp::p0(dir, sep, labs[i], ".", dev)                                                                         # : build the path for saving the plot
+    ggplot2::ggsave(path, plot = p, device = dev, dpi = dpi, width = w, height = h, units = "in")                        # : save the plot
   }                                                                                                                      # END FOR
 
   base::list(data = data, constants = constants)
@@ -203,34 +204,26 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
 #' @describeIn plot_LRvLE Plots linear regression vs. linear equating using estimated1-PL IRT \eqn{ b }-parameters.
 #' @export
 plot_LRvLE_bs <- function(ni = 50, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0), h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
-  b  <- ptp::sim_bs(ni = ni, rb = rb, mb = mb, sb = sb, gb = gb, .quiet = .quiet)
-  b1 <- b$b1
-  b2 <- b$b2
-  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = b1, new = b2, scale = "x", .quiet = .quiet)
+  bs <- ptp::sim_bs(ni = ni, rb = rb, mb = mb, sb = sb, gb = gb, .quiet = .quiet)
+  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = bs$b1, new = bs$b2, scale = "x", .quiet = .quiet)
 }
 
-#' @describeIn plot_LRvLE Plots linear regression vs. linear equating using total raw scores (\eqn{ x }).
+#' @describeIn plot_LRvLE Plots linear regression vs. linear equating using total raw scores (\eqn{ x }) from data simulated from a 1PL IRT model.
 #' @export
-plot_LRvLE_xs <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), mb = 0, sb = 0.7, gb = 0, h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
-  b  <- ptp::sim_b(ni = ni, mb = mb, sb = sb, gb = gb, .quiet = .quiet)$b
-  t  <- ptp::sim_ts(np = np, rt = 0.85, mt = mt, st = st, gt = gt, .quiet = .quiet)
-  t2 <- t$t2
-  t1 <- t$t1
-  x1 <- base::rowSums(ptp::sim_X("1PL", t1, b))
-  x2 <- base::rowSums(ptp::sim_X("1PL", t2, b))
-  base::rm(b, t, t1, t2)
-  base::gc()
+plot_LRvLE_xs <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), mb = 0, sb = 0.7, gb = 0, D = 1.702, h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
+  b  <- ptp::sim_b(ni = ni, mb = mb, sb = sb, gb = gb, .quiet = .quiet)$b                                                # simulate b-params
+  ts <- ptp::sim_ts(np = np, rt = 0.85, mt = mt, st = st, gt = gt, .quiet = .quiet)                                      # simulate two vectors of theta params
+  x1 <- base::rowSums(ptp::sim_X("1PL", ts$t1, b, D = D))                                                                # simulate item score matrix 1 and reduce to total raw scores
+  x2 <- base::rowSums(ptp::sim_X("1PL", ts$t2, b, D = D))                                                                #                         ...2...
+  ptp::release(b, ts)                                                                                                    # release memory
   ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = x1, new = x2, scale = "x", .quiet = .quiet)
 }
 
-#' @describeIn plot_LRvLE Plots linear regression vs. linear equating using estimated1-PL IRT \eqn{ \theta }-parameters.
+#' @describeIn plot_LRvLE Plots linear regression vs. linear equating using estimated 1PL IRT \eqn{ \theta }-parameters.
 #' @export
-plot_LRvLE_thetas <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
-  t <- ptp::sim_ts(np = np, rt = rt, mt = mt, st = st, gt = gt, .quiet = .quiet)
-  t1 <- t$t1
-  t2 <- t$t2
-  base::rm(t)
-  base::gc()
-  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = t1, new = t2, scale = "theta", .quiet = .quiet)
+plot_LRvLE_ts <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
+  ts <- ptp::sim_ts(np = np, rt = rt, mt = mt, st = st, gt = gt, .quiet = .quiet)
+  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = ts$t1, new = ts$t2, scale = "theta", .quiet = .quiet)
+  ptp::release(ts)                                                                                                       # release memory
 }
 

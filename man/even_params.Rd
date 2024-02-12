@@ -33,11 +33,15 @@ Other sim_IRT:
 \code{\link{add_skew}()},
 \code{\link{simX}},
 \code{\link{sim_1PL}()},
+\code{\link{sim_2PL}()},
+\code{\link{sim_3PL}()},
+\code{\link{sim_X_GPCM}()},
+\code{\link{sim_ab_GPCM}()},
+\code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b}()},
 \code{\link{sim_c}()},
 \code{\link{sim_t}()},
-\code{\link{sim_xs}()},
 \code{\link{sim_x}()}
 }
 \concept{sim_IRT}

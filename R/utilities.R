@@ -106,9 +106,36 @@ caller <- function() {
 
 #' @encoding UTF-8
 #' @family utilities
-#' @title Conduct Garbage Collection and Clear All Graphics
+#' @title Remove Objects (if indicated) and Do Garbage Collection
+#' @param ... Objects to be removed from the calling environment.
+#' @return `NULL` (called for side effect of removing objects and calling for garbage collection to free memory).
 #' @export
-cleanup <- function() {ptp::xplot(); base::gc()}
+release <- function(...) {
+  if (base::...length() > 0) {                                                                                           # IF any objects are to be deleted
+    x <- base::as.character(base::match.call())                                                                          # : get the function call as text
+    x <- x[2:base::length(x)]                                                                                            # : remove the function name
+    Code <- base::paste0("rm(", uj::g(", ", x), ")")                                                                     # : build code to remove objects specified in [...]
+    base::eval.parent(base::parse(text = Code), n = 1)                                                                   # : evaluate code in the calling environment
+  }                                                                                                                      # END
+  base::gc(verbose = F)                                                                                                  # garbage collection
+}
+
+#' @encoding UTF-8
+#' @family utilities
+#' @title Remove Any Specified Objects, Clear All Graphics, and Conduct Garbage Collection to Free Memory
+#' @param ... Objects to be removed from the calling environment.
+#' @return `NULL` (called for side effect of removing objects, clearing all plots, and calling for garbage collection to free memory).
+#' @export
+cleanup <- function(...) {
+  ptp::xplot()                                                                                                           # close all plots
+  if (base::...length() > 0) {                                                                                           # IF any objects are to be deleted
+    x <- base::as.character(base::match.call())                                                                          # : get the function call as text
+    x <- x[2:base::length(x)]                                                                                            # : remove the function name
+    Code <- base::paste0("rm(", uj::g(", ", x), ")")                                                                     # : build code to remove objects specified in [...]
+    base::eval.parent(base::parse(text = Code), n = 1)                                                                   # : evaluate code in the calling environment
+  }                                                                                                                      # END
+  base::gc(verbose = F)                                                                                                  # garbage collection
+}
 
 #' @encoding UTF-8
 #' @family utilities
@@ -175,6 +202,16 @@ chars <- function(...) {ptp::atoms(base::strsplit(ptp::p0(ptp::as_chr(ptp::atoms
 #' @return A named single-element list.
 #' @export
 collapse <- function(...) {ptp::p0(ptp::atoms(...), collapse = "")}
+
+#' @encoding UTF-8
+#' @family utilities
+#' @title Single-Functionality Wrapper for \code{\link[base:strsplit]{base::strsplit}} Combined with \code{\link[stringr:str_trim]{stringr::str_trim}}.
+#' @description Flattens `x` into a character vector, splits all resulting values along the delimiter in `d` using fixed values, sflattens the result into a character vector, strips leading and trailing spaces from each value, and returns the result.
+#' @param x Character scalar or vector to be split along the delimiter in `d`.
+#' @param d Character scalar delimiter to use for splitting `x`.
+#' @return Character vector.
+#' @export
+ss <- function(x, d = "|") {stringr::str_trim(ptp::atoms(base::strsplit(x, d, fixed = T)), side = "both")}
 
 #' @encoding UTF-8
 #' @family utilities

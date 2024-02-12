@@ -1,0 +1,346 @@
+#' @encoding UTF-8
+#' @family equating
+#' @title Convert Total Raw Scores (\eqn{ X }) from One Form to Equated Scores to the Scale of Another
+#' @param x Vector of unequated underlying scores.
+#' @param lookup An equating lookup table.
+#' @param m The number of power-moments to matched in smoothing score frequencies for equating.
+#' @return A vector of equated underlying scores.
+#' @export
+ctt_convert_EQP <- function(x, lookup, m) {
+  y    <- base::rep(NA_real_, ptp::N(x))                                                                                 # init the result vector
+  xs   <- base::sort(base::unique(x))                                                                                    # unique, sorted taus
+  xs   <- xs[!base::is.na(xs)]                                                                                           # remove any NA values
+  xvar <- ptp::fork(m == 0, "x.raw", ptp::p0("x.m", m))                                                                  # variable name of equated [x] in the lookup table
+  for (i in 1:ptp::N(xs)) {                                                                                              # FOR each value of [x]
+    currX     <- xs[i]                                                                                                   # : current value of [x]
+    lookRow   <- base::which(lookup$x == currX)                                                                          # : the row the lookup table containing the current value of [x]
+    newX      <- lookup[lookRow, xvar]                                                                                   # : equated value of [x]
+    xMatch    <- x == currX                                                                                              # : logically index positions of values of [x] matching the current value of [x]
+    xMatch[base::is.na(xMatch)] <- F                                                                                     # : set any [NA] values to [FALSE]
+    y[xMatch] <- newX                                                                                                    # : matching rows of output get equated value of [x]
+  }                                                                                                                      # END FOR
+  y
+}
+
+#' @encoding UTF-8
+#' @family equating
+#' @title Calculate Percentile Rank from Frequencies
+#' @description Takes a vector of frequencies ordered from lowest to highest value of the variable on which the frequencies were tabulated and calculates percentile ranks as the sum of frequencies of lower values plus half the frequency of the current value all divided by the number of cases (the sum of all frequencies).
+#' @param x A vector of total raw scores of of length equal to that of `n`.
+#' @param n A vector of frequencies ordered from lowest to highest value of the variable on which frequencies were tabulated.
+#' @return Data frame with the structure
+#' ```
+#'   $ x  Vector of scores on the underlying scale
+#'   $ n  Vector of frequencies
+#'   $ pr Vector of percentile ranks
+#' ```
+#' @export
+prs_from_ns <- function(x, n) {
+  N <- ptp::sum0(n)                                                                                                      # number of cases
+  x <- 1:ptp::N(n)                                                                                                       # vector of positions in [n]
+  p <- base::sapply(x, function(x) {(0.5 * n[x] + ptp::fork(x == 1, 0, ptp::sum0(n[1:(x - 1)]))) / N})                   # calculate percentile rank for each element of n
+  tibble::tibble(x = x, n = n, pr = p)
+}
+
+#' @encoding UTF-8
+#' @family scaling
+#' @title Linear Interpolation of Equated Total Raw Scores (\eqn{ x }) Using Percentile Ranks
+#' @param x A numeric vector of total raw scores (\eqn{ x }) to be equated from the scale of one form to another.
+#' @param from A data frame of total raw scores and associated percentile ranks on the form to be equated from.
+#' @param to A data frame of total raw scores and associated percentile ranks on the form to be equated to.
+#' @return A vector of total raw scores converted from the scale of the `from` data frame onto the scale of the `to` data frame via linear interpolation of percentile ranks on the two scales.
+#' @export
+lin_interp_from_prs <- function(x, from, to) {
+  y  <- x                                                                                                                # store a copy of the vector of underlying scores
+  nr <- base::nrow(from)                                                                                                 # number of rows of percentile ranks
+  for (v in base::sort(base::unique(x))) {                                                                               # FOR each unique observed underlying score value
+    rLB <- base::which(from$x <= v); if (ptp::N(rLB) == 0) {rLB <- 1 }; rLB <- base::max(rLB)                            # : lower bound on matching row of from tibble
+    rUB <- base::which(from$x >= v); if (ptp::N(rUB) == 0) {rUB <- nr}; rUB <- base::min(rUB)                            # : upper bound on matching row of from tibble
+    xLB <- from$x[rLB]                                                                                                   # : lower bound on underlying score in from tibble
+    xUB <- from$x[rUB]                                                                                                   # : upper bound on underlying score in from tibble
+    pLB <- from$pr[rLB]                                                                                                  # : lower bound on percentile rank of current underlying score in from tibble
+    pUB <- from$pr[rUB]                                                                                                  # : upper bound on percentile rank of current underlying score in from tibble
+    if (xLB != xUB) {pVal <- pLB + (pUB - pLB) * ((v - xLB) / (xUB - xLB))} else {pVal <- pLB}                           # : IF needed, linearly interpolate percentile rank for current underlying score
+    rLB <- base::which(to$pr <= pVal); if (ptp::N(rLB) == 0) {rLB <- 1 }; rLB <- base::max(rLB)                          # : lower bound on matching row of to tibble
+    rUB <- base::which(to$pr >= pVal); if (ptp::N(rUB) == 0) {rUB <- nr}; rUB <- base::min(rUB)                          # : upper bound on matching row of to tibble
+    xLB <- to$x[rLB]                                                                                                     # : lower bound on underlying score from to tibble
+    xUB <- to$x[rUB]                                                                                                     # : upper bound on underlying score from to tibble
+    pLB <- to$pr[rLB]                                                                                                    # : lower bound on percentile rank of current underlying score in to tibble
+    pUB <- to$pr[rUB]                                                                                                    # : upper bound on percentile rank of current underlying score in to tibble
+    if (pLB != pUB) {xVal <- xLB + (xUB - xLB) * (pVal - pLB) / (pUB - pLB)} else {xVal <- xLB}                          # : IF needed, linearly interpolate current underlying score
+    y[x == v] <- xVal                                                                                                    # : replacing matching rows with the interpolated underlying score
+  }                                                                                                                      # END
+  y
+}
+
+#' @encoding UTF-8
+#' @family equating
+#' @title Conduct an Equipercentile Equating of Total Raw Scores from a Reference Form and a New Form
+#' @description Conducts an equipercentile equating using the \code{\link[SNSequate:loglin.smooth]{SNSequate::loglin.smooth}} function for loglinear presmoothing of total raw score (\eqn{ x }) frequency distributions.
+#' @param x.ref A vector of total raw scores scores on the reference form (\eqn{ x_{ ref } }).
+#' @param x.new A vector of underlying scores on the new form (\eqn{ x_{ new } }).
+#' @param m Integer scalar maximum number of power moments which should be preserved in loglinear-smoothed frequency distributions of \eqn{ x } scores.
+#' @return A four-element list with structure
+#' ```
+#'   $ m           Integer scalar value of argument [m]
+#'   $ lookup.R2N  Lookup data frame for equating from ref form to new form
+#'     $ x           all ref form total raw score values
+#'     $ n.raw       unsmoothed [x] frequencies
+#'     $ pr.raw      unsmoothed percentile ranks
+#'     $ x.raw       equated [x] values without presmoothing
+#'     $ n.m2        smoothed frequencies matching 2 power moments
+#'     $ pr.m2       smoothed percentile ranks matching 2 power moments
+#'     $ dpr.m2      pr.m2 - pr.raw
+#'     $ x.m2        smoothed equated [x]s matching 2 power moments
+#'     $ n.m3        smoothed frequencies matching 3 power moments
+#'     $ pr.m3       smoothed percentile ranks matching 3 power moments
+#'     $ dpr.m3      pr.m3 - pr.raw
+#'     $ x.m3        smoothed equated [x]s matching 3 power moments
+#'     $ ...         ...
+#'   $ lookup.N2R  Lookup data frame for equating from new form to ref form
+#'     $ x           all new form total raw score values
+#'     $ n.raw       unsmoothed [x] frequencies
+#'     $ pr.raw      unsmoothed percentile ranks
+#'     $ x.raw       equated tau values without presmoothing
+#'     $ n.m2        smoothed frequencies matching 2 power moments
+#'     $ pr.m2       smoothed percentile ranks matching 2 power moments
+#'     $ dpr.m2      pr.m2 - pr.raw
+#'     $ x.m2        smoothed equated [x]s matching 2 power moments
+#'     $ n.m3        smoothed frequencies matching 3 power moments
+#'     $ pr.m3       smoothed percentile ranks matching 3 power moments
+#'     $ dpr.m3      pr.m3 - pr.raw
+#'     $ x.m3        smoothed equated [x]s matching 3 power moments
+#'     $ ...         ...
+#'   $ x.R2N       Data frame of scores derived from the ref form
+#'     $ x           ref-form [x] (non-equated)
+#'     $ x.raw       ref-form [x] equated to new-form scale without presmoothing
+#'     $ x.m2        ref-form [x] equated to new-form scale with presmoothing matching 2 power moments
+#'     $ x.m3        ref-form [x] equated to new-form scale with presmoothing matching 3 power moments
+#'     $ ...         ...
+#'   $ x.N2R       Data frame of scores derived from the new form
+#'     $ x           new-form [x] (non-equated)
+#'     $ x.raw       new-form [x] equated to ref-form scale without presmoothing
+#'     $ x.m2        new-form [x] equated to ref-form scale with presmoothing matching 2 power moments
+#'     $ x.m3        new-form [x] equated to ref-form scale with presmoothing matching 3 power moments
+#'     $ ...         ...
+#'   $ ref.pms     Matrix of unsmoothed power moments and deltas of ref-form [x] as displayed below.
+#'   $ new.pms     Matrix of unsmoothed power moments and deltas of new-form [x] as displayed below.
+#'
+#'                          +-------------+-------------+-------+-----------------+
+#'                          |  pwr.mom.1  |  pwr.mom.2  |  ...  |  pwr.mom.< m >  |
+#'   +----------------------+-------------+-------------+-------+-----------------+
+#'   |  raw                 |  < value >  |  < value >  |  ...  |  < value >      |
+#'   |  delta(m=2, raw)     |  < delta >  |  < delta >  |  ...  |  < delta >      |
+#'   |  delta(m=2, raw)     |  < delta >  |  < delta >  |  ...  |  < delta >      |
+#'   |  ...                 |    ...      |    ...      |  ...  |    ...          |
+#'   |  delta(m=< m >, raw) |  < delta >  |  < delta >  |  ...  |  < delta >      |
+#'   +----------------------+-------------+-------------+-------+-----------------+
+#' ```
+#' @export
+ctt_eqp_equate <- function(x.ref, x.new, m = 3) {
+  base::cat("\nPerform an equipercentile equating")                                                                      # user update
+  max.m     <- m                                                                                                         # max moments to match
+  m         <- 2:m                                                                                                       # all moments to match
+  xRefs     <- base::sort(base::unique(x.ref))                                                                           # sorted, unique ref-form [x]s
+  xNews     <- base::sort(base::unique(x.new))                                                                           #             ...new-form...
+  xRefs     <- xRefs[!base::is.na(xRefs)]                                                                                # reduce to non-missing
+  xNews     <- xNews[!base::is.na(xNews)]                                                                                #
+  lookR2N   <- tibble::as_tibble(base::table(x.ref))                                                                     # get a table of ref-form [x]s
+  lookN2R   <- tibble::as_tibble(base::table(x.new))                                                                     #             ...new-form...
+  lookR2N   <- base::colnames(lookR2N) <- base::c("x", "n")                                                              # rename columns
+  lookN2R   <- base::colnames(lookN2R) <- base::c("x", "n")                                                              #
+  lookR2N$x <- base::as.numeric(lookR2N$x)                                                                               # coerce results for matching
+  lookN2R$x <- base::as.numeric(lookN2R$x)                                                                               #
+  nRef      <- ptp::sum0(lookR2N$n)                                                                                      # number of unique ref-form [x]s
+  nNew      <- ptp::sum0(lookN2R$n)                                                                                      #               ...new-form...
+  lookR2N   <- ptp::prs_from_ns(lookR2N$x, lookR2N$n)                                                                    # initialize ref-form percentile rank sub-tibble for overall lookup tibble
+  lookN2R   <- ptp::prs_from_ns(lookN2R$x, lookN2R$n)                                                                    #         ...new-form...
+  lookR2N   <- dplyr::mutate(lookR2N, x.raw = ptp::lin_interp_from_prs(lookR2N$x, lookR2N, lookN2R))                     # initialize equated ref-to-new form tau sub-tibble for overall lookup tibble
+  lookN2R   <- dplyr::mutate(lookN2R, x.raw = ptp::lin_interp_from_prs(lookN2R$x, lookN2R, lookR2N))                     #                 ...new-to-ref...
+  base::colnames(lookR2N) <- base::c("tau", "n.raw", "pr.raw", "tau.raw")                                                # rename the variables
+  base::colnames(lookN2R) <- base::c("tau", "n.raw", "pr.raw", "tau.raw")                                                #
+  for (mom in m) {                                                                                                       # FOR each max moment of presmoothing
+    llRef <- ptp::atoms(SNSequate::loglin.smooth(scores = lookR2N$n.raw, degree = mom, design = "EG")$sp.est) * nRef     # : calculate ref-form smoothed frequencies
+    llNew <- ptp::atoms(SNSequate::loglin.smooth(scores = lookN2R$n.raw, degree = mom, design = "EG")$sp.est) * nNew     # :        ...new-form...
+    llRef <- ptp::prs_from_ns(lookR2N$tau, llRef)                                                                        # : calculate ref-form smoothed percentile ranks
+    llNew <- ptp::prs_from_ns(lookN2R$tau, llNew)                                                                        # :        ...new-form...
+    eqRef <- ptp::lin_interp_from_prs(llRef$tau, llRef, llNew)                                                           # : linearly interpolate ref to new form equated scores
+    eqNew <- ptp::lin_interp_from_prs(llNew$tau, llNew, llRef)                                                           # :                   ...new to ref...
+    refDF <- tibble::tibble(n = llRef$n, pr = llRef$pr, dpr = pr - lookR2N$pr.raw, eq = eqRef)                           # : new sub-tibble of equated ref-form variables
+    newDF <- tibble::tibble(n = llNew$n, pr = llNew$pr, dpr = pr - lookN2R$pr.raw, eq = eqNew)                           # :                        ...new-form...
+    base::colnames(refDF) <- ptp::p0(base::c("n.m", "pr.m", "dpr.m", "tau.m"), mom)                                      # : rename ref-form sub-tibble variables to indicate number of power moments to match
+    base::colnames(newDF) <- ptp::p0(base::c("n.m", "pr.m", "dpr.m", "tau.m"), mom)                                      # :     ...new-form...
+    lookR2N <- base::cbind(lookR2N, refDF)                                                                               # : bind ref-form sub-tibble to ref-form overall tibble
+    lookN2R <- base::cbind(lookN2R, newDF)                                                                               # :     ...new-form...
+  }                                                                                                                      # END
+  labs  <- base::list(base::c("raw", ptp::p0("delta(m=", 2:max.m, ")")), ptp::p0("pm.", 1:max.m))                        # row and column labels for power-moment matrices
+  rMoms <- nMoms <- base::matrix(NA, nrow = max.m, ncol = max.m, dimnames = labs)                                        # initialize power-moment matrices
+  momsR <- ptp::pwr_moms_from_freqs(lookR2N$tau, lookR2N$n, max.m)                                                       # vector of max.m power moments for ref-form [x] distribution
+  momsN <- ptp::pwr_moms_from_freqs(lookN2R$tau, lookN2R$n, max.m)                                                       #                                ...new-form...
+  for (row in 1:max.m) {                                                                                                 # FOR each matrix row
+    if (row == 1) {                                                                                                      # : IF for the first row
+      rMoms[1, ] <- momsR                                                                                                # : : store all power-moments
+      nMoms[1, ] <- momsN                                                                                                # : :   ...
+    } else {                                                                                                             # : ELSE
+      rMoms[row, ] <- ptp::pwr_moms_from_freqs(lookR2N$tau, lookR2N[[ptp::p0("n.m", row)]], max.m)                       # : : calculate and store up to the row-th power moment
+      nMoms[row, ] <- ptp::pwr_moms_from_freqs(lookN2R$tau, lookN2R[[ptp::p0("n.m", row)]], max.m)                       # : :   ...
+      rMoms[row, ] <- rMoms[row, ] - momsR                                                                               # : : convert to the delta from raw
+      nMoms[row, ] <- nMoms[row, ] - momsN                                                                               # : :   ...
+    }                                                                                                                    # : END IF
+  }                                                                                                                      # END FOR
+  ref <- tibble::tibble(tau = tau.ref, tau.raw = ptp::convert_EQP(tau.ref, lookR2N, 0))                                  # create ref-form equated-scores data frame
+  new <- tibble::tibble(tau = tau.new, tau.raw = ptp::convert_EQP(tau.new, lookN2R, 0))                                  # create new-form equated-scores data frame
+  for (mom in m) {                                                                                                       # FOR each degree of power-moments to match
+    currR <- tibble::tibble(x = ptp::convert_EQP(tau.ref, lookR2N, mom))                                                 # : create ref-to-new form equated scores tibble with the current power-moment
+    currN <- tibble::tibble(x = ptp::convert_EQP(tau.new, lookN2R, mom))                                                 # : create new-to-ref form equated scores tibble with the current power-moment
+    base::colnames(currR) <- ptp::p0("tau.m", mom)                                                                       # : rename ref-to-new form equated tau variable
+    base::colnames(currN) <- ptp::p0("tau.m", mom)                                                                       # : rename new-to-ref form equated tau variable
+    ref <- base::cbind(ref, currR)                                                                                       # : bind ref-to-new form results
+    new <- base::cbind(new, currN)                                                                                       # : bind new-to-ref form results
+  }                                                                                                                      # END FOR
+  base::list(m = max.m, lookup.R2N = lookR2N, lookup.N2R = lookN2R, tau.R2N = ref, tau.N2R = new, ref.pms = rMoms, new.pms = nMoms)
+}
+
+#' @encoding UTF-8
+#' @title Conduct Equivalent Groups Equipercentile Equating of Total Raw Scores with Non-presmoothed an Loglinear-Presmoothed Frequency Distributions and Linear Interpolation of Percentile Ranks
+#' @inheritParams sim_xs
+#' @inheritParams ctt_eqp_equate
+#' @return The return value of \code{\link{eqp_equate}}.
+#' @export
+sim_ctt_eqp_equate <- function(ni = 50, np = 10000, rt = 1, mt = c(0, 0), st = c(1, 1), gt = c(0, 0), rb = 0.95, mb = c(-0.01, 0.01), sb = c(1, 1), gb = c(-0.01, 0.01), D = 1.702, m = 3, .quiet = F) {
+  base::cat("\nGenerate IRT parameters, generate item responses, and perform an equipercentile equating")                             # user update
+  D  <- ptp:::D_value(D)                                                                                                              # validate arg
+  xs <- ptp::sim_xs(ni = ni, np = np, rt = rt, mt = mt, st = st, gt = gt, rb = rb, mb = mb, sb = sb, gb = gb, D = D, .quiet = .quiet) # simulate total raw scores
+  xr <- ptp::atoms(xs$x1)                                                                                                             # extract ref-form total raw scores
+  xn <- ptp::atoms(xs$x2)                                                                                                             # extract new-form total raw scores
+  y  <- ptp::eqp_equate(xr, xn, m)                                                                                                    # equate the total raw scores
+  base::c(y, base::list(settings = base::list(ni = ni, np = np, rt = rt, mt = mt, st = st, gt = gt, rb = rb, mb = mb, sb = sb, gb = gb, D = D, m = m)))
+}
+
+#' @encoding UTF-8
+#' @family plots
+#' @title Plot Results of Simple Equipercentile Equating
+#' @param x The result of a call to \code{\link{eqp_equate}}.
+#' @inheritParams polish_plot
+#' @inheritParams process_plots
+#' @return `NULL` (called for the side effect of building and saving plots)
+#' @export
+plot_ctt_eqp_equate <- function(x, border = "black", save = TRUE, print = FALSE, h = 3.6, w = 6.1, dir = getwd(), sub.dir = "eqp_equate", prefix = NULL, dev = "png", dpi = 300, sub = NULL, cap = NULL, .quiet = F) {
+  if (!.quiet) {base::cat("\nBuild and process equipercentile equating plots")}                                          # user update
+  suffs <- ptp::p0(".", base::c("raw", ptp::p0("m", 2:x$m)))                                                             # variable suffixes
+  xLab  <- "x (total raw score)"                                                                                         # total raw score variable label
+  nLab  <- "N (frequency)"                                                                                               # frequency label
+  MLab  <- 2:x$m                                                                                                         # power moment labels
+  mLab  <- base::c("None", MLab)                                                                                         #   ...add no smoothing label
+  MLab  <- base::factor(MLab, levels = MLab, ordered = T)                                                                # power moment labels as ordered factor
+  mLab  <- base::factor(mLab, levels = mLab, ordered = T)                                                                #   ...add no smoothing label
+  nm    <- ptp::N(mLab)                                                                                                  # number of power moment labels
+  nvars <- ptp::p0("n", suffs)                                                                                           # frequency variable names
+  minx  <- 0                                                                                                             # min total raw score value
+  maxx  <- ptp::fork("settings" %in% colnames(x),                                                                        # IF there are settings
+                     x$settings$ni,                                                                                      # > max total raw score equals the number of items
+                     ptp::max0(ptp::atoms(x$lookup.R2N$x), ptp::atoms(x$lookup.N2R$x)))                                  # > ELSE infer max total raw score as max observed total raw score
+  maxn  <- ptp::max0(ptp::atoms(x$lookup.R2N[ , nvars]), ptp::atoms(x$lookup.N2R[ , nvars]))                             # max frequency value
+  xlims <- base::c(minx, maxx)                                                                                           # tau limits
+  nlims <- base::c(0   , maxn)                                                                                           # frequency limits
+  plims <- base::c(0   , 1   )                                                                                           # percentile rank limits limits
+  raw_ns <- function(form) {                                                                                             # FUNCTION to build raw frequency plots
+    lab <- ptp::p0(form, "-Form Raw (Unsmoothed) Frequencies")                                                           # : plot title
+    d <- ptp::fork(form == "Reference", x$lookup.R2N, x$lookup.N2R)                                                      # : data frame to use for building plot data
+    d <- tibble::tibble(x = d$tau, y = d$n.raw)                                                                          # : reduce to the needed data
+    p <- ggplot2::ggplot(d, ggplot2::aes(x = x, y = y))                                                                  # : init the plot
+    p <- p + ggplot2::geom_col(color = "white", fill = ptp::ptp_colors(1), na.rm = T)                                    # : add column geometry
+    p <- p + ggplot2::scale_x_continuous(name = xLab, limits = xlims, expand = ggplot2::expansion(mult = 0.02, add = 0)) # : set the x-axis
+    p <- p + ggplot2::scale_y_continuous(name = nLab, limits = nlims, expand = ggplot2::expansion(mult = 0.05, add = 0)) # : set the y-axis
+    ptp::polish_plot(p, lab = lab, border = border, sub = sub, cap = cap, .quiet = .quiet)                               # : polish the plot appearance and return it
+  }                                                                                                                      # END FUNCTION
+  all_ns <- function(form) {                                                                                             # FUNCTION to build raw frequency plots
+    lab <- ptp::p0(form, "-Form Raw and Smoothed Frequencies")                                                           # : plot title
+    d   <- ptp::fork(form == "Reference", x$lookup.R2N, x$lookup.N2R)                                                    # : data frame to use for building plot data
+    nr  <- base::nrow(d)                                                                                                 # : number of data rows
+    d   <- tibble::tibble(x = base::rep(d$tau, times = nm), y = ptp::atoms(d[ , nvars]),                                 # : x = taus, y = frequencies,
+                          `Degree of\nLoglinear\nPresmoothing` = base::rep(mLab, each = nr))                             # :   ...other aes = degree of smoothing
+    p   <- ggplot2::ggplot(d , ggplot2::aes(x = x, y = y, color    = `Degree of\nLoglinear\nPresmoothing`,               # : init the plot, set color aesthetic
+                                                          shape    = `Degree of\nLoglinear\nPresmoothing`,               # :   ...and shape aesthetic
+                                                          linetype = `Degree of\nLoglinear\nPresmoothing`))              # :   ...and linetype aesthetic
+    p <- p + ggplot2::geom_point(size = 1.25, stroke = 0.3, na.rm = T)                                                   # : add a point geometry
+    p <- p + ggplot2::geom_line(linewidth = 0.4, na.rm = T)                                                              # : add a line geometry
+    p <- p + ggplot2::scale_x_continuous(name = xLab, limits = xlims, expand = ggplot2::expansion(mult = 0.02, add = 0)) # : set the x-axis scale
+    p <- p + ggplot2::scale_y_continuous(name = nLab, limits = nlims, expand = ggplot2::expansion(mult = 0.05, add = 0)) # : set the y-axis scale
+    p <- p + ggplot2::scale_color_manual(values = ptp::ptp_colors(nm))                                                   # : set the color scale
+    p <- p + ggplot2::scale_linetype_manual(values = base::c(0, ptp::ptp_linetypes(nm - 1)))                             # : set the linetype scale
+    p <- p + ggplot2::scale_shape_manual(values = base::c(ptp::ptp_shapes(1), base::rep(NA, nm - 1)),                    # : set the shape scale
+                                         guide  = ggplot2::guide_legend(override.aes = base::list(size = 1)))            # :   ...and override the size in the legend
+    ptp::polish_plot(p, lab = lab, border = border, sub = sub, cap = cap, .quiet = .quiet )                              # : polish the plot appearance and return it
+  }                                                                                                                      # END FUNCTION
+  all_ps <- function(form) {                                                                                             # FUNCTION to build raw frequency plots
+    lab   <- ptp::p0(form, "-Form Raw and Smoothed Percentile Ranks")                                                    # : plot title
+    pLab  <- "PR (percentile rank)"                                                                                      # : y-axis title
+    d     <- ptp::fork(form == "Reference", x$lookup.R2N, x$lookup.N2R)                                                  # : data frame to use for building plot data
+    nr    <- base::nrow(d)                                                                                               # : number of data rows
+    pVars <- ptp::p0("pr" , suffs)                                                                                       # : percentile rank variable naems
+    d     <- tibble::tibble(x = base::rep(d$tau, times = nm), y = ptp::atoms(d[ , pVars]   ),                            # : x = taus, y = percentile ranks,
+                            `Degree of\nLoglinear\nPresmoothing`  = base::rep(mLab, each = nr))                          # :   ...aes = degree of smoothing
+    p <- ggplot2::ggplot(d , ggplot2::aes(x = x, y = y, color     = `Degree of\nLoglinear\nPresmoothing`,                # : init the plot, set color aesthetic
+                                                        shape     = `Degree of\nLoglinear\nPresmoothing`,                # :   ...and shape aesthetic
+                                                        linetype  = `Degree of\nLoglinear\nPresmoothing`))               # :   ...and linetype aesthetic
+    p <- p + ggplot2::geom_point(size = 1.25, stroke = 0.3, na.rm = T)                                                   # : add a point geometry
+    p <- p + ggplot2::geom_line(linewidth = 0.4, na.rm = T)                                                              # : add a line geometry
+    p <- p + ggplot2::scale_x_continuous(name = xLab, limits = xlims, expand = ggplot2::expansion(mult = 0.02, add = 0)) # : set the x-axis scale
+    p <- p + ggplot2::scale_y_continuous(name = pLab, limits = plims, expand = ggplot2::expansion(mult = 0.05, add = 0)) # : set the y-axis scale
+    p <- p + ggplot2::scale_color_manual(values = ptp::ptp_colors(nm))                                                   # : set the color scale
+    p <- p + ggplot2::scale_linetype_manual(values = base::c(0, ptp::ptp_linetypes(nm - 1)))                             # : set the linetype scale
+    p <- p + ggplot2::scale_shape_manual(values = base::c(ptp::ptp_shapes(1), base::rep(NA, nm - 1)),                    # : set the shape scale
+                                         guide  = ggplot2::guide_legend(override.aes = base::list(size = 1)))            # :   ...and override the size in the legend
+    ptp::polish_plot(p, lab = lab, border = border, sub = sub, cap = cap, .quiet = .quiet )                              # : polish the plot appearance and return it
+  }                                                                                                                      # END FUNCTION
+  all_ds <- function(form) {                                                                                             # FUNCTION to build raw frequency plots
+    lab   <- ptp::p0(form, "-Form Smoothed PRs - Raw PRs")                                                               # : plot title
+    dLab  <- "Smoothed PR – Raw PR"                                                                                      # : y-axis title
+    dVars <- ptp::p0("dpr", suffs)[2:nm]                                                                                 # : delta PR variable names
+    d     <- ptp::fork(form == "Reference", x$lookup.R2N, x$lookup.N2R)                                                  # : data frame to use for building plot data
+    nr    <- base::nrow(d)                                                                                               # : number of data rows
+    d     <- tibble::tibble(x = base::rep(d$tau, times = nm - 1),  y = ptp::atoms(d[ , dVars]),                          # : x = taus, y = frequencies,
+                            `Degree of\nLoglinear\nPresmoothing` = base::rep(MLab, each = nr))                           # :   ...aes = degree of smoothing
+    maxd  <- ptp::max0(base::abs(d$y))                                                                                   # : maximum delta value
+    dlims <- base::c(-maxd, maxd)                                                                                        # : delta limits
+    p <- ggplot2::ggplot(d , ggplot2::aes(x = x, y = y, color    = `Degree of\nLoglinear\nPresmoothing`,                 # : init the plot, set color aesthetic
+                                                        linetype = `Degree of\nLoglinear\nPresmoothing`))                # :   ...and linetype aesthetic
+    p <- p + ggplot2::geom_hline(yintercept = 0, color = "black", linewidth = 0.2)                                       # : add horizontal reference line at y = 0
+    p <- p + ggplot2::geom_line(linewidth = 0.4, na.rm = T)                                                              # : add a line geometry
+    p <- p + ggplot2::scale_x_continuous(name = xLab, limits = xlims, expand = ggplot2::expansion(mult = 0.02, add = 0)) # : set the x-axis scale
+    p <- p + ggplot2::scale_y_continuous(name = dLab, limits = dlims, expand = ggplot2::expansion(mult = 0.05, add = 0)) # : set the y-axis scale
+    p <- p + ggplot2::scale_color_manual(values = ptp::ptp_colors(nm - 1))                                               # : set the color scale
+    p <- p + ggplot2::scale_linetype_manual(values = ptp::ptp_linetypes(nm - 1))                                         # : set the linetype scale
+    ptp::polish_plot(p, lab = lab, border = border, sub = sub, cap = cap, .quiet = .quiet)                               # : polish the plot appearance and return it
+  }                                                                                                                      # END FUNCTION
+  eq_tau <- function(form) {                                                                                             # FUNCTION to build raw frequency plots
+    lab   <- ptp::p0(form, "-Form Unequated vs. Equated ", xLab)                                                         # : plot title
+    uLab  <- ptp::p0("Unequated ", xLab)                                                                                 # : x-axis title
+    eLab  <- ptp::p0("Equated "  , xLab)                                                                                 # : y-axis title
+    eVars <- ptp::p0("x", suffs)                                                                                         # : [x] variables
+    d     <- ptp::fork(form == "Reference", x$lookup.R2N, x$lookup.N2R)                                                  # : data frame to use for building plot data
+    nr    <- base::nrow(d)                                                                                               # : number of data rows
+    d     <- tibble::tibble(x = base::rep(d$x, times = nm), y = ptp::atoms(d[ , eVars]  ),                               # : x = taus, y = frequencies,
+                           `Degree of\nLoglinear\nPresmoothing` = base::rep(mLab, each = nr))                            # :   ...aes = degree of smoothing
+    p <- ggplot2::ggplot(d, ggplot2::aes(x = x, y = y, color    = `Degree of\nLoglinear\nPresmoothing`,                  # : init the plot, set color aesthetic
+                                                       shape    = `Degree of\nLoglinear\nPresmoothing`,                  # :   ...and shape aesthetic
+                                                       linetype = `Degree of\nLoglinear\nPresmoothing`))                 # :   ...and linetype aesthetic
+    p <- p + ggplot2::geom_abline(slope = 1, intercept = 0, color = "black", linewidth = 0.2)                            # : add an identity reference line
+    p <- p + ggplot2::geom_point(size = 1.25, stroke = 0.3, na.rm = T)                                                   # : add a point geometry
+    p <- p + ggplot2::geom_line(linewidth = 0.4, na.rm = T)                                                              # : add a point geometry
+    p <- p + ggplot2::scale_x_continuous(name = uLab, limits = xlims, expand = ggplot2::expansion(mult = 0.02, add = 0)) # : set the x-axis scale
+    p <- p + ggplot2::scale_y_continuous(name = eLab, limits = xlims, expand = ggplot2::expansion(mult = 0.02, add = 0)) # : set the y-axis scale
+    p <- p + ggplot2::scale_color_manual(values = ptp::ptp_colors(nm))                                                   # : set the color scale
+    p <- p + ggplot2::scale_linetype_manual(values = base::c(0, ptp::ptp_linetypes(nm - 1)))                             # : set the linetype scale
+    p <- p + ggplot2::scale_shape_manual(values = base::c(ptp::ptp_shapes(1), base::rep(NA, nm - 1)),                    # : set the shape scale
+                                         guide  = ggplot2::guide_legend(override.aes = base::list(size = 1)))            # :   ...and override the size in the legend
+    ptp::polish_plot(p, lab = lab, border = border, sub = sub, cap = cap, .quiet = .quiet)                               # : polish the plot appearance and return it
+  }                                                                                                                      # END FUNCTION
+  p <- base::list(`reference-form raw freqs`  = raw_ns("Reference"), `new-form raw freqs`  = raw_ns("New"),              # build and store all plots
+                  `reference-form all freqs`  = all_ns("Reference"), `new-form all freqs`  = all_ns("New"),
+                  `reference-form PRs`        = all_ps("Reference"), `new-form PRs`        = all_ps("New"),
+                  `reference-form delta(PRs)` = all_ds("Reference"), `new-form delta(PRs)` = all_ds("New"),
+                  `reference-form scores`     = eq_tau("Reference"), `new-form scores`     = eq_tau("New"))
+  ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+}

@@ -48,7 +48,7 @@ pw(
 )
 }
 \arguments{
-\item{tau}{Numeric vector of underlying score scale values (\eqn{ \tau }).}
+\item{tau}{Numeric vector of values on the underlying score scale (\eqn{ \tau }).}
 
 \item{tau0}{Vector of \code{N} values on the underlying score scale (\eqn{\tau}) to be mapped to the scaled score values in the corresponding elements of \code{s0}.}
 
@@ -140,7 +140,8 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 Other scaling: 
 \code{\link{arcsin}},
 \code{\link{clip_lookup}()},
-\code{\link{g_of_x}()},
+\code{\link{g_of_tau}()},
+\code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},
@@ -152,6 +153,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{scale_tau}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},

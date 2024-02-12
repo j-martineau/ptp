@@ -3,7 +3,7 @@
 \encoding{UTF-8}
 \name{clip_lookup}
 \alias{clip_lookup}
-\title{Copy the Complete Lookup Table or an Extract of the Lookup Table}
+\title{Copy the Complete Lookup Table or an Extract of the Lookup Table to the System Clipboard}
 \usage{
 clip_lookup(scale, excerpt = TRUE)
 }
@@ -16,12 +16,13 @@ clip_lookup(scale, excerpt = TRUE)
 \code{NULL} (called for side effect of copying a value to the clipboard).
 }
 \description{
-Copy the Complete Lookup Table or an Extract of the Lookup Table
+Copy the Complete Lookup Table or an Extract of the Lookup Table to the System Clipboard
 }
 \seealso{
 Other scaling: 
 \code{\link{arcsin}},
-\code{\link{g_of_x}()},
+\code{\link{g_of_tau}()},
+\code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_1PL}()},
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()},
@@ -34,6 +35,7 @@ Other scaling:
 \code{\link{point_mean}},
 \code{\link{point_point}},
 \code{\link{point_sd}},
+\code{\link{scale_tau}()},
 \code{\link{scaling_subtitles}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
@@ -44,5 +46,6 @@ Other lookup:
 \code{\link{lookup_CTT}()},
 \code{\link{lookup_ETX}()}
 }
+\concept{clip}
 \concept{lookup}
 \concept{scaling}

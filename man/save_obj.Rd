@@ -36,8 +36,10 @@ Other utilities:
 \code{\link{fork}()},
 \code{\link{named_scalar_list}()},
 \code{\link{p0}()},
+\code{\link{release}()},
 \code{\link{replace_chars}()},
 \code{\link{spfs}()},
+\code{\link{ss}()},
 \code{\link{xplot}()}
 }
 \concept{utilities}

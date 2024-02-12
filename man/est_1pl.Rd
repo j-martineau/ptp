@@ -17,8 +17,8 @@ est_1PL(X, D = 1.702, .quiet = F)
 \value{
 A 2-element list with the following structure:
 \tabular{llll}{
-   \tab \verb{$ t} \tab    \tab is a vector of \eqn{ n_p } person \eqn{ \theta }-parameter estimates,         \cr
-   \tab       \tab    \tab                                                                               \cr
+   \tab \verb{$ t} \tab    \tab is a vector of \eqn{ n_p } person \eqn{ \theta }-parameter estimates, \cr
+   \tab       \tab    \tab                                                                       \cr
    \tab \verb{$ b} \tab    \tab is a vector of \eqn{ n_i } item \eqn{ b }-parameter estimates.
 }
 }

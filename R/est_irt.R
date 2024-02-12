@@ -101,8 +101,8 @@ prep_X <- function(X) {
 #' @param .quiet Logical scalar indicating whether to suppress user update messages)
 #' @return A 2-element list with the following structure:
 #' \tabular{llll}{
-#'      \tab `$ t` \tab    \tab is a vector of \eqn{ n_p } person \eqn{ \theta }-parameter estimates,         \cr
-#'      \tab       \tab    \tab                                                                               \cr
+#'      \tab `$ t` \tab    \tab is a vector of \eqn{ n_p } person \eqn{ \theta }-parameter estimates, \cr
+#'      \tab       \tab    \tab                                                                       \cr
 #'      \tab `$ b` \tab    \tab is a vector of \eqn{ n_i } item \eqn{ b }-parameter estimates.
 #' }
 #' @export
