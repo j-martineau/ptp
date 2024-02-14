@@ -3,5 +3,6 @@
 .RData
 .Ruserdata
 results
+eqp_equate
 irt_plots
 gpcm_plots
