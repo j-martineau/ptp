@@ -25,7 +25,7 @@ analyze_ctt_mc(
 )
 }
 \arguments{
-\item{x}{The result of a call to \code{\link{sim_mc}} or one of its associated \code{add_xxxx} functions or a call to \code{\link{sim_ctt_problems}}}
+\item{x}{The result of a call to \code{\link{sim_ctt_mc}} or one of its associated \code{add_xxxx} functions or a call to \code{\link{sim_ctt_problems}}}
 
 \item{plot}{Logical scalar indicating whether to plot the results of the analysis.}
 
@@ -88,16 +88,24 @@ Note: The \code{+ 2} in \verb{[no + 2]} accounts for omitted and not-reached res
 Calculate CTT statistics for an \code{ni}-item multiple-choice test as simulated via \code{\link{sim_mc}} or \code{\link{}}.
 }
 \seealso{
-Other CTT: 
-\code{\link{ctt_mc_subtitles}()},
-\code{\link{lookup_CTT}()},
+Other ctt: 
+\code{\link{ctt_convert_eqp}()},
+\code{\link{ctt_eqp_equate}()},
+\code{\link{lin_interp_from_prs}()},
+\code{\link{lookup_ctt}()},
+\code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
-\code{\link{sim_ctt_mc}()}
+\code{\link{prs_from_ns}()},
+\code{\link{sim_ctt_eq_eg}()},
+\code{\link{sim_ctt_eq_p2w}()},
+\code{\link{sim_ctt_eq_w2p}()},
+\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc}()},
+\code{\link{sim_forms}()}
 
-Other MC: 
-\code{\link{ctt_mc_subtitles}()},
+Other mc: 
 \code{\link{plot_ctt_mc_analysis}()},
 \code{\link{sim_ctt_mc}()}
 }
-\concept{CTT}
-\concept{MC}
+\concept{ctt}
+\concept{mc}

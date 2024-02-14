@@ -1,4 +1,5 @@
 #' @encoding UTF-8
+#' @family ctt
 #' @family equating
 #' @title Simulate Classical Test Theory Equivalent-Groups Parallel-Forms Linear Equating
 #' @description Simulate 2-PL IRT data for equivalent groups on two parallel forms, simulate two item score matrices, calculate two total raw score vectors, and conduct linear equating on those total raw score vectors.
@@ -28,14 +29,15 @@ sim_ctt_eq_eg <- function(ni = 50, np = 1000, rt = 1, ra = 1, rb = 1, rab = 0.85
              m.ref    = mRef,
              A        = A   ,
              B        = B   ,
-             settings = base::list(ni = ni, np = np,
-                                   rt = rt, ra = ra, rb = rb, rab = rab,
-                                   mt = mt, st = st, gt = gt,
-                                   mb = mb, sb = sb, gb = gb,
-                                   ma = ma, sa = sa, D  = D))
+             settings = base::list(ni = ni, np = np, rt  = rt ,
+                                   ra = ra, rb = rb, rab = rab,
+                                   mt = mt, st = st, gt  = gt ,
+                                   mb = mb, sb = sb, gb  = gb ,
+                                   ma = ma, sa = sa, D   = D ))
 }
 
 #' @encoding UTF-8
+#' @family ctt
 #' @family equating
 #' @title Simulate Classical Test Theory Single-Group Part-to-Whole Equating
 #' @description Simulate 2-PL IRT data for equivalent groups on two parallel forms, simulate two item score matrices, calculate two total raw score vectors, and conduct linear equating on those total raw score vectors.
@@ -81,6 +83,7 @@ sim_ctt_eq_p2w <- function(n.drop = 2, ni = 50, np = 1000, rab = 0.85, mt = 0, s
 }
 
 #' @encoding UTF-8
+#' @family ctt
 #' @family equating
 #' @title Simulate Classical Test Theory Single-Group Whole-to-Part Equating
 #' @description Simulate 2-PL IRT data for equivalent groups on two parallel forms, simulate two item score matrices, calculate two total raw score vectors, and conduct linear equating on those total raw score vectors.
@@ -144,7 +147,4 @@ sim_ctt_eq_cr_scoring_change <- function(np = 500, ni = 12, max.ix.lims = c(3, 6
     currBs  <- base::c(b1[i], b1[i] + deltas)
     B       <- base::c(B, ptp::named_scalar_list(currBs, "item.", i))
   }
-
-
-
 }

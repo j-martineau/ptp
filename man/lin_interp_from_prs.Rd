@@ -21,26 +21,33 @@ A vector of total raw scores converted from the scale of the \code{from} data fr
 Linear Interpolation of Equated Total Raw Scores (\eqn{ x }) Using Percentile Ranks
 }
 \seealso{
-Other scaling: 
-\code{\link{arcsin}},
-\code{\link{clip_lookup}()},
-\code{\link{g_of_tau}()},
-\code{\link{lookup_1PL}()},
-\code{\link{lookup_CTT}()},
-\code{\link{lookup_ETX}()},
-\code{\link{loss_hoss}},
-\code{\link{mean_sd}},
-\code{\link{piecewise}},
-\code{\link{plot_X}()},
-\code{\link{plot_map}()},
-\code{\link{plot_scale}()},
-\code{\link{point_mean}},
-\code{\link{point_point}},
-\code{\link{point_sd}},
-\code{\link{scale_tau}()},
-\code{\link{scaling_subtitles}()},
-\code{\link{score_map}()},
-\code{\link{tau2u}()},
-\code{\link{u2s}()}
+Other ctt: 
+\code{\link{analyze_ctt_mc}()},
+\code{\link{ctt_convert_eqp}()},
+\code{\link{ctt_eqp_equate}()},
+\code{\link{lookup_ctt}()},
+\code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_ctt_mc_analysis}()},
+\code{\link{prs_from_ns}()},
+\code{\link{sim_ctt_eq_eg}()},
+\code{\link{sim_ctt_eq_p2w}()},
+\code{\link{sim_ctt_eq_w2p}()},
+\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc}()},
+\code{\link{sim_forms}()}
+
+Other equating: 
+\code{\link{ctt_convert_eqp}()},
+\code{\link{ctt_eqp_equate}()},
+\code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_lr_vs_le}()},
+\code{\link{prs_from_ns}()},
+\code{\link{sim_ctt_eq_cr_scoring_change}()},
+\code{\link{sim_ctt_eq_eg}()},
+\code{\link{sim_ctt_eq_p2w}()},
+\code{\link{sim_ctt_eq_w2p}()},
+\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_forms}()}
 }
-\concept{scaling}
+\concept{ctt}
+\concept{equating}

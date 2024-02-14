@@ -1,49 +1,17 @@
-# internals ####
-
-# internal function to calculate the number of dichotomous items
-ni_XPL <- function(b, a = NULL, c = NULL) {
-  uni <- base::unique(base::c(ptp::N(b), ptp::N(a), ptp::N(c)))                                                          # unique numbers of item params
-  nu  <- ptp::N(uni)                                                                                                     # length of the vector
-  if (nu > 1) {                                                                                                          # IF there is more than one
-    uni <- uni[uni != 0]                                                                                                 # : remove any zero lengths
-    if (ptp::N(uni) > 1) {                                                                                               # : IF there are still more than one
-      uni <- uni[uni != 1]                                                                                               # : : remove any one lengths
-      if (ptp::N(uni) > 1) {base::stop("Inconsistent lengths among [a], [b], and [c] item parameters.")}                 # : : IF there are still more than one, lengths mismatch
-  }}                                                                                                                     # END IF : END IF
-  uni
-}
-
-# internal function to fill out item parameters into an [np] by [ni] matrix
-par_mat <- function(x, np, ni) {
-  if      (ptp::N(x) == ni) {base::matrix(base::rep(x, each  = np     ), nrow = np, ncol = ni)}                          # IF length matches number of items, rep each np times
-  else if (ptp::N(x) == np) {base::matrix(base::rep(x, times = ni     ), nrow = np, ncol = ni)}                          # ELSE IF length matches number of persons, rep the vector ni times
-  else if (ptp::N(x) == 1 ) {base::matrix(base::rep(x, times = ni * np), nrow = np, ncol = ni)}                          # ELSE IF length one, fill the whole matrix with the value
-  else {stop("Invalid argument length of [x]")}
-}
-
-# internal function to infer the dichotomous IRT model
-infer_mod <- function(a = NULL, c = NULL) {
-  customA <- ptp::fork(ptp::N(a) == 1, a != 1, ptp::N(a) != 0) # whether there is any custom a param (i.e., not the default = 1)
-  customC <- ptp::fork(ptp::N(c) == 1, c != 0, ptp::N(c) != 0) # whether there is any custom c param (i.e., not the default = 0)
-  ptp::fork(customC, "3PL", ptp::fork(customA, "2PL", "1PL"))
-}
-
-# exported ####
-
 #' @encoding UTF-8
-#' @name plot_XPL_items
+#' @name plot_xpl_items
 #' @family plots
-#' @family IRT
-#' @title Plot One or More Item Characteristic Curve (TCC) or Item Information Function (IIF) for an XPL IRT Model (1PL, 2PL, 3PL)
+#' @family xpl
+#' @title Plot One or More Item Characteristic Curve (TCC) or Item Information Function (IIF) for an xpl IRT Model (1PL, 2PL, 3PL)
 #' @description Builds an ICC or TIF for one or more items given person and item parameters and saves and/or renders the plot to the current device.
-#' \cr\cr **`plot_XPL_ICC`** plots a single item's ICC.
-#' \cr\cr **`plot_XPL_ICCs`** plots ICCs for multiple items on the same plot.
-#' \cr\cr **`plot_each_XPL_ICC`** plots all item ICCs separately.
-#' \cr\cr **`plot_XPL_IIF`** plots a single item's IIF.
-#' \cr\cr **`plot_XPL_IIFs`** plots IIFs for multiple items on the same plot.
-#' \cr\cr **`plot_each_XPL_IIF`** plots all item IIFs.
-#' \cr\cr **`plot_XPL_abc`** Plots effects of difference in 1-, 2-, and 3-PL IRT item parameters on ICCs and Item Information Functions (IIFs). Plot titles are dependent on characteristics of the `a`, `b`, an `c` arguments, which are identified to determine whether the plot is for a 1PL, 2PL, or 3PL IRT model and to determine which item parameters are variable.
-#' @inheritParams XPL_IRT
+#' \cr\cr **`plot_xpl_icc`** plots a single item's ICC.
+#' \cr\cr **`plot_xpl_iccs`** plots ICCs for multiple items on the same plot.
+#' \cr\cr **`plot_each_xpl_icc`** plots all item ICCs separately.
+#' \cr\cr **`plot_xpl_iif`** plots a single item's IIF.
+#' \cr\cr **`plot_xpl_iifs`** plots IIFs for multiple items on the same plot.
+#' \cr\cr **`plot_each_xpl_iif`** plots all item IIFs.
+#' \cr\cr **`plot_xpl_abc`** Plots effects of difference in 1-, 2-, and 3-PL IRT item parameters on ICCs and Item Information Functions (IIFs). Plot titles are dependent on characteristics of the `a`, `b`, an `c` arguments, which are identified to determine whether the plot is for a 1PL, 2PL, or 3PL IRT model and to determine which item parameters are variable.
+#' @inheritParams xpl
 #' @param t Numeric scalar vector of \eqn{ N_p } \eqn{ \theta } parameters.
 #' @param b Numeric scalar vector of \eqn{ N_i } \eqn{ b } parameters.
 #' @param item Optional integer scalar item number for which to produce a plot.
@@ -55,15 +23,15 @@ infer_mod <- function(a = NULL, c = NULL) {
 #' @inheritParams process_plots
 #' @return `NULL`. Called for the side effect of building and saving/rendering a plot.
 #' @export
-plot_XPL_ICC <- function(t, b, a = NULL, c = NULL, D = 1.702, item = NULL, name = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .annotate = F, .quiet = T) {
-  mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                   # infer the XPL IRT model
-  dot  <- ptp::caller() == "plot_each_XPL_ICC"                                                                                            # whether the user update should be just a dot
-  if (!.quiet) {if (dot) {ptp::say(".")} else {ptp::say("Build a", mod, "item characteristic curve plot")}}                               # user update
+plot_xpl_icc <- function(t, b, a = NULL, c = NULL, D = 1.702, item = NULL, name = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .annotate = F, .quiet = T) {
+  mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                   # infer the xpl IRT model
+  dot  <- ptp::caller() == "plot_each_xpl_icc"                                                                                            # whether the user update should be just a dot
+  if (!.quiet) {if (dot) {ptp::say(".")} else {ptp::say("Build a ", mod, " item characteristic curve plot")}}                             # user update
   item <- ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " "))                                                                 # item label updated
   name <- ptp::fork(base::is.null(name),  ptp::p0(base::tolower(item), mod, " ICC", ptp::fork(.annotate, " (annotated)", "")), name)      # if no file name is provided, build a default one
   D    <- ptp:::D_value(D)                                                                                                                # validate arg
-  sub  <- ptp:::XPL_item_subtitle(b, a = a, c = c, D = D, sub = sub)                                                                      # build the subtitle
-  prob <- ptp::XPL_ICC(t, b, a = a, c = c, D = D)                                                                                         # expected total raw score [x] given theta
+  sub  <- ptp:::xpl_item_subtitle(b, a = a, c = c, D = D, sub = sub)                                                                      # build the subtitle
+  prob <- ptp::xpl_icc(t, b, a = a, c = c, D = D)                                                                                         # expected total raw score [x] given theta
   minT <- ptp::min0(t)                                                                                                                    # minimum theta value
   maxT <- ptp::max0(t)                                                                                                                    # maximum theta value
   exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                        # x-axis expansion controls for ggplot2
@@ -116,56 +84,56 @@ plot_XPL_ICC <- function(t, b, a = NULL, c = NULL, D = 1.702, item = NULL, name 
     p <- p + ggplot2::annotate(geom = "text", x = x0 + 1 + xPad, y = y0 - 0.05, label = ipLab, color = "red", hjust = 0, vjust = 0.5)     # : add the inflection point label
     p <- p + ggplot2::annotate(geom = "text", x = minT + xPad, y = y0 + yPad, label = eqLab, color = "red", hjust = 0, vjust = 0)         # : add the label for P(x = 1 | theta = b)
   }                                                                                                                                       # END IF
-  p <- p + ggplot2::scale_x_continuous(name = "θ"       , breaks = ptp:::tbrks(t), limits = base::c(minT, maxT), expand = exX)            # set the x-axis scale
-  p <- p + ggplot2::scale_y_continuous(name = "P(x = 1)", breaks = ptp:::pbrks( ), limits = base::c(0   , 1   ), expand = exY)            # set the y-axis scale
+  p <- p + ggplot2::scale_x_continuous(name = "θ"       , breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX)   # set the x-axis scale
+  p <- p + ggplot2::scale_y_continuous(name = "P(x = 1)", breaks = ptp:::pbrks(          ), limits = base::c(0   , 1   ), expand = exY)   # set the y-axis scale
   p <- ptp::polish_plot(p, lab = lab, cap = cap, border = border, cex = cex, sub = sub, hide.leg.lab = T, .quiet = .quiet)                # polish the plot appearance
   p <- ptp::named_scalar_list(p, name)                                                                                                    # place it in a 1-element named list
   ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)  # process the plot
 }
 
-#' @rdname plot_XPL_items
+#' @rdname plot_xpl_items
 #' @export
-plot_XPL_IIF <- function(item, t, b, a = NULL, c = NULL, D = 1.702, np = 10000, name = NULL, sub = sub, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
-  mod  <- ptp:::infer_mod(a = a, c = c)                                                                                       # infer the XPL IRT model
-  dot  <- ptp::caller() == "plot_each_XPL_ICC"                                                                                # whether the user update should be just a dot
-  if (!.quiet) {if (dot) {ptp::say(".")} else {ptp::say("Build a", mod, "item characteristic curve plot")}}                   # user update
-  item <- ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " "))                                                     # item label updated
-  name <- ptp::fork(base::is.null(name),  ptp::p0(item, mod, " IIF"), name)                                                   # if no file name is provided, build a default one
-  lab  <- ptp::p0(item, mod, " IRT Item Information Function")                                                                # plot title
-  D    <- ptp:::D_value(D)                                                                                                    # validate arg
-  sub  <- ptp:::XPL_item_subtitle(b, a = a, c = c, D = D, sub = sub)                                                          # build the subtitle
-  info <- ptp::XPL_IIF(t, b, a = a, c = c, D = D)                                                                             # expected total raw score [x] given theta
-  minT <- ptp::min0(t)                                                                                                        # minimum theta value
-  maxT <- ptp::max0(t)                                                                                                        # maximum theta value
-  maxI <- 1.05 * ptp::max0(info)                                                                                              # maximum y-axis value
-  exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                            # x-axis expansion controls for ggplot2
-  exY  <- ggplot2::expansion(mult = 0.02, add = 0)                                                                            # y-axis expansion controls for ggplot2
-  data <- tibble::tibble(x = t, y = info)                                                                                     # data tibble needs only x and y
-  p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                     # initialize a ggplot
-  p <- p + ggplot2::geom_hline(yintercept = 0, color = "grey60", linetype = "22", linewidth = 0.35)                           # add light grey dashed horizontal reference lines at y = 0
-  p <- p + ggplot2::geom_line(na.rm = T)                                                                                      # add a line geometry to the data
-  p <- p + ggplot2::scale_x_continuous(name = "θ"   , breaks = ptp:::tbrks(t   ), limits = base::c(minT, maxT), expand = exX) # set the x-axis scale
-  p <- p + ggplot2::scale_y_continuous(name = "I(θ)", breaks = ptp:::ibrks(maxI), limits = base::c(0   , maxI), expand = exY) # set the y-axis scale
-  p <- ptp::polish_plot(p, lab = lab, sub = sub, cap = cap, border = border, cex = cex, hide.leg.lab = T, .quiet = .quiet)    # polish the plot appearance
-  p <- ptp::named_scalar_list(p, name)                                                                                        # place it in a 1-element named list
-  ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+plot_xpl_iif <- function(item, t, b, a = NULL, c = NULL, D = 1.702, np = 10000, name = NULL, sub = sub, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+  mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                  # infer the xpl IRT model
+  dot  <- ptp::caller() == "plot_each_xpl_ICC"                                                                                           # whether the user update should be just a dot
+  if (!.quiet) {if (dot) {ptp::say(".")} else {ptp::say("Build a ", mod, " item characteristic curve plot")}}                            # user update
+  item <- ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " "))                                                                # item label updated
+  name <- ptp::fork(base::is.null(name),  ptp::p0(item, mod, " IIF"), name)                                                              # if no file name is provided, build a default one
+  lab  <- ptp::p0(item, mod, " IRT Item Information Function")                                                                           # plot title
+  D    <- ptp:::D_value(D)                                                                                                               # validate arg
+  sub  <- ptp:::xpl_item_subtitle(b, a = a, c = c, D = D, sub = sub)                                                                     # build the subtitle
+  info <- ptp::xpl_iif(t, b, a = a, c = c, D = D)                                                                                        # expected total raw score [x] given theta
+  minT <- ptp::min0(t)                                                                                                                   # minimum theta value
+  maxT <- ptp::max0(t)                                                                                                                   # maximum theta value
+  maxI <- 1.05 * ptp::max0(info)                                                                                                         # maximum y-axis value
+  exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                       # x-axis expansion controls for ggplot2
+  exY  <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                       # y-axis expansion controls for ggplot2
+  data <- tibble::tibble(x = t, y = info)                                                                                                # data tibble needs only x and y
+  p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                                # initialize a ggplot
+  p <- p + ggplot2::geom_hline(yintercept = 0, color = "grey60", linetype = "22", linewidth = 0.35)                                      # add light grey dashed horizontal reference lines at y = 0
+  p <- p + ggplot2::geom_line(na.rm = T)                                                                                                 # add a line geometry to the data
+  p <- p + ggplot2::scale_x_continuous(name = "θ"   , breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX)      # set the x-axis scale
+  p <- p + ggplot2::scale_y_continuous(name = "I(θ)", breaks = ptp:::ibrks(maxI      ), limits = base::c(0   , maxI), expand = exY)      # set the y-axis scale
+  p <- ptp::polish_plot(p, lab = lab, sub = sub, cap = cap, border = border, cex = cex, hide.leg.lab = T, .quiet = .quiet)               # polish the plot appearance
+  p <- ptp::named_scalar_list(p, name)                                                                                                   # place it in a 1-element named list
+  ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet) # process the plot
 }
 
-#' @rdname plot_XPL_items
+#' @rdname plot_xpl_items
 #' @export
-plot_XPL_ICCs <- function(t, b, a = NULL, c = NULL, D = 1.702, lab = NULL, name = NULL, sub = sub, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
-  mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                           # infer the XPL IRT model
-  dot  <- ptp::caller() == "plot_XPL_abc"                                                                                                         # whether the user update should be just a dot
-  if (!.quiet) {ptp::say(ptp::fork(dot, ".", base::c("Build a", mod, "plot with multiple item characteristic curves")))}                          # user update
-  sub  <- ptp:::XPL_items_subtitle(b, a = a, c = c, D = D, sub = sub)                                                                             # build the subtitle
+plot_xpl_iccs <- function(t, b, a = NULL, c = NULL, D = 1.702, lab = NULL, name = NULL, sub = sub, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+  mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                           # infer the xpl IRT model
+  dot  <- ptp::caller() == "plot_xpl_abc"                                                                                                         # whether the user update should be just a dot
+  if (!.quiet) {ptp::say(ptp::fork(dot, ".", base::c("Build a ", mod, " plot with multiple item characteristic curves")))}                        # user update
+  sub  <- ptp:::xpl_items_subtitle(b, a = a, c = c, D = D, sub = sub)                                                                             # build the subtitle
   name <- ptp::fork(base::is.null(name), ptp::p0("multi-item ", mod, " ICCs"), name)                                                              # IF no name is provided, use the default
   lab  <- ptp::fork(base::is.null(lab ), ptp::p0("Multiple "  , mod, " ICCs"), lab )                                                              # IF no plot title is provided, use the default
   D    <- ptp:::D_value(D)                                                                                                                        # validate arg
-  ni   <- ptp:::ni_XPL(b, a = a, c = c)                                                                                                           # number of items
+  ni   <- ptp:::ni_xpl(b, a = a, c = c)                                                                                                           # number of items
   np   <- ptp::N(t)                                                                                                                               # the number of persons
-  labs <- ptp:::XPL_item_labels(b, a = a, c = c, d = 2)                                                                                           # build item labels
+  labs <- ptp:::xpl_item_labels(b, a = a, c = c, d = 2)                                                                                           # build item labels
   nr   <- base::ceiling(ptp::N(labs) / 3)                                                                                                         # number of legend rows (default width can only handle 3)
-  prob <- ptp::XPL_ICC(t, b, a = a, c = c, D = D)                                                                                                 # expected total raw score [x] given theta
+  prob <- ptp::xpl_icc(t, b, a = a, c = c, D = D)                                                                                                 # expected total raw score [x] given theta
   minT <- ptp::min0(t)                                                                                                                            # minimum theta value
   maxT <- ptp::max0(t)                                                                                                                            # maximum theta value
   exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                                # x-axis expansion controls for ggplot2
@@ -176,8 +144,8 @@ plot_XPL_ICCs <- function(t, b, a = NULL, c = NULL, D = 1.702, lab = NULL, name 
   p    <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y, color = item, linetype = item))                                       # initialize a ggplot
   p    <- p + ggplot2::geom_hline(yintercept = 0:1, color = "grey60", linetype = "22", linewidth = 0.35)                                          # add light grey dashed horizontal reference lines at y = 0 and y = 1
   p    <- p + ggplot2::geom_line(na.rm = T)                                                                                                       # add the ICC line
-  p    <- p + ggplot2::scale_x_continuous(name = "θ"     , breaks = ptp:::tbrks(t), limits = base::c(minT, maxT), expand = exX)                   # set the x-axis scale
-  p    <- p + ggplot2::scale_y_continuous(name = "P(x=1)", breaks = ptp:::pbrks( ), limits = base::c(0   , 1   ), expand = exY)                   # set the y-axis scale
+  p    <- p + ggplot2::scale_x_continuous(name = "θ"     , breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX)          # set the x-axis scale
+  p    <- p + ggplot2::scale_y_continuous(name = "P(x=1)", breaks = ptp:::pbrks(          ), limits = base::c(0   , 1   ), expand = exY)          # set the y-axis scale
   p    <- p + ggplot2::scale_color_manual(values = col)                                                                                           # set the color values
   p    <- p + ggplot2::scale_linetype_manual(values = lty)                                                                                        # set the linetype values
   p    <- p + ggplot2::guides(colour = ggplot2::guide_legend(nrow = nr))                                                                          # ensure legend has right number of rows
@@ -186,21 +154,21 @@ plot_XPL_ICCs <- function(t, b, a = NULL, c = NULL, D = 1.702, lab = NULL, name 
   ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)          # process the plot
 }
 
-#' @rdname plot_XPL_items
+#' @rdname plot_xpl_items
 #' @export
-plot_XPL_IIFs <- function(t, b, a = NULL, c = NULL, D = 1.702, across = F, lab = NULL, name = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
-  mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                           # infer the XPL IRT model
-  dot  <- ptp::caller() == "plot_XPL_abc"                                                                                                         # whether the user update should be just a dot
-  if (!.quiet) {ptp::say(ptp::fork(dot, ".", base::c("Build a", mod, "plot with multiple item information functions")))}                          # user update
-  sub  <- ptp:::XPL_items_subtitle(b, a = a, c = c, D = D, sub = sub)                                                                             # build the subtitle
+plot_xpl_iifs <- function(t, b, a = NULL, c = NULL, D = 1.702, across = F, lab = NULL, name = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+  mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                           # infer the xpl IRT model
+  dot  <- ptp::caller() == "plot_xpl_abc"                                                                                                         # whether the user update should be just a dot
+  if (!.quiet) {ptp::say(ptp::fork(dot, ".", base::c("Build a ", mod, " plot with multiple item information functions")))}                          # user update
+  sub  <- ptp:::xpl_items_subtitle(b, a = a, c = c, D = D, sub = sub)                                                                             # build the subtitle
   name <- ptp::fork(base::is.null(name), ptp::p0("multi-item ", mod, " IIFs"), name)                                                              # IF no name is provided, use the default
   lab  <- ptp::fork(base::is.null(lab ), ptp::p0("Multiple "  , mod, " IIFs"), lab )                                                              # IF no plot title is provided, use the default
   D    <- ptp:::D_value(D)                                                                                                                        # validate arg
-  ni   <- ptp:::ni_XPL(b, a = a, c = c)                                                                                                           # number of items
+  ni   <- ptp:::ni_xpl(b, a = a, c = c)                                                                                                           # number of items
   np   <- ptp::N(t)                                                                                                                               # the number of persons
-  labs <- ptp:::XPL_item_labels(b, a = a, c = c, d = 2, extra = ptp::fork(across, "Across Items", NULL))                                          # item identifiers (a, b, c values)
+  labs <- ptp:::xpl_item_labels(b, a = a, c = c, d = 2, extra = ptp::fork(across, "Across Items", NULL))                                          # item identifiers (a, b, c values)
   nr   <- base::ceiling(ptp::N(labs) / 3)                                                                                                         # number of legend rows (default width can only handle 3)
-  info <- ptp::XPL_IIF(t, b, a = a, c = c, D = D)                                                                                                 # expected total raw score [x] given theta
+  info <- ptp::xpl_iif(t, b, a = a, c = c, D = D)                                                                                                 # expected total raw score [x] given theta
   if (across) {info <- base::cbind(info, base::matrix(ptp::rsums0(info), ncol = 1))}                                                              # add a column for sum across items if indicated
   minT <- ptp::min0(t)                                                                                                                            # minimum theta value
   maxT <- ptp::max0(t)                                                                                                                            # maximum theta value
@@ -213,8 +181,8 @@ plot_XPL_IIFs <- function(t, b, a = NULL, c = NULL, D = 1.702, across = F, lab =
   p    <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y, color = item, linetype = item))                                       # initialize a ggplot
   p    <- p + ggplot2::geom_hline(yintercept = 0, color = "grey60", linetype = "22", linewidth = 0.35)                                            # add light grey dashed horizontal reference lines at y = 0
   p    <- p + ggplot2::geom_line(na.rm = T)                                                                                                       # add the ICC line
-  p    <- p + ggplot2::scale_x_continuous(name = "θ"   , breaks = ptp:::tbrks(t   ), limits = base::c(minT, maxT), expand = exX)                  # set the x-axis scale
-  p    <- p + ggplot2::scale_y_continuous(name = "I(θ)", breaks = ptp:::ibrks(maxI), limits = base::c(0   , maxI), expand = exY)                  # set the y-axis scale
+  p    <- p + ggplot2::scale_x_continuous(name = "θ"   , breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX)            # set the x-axis scale
+  p    <- p + ggplot2::scale_y_continuous(name = "I(θ)", breaks = ptp:::ibrks(maxI      ), limits = base::c(0   , maxI), expand = exY)            # set the y-axis scale
   p    <- p + ggplot2::scale_color_manual(values = col)                                                                                           # set the color values
   p    <- p + ggplot2::scale_linetype_manual(values = lty)                                                                                        # set the linetype values
   p    <- p + ggplot2::guides(colour = ggplot2::guide_legend(nrow = nr))                                                                          # ensure right number of rows in legend
@@ -223,25 +191,25 @@ plot_XPL_IIFs <- function(t, b, a = NULL, c = NULL, D = 1.702, across = F, lab =
   ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)          # process the plot
 }
 
-#' @rdname plot_XPL_items
+#' @rdname plot_xpl_items
 #' @export
-plot_each_XPL_ICC <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_each_xpl_icc <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   D <- ptp:::D_value(D)
-  if (!.quiet & ptp::caller() != "plot_XPL_all") {ptp::say("Build an item characteristic curve plot for each item")}
-  for (i in 1:base::length(b)) {ptp::say("."); ptp::plot_XPL_ICC(t, b[i], a = a[i], c = c[i], item = i, D = D, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = T)}
+  if (!.quiet & ptp::caller() != "plot_xpl_all") {ptp::say("Build an item characteristic curve plot for each item")}
+  for (i in 1:base::length(b)) {ptp::say("."); ptp::plot_xpl_icc(t, b[i], a = a[i], c = c[i], item = i, D = D, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = T)}
 }
 
-#' @rdname plot_XPL_items
+#' @rdname plot_xpl_items
 #' @export
-plot_each_XPL_IIF <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = sub, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_each_xpl_iig <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = sub, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   D <- ptp:::D_value(D)
-  if (!.quiet & ptp::caller() != "plot_XPL_all") {ptp::say("Build an item information function plot for each item")}
-  for (i in 1:ptp::N(b)) {ptp::say("."); ptp::plot_XPL_IIF(t, b[i], item = i, a = a[i], c = c[i], D = D, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = T)}
+  if (!.quiet & ptp::caller() != "plot_xpl_all") {ptp::say("Build an item information function plot for each item")}
+  for (i in 1:ptp::N(b)) {ptp::say("."); ptp::plot_xpl_iif(t, b[i], item = i, a = a[i], c = c[i], D = D, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = T)}
 }
 
-#' @rdname plot_XPL_items
+#' @rdname plot_xpl_items
 #' @export
-plot_XPL_abc <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_xpl_abc <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   D       <- ptp:::D_value(D)                                                                                            # validate
   zeroA   <- ptp::N(a) == 0         ;  zeroC <- ptp::N(c) == 0                                                           # whether there are 0 a and c values
   oneB    <- ptp::N(b) == 1         ;  oneA  <- ptp::N(a) == 1         ;  oneC  <- ptp::N(c) == 1                        # whether there are 1 a, b, and c values
@@ -290,42 +258,42 @@ plot_XPL_abc <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = 
   update  <- base::gsub("-,"         , ","          , update , fixed = T)
   update  <- base::gsub("-"          , " "          , update , fixed = T)
   if (!.quiet) {ptp::say(update)}                                                                                        # update if specified
-  ptp::plot_XPL_ICCs(t, b, a = a, c = c, D = D, lab = labICC, name = nameICC, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_IIFs(t, b, a = a, c = c, D = D, lab = labIIF, name = nameIIF, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_iccs(t, b, a = a, c = c, D = D, lab = labICC, name = nameICC, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_iifs(t, b, a = a, c = c, D = D, lab = labIIF, name = nameIIF, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
 }
 
 #' @encoding UTF-8
-#' @name plot_XPL_test
+#' @name plot_xpl_test
 #' @family plots
 #' @family IRT
-#' @title Plot a Test Characteristic Curve (TCC), Test Information Function (TIF), or the Conditional Standard Error of Measurement (CSEM) for an XPL IRT Model (1PL, 2PL, 3PL)
+#' @title Plot a Test Characteristic Curve (TCC), Test Information Function (TIF), or the Conditional Standard Error of Measurement (CSEM) for an xpl IRT Model (1PL, 2PL, 3PL)
 #' @description Builds a TCC, TIF, or CSEM plot for a test given person and item parameters and saves and/or renders the plot to the current device.
-#' \cr\cr **`plot_XPL_TCC`** plots a TCC, with optional curves for item contributions.
-#' \cr\cr **`plot_XPL_TIF`** plots a TIF, with optional curves for item contributions.
-#' \cr\cr **`plot_XPL_CSEM`** plots a CSEM curve.
-#' @inheritParams plot_XPL_items
+#' \cr\cr **`plot_xpl_TCC`** plots a TCC, with optional curves for item contributions.
+#' \cr\cr **`plot_xpl_TIF`** plots a TIF, with optional curves for item contributions.
+#' \cr\cr **`plot_xpl_CSEM`** plots a CSEM curve.
+#' @inheritParams plot_xpl_items
 #' @param items Logical scalar indicating whether to include individual item contribution curves on the resulting plot.
 #' @inheritParams process_plots
 #' @return `NULL`. Called for the side effect of building and saving/rendering a plot.
 #' @export
-plot_XPL_TCC <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
-  mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                        # infer the XPL IRT model
+plot_xpl_tcc <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+  mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                        # infer the xpl IRT model
   if (!.quiet) {ptp::say("Build a", mod, "test characteristic curve plot")}                                                                    # user update
   D    <- ptp:::D_value(D)                                                                                                                     # ensure valid value of [D]
   ni   <- ptp::N(b)                                                                                                                            # number of items
   np   <- ptp::N(t)                                                                                                                            # number of persons
-  sub  <- ptp:::XPL_test_subtitle(b, a = a, c = c, D = D, sub = sub, d = 2)                                                                    # build subtitle
+  sub  <- ptp:::xpl_test_subtitle(b, a = a, c = c, D = D, sub = sub, d = 2)                                                                    # build subtitle
   minT <- ptp::min0(t)                                                                                                                         # minimum theta value
   maxT <- ptp::max0(t)                                                                                                                         # maximum theta value
   exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                             # x-axis expansion controls for ggplot2
   exY  <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                             # y-axis expansion controls for ggplot2
-  etx  <- ptp::XPL_TCC(t, b, a = a, c = c, D = D)                                                                                              # expected total raw score [x] given theta
+  etx  <- ptp::xpl_tcc(t, b, a = a, c = c, D = D)                                                                                              # expected total raw score [x] given theta
   if (items) {                                                                                                                                 # IF item contributions are to be shown
     lab  <- ptp::p0(mod, " Test Characteristic Curve with Individual Item Contributions")                                                      # : plot title
     IIC  <- "individual item contribution"                                                                                                     # : label for item contribution curves
     TCC  <- "test characteristic curve"                                                                                                        # : label for TCC
     data <- tibble::tibble(x = NA_real_, y = NA_real_, i = NA_integer_, type = NA_character_, .rows = 0)                                       # : zero-row data running tibble
-    prob <- ptp::XPL_prob(t, b, a = a, c = c, D = D)                                                                                           # : [np] by [ni] matrix of correct-response probabilities
+    prob <- ptp::xpl_prob(t, b, a = a, c = c, D = D)                                                                                           # : [np] by [ni] matrix of correct-response probabilities
     prev <- base::rep(0, np)                                                                                                                   # : baseline expected total raw score
     for (i in 1:ni) {                                                                                                                          # : FOR each item
       curr <- prev + prob[ , i]                                                                                                                # : : add its vector of probabilities to the running expected total raw score vector
@@ -349,23 +317,23 @@ plot_XPL_TCC <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = N
     p <- p + ggplot2::geom_hline(yintercept = base::c(0, ni), color = "grey60", linetype = "22", linewidth = 0.35)                             # : add light grey dashed horizontal reference lines at y = 0 and y = ni
     p <- p + ggplot2::geom_line(na.rm = T)                                                                                                     # : add a line geometry to the data
   }                                                                                                                                            # END IF
-  p <- p + ggplot2::scale_x_continuous(name = "θ"   , breaks = ptp:::tbrks(t), limits = base::c(minT, maxT), expand = exX)                     # set the x-axis scale
-  p <- p + ggplot2::scale_y_continuous(name = "E(x)", breaks = ptp:::xbrks(ni   ), limits = base::c(0   , ni  ), expand = exY)                 # set the y-axis scale
+  p <- p + ggplot2::scale_x_continuous(name = "θ"   , breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX)            # set the x-axis scale
+  p <- p + ggplot2::scale_y_continuous(name = "E(x)", breaks = ptp:::xbrks(ni        ), limits = base::c(0   , ni  ), expand = exY)            # set the y-axis scale
   p <- ptp::polish_plot(p, lab = lab, cap = cap, border = border, cex = cex, sub = sub, hide.leg.lab = T, leg.pos = "bottom", .quiet = .quiet) # polish the plot appearance
   p <- ptp::named_scalar_list(p, mod, ptp::fork(items, " TCC with items", " TCC"))                                                             # place it in a 1-element named list
   ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)       # process the plot
 }
 
-#' @rdname plot_XPL_test
+#' @rdname plot_xpl_test
 #' @export
-plot_XPL_TIF <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
-  mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                        # infer the XPL IRT model
+plot_xpl_tif <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+  mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                        # infer the xpl IRT model
   if (!.quiet) {ptp::say("Build a", mod, "test information function plot")}                                                                    # user update
   D    <- ptp:::D_value(D)                                                                                                                     # validate arg
-  ni   <- ptp:::ni_XPL(b, a = a, c = c)                                                                                                        # number of items
+  ni   <- ptp:::ni_xpl(b, a = a, c = c)                                                                                                        # number of items
   np   <- ptp::N(t)                                                                                                                            # number of persons
-  sub  <- ptp:::XPL_test_subtitle(b, a = a, c = c, D = D, sub = sub, d = 2)                                                                    # build subtitle
-  tif  <- ptp::XPL_TIF(t = t, b = b, a = a, c = c, D = D)                                                                                      # expected total raw score [x] given theta
+  sub  <- ptp:::xpl_test_subtitle(b, a = a, c = c, D = D, sub = sub, d = 2)                                                                    # build subtitle
+  tif  <- ptp::xpl_tif(t = t, b = b, a = a, c = c, D = D)                                                                                      # expected total raw score [x] given theta
   minT <- ptp::min0(t)                                                                                                                         # minimum theta value
   maxT <- ptp::max0(t)                                                                                                                         # maximum theta value
   maxI <- 1.05 * ptp::max0(tif)                                                                                                                # y-axis (information) upper bound
@@ -376,7 +344,7 @@ plot_XPL_TIF <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = N
     labI <- "individual item contribution"                                                                                                     # : label for item contribution curves
     labT <- "test information function"                                                                                                        # : label for TIF
     data <- tibble::tibble(x = NA_real_, y = NA_real_, i = NA_integer_, type = NA_character_, .rows = 0)                                       # : zero-row data running tibble
-    IIF  <- ptp::XPL_IIF(t, b, a = a, c = c, D = D)                                                                                            # : [np] by [ni] matrix of item information values
+    IIF  <- ptp::xpl_IIF(t, b, a = a, c = c, D = D)                                                                                            # : [np] by [ni] matrix of item information values
     prev <- base::rep(0, np)                                                                                                                   # : baseline expected total raw score
     for (i in 1:ni) {                                                                                                                          # : FOR each item
       curr <- prev + IIF[ , i]                                                                                                                 # : : add its vector of probabilities to the running expected total raw score vector
@@ -401,34 +369,34 @@ plot_XPL_TIF <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = N
     p <- p + ggplot2::geom_line(na.rm = T)                                                                                                     # : add a line geometry to the data
   }                                                                                                                                            # END IF
   p <- p + ggplot2::geom_hline(yintercept = 0, linewidth = 0.25)                                                                               # add a horizontal reference line at 0
-  p <- p + ggplot2::scale_x_continuous(name = "θ"   , breaks = ptp:::tbrks(t), limits = base::c(minT, maxT), expand = exX)                     # set the x-axis scale
-  p <- p + ggplot2::scale_y_continuous(name = "I(θ)", breaks = ptp:::ibrks(maxI), limits = base::c(0   , maxI), expand = exY)                  # set the y-axis scale
+  p <- p + ggplot2::scale_x_continuous(name = "θ"   , breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX)            # set the x-axis scale
+  p <- p + ggplot2::scale_y_continuous(name = "I(θ)", breaks = ptp:::ibrks(maxI      ), limits = base::c(0   , maxI), expand = exY)            # set the y-axis scale
   p <- ptp::polish_plot(p, lab = lab, cap = cap, border = border, cex = cex, sub = sub, hide.leg.lab = T, leg.pos = "bottom", .quiet = .quiet) # polish the plot appearance
   p <- ptp::named_scalar_list(p, mod, ptp::fork(items, " TIF with items", " TIF"))                                                             # place it in a 1-element named list
   ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)       # process the plot
 }
 
-#' @rdname plot_XPL_test
+#' @rdname plot_xpl_test
 #' @export
-plot_XPL_CSEM <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
-  mod  <- ptp::fork(ptp::N(a) == 0, "1PL", ptp::fork(ptp::N(c) == 0, "2PL", "3PL"))                                                      # what XPL model this is for
+plot_xpl_csem <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+  mod  <- ptp::fork(ptp::N(a) == 0, "1PL", ptp::fork(ptp::N(c) == 0, "2PL", "3PL"))                                                      # what xpl model this is for
   if (!.quiet) {ptp::say("Build a", mod, "test CSEM plot")}                                                                              # user update
   D    <- ptp:::D_value(D)                                                                                                               # ensure valid value of [D]
-  sub  <- ptp:::XPL_test_subtitle(b, a = a, c = c, D = D, sub = sub, d = 2)                                                              # build subtitle
-  mod  <- ptp::fork(ptp::N(a) == 0, "1PL", ptp::fork(ptp::N(c) == 0, "2PL", "3PL"))                                                      # what XPL model this is for
-  CSEM <- ptp::XPL_CSEM(t, b, a = a, c = c, D = D)                                                                                       # expected total raw score [x] given theta
+  sub  <- ptp:::xpl_test_subtitle(b, a = a, c = c, D = D, sub = sub, d = 2)                                                              # build subtitle
+  mod  <- ptp::fork(ptp::N(a) == 0, "1PL", ptp::fork(ptp::N(c) == 0, "2PL", "3PL"))                                                      # what xpl model this is for
+  csem <- ptp::xpl_csem(t, b, a = a, c = c, D = D)                                                                                       # expected total raw score [x] given theta
   minT <- ptp::min0(t)                                                                                                                   # minimum theta value
   maxT <- ptp::max0(t)                                                                                                                   # maximum theta value
-  maxC <- 1.05 * ptp::max0(CSEM)                                                                                                         # y-axis (CSEM) upper bound
+  maxC <- 1.05 * ptp::max0(csem)                                                                                                         # y-axis (CSEM) upper bound
   exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                       # x-axis expansion controls for ggplot2
   exY  <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                       # y-axis expansion controls for ggplot2
   lab  <- ptp::p0(mod, " Conditional Standard Error of Measurement (CSEM)")                                                              # plot title
-  data <- tibble::tibble(x = t, y = CSEM)                                                                                                # data tibble needs only x and y
+  data <- tibble::tibble(x = t, y = csem)                                                                                                # data tibble needs only x and y
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                                # initialize a ggplot
   p <- p + ggplot2::geom_hline(yintercept = 0, color = "grey60", linetype = "22", linewidth = 0.35)                                      # add light grey dashed horizontal reference lines at y = 0
   p <- p + ggplot2::geom_line(na.rm = T)                                                                                                 # add a line geometry to the data
-  p <- p + ggplot2::scale_x_continuous(name = "θ"    , breaks = ptp:::tbrks(t   ), limits = base::c(minT, maxT), expand = exX)           # set the x-axis scale
-  p <- p + ggplot2::scale_y_continuous(name = "SE(θ)", breaks = ptp:::ibrks(maxC), limits = base::c(0   , maxC), expand = exY)           # set the y-axis scale
+  p <- p + ggplot2::scale_x_continuous(name = "θ"    , breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX)     # set the x-axis scale
+  p <- p + ggplot2::scale_y_continuous(name = "SE(θ)", breaks = ptp:::ibrks(maxC      ), limits = base::c(0   , maxC), expand = exY)     # set the y-axis scale
   p <- ptp::polish_plot(p, lab = lab, cap = cap, border = border, cex = cex, sub = sub, hide.leg.lab = T, .quiet = .quiet)               # polish the plot appearance
   p <- ptp::named_scalar_list(p, mod, " CSEM")                                                                                           # place it in a 1-element named list
   ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet) # process the plot
@@ -436,7 +404,7 @@ plot_XPL_CSEM <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap =
 
 #' @encoding UTF-8
 #' @family plots
-#' @family XPL
+#' @family xpl
 #' @title Generate IRT Data and Build All 1PL, 2PL, and 3PL IRT Plots
 #' @description Includes an annotated 1PL, 2PL, and 3PL ICC plot for a random item, a TIF, a CSEM curve, plots demonstrating the effects of differences in item parameters, non-annotated ICCs for all items, and IIFs for all items.
 #' @param inheritParams sim_2PL
@@ -448,10 +416,10 @@ plot_XPL_CSEM <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap =
 #' @param min.c,max.c Numeric scalar minimum and maximum \eqn{ c } value for generating evenly-spaced values in the interval `[min.c, max.c]`.
 #' @return A named list containing all arguments necessary to replicate all plots produced by the call to this function.
 #' @export
-plot_XPL_all <- function(t = NULL, a = NULL, b = NULL, c = NULL, D = 1.702, np = 10000, ni = 40, ni.eff = 7, max.t = NULL, max.b = NULL, min.a = NULL, max.a = NULL, min.c = 0, max.c = 0.4, no = 4, mt = 0, st = 1, gt = 0, rab = 0.85, mb = 0, sb = 0.7, gb = 0, ma = 0, sa = 0.2, sub = NULL, cap = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_xpl_all <- function(t = NULL, a = NULL, b = NULL, c = NULL, D = 1.702, np = 10000, ni = 40, ni.eff = 7, max.t = NULL, max.b = NULL, min.a = NULL, max.a = NULL, min.c = 0, max.c = 0.4, no = 4, mt = 0, st = 1, gt = 0, rab = 0.85, mb = 0, sb = 0.7, gb = 0, ma = 0, sa = 0.2, sub = NULL, cap = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   if (!.quiet) {ptp::say("BUILD AND SAVE/RENDER 1PL, 2PL, AND 3PL PLOTS")}                                               # user update
   D  <- ptp:::D_value(D)                                                                                                 # validate arg
-  NI <- ptp:::ni_XPL(b, a = a, c = c)                                                                                    # number of items with supplied params
+  NI <- ptp:::ni_xpl(b, a = a, c = c)                                                                                    # number of items with supplied params
   NP <- ptp::N(t)                                                                                                        # number of persons with supplied thetas
   ni <- ptp::fork(NI == 0, ptp::fork(base::is.null(ni),    40, ni), NI)                                                  # if (no supplied items ) if ([ni] is NULL) default to    40 else take [ni] ELSE take supplied number
   np <- ptp::fork(NP == 0, ptp::fork(base::is.null(t ), 10000, np), NP)                                                  # if (no supplied thetas) if ([np] is NULL) default to 10000 else take [np] ELSE take supplied number
@@ -469,55 +437,55 @@ plot_XPL_all <- function(t = NULL, a = NULL, b = NULL, c = NULL, D = 1.702, np =
   i  <- base::sample(i, 1)                                                                                               # sample one of those items
   ii <- base::sample(1:ni.eff, 1)                                                                                        # sample one item for parameter effect plots
   if (!.quiet) {ptp::say("TESTWIDE 1PL, 2PL, AND 3PL TCCs WITH ITEM CONTRIBUTIONS")}
-  ptp::plot_XPL_TCC(t, b,               D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_TCC(t, b, a = a,        D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_TCC(t, b, a = a, c = c, D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_tcc(t, b,               D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_tcc(t, b, a = a,        D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_tcc(t, b, a = a, c = c, D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   if (!.quiet) {ptp::say("TESTWIDE 1PL, 2PL, AND 3PL TCCs WITHOUT ITEM CONTRIBUTIONS")}
-  ptp::plot_XPL_TCC(t, b,               D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_TCC(t, b, a = a,        D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_TCC(t, b, a = a, c = c, D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_tcc(t, b,               D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_tcc(t, b, a = a,        D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_tcc(t, b, a = a, c = c, D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   if (!.quiet) {ptp::say("TESTWIDE 1PL, 2PL, AND 3PL TIFs WITH ITEM CONTRIBUTIONS")}
-  ptp::plot_XPL_TIF(t, b,               D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_TIF(t, b, a = a,        D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_TIF(t, b, a = a, c = c, D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_tif(t, b,               D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_tif(t, b, a = a,        D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_tif(t, b, a = a, c = c, D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   if (!.quiet) {ptp::say("TESTWIDE 1PL, 2PL, AND 3PL TIFs WITHOUT ITEM CONTRIBUTIONS")}
-  ptp::plot_XPL_TIF(t, b,               D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_TIF(t, b, a = a,        D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_TIF(t, b, a = a, c = c, D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_tif(t, b,               D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_tif(t, b, a = a,        D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_tif(t, b, a = a, c = c, D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   if (!.quiet) {ptp::say("TESTWIDE 1PL, 2PL, AND 3PL CSEM")}
-  ptp::plot_XPL_CSEM(t, b,               D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_CSEM(t, b, a = a,        D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_CSEM(t, b, a = a, c = c, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_csem(t, b,               D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_csem(t, b, a = a,        D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_csem(t, b, a = a, c = c, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   if (!.quiet) {ptp::say("DEMONSTRATIONS OF ITEM PARAMETER EFFECTS")}
   # Effect of differences in just one parameter
-  ptp::plot_XPL_abc(t, bb    ,                         D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_abc(t, 0     , a = aa    ,             D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_abc(t, 0     , a = 1     , c = cc    , D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, bb    ,                         D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, 0     , a = aa    ,             D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, 0     , a = 1     , c = cc    , D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   # Effect of differences in just one parameter in the 2PL model
-  ptp::plot_XPL_abc(t, bb    , a = aa[ii],             D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_abc(t, bb[ii], a = aa    ,             D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, bb    , a = aa[ii],             D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, bb[ii], a = aa    ,             D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   # Effect of differences in just one parameter in the 3PL model
-  ptp::plot_XPL_abc(t, bb    , a = aa[ii], c = cc[ii], D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_abc(t, bb[ii], a = aa    , c = cc[ii], D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_abc(t, bb[ii], a = aa[ii], c = cc    , D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, bb    , a = aa[ii], c = cc[ii], D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, bb[ii], a = aa    , c = cc[ii], D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, bb[ii], a = aa[ii], c = cc    , D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   # Effect of differences in just two parameters in the 3PL model
-  ptp::plot_XPL_abc(t, bb    , a = aa    , c = cc[ii], D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_abc(t, bb    , a = aa[ii], c = cc    , D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_abc(t, bb[ii], a = aa    , c = cc    , D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, bb    , a = aa    , c = cc[ii], D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, bb    , a = aa[ii], c = cc    , D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, bb[ii], a = aa    , c = cc    , D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   # Effect of differences in all 2PL/3PL model parameters
-  ptp::plot_XPL_abc(t, bb, a = aa,         D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_XPL_abc(t, bb, a = aa, c = cc, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, bb, a = aa,         D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  ptp::plot_xpl_abc(t, bb, a = aa, c = cc, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   if (!.quiet) {ptp::say("ANNOTATED ITEM CHARACTERISTIC CURVES (ICCs)")}
-  ptp::plot_XPL_ICC(t, b[i],                     D = D, item = i, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .annotate = T, .quiet = .quiet)
-  ptp::plot_XPL_ICC(t, b[i], a = a[i],           D = D, item = i, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .annotate = T, .quiet = .quiet)
-  ptp::plot_XPL_ICC(t, b[i], a = a[i], c = c[i], D = D, item = i, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .annotate = T, .quiet = .quiet)
+  ptp::plot_xpl_icc(t, b[i],                     D = D, item = i, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .annotate = T, .quiet = .quiet)
+  ptp::plot_xpl_icc(t, b[i], a = a[i],           D = D, item = i, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .annotate = T, .quiet = .quiet)
+  ptp::plot_xpl_icc(t, b[i], a = a[i], c = c[i], D = D, item = i, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .annotate = T, .quiet = .quiet)
   if (!.quiet) {ptp::say("NON-ANNOTATED ICCs")}
-  if (!.quiet) {ptp::say("1PL item characteristic curves")};  ptp::plot_each_XPL_ICC(t, b,               D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "1PL ICCs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {ptp::say("2PL item characteristic curves")};  ptp::plot_each_XPL_ICC(t, b, a = a,        D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "2PL ICCs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {ptp::say("3PL item characteristic curves")};  ptp::plot_each_XPL_ICC(t, b, a = a, c = c, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "3PL ICCs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  if (!.quiet) {ptp::say("1PL item characteristic curves")};  ptp::plot_each_xpl_icc(t, b,               D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "1PL ICCs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  if (!.quiet) {ptp::say("2PL item characteristic curves")};  ptp::plot_each_xpl_icc(t, b, a = a,        D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "2PL ICCs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  if (!.quiet) {ptp::say("3PL item characteristic curves")};  ptp::plot_each_xpl_icc(t, b, a = a, c = c, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "3PL ICCs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   if (!.quiet) {ptp::say("ITEM INFORMATION FUNCTIONS (IIFs)")}
-  if (!.quiet) {ptp::say("1PL item information functions")};  ptp::plot_each_XPL_IIF(t, b,               D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "1PL IIFs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {ptp::say("2PL item information functions")};  ptp::plot_each_XPL_IIF(t, b, a = a,        D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "2PL IIFs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {ptp::say("3PL item information functions")};  ptp::plot_each_XPL_IIF(t, b, a = a, c = c, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "3PL IIFs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  if (!.quiet) {ptp::say("1PL item information functions")};  ptp::plot_each_xpl_iif(t, b,               D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "1PL IIFs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  if (!.quiet) {ptp::say("2PL item information functions")};  ptp::plot_each_xpl_iif(t, b, a = a,        D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "2PL IIFs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  if (!.quiet) {ptp::say("3PL item information functions")};  ptp::plot_each_xpl_iif(t, b, a = a, c = c, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "3PL IIFs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   base::list(t = t, a = a, b = b, c = c, D = D, i = i, np = np, ni = ni, no = no, mt = mt, st = st, gt = gt, rab = rab, mb = mb, sb = sb, gb = gb, ma = ma, sa = sa, sub = sub, cap = cap, border = border, cex = cex, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi)
 }

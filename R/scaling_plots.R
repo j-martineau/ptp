@@ -1,5 +1,4 @@
 #' @encoding UTF-8
-#' @family plots
 #' @family scaling
 #' @title Visualize the Mapping of Total Raw Scores and Reportable Scaled Scores
 #' @param scale List resulting from a call to a \code{\link{sim_ctt}}, \code{\link{sim_one}}, \code{\link{sim_exp}}, or \code{\link{sim_pat}} function.
@@ -170,7 +169,6 @@ plot_map <- function(scale, sub = NULL, cap = NULL, border = "black", cex = 1, .
 }
 
 #' @encoding UTF-8
-#' @family plots
 #' @family scaling
 #' @title Visualize the Item Score Matrix
 #' @description Divides the item score matrix \eqn{ X } (given in the argument `X`) into `ni + 1` row bins and column bins and plots the frequency of correct responses in each combination of row and column bins. Makes sense only if known person \eqn{\theta}-parameters were sorted and known item \eqn{b}-parameters were sorted before generating the item score matrix `X`.
@@ -195,7 +193,6 @@ plot_X <- function(X, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black
 }
 
 #' @encoding UTF-8
-#' @family plots
 #' @family scaling
 #' @title Visualize a Single Scale or Twin Scales
 #' @description `plot_scale` visualizes the following:

@@ -25,11 +25,16 @@ Simulate a Scoring Change to an Essay Essay-Only Test with a Scoring Change and 
 }
 \seealso{
 Other equating: 
-\code{\link{ctt_convert_EQP}()},
+\code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
+\code{\link{lin_interp_from_prs}()},
+\code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_lr_vs_le}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
-\code{\link{sim_ctt_eq_w2p}()}
+\code{\link{sim_ctt_eq_w2p}()},
+\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_forms}()}
 }
 \concept{equating}

@@ -76,12 +76,33 @@ A four-element list with structure
 Conducts an equipercentile equating using the \code{\link[SNSequate:loglin.smooth]{SNSequate::loglin.smooth}} function for loglinear presmoothing of total raw score (\eqn{ x }) frequency distributions.
 }
 \seealso{
+Other ctt: 
+\code{\link{analyze_ctt_mc}()},
+\code{\link{ctt_convert_eqp}()},
+\code{\link{lin_interp_from_prs}()},
+\code{\link{lookup_ctt}()},
+\code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_ctt_mc_analysis}()},
+\code{\link{prs_from_ns}()},
+\code{\link{sim_ctt_eq_eg}()},
+\code{\link{sim_ctt_eq_p2w}()},
+\code{\link{sim_ctt_eq_w2p}()},
+\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc}()},
+\code{\link{sim_forms}()}
+
 Other equating: 
-\code{\link{ctt_convert_EQP}()},
+\code{\link{ctt_convert_eqp}()},
+\code{\link{lin_interp_from_prs}()},
+\code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_lr_vs_le}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_cr_scoring_change}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
-\code{\link{sim_ctt_eq_w2p}()}
+\code{\link{sim_ctt_eq_w2p}()},
+\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_forms}()}
 }
+\concept{ctt}
 \concept{equating}

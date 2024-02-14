@@ -4,9 +4,10 @@
 D_value <- function(D) {ptp::fork(ptp::N(D) == 1, ptp::fork(D == 1, 1, ptp::fork(D %in% base::c(1.7, 1.702), 1.702, stop("[D] must be either [1], [1.7], or [1.702]."))), stop("[D] must be a numeric scalar from c(1, 1.7, 1.702)"))}
 
 # exported ####
+## parameters ####
 
 #' @encoding UTF-8
-#' @family sim_IRT
+#' @family sim_irt
 #' @title Convert Normally-Distributed Values to Approximately Skewnormal
 #' @description Adds skewness to values sampled from a normal distribution with mean \eqn{ \mu_x } and standard deviation \eqn{ \sigma_x }, or \eqn{ \pi^{ \ast } }). Skewness is added by:
 #' \enumerate{
@@ -32,9 +33,10 @@ add_skew <- function(x, mx, sx, gx, .quiet = F) {
 }
 
 #' @encoding UTF-8
-#' @family sim_IRT
-#' @family XPL
-#' @family GPCM
+#' @family sim
+#' @family xpl
+#' @family pcm
+#' @family gpcm
 #' @title Generate Known IRT \eqn{ \theta }-Parameters as Approximately Skewnormal
 #' @description **`sim_t`**
 #' \cr\cr Generates Known IRT \eqn{ \theta }-parameter values as \eqn{ \sim N \left( \mu_{ \theta }, \sigma_{ \theta } \right) }.
@@ -83,8 +85,8 @@ sim_ts <- function(np = 100000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt =
 }
 
 #' @encoding UTF-8
-#' @family sim_IRT
-#' @family XPL
+#' @family sim
+#' @family xpl
 #' @title Generate Known 1-PL IRT \eqn{ b }-Parameters as Approximately Skewnormal
 #' @description **`sim_b`**
 #' \cr\cr Generates Known IRT \eqn{ b }-parameter values as \eqn{ \sim N \left( \mu_{ b }, \sigma_{ b } \right) }.
@@ -135,8 +137,8 @@ sim_bs <- function(ni = 100, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb 
 }
 
 #' @encoding UTF-8
-#' @family sim_IRT
-#' @family XPL
+#' @family sim
+#' @family xpl
 #' @title Simulate Known Correlated 2-PL IRT Model \eqn{ a } and \eqn{ b } Item Parameters as Lognormal and Approximately Skewnormal, Respectively
 #' @description Conducts simulation using the following steps:
 #' \itemize{
@@ -181,8 +183,8 @@ sim_ab <- function(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb 
 }
 
 #' @encoding UTF-8
-#' @family sim_IRT
-#' @family XPL
+#' @family sim
+#' @family xpl
 #' @title Simulate Known Correlated 2-PL IRT Model \eqn{ a } and \eqn{ b } Item Parameters as Lognormal and Approximately Skewnormal, Respectively
 #' @description Conducts simulation using the following steps:
 #' \itemize{
@@ -228,8 +230,8 @@ sim_abs <- function(ni = 100, ra = 1, rb = 1, rab = 0.85, ma = c(0, 0), sa = c(0
 }
 
 #' @encoding UTF-8
-#' @family sim_IRT
-#' @family XPL
+#' @family sim
+#' @family xpl
 #' @title Simulate Known Three-Parameter Logistic Item Response Theory Item Guessability (\eqn{ c }) Parameters
 #' @description Conducts simulation using the following steps:
 #' \itemize{
@@ -249,9 +251,95 @@ sim_c <- function(ni = 100, no = 4, .quiet = F) {
 }
 
 #' @encoding UTF-8
+#' @family sim
+#' @family pcm
+#' @title Simulate Partial Credit Model (PCM) \eqn{ b }-Parameter Vectors
+#' @description Simulates parameters in the following steps:
+#' \enumerate{
+#'   \item Sample each item's maximum item score from the interval in `lims.max.x`.
+#'   \item Sample \eqn{ n_i } known values of starting \eqn{ b } as \eqn{ b \sim N \left( \mu_b, \sigma_b \right) }.
+#'   \item Add any requested skewness \eqn{ \gamma_b } to \eqn{ b }-parameters.
+#'   \item Sample \eqn{ b }-parameter delta-values as \eqn{ \Delta b \sim N \left( \mu_{ \Delta b }, \sigma_{ \Delta b } \right) }.
+#'   \item Take the cumulative sum of deltas to ensure that ordered \eqn{ b }-parameter values generally increase for any given item.
+#'   \item Create the set of \eqn{ b }-values for a given item as its starting value and the starting value plus delta values.
+#' }
+#' Note that this parameterization of the PCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
+#' @inheritParams sim_ab_gpcm
+#' @return A list of item \eqn{ b }-parameter vectors in `$b`.
+#' @export
+sim_b_pcm <- function(ni = 12, mb = -1, sb = 0.7, gb = 0, D = 1.702, lims.max.x = c(2, 7), m.db = 0.5, s.db = 0.15, .quiet = F) {
+  if (!.quiet) {ptp::say("Simulate known GPCM item parameters")}                                                         # user update
+  D     <- ptp:::D_value(D)                                                                                              # validate [D] arg
+  b     <- ptp::sim_b(ni = ni, mb = mb, sb = sb, gb = gb, .quiet = .quiet)$b                                             # simulate starting [b]-values
+  maxXs <- base::sample(ptp::min0(lims.max.x):ptp::max0(lims.max.x), ni, replace = T)                                    # sample maximum item scores
+  db    <- stats::rnorm(ptp::sum0(maxXs) - ni, mean = m.db, sd = s.db)                                                   # simulate b-deltas for additional non-zero item score values
+  bs    <- NULL                                                                                                          # initialize result
+  for (i in 1:ni) {                                                                                                      # FOR each item
+    maxXI  <- maxXs[i]                                                                                                   # : get its max item score
+    nAdd   <- maxXI - 1                                                                                                  # : get the number of item score values to add
+    bI     <- b[i]                                                                                                       # : get the starting item b-value
+    deltas <- db[  1:nAdd ]                                                                                              # : gather first [nAdd] b-deltas for additional item score categories
+    deltas <- base::cumsum(deltas)                                                                                       # : cumulative sum of deltas so addint to starting value results in generally increasing b's
+    db     <- db[-(1:nAdd)]                                                                                              # : remove those b-deltas from those remaining to be sampled
+    bs     <- base::c(bs, ptp::named_scalar_list(base::c(bI, bI + deltas), "item.", i))                                  # : store starting and remaining b-thresholds in a scalar named list
+  }                                                                                                                      # END FOR
+  base::list(b = bs)
+}
+
+#' @encoding UTF-8
+#' @family sim
+#' @family gpcm
+#' @title Simulate Generalized Partial Credit Model (GPCM) Item \eqn{ a }-Parameters and \eqn{ b }-Parameter Vectors
+#' @description Simulates parameters in the following steps:
+#' \enumerate{
+#'   \item Sample each item's maximum item score from the interval in `lims.max.x`.
+#'   \item Sample \eqn{ n_i } known values of \eqn{ a } and starting \eqn{ b } as \eqn{ \left( a, b \right) \sim N \left[ \left( { \mu_a } \atop { \mu_b } \right), \left( { { \sigma_a^2 } \atop { \rho_{ ab } \sigma_a \sigma_b } } ~ { { \rho_{ ab } \sigma_a \sigma_b } \atop { \sigma_b^2 } } \right) \right] }.
+#'   \item Add any requested skewness \eqn{ \gamma_b } to \eqn{ b }-parameters.
+#'   \item Sample \eqn{ b }-parameter delta-values as \eqn{ \Delta b \sim N \left( \mu_{ \Delta b }, \sigma_{ \Delta b } \right) }.
+#'   \item Take the cumulative sum of deltas to ensure that ordered \eqn{ b }-parameter values generally increase for any given item.
+#'   \item Create the set of \eqn{ b }-values for a given item as its starting value and the starting value plus delta values.
+#' }
+#' Note that this parameterization of the GPCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
+#' @param ni Integer scalar number of items for which to simulate parameters.
+#' @param rab \eqn{ \rho_{ ab } }, or correlation between item \eqn{ a }-parameters and starting item \eqn{ b }-parameters.
+#' @param mb \eqn{ \mu_b }, or mean of normal distribution from which to sample starting item \eqn{ b }-parameters.
+#' @param sb \eqn{ \sigma_b }, or standard deviation of normal distribution from which to sample starting item \eqn{ b }-parameters.
+#' @param gb \eqn{ \gamma_b }, or skewness to add to starting item \eqn{ b }-parameters.
+#' @param ma \eqn{ \mu_a }, or mean of normal distribution from which to sample item \eqn{ a }-parameters before converting to lognormal and rescaling.
+#' @param sa \eqn{ \sigma_a }, or standard deviation of normal distribution from which to sample item \eqn{ a }-parameters before converting to lognormal and rescaling.
+#' @param D Numeric scalar scaling constant (default value closely approximates a normal rather GPCM).
+#' @param lims.max.x Vector of two item score values bounding maximum item score values.
+#' @param m.db \eqn{ \mu_{ \Delta b } }, or the mean of the normal distribution from which to sample deltas from starting item \eqn{ b }-parameters to create the complete set of item score thresholds.
+#' @param s.db \eqn{ \sigma_{ \Delta b } }, or the standard deviation of the normal distribution from which to sample deltas from starting item \eqn{ b }-parameters to create the complete set of item score thresholds.
+#' @return A two-element list containing item \eqn{ a }-parameters in `$a` and a list of item \eqn{ b }-parameter vectors in `$b`.
+#' @export
+sim_ab_gpcm <- function(ni = 12, rab = 0.85, mb = -1, sb = 0.7, gb = 0, ma = 0, sa = 0.2, D = 1.702, lims.max.x = c(2, 7), m.db = 0.5, s.db = 0.15, .quiet = F) {
+  if (!.quiet) {ptp::say("Simulate known GPCM item parameters")}                                                         # user update
+  D     <- ptp:::D_value(D)                                                                                              # validate [D] arg
+  ab    <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, .quiet = .quiet)                 # simulate [a]- and starting [b]-values
+  a     <- ab$a                                                                                                          # extract [a]-values
+  b     <- ab$b                                                                                                          # extract starting [b]-values
+  maxXs <- base::sample(ptp::min0(lims.max.x):ptp::max0(lims.max.x), ni, replace = T)                                    # sample maximum item scores
+  db    <- stats::rnorm(ptp::sum0(maxXs) - ni, mean = m.db, sd = s.db)                                                   # simulate b-deltas for additional non-zero item score values
+  bs    <- NULL                                                                                                          # initialize result
+  for (i in 1:ni) {                                                                                                      # FOR each item
+    maxXI  <- maxXs[i]                                                                                                   # : get its max item score
+    nAdd   <- maxXI - 1                                                                                                  # : get the number of item score values to add
+    bI     <- b[i]                                                                                                       # : get the starting item b-value
+    deltas <- db[  1:nAdd ]                                                                                              # : gather first [nAdd] b-deltas for additional item score categories
+    deltas <- base::cumsum(deltas)                                                                                       # : cumulative sum of deltas so addint to starting value results in generally increasing b's
+    db     <- db[-(1:nAdd)]                                                                                              # : remove those b-deltas from those remaining to be sampled
+    bs     <- base::c(bs, ptp::named_scalar_list(base::c(bI, bI + deltas), "item.", i))                                  # : store starting and remaining b-thresholds in a scalar named list
+  }                                                                                                                      # END FOR
+  base::list(b = bs, a = a)
+}
+
+## score matrices ####
+
+#' @encoding UTF-8
 #' @name simX
-#' @family sim_IRT
-#' @family XPL
+#' @family sim
+#' @family xpl
 #' @title Generate a Dichotomous Item Score Matrix \eqn{ X } from Known Person and Item Parameters of a 1-PL or 2-PL IRT model
 #' @description **`sim_X`** simulates a matrix of dichotomous item scores (\eqn{ X }) based on the 1-PL or 2-PL logistic IRT model \deqn{ P \left( x_{ ij } 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right)^{ -1} } where \eqn{ x_{ ij } } is the score of person \eqn{ j } on item \eqn{ i }, \eqn{ \theta_j } is the trait of person \eqn{ j }, \eqn{ a_i } is the discrimination parameter of item \eqn{ i }, and \eqn{ b_i } is the difficulty parameter of item \eqn{ i }. For the 1-PL model, \eqn{ a_i } is fixed at `1`.
 #' \cr\cr **`sim_Xs`** simulate two matrices of dichotomous item scores, each from their own known IRT parameter values.
@@ -297,8 +385,93 @@ sim_Xs <- function(t1, t2, b1, b2, a1 = NULL, a2 = NULL, c1 = NULL, c2 = NULL, D
 }
 
 #' @encoding UTF-8
-#' @family sim_IRT
-#' @family XPL
+#' @family sim
+#' @family pcm
+#' @title Simulate an Item Score Matrix from Partial Credit Model (PCM) Person and Item Parameters
+#' @description Simulates an item score matrix \eqn{ X } for \eqn{ n_p } persons/test takers and \eqn{ n_i } constructed response (CR) items using the following steps:
+#' \enumerate{
+#'   \item Calculate the probability of each test taker \eqn{ j } scoring in the zero category of each item \eqn{ i } as \eqn{ P_{ i0j } = 1 / \left( 1 + \sum_{ r = 1 }^{ m_i } e^{ \sum_{ k = 1 }^{ r } a_i \left( \theta_j - b_{ ik } \right) } \right) }.
+#'   \item Calculate the probability of each test taker \eqn{ j } scoring in each non-zero category \eqn{ s } of each item \eqn{ i } as \eqn{ P_{ isj } = e ^ { \sum_{ k = 1 }^{ s } a_i \left( \theta_j - b_{ ik } \right) } }.
+#'   \item Calculate the cumulative probability of scoring at or below each item score category as \eqn{ P( x_{ isj } \leq K ) = \sum_{ k = 0 }^{ s } P_{ isj } }.
+#'   \item Sample \eqn{ n_p } uniform random numbers in the interval \eqn{ \left[ 0, 1 \right] }.
+#'   \item Assign all item scores to the zero category.
+#'   \item For each person and item combination where the corresponding uniform random number is greater than the probability of scoring in the zero category, assign the item score as 1 + the greatest item score where the uniform random score is greater than the probability of scoring lower than the next lowest item score.
+#' }
+#' Note that this parameterization of the PCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
+#' @inheritParams sim_2pl
+#' @param b List of \eqn{ n_i } numeric vectors of item-specific on-zero item score score thresholds (item \eqn{ b }s), where the vector for item \eqn{ i } contains \eqn{ m_i - 1 } thresholds where \eqn{ m_i } is the number of score categories (accounting for the zero category).
+#' @return An \eqn{ n_p } by \eqn{ n_i } matrix of item scores.
+#' @export
+sim_X_pcm <- function(t, b, D = 1.702, .quiet = F) {
+  if (!.quiet) {ptp::say("Calculate GPCM score probabilities")}                                                          # user update
+  D  <- ptp:::D_value(D)                                                                                                 # validate [D] arg
+  np <- ptp::N(t)                                                                                                        # number of persons
+  ni <- ptp::N(b)                                                                                                        # number of items
+  X  <- base::matrix(0, nrow = np, ncol = ni)                                                                            # initialize item score matrix
+  for (i in 1:ni) {                                                                                                      # FOR each item
+    B    <- b[[i]]                                                                                                       # : get its vector of non-zero item score threshold parameters
+    maxS <- ptp::N(B)                                                                                                    # : get its maximum possible item score
+    P    <- ptp::pcm_probs(t, B, D = D)                                                                                  # : calculate matrix of item score probabilities
+    cumP <- P                                                                                                            # : initialize cumulative probability matrix
+    for (s in 2:maxS) {cumP[ , s] <- ptp::rsums0(P[ , 1:s])}                                                             # : FOR each score category greater than 0: cumulate probabilities at or below
+    p    <- stats::runif(np)                                                                                             # : generate vector of [np] from the uniform distribution in the interval [0, 1]
+    S    <- base::rep(0, np)                                                                                             # : initialize an item score vector
+    for (s in 1:maxS) {                                                                                                  # : FOR each item score value below the max item score value, assign the current item score value if the random uniform value is greater than the probability of scoring at least the next lower item score value
+      j    <- p > cumP[ , s]                                                                                             # : : get cumulative probs of scoring lower than current item score value
+      S[j] <- s                                                                                                          # : : store the item score for persons whose item-score cum prob is less than the random uniform prob
+    }                                                                                                                    # : END FOR
+    X[ , i] <- S                                                                                                         # : store the item score vector in the corresponding column of the item score matrix
+  }                                                                                                                      # END FOR
+  X
+}
+
+#' @encoding UTF-8
+#' @family sim
+#' @family gpcm
+#' @title Simulate an Item Score Matrix from Known Generalized Partial Credit Model (GPCM) Person and Item Parameters
+#' @description Simulates an item score matrix \eqn{ X } for \eqn{ n_p } persons/test takers and \eqn{ n_i } constructed response (CR) items using the following steps:
+#' \enumerate{
+#'   \item Calculate the probability of each test taker \eqn{ j } scoring in the zero category of each item \eqn{ i } as \eqn{ P_{ i0j } = 1 / \left( 1 + \sum_{ r = 1 }^{ m_i } e^{ \sum_{ k = 1 }^{ r } a_i \left( \theta_j - b_{ ik } \right) } \right) }.
+#'   \item Calculate the probability of each test taker \eqn{ j } scoring in each non-zero category \eqn{ s } of each item \eqn{ i } as \eqn{ P_{ isj } = e ^ { \sum_{ k = 1 }^{ s } a_i \left( \theta_j - b_{ ik } \right) } }.
+#'   \item Calculate the cumulative probability of scoring at or below each item score category as \eqn{ P( x_{ isj } \leq K ) = \sum_{ k = 0 }^{ s } P_{ isj } }.
+#'   \item Sample \eqn{ n_p } uniform random numbers in the interval \eqn{ \left[ 0, 1 \right] }.
+#'   \item Assign all item scores to the zero category.
+#'   \item For each person and item combination where the corresponding uniform random number is greater than the probability of scoring in the zero category, assign the item score as 1 + the greatest item score where the uniform random score is greater than the probability of scoring lower than the next lowest item score.
+#' }
+#' Note that this parameterization of the GPCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
+#' @inheritParams sim_2pl
+#' @param b List of \eqn{ n_i } numeric vectors of item-specific on-zero item score score thresholds (item \eqn{ b }s), where the vector for item \eqn{ i } contains \eqn{ m_i - 1 } thresholds where \eqn{ m_i } is the number of score categories (accounting for the zero category).
+#' @return An \eqn{ n_p } by \eqn{ n_i } matrix of item scores.
+#' @export
+sim_X_gpcm <- function(t, b, a, D = 1.702, .quiet = F) {
+  if (!.quiet) {ptp::say("Calculate GPCM score probabilities")}                                                          # user update
+  D  <- ptp:::D_value(D)                                                                                                 # validate [D] arg
+  np <- ptp::N(t)                                                                                                        # number of persons
+  ni <- ptp::N(a)                                                                                                        # number of items
+  X  <- base::matrix(0, nrow = np, ncol = ni)                                                                            # initialize item score matrix
+  for (i in 1:ni) {                                                                                                      # FOR each item
+    B    <- b[[i]]                                                                                                       # : get its vector of non-zero item score threshold parameters
+    A    <- a[i]                                                                                                         # : get its item discrimination parameter
+    maxS <- ptp::N(B)                                                                                                    # : get its maximum possible item score
+    P    <- ptp::gpcm_probs(t, B, A, D = D)                                                                              # : calculate matrix of item score probabilities
+    cumP <- P                                                                                                            # : initialize cumulative probability matrix
+    for (s in 2:maxS) {cumP[ , s] <- ptp::rsums0(P[ , 1:s])}                                                             # : FOR each score category greater than 0: cumulate probabilities at or below
+    p       <- stats::runif(np)                                                                                          # : generate vector of [np] from the uniform distribution in the interval [0, 1]
+    S       <- base::rep(0, np)                                                                                          # : initialize an item score vector
+    for (s in 1:maxS) {                                                                                                  # : FOR each item score value below the max item score value, assign the current item score value if the random uniform value is greater than the probability of scoring at least the next lower item score value
+      j    <- p > cumP[ , s]                                                                                             # : : get cumulative probs of scoring lower than current item score value
+      S[j] <- s                                                                                                          # : : store the item score for persons whose item-score cum prob is less than the random uniform prob
+    }                                                                                                                    # : END FOR
+    X[ , i] <- S                                                                                                         # : store the item score vector in the corresponding column of the item score matrix
+  }                                                                                                                      # END FOR
+  X
+}
+
+## total raw scores ####
+
+#' @encoding UTF-8
+#' @family sim
+#' @family xpl
 #' @title Calculate Total Raw Scores from Dichotomous Item Score Matrice \eqn{ X } Generated from Known Person and Item Parameters of a 1-PL or 2-PL IRT Model
 #' @description **`sim_x`** simulates a single dichotomous item score matrix using the following steps:
 #' \enumerate{
@@ -350,10 +523,12 @@ sim_xs <- function(ni = 50, np = 10000, rt = 1, ra = 1, rb = 1, rab = 0.85, mt =
   base::list(x1 = ptp::rsums0(X$X1), x2 = ptp::rsums0(X$X2))                                                             # convert to two vectors of total raw score
 }
 
+## Full models ####
+
 #' @encoding UTF-8
-#' @family sim_IRT
-#' @family XPL
-#' @family 1PL
+#' @family sim
+#' @family xpl
+#' @family 1pl
 #' @title Generate Data for a Test Based on a 1-Parameter Logistic Item Response Theory (1PL IRT) Model
 #' @description Simulates 1-parameter logistic IRT data following these steps:
 #' \enumerate{
@@ -382,7 +557,7 @@ sim_xs <- function(ni = 50, np = 10000, rt = 1, ra = 1, rb = 1, rab = 0.85, mt =
 #' † Kept alongside associated sorted values of \eqn{ t }.
 #' * Kept alongside associated sorted values of \eqn{ b }.
 #' @export
-sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 0.7, gb = 0, D = 1.702, .quiet = F) {
+sim_1pl <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 0.7, gb = 0, D = 1.702, .quiet = F) {
   if (!.quiet) {ptp::say("Simulate data for a 1-PL IRT model")}                                                          # update user
   D <- ptp:::D_value(D)                                                                                                  # validate param
   t <- ptp::sim_t(np = np, mt = 0, st = 1, gt = 0, .quiet = .quiet)                                                      # simulate known thetas
@@ -393,9 +568,9 @@ sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 
 }
 
 #' @encoding UTF-8
-#' @family sim_IRT
-#' @family XPL
-#' @family 2PL
+#' @family sim
+#' @family xpl
+#' @family 2pl
 #' @title Generate Data for a 2-Parameter Logistic Item Response Theory (2PL IRT) Model
 #' @description Simulates 2-parameter logistic IRT data following these steps:
 #' \enumerate{
@@ -404,7 +579,7 @@ sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 
 #'   \item Generate an \eqn{ n_p } x \eqn{ n_i } matrix of observed dichotomous item scores.
 #'   \item Calculate a vector of \eqn{ n_p } total raw scores as the row sums of the item score matrix.
 #' }
-#' @inheritParams sim_1PL
+#' @inheritParams sim_1pl
 #' @param ma,sa Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ a } (before conversion to lognormal and rescaling to the interval \eqn{ \left[ 0.7, 1.9 \right] }).
 #' @param rab Numeric scalar correlation among \eqn{ a }- and \eqn{ b }-parameters before conversion from normal to lognormal and skewnormal, respectively.
 #' @return A list with the following elements:
@@ -422,9 +597,9 @@ sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 
 #' † Kept alongside associated sorted values of \eqn{ t }.
 #' * Kept alongside associated sorted values of \eqn{ b }.
 #'
-#' `sim_2PL_from_pars` omits the last three elements of the list described above.
+#' `sim_2pl_from_pars` omits the last three elements of the list described above.
 #' @export
-sim_2PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0, D = 1.702, .quiet = F) {
+sim_2pl <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0, D = 1.702, .quiet = F) {
   if (!.quiet) {ptp::say("Simulate data for a 2-PL IRT model")}                                                          # update user
   D <- ptp:::D_value(D)                                                                                                  # validate param
   t <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt, .quiet = .quiet)                                                   # simulate known thetas, if not supplied
@@ -435,9 +610,9 @@ sim_2PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, m
 }
 
 #' @encoding UTF-8
-#' @family sim_IRT
-#' @family XPL
-#' @family 3PL
+#' @family sim
+#' @family xpl
+#' @family 3pl
 #' @title Generate Data for a 2-Parameter Logistic Item Response Theory (2PL IRT) Model
 #' @description Simulates all data for a 1-parameter logistic IRT-based test using following these steps:
 #' \enumerate{
@@ -447,7 +622,7 @@ sim_2PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, m
 #'   \item Generate an \eqn{ n_p } x \eqn{ n_i } matrix of observed dichotomous item scores from the known parameters.
 #'   \item Calculate a vector of \eqn{ n_p } total raw scores as the row sums of the item score matrix.
 #' }
-#' @inheritParams sim_2PL
+#' @inheritParams sim_2pl
 #' @param no Number of response options per item.
 #' @return A list with the following elements:
 #' ```
@@ -464,7 +639,7 @@ sim_2PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, m
 #' † Kept alongside associated sorted values of \eqn{ t }.
 #' * Kept alongside associated sorted values of \eqn{ b }.
 #' @export
-sim_3PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0, no = 4, D = 1.702, .quiet = F) {
+sim_3pl <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0, no = 4, D = 1.702, .quiet = F) {
   if (!.quiet) {ptp::say("Simulate data for a 3-PL IRT model")}                                                          # update user
   D <- ptp:::D_value(D)                                                                                                  # validate param
   t <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt, .quiet = .quiet)                                                   # simulate known thetas, if not supplied
@@ -476,8 +651,95 @@ sim_3PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, m
 }
 
 #' @encoding UTF-8
-#' @family sim_IRT
-#' @family XPL
+#' @family sim
+#' @family pcm
+#' @title Simulate Data for a Partial Credit Model (PCM) Test Based Solely on Constructed Response Items
+#' @description **`sim_pcm`** simulates PCM data using these steps:
+#' \enumerate{
+#'   \item Generates \eqn{ n_p } known person parameters by calling \code{\link{sim_t}}.
+#'   \item Generates \eqn{ n_i } known \eqn{ b }-parameters vectors by calling \code{\link{sim_b_pcm}}.
+#'   \item Generates an \eqn{ n_p } by \eqn{ n_i } item score matrix \eqn{ X } from the known parameters by calling \code{\link{sim_X_pcm}}.
+#'   \item Calculates \eqn{ n_p } total raw scores as the row sums of \eqn{ X }.
+#'   \item Stores the results along with a list of settings containing arguments of this function.
+#' }
+#' \cr **`sim_pcm_from_pars`** takes supplied, known PCM parameters, simulates an item score matrix, calculates a total raw score vector, and stores and returns the results.
+#' \cr\cr Note that this parameterization of the PCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
+#' @inheritParams sim_t
+#' @inheritParams sim_b_pcm
+#' @return `sim_pcm()` returns a list with the following structure:
+#' ```
+#'   $ t         A vector of [np] theta parameters.
+#'   $ b         A list of [ni] vectors of GPCMM item [b] parameters.
+#'   $ X         An [np] by [ni] matrix of item scores.
+#'   $ x         A vector of [np] total raw scores
+#'   $ settings  A named list containing all arguments of this function
+#'                 except for [.quiet]
+#' ```
+#' `sim_pcm_from_pars()` returns a list with the following structure:
+#' ```
+#'   $ t         A vector of [np] theta parameters.
+#'   $ b         A list of [ni] vectors of GPCMM item [b] parameters.
+#'   $ X         An [np] by [ni] matrix of item scores.
+#'   $ x         A vector of [np] total raw scores
+#' ```
+#' @export
+sim_pcm <- function(np = 10000, ni = 12, mt = 0, st = 1, gt = 0, mb = -1, sb = 0.7, gb = 0, D = 1.702, lims.max.x = c(2, 7), m.db = 0.5, s.db = 0.15, .quiet = F) {
+  if (!.quiet) {ptp::say("Simulate PCM Person and Item Parameters, Item Score Matrix, and Total Raw Score Vector")}                   # user update
+  t <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt, .quiet = .quiet)$t                                                              # generate thetas
+  b <- ptp::sim_b_pcm(ni = ni, mb = mb, sb = sb, gb = gb, D = D,  lims.max.x = lims.max.x, m.db = m.db, s.db = s.db, .quiet = .quiet) # generate b and a parameters
+  X <- ptp::sim_X_pcm(t, b, D = D, .quiet = .quiet)                                                                                   # generate item score matrix
+  x <- ptp::rsums0(X)                                                                                                                 # calculate total raw score vector
+  base::list(t = t, b = b, X = X, x = x, settings = base::list(np = np, ni = ni, mt = mt, gt = gt, mb = mb, sb = sb, gb = gb, D = D, lims.max.x = lims.max.x, m.db = m.db, s.db = s.db))
+}
+
+#' @encoding UTF-8
+#' @family sim
+#' @family gpcm
+#' @title Simulate Data for a Generalized Partial Credit Model (GPCM) Test Based Solely on Constructed Response Items
+#' @description **`sim_gpcm`** simulates GPCM data using these steps:
+#' \enumerate{
+#'   \item Generates \eqn{ n_p } known person parameters by calling \code{\link{sim_t}}.
+#'   \item Generates \eqn{ n_i } known \eqn{ b }-parameters vectors and known \eqn{ a }-parameters by calling \code{\link{sim_ab_gpcm}}.
+#'   \item Generates an \eqn{ n_p } by \eqn{ n_i } item score matrix \eqn{ X } from the known parameters by calling \code{\link{sim_X_gpcm}}.
+#'   \item Calculates \eqn{ n_p } total raw scores as the row sums of \eqn{ X }.
+#'   \item Stores the results along with a list of settings containing arguments of this function.
+#' }
+#' \cr **`sim_gpcm_from_pars`** takes supplied, known GPCM parameters, simulates an item score matrix, calculates a total raw score vector, and stores and returns the results.
+#' Note that this parameterization of the GPCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
+#' @inheritParams sim_t
+#' @inheritParams sim_ab_gpcm
+#' @return `sim_gpcm()` returns a list with the following structure:
+#' ```
+#'   $ t         A vector of [np] theta parameters.
+#'   $ b         A list of [ni] vectors of GPCMM item [b] parameters.
+#'   $ a         A numeric scalar item [a] parameter
+#'   $ X         An [np] by [ni] matrix of item scores.
+#'   $ x         A vector of [np] total raw scores
+#'   $ settings  A named list containing all arguments of this function
+#'                 except for [.quiet]
+#' ```
+#' `sim_gpcm_from_pars()` returns a list with the following structure:
+#' ```
+#'   $ t         A vector of [np] theta parameters.
+#'   $ b         A list of [ni] vectors of GPCMM item [b] parameters.
+#'   $ a         A numeric scalar item [a] parameter
+#'   $ X         An [np] by [ni] matrix of item scores.
+#'   $ x         A vector of [np] total raw scores
+#' ```
+#' @export
+sim_gpcm <- function(np = 10000, ni = 12, mt = 0, st = 1, gt = 0, rab = 0.85, mb = -1, sb = 0.7, gb = 0, ma = 0, sa = 0.2, D = 1.702, lims.max.x = c(2, 7), m.db = 0.5, s.db = 0.15, .quiet = F) {
+  if (!.quiet) {ptp::say("Simulate GPCM Person and Item Parameters, Item Score Matrix, and Total Raw Score Vector")}     # user update
+  t <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt, .quiet = .quiet)$t                                                 # generate thetas
+  B <- ptp::sim_ab_gpcm(ni = ni, rab = rab, mb = mb, sb = sb, gb = gb, ma = ma, sa = sa, D = D,                          # generate b and a parameters
+                        lims.max.x = lims.max.x, m.db = m.db, s.db = s.db, .quiet = .quiet)                              #   ...
+  X <- ptp::sim_X_gpcm(t, B$b, B$a, D = D, .quiet = .quiet)                                                              # generate item score matrix
+  x <- ptp::rsums0(X)                                                                                                    # calculate total raw score vector
+  base::list(t = t, b = B$b, a = B$a, X = X, x = x, settings = base::list(np = np, ni = ni, mt = mt, gt = gt, rab = rab, mb = mb, sb = sb, gb = gb, ma = ma, sa = sa, D = D, lims.max.x = lims.max.x, m.db = m.db, s.db = s.db))
+}
+
+#' @encoding UTF-8
+#' @family sim_irt
+#' @family xpl
 #' @title Generate Data for a 1PL, 2PL, or 3PL IRT Model from Supplied, Known Person and Item Paramters
 #' @description When `a` and `c` are both supplied, simulates all data for a 1-parameter logistic IRT-based test using following these steps:
 #' \enumerate{
@@ -548,7 +810,7 @@ sim_3PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, m
 #' † Kept alongside associated sorted values of \eqn{ t }.
 #' * Kept alongside associated sorted values of \eqn{ b }.
 #' @export
-sim_XPL_from_pars <- function(t, b, a = NULL, c = NULL, D = 1.702, no = 4, .quiet = .quiet) {
+sim_xpl_from_pars <- function(t, b, a = NULL, c = NULL, D = 1.702, no = 4, .quiet = .quiet) {
   if (!.quiet) {ptp::say("Simulate item score and total raw scores for a 3-PL IRT model")}                               # update user
   D <- ptp:::D_value(D)                                                                                                  # validate param
   X <- ptp::sim_X(t, b, a = a, c = c, D = D, .quiet = .quiet)                                                            # simulate observed score matrix
@@ -558,143 +820,20 @@ sim_XPL_from_pars <- function(t, b, a = NULL, c = NULL, D = 1.702, no = 4, .quie
                       base::list(t = t, b = b, X = X, x = x, D = D)))
 }
 
-#' @encoding UTF-8
-#' @family sim_IRT
-#' @family GPCM
-#' @title Simulate \eqn{ a }-parameters and \eqn{ b }-parameter Vectors for Generalized Partial Credit Model (GPCM) Items
-#' @description Simulates parameters in the following steps:
-#' \enumerate{
-#'   \item Sample each item's maximum item score from the interval in `lims.max.x`.
-#'   \item Sample \eqn{ n_i } known values of \eqn{ a } and starting \eqn{ b } as \eqn{ \left( a, b \right) \sim N \left[ \left( { \mu_a } \atop { \mu_b } \right), \left( { { \sigma_a^2 } \atop { \rho_{ ab } \sigma_a \sigma_b } } ~ { { \rho_{ ab } \sigma_a \sigma_b } \atop { \sigma_b^2 } } \right) \right] }.
-#'   \item Add any requested skewness \eqn{ \gamma_b } to \eqn{ b }-parameters.
-#'   \item Sample \eqn{ b }-parameter delta-values as \eqn{ \Delta b \sim N \left( \mu_{ \Delta b }, \sigma_{ \Delta b } \right) }.
-#'   \item Take the cumulative sum of deltas to ensure that ordered \eqn{ b }-parameter values generally increase for any given item.
-#'   \item Create the set of \eqn{ b }-values for a given item as its starting value and the starting value plus delta values.
-#' }
-#' @param ni Integer scalar number of items for which to simulate parameters.
-#' @param rab \eqn{ \rho_{ ab } }, or correlation between item \eqn{ a }-parameters and starting item \eqn{ b }-parameters.
-#' @param mb \eqn{ \mu_b }, or mean of normal distribution from which to sample starting item \eqn{ b }-parameters.
-#' @param sb \eqn{ \sigma_b }, or standard deviation of normal distribution from which to sample starting item \eqn{ b }-parameters.
-#' @param gb \eqn{ \gamma_b }, or skewness to add to starting item \eqn{ b }-parameters.
-#' @param ma \eqn{ \mu_a }, or mean of normal distribution from which to sample item \eqn{ a }-parameters before converting to lognormal and rescaling.
-#' @param sa \eqn{ \sigma_a }, or standard deviation of normal distribution from which to sample item \eqn{ a }-parameters before converting to lognormal and rescaling.
-#' @param D Numeric scalar scaling constant (default value closely approximates a normal rather GPCM).
-#' @param lims.max.x Vector of two item score values bounding maximum item score values.
-#' @param m.db \eqn{ \mu_{ \Delta b } }, or the mean of the normal distribution from which to sample deltas from starting item \eqn{ b }-parameters to create the complete set of item score thresholds.
-#' @param s.db \eqn{ \sigma_{ \Delta b } }, or the standard deviation of the normal distribution from which to sample deltas from starting item \eqn{ b }-parameters to create the complete set of item score thresholds.
-#' @return A two-element list containing item \eqn{ a }-parameters in `$a` and a list of item \eqn{ b }-parameter vectors in `$b`.
+#' @rdname sim_pcm
 #' @export
-sim_ab_GPCM <- function(ni = 12, rab = 0.85, mb = -1, sb = 0.7, gb = 0, ma = 0, sa = 0.2, D = 1.702, lims.max.x = c(2, 7), m.db = 0.5, s.db = 0.15, .quiet = F) {
-  if (!.quiet) {ptp::say("Simulate known GPCM item parameters")}                                                         # user update
-  D     <- ptp:::D_value(D)                                                                                              # validate [D] arg
-  ab    <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, .quiet = .quiet)                 # simulate [a]- and starting [b]-values
-  a     <- ab$a                                                                                                          # extract [a]-values
-  b     <- ab$b                                                                                                          # extract starting [b]-values
-  maxXs <- base::sample(ptp::min0(lims.max.x):ptp::max0(lims.max.x), ni, replace = T)                                    # sample maximum item scores
-  db    <- stats::rnorm(ptp::sum0(maxXs) - ni, mean = m.db, sd = s.db)                                                   # simulate b-deltas for additional non-zero item score values
-  bs    <- NULL                                                                                                          # initialize result
-  for (i in 1:ni) {                                                                                                      # FOR each item
-    maxXI  <- maxXs[i]                                                                                                   # : get its max item score
-    nAdd   <- maxXI - 1                                                                                                  # : get the number of item score values to add
-    bI     <- b[i]                                                                                                       # : get the starting item b-value
-    deltas <- db[  1:nAdd ]                                                                                              # : gather first [nAdd] b-deltas for additional item score categories
-    deltas <- base::cumsum(deltas)                                                                                       # : cumulative sum of deltas so addint to starting value results in generally increasing b's
-    db     <- db[-(1:nAdd)]                                                                                              # : remove those b-deltas from those remaining to be sampled
-    bs     <- base::c(bs, ptp::named_scalar_list(base::c(bI, bI + deltas), "item.", i))                                  # : store starting and remaining b-thresholds in a scalar named list
-  }                                                                                                                      # END FOR
-  base::list(b = bs, a = a)
-}
-
-#' @encoding UTF-8
-#' @family sim_IRT
-#' @title Simulate an Item Score Matrix from Known Generalized Partial Credit Model (GPCM) Person and Item Parameters
-#' @description Simulates an item score matrix \eqn{ X } for \eqn{ n_p } persons/test takers and \eqn{ n_i } constructed response (CR) items using the following steps:
-#' \enumerate{
-#'   \item Calculate the probability of each test taker \eqn{ j } scoring in the zero category of each item \eqn{ i } as \eqn{ P_{ i0j } = 1 / \left( 1 + \sum_{ r = 1 }^{ m_i } e^{ \sum_{ k = 1 }^{ r } a_i \left( \theta_j - b_{ ik } \right) } \right) }.
-#'   \item Calculate the probability of each test taker \eqn{ j } scoring in each non-zero category \eqn{ s } of each item \eqn{ i } as \eqn{ P_{ isj } = e ^ { \sum_{ k = 1 }^{ s } a_i \left( \theta_j - b_{ ik } \right) } }.
-#'   \item Calculate the cumulative probability of scoring at or below each item score category as \eqn{ P( x_{ isj } \leq K ) = \sum_{ k = 0 }^{ s } P_{ isj } }.
-#'   \item Sample \eqn{ n_p } uniform random numbers in the interval \eqn{ \left[ 0, 1 \right] }.
-#'   \item Assign all item scores to the zero category.
-#'   \item For each person and item combination where the corresponding uniform random number is greater than the probability of scoring in the zero category, assign the item score as 1 + the greatest item score where the uniform random score is greater than the probability of scoring lower than the next lowest item score.
-#' }
-#' Note that this parameterization of the GPCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
-#' @inheritParams sim_2PL
-#' @param b List of \eqn{ n_i } numeric vectors of item-specific on-zero item score score thresholds (item \eqn{ b }s), where the vector for item \eqn{ i } contains \eqn{ m_i - 1 } thresholds where \eqn{ m_i } is the number of score categories (accounting for the zero category).
-#' @return An \eqn{ n_p } by \eqn{ n_i } matrix of item scores.
-#' @export
-sim_X_GPCM <- function(t, b, a, D = 1.702, .quiet = F) {
-  if (!.quiet) {ptp::say("Calculate GPCM score probabilities")}                                                          # user update
-  D  <- ptp:::D_value(D)                                                                                                 # validate [D] arg
-  np <- ptp::N(t)                                                                                                        # number of persons
-  ni <- ptp::N(a)                                                                                                        # number of items
-  X  <- base::matrix(0, nrow = np, ncol = ni)                                                                            # initialize item score matrix
-  for (i in 1:ni) {                                                                                                      # FOR each item
-    B    <- b[[i]]                                                                                                       # : get its vector of non-zero item score threshold parameters
-    A    <- a[i]                                                                                                         # : get its item discrimination parameter
-    maxS <- ptp::N(B)                                                                                                    # : get its maximum possible item score
-    P    <- ptp::GPCM_probs(t, B, A, D = D)                                                                              # : calculate matrix of item score probabilities
-    cumP <- P                                                                                                            # : initialize cumulative probability matrix
-    for (s in 2:maxS) {cumP[ , s] <- ptp::rsums0(P[ , 1:s])}                                                             # : FOR each score category greater than 0: cumulate probabilities at or below
-    p       <- stats::runif(np)                                                                                          # : generate vector of [np] from the uniform distribution in the interval [0, 1]
-    S       <- base::rep(0, np)                                                                                          # : initialize an item score vector
-    for (s in 1:maxS) {                                                                                                  # : FOR each item score value below the max item score value, assign the current item score value if the random uniform value is greater than the probability of scoring at least the next lower item score value
-      j    <- p > cumP[ , s]                                                                                             # : : get cumulative probs of scoring lower than current item score value
-      S[j] <- s                                                                                                          # : : store the item score for persons whose item-score cum prob is less than the random uniform prob
-    }                                                                                                                    # : END FOR
-    X[ , i] <- S                                                                                                         # : store the item score vector in the corresponding column of the item score matrix
-  }                                                                                                                      # END FOR
-  X
-}
-
-#' @encoding UTF-8
-#' @family sim_IRT
-#' @family GPCM
-#' @title Simulate Data for a Generalized Partial Credit Model (GPCM) Test Based Solely on Constructed Response Items
-#' @description **`sim_GPCM`** simulates GPCM data using these steps:
-#' \enumerate{
-#'   \item Generates \eqn{ n_p } known person parameters by calling \code{\link{sim_t}}.
-#'   \item Generates \eqn{ n_i } known \eqn{ b }-parameters vectors and known \eqn{ a }-parameters by calling \code{\link{sim_ab_GPCM}}.
-#'   \item Generates an \eqn{ n_p } by \eqn{ n_i } item score matrix \eqn{ X } from the known parameters by calling \code{\link{sim_X_GPCM}}.
-#'   \item Calculates \eqn{ n_p } total raw scores as the row sums of \eqn{ X }.
-#'   \item Stores the results along with a list of settings containing arguments of this function.
-#' }
-#' \cr **`sim_GPCM_from_pars`** takes supplied, known GPCM parameters, simulates an item score matrix, calculates a total raw score vector, and stores and returns the results.
-#' @inheritParams sim_t
-#' @inheritParams sim_ab_GPCM
-#' @return `sim_GPCM()` returns a list with the following structure:
-#' ```
-#'   $ t         A vector of [np] theta parameters.
-#'   $ b         A list of [ni] vectors of GPCMM item [b] parameters.
-#'   $ a         A numeric scalar item [a] parameter
-#'   $ X         An [np] by [ni] matrix of item scores.
-#'   $ x         A vector of [np] total raw scores
-#'   $ settings  A named list containing all arguments of this function
-#'                 except for [.quiet]
-#' ```
-#' `sim_GPCM_from_pars()` returns a list with the following structure:
-#' ```
-#'   $ t         A vector of [np] theta parameters.
-#'   $ b         A list of [ni] vectors of GPCMM item [b] parameters.
-#'   $ a         A numeric scalar item [a] parameter
-#'   $ X         An [np] by [ni] matrix of item scores.
-#'   $ x         A vector of [np] total raw scores
-#' ```
-#' @export
-sim_GPCM <- function(np = 10000, ni = 12, mt = 0, st = 1, gt = 0, rab = 0.85, mb = -1, sb = 0.7, gb = 0, ma = 0, sa = 0.2, D = 1.702, lims.max.x = c(2, 7), m.db = 0.5, s.db = 0.15, .quiet = F) {
-  if (!.quiet) {ptp::say("Simulate GPCM Person and Item Parameters, Item Score Matrix, and Total Raw Score Vector")}     # user update
-  t <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt, .quiet = .quiet)$t                                                 # generate thetas
-  B <- ptp::sim_ab_GPCM(ni = ni, rab = rab, mb = mb, sb = sb, gb = gb, ma = ma, sa = sa, D = D,                          # generate b and a parameters
-                        lims.max.x = lims.max.x, m.db = m.db, s.db = s.db, .quiet = .quiet)                              #   ...
-  X <- ptp::sim_X_GPCM(t, B$b, B$a, D = D, .quiet = .quiet)                                                              # generate item score matrix
+sim_pcm_from_pars <- function(t, b, D = 1.702, .quiet = F) {
+  if (!.quiet) {ptp::say("Simulate PCM Item Score Matrix and Total Raw Score Vector from Supplied Item Parameters")}     # user update
+  X <- sim_X_pcm(t, b, D = D, .quiet = .quiet)                                                                           # generate item score matrix
   x <- ptp::rsums0(X)                                                                                                    # calculate total raw score vector
-  base::list(t = t, b = B$b, a = B$a, X = X, x = x, settings = base::list(np = np, ni = ni, mt = mt, gt = gt, rab = rab, mb = mb, sb = sb, gb = gb, ma = ma, sa = sa, D = D, lims.max.x = lims.max.x, m.db = m.db, s.db = s.db))
+  base::list(t = t, b = b, X = X, x = x)
 }
 
-#' @rdname sim_GPCM
+#' @rdname sim_gpcm
 #' @export
-sim_GPCM_test_from_pars <- function(t, b, a, D = 1.702, .quiet = F) {
+sim_gpcm_from_pars <- function(t, b, a, D = 1.702, .quiet = F) {
   if (!.quiet) {ptp::say("Simulate GPCM Item Score Matrix and Total Raw Score Vector from Supplied Item Parameters")}    # user update
-  X <- sim_X_GPCM(t, b, a, D = D, .quiet = .quiet)                                                                       # generate item score matrix
+  X <- sim_X_gpcm(t, b, a, D = D, .quiet = .quiet)                                                                       # generate item score matrix
   x <- ptp::rsums0(X)                                                                                                    # calculate total raw score vector
   base::list(t = t, b = b, a = a, X = X, x = x)
 }

@@ -1,5 +1,6 @@
 #' @encoding UTF-8
 #' @family plots
+#' @family equating
 #' @title Build and Save Plots of the Results of Linear Equating vs. Linear Regression with One Predictor
 #' @description Simulates values to be equated and creates six plots all of the same size, all of which plot new-form value (\eqn{ \pi_{ n } }) on the \eqn{ x }-axis versus reference-form value (\eqn{ \pi_{ r } }) on the \eqn{ y }-axis. Values to be plotted are either total raw scores (\eqn{ x }), item difficulty parameter estimates (\eqn{ \hat{ b } }), or person trait estimates (\eqn{ \hat{ \theta } }). The plots also include lines of best fit for regression or equating to address all of the following:
 #' \itemize{
@@ -30,10 +31,10 @@
 #' @param ref,new Optional numeric vector of the same length containing reference-form and new-form values, respectively. The arguments `ni` and `rho` are ignored if these are supplied.
 #' @param scale A character scalar indicating the scale values exist on. Must be one of `c('x', 'b', 'theta')` for CTT \eqn{x} (total raw score), 1-PL IRT \eqn{ \hat{ b } }, or 1-PL IRT \eqn{ \hat{ \theta } }, respectively.
 #' @inheritParams polish_plot
-#' @inheritParams sim_1PL
+#' @inheritParams sim_1pl
 #' @return `NULL` (called for side effect of building and saving plots).
 #' @export
-plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, ref = NULL, new = NULL, scale = "b", .quiet = F) {
+plot_lr_vs_le <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, ref = NULL, new = NULL, scale = "b", .quiet = F) {
 
   # function to insert the scale in place of "%" and evaluate the result (as an expression)
   insert <- function(x) {base::eval(base::parse(text = base::gsub("%", scale, x, fixed = T)))}
@@ -201,29 +202,29 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
   base::list(data = data, constants = constants)
 }
 
-#' @describeIn plot_LRvLE Plots linear regression vs. linear equating using estimated1-PL IRT \eqn{ b }-parameters.
+#' @describeIn plot_lr_vs_le Plots linear regression vs. linear equating using estimated1-PL IRT \eqn{ b }-parameters.
 #' @export
-plot_LRvLE_bs <- function(ni = 50, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0), h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
+plot_lr_vs_le_bs <- function(ni = 50, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0), h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
   bs <- ptp::sim_bs(ni = ni, rb = rb, mb = mb, sb = sb, gb = gb, .quiet = .quiet)
-  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = bs$b1, new = bs$b2, scale = "x", .quiet = .quiet)
+  ptp::plot_lr_vs_le(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = bs$b1, new = bs$b2, scale = "x", .quiet = .quiet)
 }
 
-#' @describeIn plot_LRvLE Plots linear regression vs. linear equating using total raw scores (\eqn{ x }) from data simulated from a 1PL IRT model.
+#' @describeIn plot_lr_vs_le Plots linear regression vs. linear equating using total raw scores (\eqn{ x }) from data simulated from a 1PL IRT model.
 #' @export
-plot_LRvLE_xs <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), mb = 0, sb = 0.7, gb = 0, D = 1.702, h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
+plot_lr_vs_le_xs <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), mb = 0, sb = 0.7, gb = 0, D = 1.702, h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
   b  <- ptp::sim_b(ni = ni, mb = mb, sb = sb, gb = gb, .quiet = .quiet)$b                                                # simulate b-params
   ts <- ptp::sim_ts(np = np, rt = 0.85, mt = mt, st = st, gt = gt, .quiet = .quiet)                                      # simulate two vectors of theta params
   x1 <- base::rowSums(ptp::sim_X("1PL", ts$t1, b, D = D))                                                                # simulate item score matrix 1 and reduce to total raw scores
   x2 <- base::rowSums(ptp::sim_X("1PL", ts$t2, b, D = D))                                                                #                         ...2...
   ptp::release(b, ts)                                                                                                    # release memory
-  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = x1, new = x2, scale = "x", .quiet = .quiet)
+  ptp::plot_lr_vs_le(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = x1, new = x2, scale = "x", .quiet = .quiet)
 }
 
-#' @describeIn plot_LRvLE Plots linear regression vs. linear equating using estimated 1PL IRT \eqn{ \theta }-parameters.
+#' @describeIn plot_lr_vs_le Plots linear regression vs. linear equating using estimated 1PL IRT \eqn{ \theta }-parameters.
 #' @export
-plot_LRvLE_ts <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
+plot_lr_vs_le_ts <- function(ni = 50, np = 10000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), h = 3.3, w = 4.31, dir = getwd(), dev = "png", dpi = 300, scale = "b", .quiet = F) {
   ts <- ptp::sim_ts(np = np, rt = rt, mt = mt, st = st, gt = gt, .quiet = .quiet)
-  ptp::plot_LRvLE(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = ts$t1, new = ts$t2, scale = "theta", .quiet = .quiet)
+  ptp::plot_lr_vs_le(n = NULL, rho = NULL, h = h, w = w, dir = dir, dev = dev, dpi = dpi, ref = ts$t1, new = ts$t2, scale = "theta", .quiet = .quiet)
   ptp::release(ts)                                                                                                       # release memory
 }
 

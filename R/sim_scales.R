@@ -235,8 +235,6 @@ scaling_methods <- function() {base::c("loss-hoss", "piecewise", "point-point", 
 #' }
 #' \cr **`sim_all_scales`** and **`sim_all_maps`** return NULL as they are called for their side effects of simulating scales, saving resulting data, and plotting the results.
 #' @export
-#' @rdname sim_scales
-#' @export
 sim_scales <- function(models = sim_models(), methods = scaling_methods(), dir = getwd(), D = 1.702, .quiet = F, ...) {
   D       <- ptp:::D_value(D)
   dots    <- base::list(...)                                                                                             # get [...] arguments
@@ -370,17 +368,17 @@ sim_scale <- function(model, method, D = 1.702, .quiet = F, ...) {
 
   # simulate known values, extract observed values, estimate
   if (ctt | one) {                                                                                                       # IF this is CTT or 1PL
-    knowns    <- ptp::sim_1PL(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt,  # : generate known values
+    knowns    <- ptp::sim_1pl(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt,  # : generate known values
                               mb = settings$mb, sb = settings$sb, gb = settings$gb, D = D)                               # :   ...
     observeds <- base::list(X = knowns$X, x = knowns$x)                                                                  # : get observed values
     knowns    <- base::list(t = knowns$t, b = knowns$b, t0 = knowns$t0, b0 = knowns$b0)                                  # : reduce known values to IRT params
-    estimates <- ptp::est_1PL(observeds$X, D = D)                                                                        # : estimate a 1PL model and store
+    estimates <- ptp::est_1pl(observeds$X, D = D)                                                                        # : estimate a 1PL model and store
   } else if (two | etx) {                                                                                                # ELSE if this is 2PL or E(theta-hat | x) for 2PL
-    knowns    <- ptp::sim_2PL(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt,  # : generate known values
+    knowns    <- ptp::sim_2pl(np = settings$np, ni = settings$ni, mt = settings$mt, st = settings$st, gt = settings$gt,  # : generate known values
                               mb = settings$mb, sb = settings$sb, gb = settings$gb, D = D)                               # :   ...
     observeds <- base::list(X = knowns$X, x = knowns$x)                                                                  # : get observed values
     knowns    <- base::list(t = knowns$t, a = knowns$a, b = knowns$b, t0 = knowns$t0, a0 = knowns$a0, b0 = knowns$b0)    # : reduce known values to IRT params
-    if (etx) {estimates <- ptp::est_ETX(observeds$X, D = D)} else {estimates <- ptp::est_2PL(observeds$X, D = D)}        # : estimte the called-form IRT model
+    if (etx) {estimates <- ptp::est_etx(observeds$X, D = D)} else {estimates <- ptp::est_2pl(observeds$X, D = D)}        # : estimte the called-form IRT model
   }                                                                                                                      # END
 
   # extract observed or estimated values on the underlying score scale
@@ -401,9 +399,9 @@ sim_scale <- function(model, method, D = 1.702, .quiet = F, ...) {
   estimates$s <- ptp::u2s(estimates$u, params)                                                                           # calculate and store reportable scaled scores
 
   # create lookup table
-  if      (ctt) {lookup <- ptp::lookup_CTT(observeds$x,              settings$ni, params, .quiet = .quiet)}              # IF      model is CTT             : build CTT lookup table
-  else if (one) {lookup <- ptp::lookup_1PL(observeds$x, estimates$t, settings$ni, params, .quiet = .quiet)}              # ELSE IF model is 1PL             : build 1PL lookuptable
-  else if (etx) {lookup <- ptp::lookup_ETX(observeds$x, estimates$e, settings$ni, params, .quiet = .quiet)}              # ELSE IF model is E(theta-hat | x): build ETX lookup table
+  if      (ctt) {lookup <- ptp::lookup_ctt(observeds$x,              settings$ni, params, .quiet = .quiet)}              # IF      model is CTT             : build CTT lookup table
+  else if (one) {lookup <- ptp::lookup_1pl(observeds$x, estimates$t, settings$ni, params, .quiet = .quiet)}              # ELSE IF model is 1PL             : build 1PL lookuptable
+  else if (etx) {lookup <- ptp::lookup_etx(observeds$x, estimates$e, settings$ni, params, .quiet = .quiet)}              # ELSE IF model is E(theta-hat | x): build ETX lookup table
   else          {lookup <- NULL}                                                                                         # ELSE    (model is 2PL)           : no lookup table needed
 
   # create score mapping table
@@ -454,7 +452,7 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet
   y$observeds$x <- ptp::rsums(X)
 
   # re-estimate the psychometric model
-  y$estimates <- ptp::fork(ctt | one, ptp::est_1PL(X, D = D), ptp::fork(etx, ptp::est_ETX(X, D = D, .quiet = .quiet), ptp::est_2PL(X, D = D, .quiet = .quiet)))
+  y$estimates <- ptp::fork(ctt | one, ptp::est_1pl(X, D = D), ptp::fork(etx, ptp::est_etx(X, D = D, .quiet = .quiet), ptp::est_2pl(X, D = D, .quiet = .quiet)))
 
   # re-select the underlying score scale
   tau <- ptp::fork(ctt, y$observeds$x, ptp::fork(etx, y$estimates$e, y$estimates$t))
@@ -480,9 +478,9 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet
   y$estimates$s <- ptp::u2s(y$estimates$u, params)
 
   # recreate and store lookup table
-  if      (ctt) {y$lookup <- ptp::lookup_CTT(y$observeds$x,                settings$ni, params, .quiet = .quiet)}
-  else if (one) {y$lookup <- ptp::lookup_1PL(y$observeds$x, y$estimates$t, settings$ni, params, .quiet = .quiet)}
-  else if (etx) {y$lookup <- ptp::lookup_ETX(y$observeds$x, y$estimates$e, settings$ni, params, .quiet = .quiet)}
+  if      (ctt) {y$lookup <- ptp::lookup_ctt(y$observeds$x,                settings$ni, params, .quiet = .quiet)}
+  else if (one) {y$lookup <- ptp::lookup_1pl(y$observeds$x, y$estimates$t, settings$ni, params, .quiet = .quiet)}
+  else if (etx) {y$lookup <- ptp::lookup_etx(y$observeds$x, y$estimates$e, settings$ni, params, .quiet = .quiet)}
   else          {y$lookup <- NULL                                                                               }
 
   # recreate and store the score mapping table
@@ -536,4 +534,3 @@ sim_all_maps <- function(h = 6.3, w = 11.93, dir = getwd(), dev = "png", dpi = 3
       base::gc()                                                                                                         # : : and do garbage collection
   }}                                                                                                                     # END FOR : END FOR
 }
-

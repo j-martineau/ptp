@@ -1,7 +1,48 @@
 #' @encoding UTF-8
-#' @family subtitles
-#' @family plots
-#' @family GPCM
+#' @family plot_subtitles
+#' @family pm
+#' @title Create a Subtitle for a Partial Credit Model (PCM) Item-Specific Plot
+#' @description Creates a subtitle describing item parameters for use in plotting. Formatted to appear correct with monospaced font.
+#' @param b Numeric vector of item category thresholds.
+#' @param D Numeric scaling constant.
+#' @param sub Optional additional line of text for the subtitle.
+#' @param d Number of decimal places to retain for item category \eqn{ b }-parameter thresholds.
+#' @return Character scalar.
+#' @export
+pcm_item_subtitle <- function(b, D = 1.702, sub = NULL, d = 3) {
+  D  <- ptp:::D_value(D)                                                                                                 # validate arg
+  nb <- ptp::N(b)                                                                                                        # number of item category [b]-param thresholds
+  tb <- ptp::p0("%0.", d, "f")                                                                                           # sprintf template for [b] parameters
+  tD <- ptp::p0("D = %0.", d, "f")                                                                                       # sprintf template for [D] scaling constant
+  b  <- ptp::spf(tb, b)                                                                                                  # format each [b]-parameter value
+  b  <- ptp::fork(nb > 7, base::c(b[1:4], "...", b[(nb - 2):nb]), b)                                                     # IF there are more then 7, substitute first four, then ellipsis, then last four ELSE keep them all
+  b  <- ptp::p0("b = {", ptp::p0(b, collapse = ", "), "}")                                                               # final formatting of [b] parameters
+  D  <- ptp::spf(tD, D)                                                                                                  # formatted [D] scaling constant
+  ptp::p0(base::c(sub, b, D), collapse = "\n")                                                                           # separate formatted subtitle elements with newlines
+}
+
+#' @encoding UTF-8
+#' @family plot_subtitles
+#' @family pcm
+#' @title Create a Subtitle for a Partial Credit Model (PCM) Testwide Plot
+#' @description Creates a subtitle describing item parameters for use in plotting. Formatted to appear correct with monospaced font.
+#' @param b List of numeric vectors of item category thresholds.
+#' @param D Numeric scaling constant.
+#' @param sub Optional additional line of text for the subtitle.
+#' @param d Number of decimal places to retain for item category \eqn{ b }-parameter thresholds.
+#' @return Character scalar.
+#' @export
+pcm_test_subtitle <- function(b,  D = 1.702, sub = NULL, d = 3) {
+  D  <- ptp:::D_value(D)                                                                                                 # validate arg
+  b  <- ptp::p0("b = {b(1), ..., b(", ptp::N(b), ")}")                                                                   # formatted b values
+  tD <- ptp::p0("D = %0.", d, "f")                                                                                       # sprintf template for [D] scaling constant
+  D  <- ptp::spf(tD, D)                                                                                                  # formatted [D] scaling constant
+  ptp::p0(base::c(sub, b, D), collapse = "\n")                                                                           # separate formatted subtitle elements with newlines
+}
+
+#' @encoding UTF-8
+#' @family plot_subtitles
+#' @family gpcm
 #' @title Create a Subtitle for a Generalized Partial Credit Model (GPCM) Item-Specific Plot
 #' @description Creates a subtitle describing item parameters for use in plotting. Formatted to appear correct with monospaced font.
 #' @param b Numeric vector of item score thresholds.
@@ -11,7 +52,7 @@
 #' @param d Number of decimal places to retain for item score \eqn{ b }-parameter thresholds.
 #' @return Character scalar.
 #' @export
-GPCM_item_subtitle <- function(b, a, D = 1.702, sub = NULL, d = 3) {
+gpcm_item_subtitle <- function(b, a, D = 1.702, sub = NULL, d = 3) {
   D  <- ptp:::D_value(D)                                                                                                 # validate arg
   nb <- ptp::N(b)                                                                                                        # number of item score [b]-param thresholds
   tb <- ptp::p0("%0.", d, "f")                                                                                           # sprintf template for [b] parameters
@@ -26,19 +67,18 @@ GPCM_item_subtitle <- function(b, a, D = 1.702, sub = NULL, d = 3) {
 }
 
 #' @encoding UTF-8
-#' @family subtitles
-#' @family plots
-#' @family GPCM
+#' @family plot_subtitles
+#' @family gpcm
 #' @title Create a Subtitle for a Generalized Partial Credit Model (GPCM) Testwide Plot
 #' @description Creates a subtitle describing item parameters for use in plotting. Formatted to appear correct with monospaced font.
-#' @param b Numeric vector of item score thresholds.
-#' @param a Numeric scalar item discrimination.
+#' @param b List of numeric vectors of item score thresholds.
+#' @param a Numeric vector item discrimination.
 #' @param D Numeric scaling constant.
 #' @param sub Optional additional line of text for the subtitle.
 #' @param d Number of decimal places to retain for item score \eqn{ b }-parameter thresholds.
 #' @return Character scalar.
 #' @export
-GPCM_test_subtitle <- function(b, a, D = 1.702, sub = NULL, d = 3) {
+gpcm_test_subtitle <- function(b, a, D = 1.702, sub = NULL, d = 3) {
   D  <- ptp:::D_value(D)                                                                                                 # validate arg
   na <- ptp::N(a)                                                                                                        # number of items
   b  <- ptp::p0("b = {b(1), ..., b(", na, ")}")                                                                          # formatted b values
@@ -51,10 +91,8 @@ GPCM_test_subtitle <- function(b, a, D = 1.702, sub = NULL, d = 3) {
 }
 
 #' @encoding UTF-8
-#' @family subtitles
-#' @family plots
-#' @family CTT
-#' @family MC
+#' @family plot_subtitles
+#' @family ctt_mc
 #' @title Create Item-Level Plot Subtitles for CTT Analysis of a Simulated Multiple Choice Test
 #' @description Creates a subtitle describing simulation settings for use in plotting. Formatted to appear correctly with monospaced font.
 #' @param x A list resulting from a call to a \code{\link{sim_ctt_mc}} function or a call to \code{\link{ctt_mc_problems}}.
@@ -140,8 +178,7 @@ ctt_mc_subtitles <- function(x, i) {
 }
 
 #' @encoding UTF-8
-#' @family subtitles
-#' @family plots
+#' @family plot_subtitles
 #' @family sim_irt
 #' @title Create Plot Subtitles Based on Simulation Settings
 #' @description Creates a subtitle describing simulation settings for use in plotting. Formatted to appear correctly with monospaced font.
@@ -208,8 +245,7 @@ simulation_subtitles <- function(scale) {
 }
 
 #' @encoding UTF-8
-#' @family subtitles
-#' @family plots
+#' @family plot_subtitles
 #' @family scaling
 #' @title Create Plot Subtitles Based on Simulation Settings and Scaling Parameters
 #' @description Creates a subtitle describing minimal simulation settings and all scaling parameters for use in plotting. Formatted to appear correctly with monospaced font.
@@ -324,9 +360,8 @@ scaling_subtitles <- function(scale) {
 }
 
 #' @encoding UTF-8
-#' @family subtitles
-#' @family plots
-#' @family XPL
+#' @family plot_subtitles
+#' @family xpl
 #' @title Build a Subtitle for a 1PL, 2PL, or 3PL Multi-Item, Item-Level Plot
 #' @param b Numeric vector of \eqn{ b }-parameters.
 #' @param a Optional numeric vector of \eqn{ a }-parameters.
@@ -335,7 +370,7 @@ scaling_subtitles <- function(scale) {
 #' @param d Integer scalar number of decimal points to retain.
 #' @param sub Optional character scalar additional line of the subtitle.
 #' @return Character scalar.
-XPL_item_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 3) {
+xpl_item_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 3) {
   mod <- ptp:::infer_mod(a = a, c = c)                                                                                   # infer the model
   sgn <- b < 0                                                                                                           # whether to include the sign in formats
   D  <- ptp:::D_value(D)                                                                                                 # validate arg
@@ -350,9 +385,8 @@ XPL_item_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 
 }
 
 #' @encoding UTF-8
-#' @family subtitles
-#' @family plots
-#' @family XPL
+#' @family plot_subtitles
+#' @family xpl
 #' @title Build a Subtitle for a 1PL, 2PL, or 3PL Item-Level Plot
 #' @param b Numeric scalar \eqn{ b }-parameter.
 #' @param a Optional numeric scalar \eqn{ a }-parameter.
@@ -361,10 +395,10 @@ XPL_item_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 
 #' @param d Integer scalar number of decimal points to retain.
 #' @param sub Optional character scalar additional line of the subtitle.
 #' @return Character scalar.
-XPL_items_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 2) {
+xpl_items_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 2) {
   mod <- ptp:::infer_mod(a = a, c = c)                                                                                             # infer the model
   D   <- ptp:::D_value(D)                                                                                                          # validate arg
-  ni  <- ptp:::ni_XPL(b, a = a, c = c)                                                                                             # the number of items
+  ni  <- ptp:::ni_xpl(b, a = a, c = c)                                                                                             # the number of items
   nb  <- ptp::N(b)  ;  na  <- ptp::N(a)  ;  nc  <- ptp::N(c)                                                                       # numbers of b, a, and c params
   sgn <- nb > 1                                                                                                                    # whether to include the sign in single value formats
   SGN <- ptp::fork(nb == 1, b < 0, F)                                                                                              # whether to include the sign in single value formats
@@ -396,9 +430,8 @@ XPL_items_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d =
 }
 
 #' @encoding UTF-8
-#' @family subtitles
-#' @family plots
-#' @family XPL
+#' @family plot_subtitles
+#' @family xpl
 #' @title Build a Subtitle for a 1PL, 2PL, or 3PL Test-Level Plot
 #' @param b Numeric vector of \eqn{ b }-parameters.
 #' @param a Optional numeric vector of \eqn{ a }-parameters.
@@ -407,10 +440,10 @@ XPL_items_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d =
 #' @param d Integer scalar number of decimal points to retain.
 #' @param sub Optional character scalar additional line of the subtitle.
 #' @return Character scalar.
-XPL_test_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 2) {
+xpl_test_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 2) {
   mod <- ptp:::infer_mod(a = a, c = c)
   D   <- ptp:::D_value(D)                                                                                                # validate arg
-  ni  <- ptp:::ni_XPL(b, a = a, c = c)                                                                                   # number of items
+  ni  <- ptp:::ni_xpl(b, a = a, c = c)                                                                                   # number of items
   tb  <- ptp::p0("%+0.", d, "f")                                                                                         # template for formatting b-parameter
   tx  <- ptp::p0(" %0.", d, "f")                                                                                         # template for formatting all other parameters
   tD  <- "D = %"                                                                                                         # template for formatting D scaling constant
@@ -437,16 +470,16 @@ XPL_test_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 
 #' @encoding UTF-8
 #' @family subtitles
 #' @family plots
-#' @family XPL
-#' @title Build Item Labels Using Variable Item Parameter Values
+#' @family xpl
+#' @title Build 1PL, 2PL, and 3PL Item Labels Using Variable Item Parameter Values
 #' @param b Numeric vector of \eqn{ b }-parameters.
 #' @param a Optional numeric vector of \eqn{ a }-parameters.
 #' @param c Optional numeric vector of \eqn{ c }-parameters.
 #' @param d Integer scalar number of decimal points of precision.
 #' @param extra Optional character scalar extra level to include.
 #' @return Character vector of `length(b) + length(extra)` values.
-XPL_item_labels <- function(b, a = NULL, c = NULL, d = 2, extra = NULL) {
-  ni  <- ptp:::ni_XPL(b, a = a, c = c)                                                                                   # number of items
+xpl_item_labels <- function(b, a = NULL, c = NULL, d = 2, extra = NULL) {
+  ni  <- ptp:::ni_xpl(b, a = a, c = c)                                                                                   # number of items
   nb  <- ptp::N(b)  ;  na  <- ptp::N(a)  ;  nc  <- ptp::N(c)                                                             # numbers of item parameters
   t   <- ptp::p0(base::c("b", "a", "c"), " = %0.", d, "f")                                                               # sprintf template
   y   <- ptp::fork(nb > 1, ptp::spf(t[1], b), base::rep("", ni))                                                         # if there is more than one b-param, format them, otherwise initialize return value as a vector of blank strings

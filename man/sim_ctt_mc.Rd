@@ -159,16 +159,24 @@ See other functions for how rates \code{n.rate} and \code{o.rate} are generated 
 
 }}
 \seealso{
-Other CTT: 
+Other ctt: 
 \code{\link{analyze_ctt_mc}()},
-\code{\link{ctt_mc_subtitles}()},
-\code{\link{lookup_CTT}()},
-\code{\link{plot_ctt_mc_analysis}()}
+\code{\link{ctt_convert_eqp}()},
+\code{\link{ctt_eqp_equate}()},
+\code{\link{lin_interp_from_prs}()},
+\code{\link{lookup_ctt}()},
+\code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_ctt_mc_analysis}()},
+\code{\link{prs_from_ns}()},
+\code{\link{sim_ctt_eq_eg}()},
+\code{\link{sim_ctt_eq_p2w}()},
+\code{\link{sim_ctt_eq_w2p}()},
+\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_forms}()}
 
-Other MC: 
+Other mc: 
 \code{\link{analyze_ctt_mc}()},
-\code{\link{ctt_mc_subtitles}()},
 \code{\link{plot_ctt_mc_analysis}()}
 }
-\concept{CTT}
-\concept{MC}
+\concept{ctt}
+\concept{mc}

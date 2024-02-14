@@ -24,12 +24,33 @@ Data frame with the structure
 Takes a vector of frequencies ordered from lowest to highest value of the variable on which the frequencies were tabulated and calculates percentile ranks as the sum of frequencies of lower values plus half the frequency of the current value all divided by the number of cases (the sum of all frequencies).
 }
 \seealso{
-Other equating: 
-\code{\link{ctt_convert_EQP}()},
+Other ctt: 
+\code{\link{analyze_ctt_mc}()},
+\code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
+\code{\link{lin_interp_from_prs}()},
+\code{\link{lookup_ctt}()},
+\code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_ctt_mc_analysis}()},
+\code{\link{sim_ctt_eq_eg}()},
+\code{\link{sim_ctt_eq_p2w}()},
+\code{\link{sim_ctt_eq_w2p}()},
+\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc}()},
+\code{\link{sim_forms}()}
+
+Other equating: 
+\code{\link{ctt_convert_eqp}()},
+\code{\link{ctt_eqp_equate}()},
+\code{\link{lin_interp_from_prs}()},
+\code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_lr_vs_le}()},
 \code{\link{sim_ctt_eq_cr_scoring_change}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
-\code{\link{sim_ctt_eq_w2p}()}
+\code{\link{sim_ctt_eq_w2p}()},
+\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_forms}()}
 }
+\concept{ctt}
 \concept{equating}

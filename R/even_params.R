@@ -1,6 +1,6 @@
 #' @encoding UTF-8
 #' @name even_params
-#' @family sim_IRT
+#' @family sim_irt
 #' @title Generate Evenly Spaced Known IRT Parameter Values
 #' @description **`even_ts`** generates `n` evenly spaced values in the interval `[-max.t, max.t]`. Defaults to `[-4, 4]` when `D = 1.702` vs. `[-6, 6]` when `D = 1`.
 #' \cr\cr       **`even_bs`** generates `n` evenly spaced values in the interval `[-max.b, max.b]`. Defaults to `[-2, 2]` when `D = 1.702` vs. `[-3, 3]` when `D = 1`.

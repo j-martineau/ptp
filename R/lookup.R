@@ -1,5 +1,5 @@
 #' @encoding UTF-8
-#' @family CTT
+#' @family ctt
 #' @family lookup
 #' @family scaling
 #' @title Create a Classical Test Theory (CTT) Scoring Lookup Table
@@ -16,7 +16,7 @@
 #' @param .quiet Logical scalar indicating whether to suppress user update message.
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
-lookup_CTT <- function(x, ni, params, .quiet) {
+lookup_ctt <- function(x, ni, params, .quiet) {
   if (!.quiet) {ptp::say("Generate a CTT scoring lookup table")}                                                         # update user
   ux  <- 0:ni                                                                                                            # sorted vector of unique possible total raw score values
   nux <- ptp::N(ux)                                                                                                      # number of unique total raw score values
@@ -28,7 +28,7 @@ lookup_CTT <- function(x, ni, params, .quiet) {
 }
 
 #' @encoding UTF-8
-#' @family IRT_1PL
+#' @family 1pl
 #' @family lookup
 #' @family scaling
 #' @title Create a 1-Parameter Logistic Item Response Theory (1PL IRT) Scoring Lookup Table
@@ -47,7 +47,7 @@ lookup_CTT <- function(x, ni, params, .quiet) {
 #' @param .quiet Logical scalar indicating whether to suppress user update message.
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
-lookup_1PL <- function(x, t, ni, params, .quiet) {
+lookup_1pl <- function(x, t, ni, params, .quiet) {
   if (!.quiet) {ptp::say("Generate a 1-PL IRT scoring lookup table")}                                                    # update user
   ux  <- 0:ni                                                                                                            # sorted vector of all possible unique total raw scores
   nux <- ptp::N(ux)                                                                                                      # number of unique possible total raw scores
@@ -63,7 +63,7 @@ lookup_1PL <- function(x, t, ni, params, .quiet) {
 }
 
 #' @encoding UTF-8
-#' @family IRT_ETX
+#' @family etx
 #' @family lookup
 #' @family scaling
 #' @title Create an 2-Parameter Logistic Item Response Theory (2PL IRT) Scoring Lookup Table Based on Expected Theta-Hat at Total Raw Score
@@ -82,7 +82,7 @@ lookup_1PL <- function(x, t, ni, params, .quiet) {
 #' @param .quiet Logical scalar indicating whether to suppress user update message.
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
-lookup_ETX <- function(x, e, ni, params, .quiet = F) {
+lookup_etx <- function(x, e, ni, params, .quiet = F) {
   if (!.quiet) {ptp::say("Generate a 2-PL IRT E(theta|x) scoring lookup table")}                                         # update user
   ux  <- 0:ni                                                                                                            # all possible unique total raw scores
   nux <- ptp::N(ux)                                                                                                      # number of unique total raw scores

@@ -17,10 +17,35 @@ The argument \code{X} with unique row names and unique column names containing, 
 Ensures that \code{rownames(X)} contain unique person IDs and \code{colnames(X)} contain unique item IDs.
 }
 \seealso{
-Other est_IRT: 
-\code{\link{est_1PL}()},
-\code{\link{est_2PL}()},
-\code{\link{est_3PL}()},
-\code{\link{est_ETX}()}
+Other est: 
+\code{\link{approx_etx}()},
+\code{\link{est_1pl}()},
+\code{\link{est_2pl}()},
+\code{\link{est_3pl}()}
+
+Other xpl: 
+\code{\link{approx_etx}()},
+\code{\link{est_1pl}()},
+\code{\link{est_2pl}()},
+\code{\link{est_3pl}()},
+\code{\link{est_etx}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_items}},
+\code{\link{simX}},
+\code{\link{sim_1pl}()},
+\code{\link{sim_2pl}()},
+\code{\link{sim_3pl}()},
+\code{\link{sim_abs}()},
+\code{\link{sim_ab}()},
+\code{\link{sim_b}()},
+\code{\link{sim_c}()},
+\code{\link{sim_t}()},
+\code{\link{sim_xpl_from_pars}()},
+\code{\link{sim_x}()},
+\code{\link{xpl_item_labels}()},
+\code{\link{xpl_item_subtitle}()},
+\code{\link{xpl_items_subtitle}()},
+\code{\link{xpl_test_subtitle}()}
 }
-\concept{est_IRT}
+\concept{est}
+\concept{xpl}

@@ -54,3 +54,34 @@ The return value of \code{\link{eqp_equate}}.
 \description{
 Conduct Equivalent Groups Equipercentile Equating of Total Raw Scores with Non-presmoothed an Loglinear-Presmoothed Frequency Distributions and Linear Interpolation of Percentile Ranks
 }
+\seealso{
+Other ctt: 
+\code{\link{analyze_ctt_mc}()},
+\code{\link{ctt_convert_eqp}()},
+\code{\link{ctt_eqp_equate}()},
+\code{\link{lin_interp_from_prs}()},
+\code{\link{lookup_ctt}()},
+\code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_ctt_mc_analysis}()},
+\code{\link{prs_from_ns}()},
+\code{\link{sim_ctt_eq_eg}()},
+\code{\link{sim_ctt_eq_p2w}()},
+\code{\link{sim_ctt_eq_w2p}()},
+\code{\link{sim_ctt_mc}()},
+\code{\link{sim_forms}()}
+
+Other equating: 
+\code{\link{ctt_convert_eqp}()},
+\code{\link{ctt_eqp_equate}()},
+\code{\link{lin_interp_from_prs}()},
+\code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_lr_vs_le}()},
+\code{\link{prs_from_ns}()},
+\code{\link{sim_ctt_eq_cr_scoring_change}()},
+\code{\link{sim_ctt_eq_eg}()},
+\code{\link{sim_ctt_eq_p2w}()},
+\code{\link{sim_ctt_eq_w2p}()},
+\code{\link{sim_forms}()}
+}
+\concept{ctt}
+\concept{equating}

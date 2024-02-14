@@ -1,6 +1,6 @@
 #' @encoding UTF-8
-#' @family CTT
-#' @family MC
+#' @family ctt
+#' @family mc
 #' @title Simulate Multiple Choice (MC) Item Responses
 #' @description Simulates responses to a multiple choice test from known three-parameter logistic item response theory (3-PL IRT) parameters.
 #' @details Probability of correct response on item \eqn{ i } for person \eqn{ j } is generated from the 2-PL IRT model \eqn{ P_{ ij } = c_i + \frac{ 1 - c_i }{ 1 + e^{ -a_i \left( \theta_j - b_i \right) } } } where known \eqn{ \theta_j }-, \eqn{ a_i }-, \eqn{ b_i }-, and \eqn{ c_i }-parameters are generated as described in \code{\link{sim_ab}} and \code{\link{sim_c}}.
@@ -14,7 +14,7 @@
 #' @param o.rate Scalar target proportion/rate of examinees omitting the selected item's response (item responses is coded as `'o'`).
 #' @param D Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).
 #' @param .quiet Logical scalar indicating whether to suppress user updates.
-#' @inheritParams sim_2PL
+#' @inheritParams sim_2pl
 #' @return A list with the following structure:
 #' ```
 #'   $ name      Character scalar test name (value of argument [name])
@@ -237,7 +237,7 @@ add_omits <- function(x, o.rate = NULL, .quiet = F) {
   o.rates <- o.rates * o.rate / base::mean(o.rates)                                                                      # dilate the omit rates so the average omit rate equals the target omit rate
   for (i in 1:ni) {                                                                                                      # FOR each item
     key  <- x$keys[i]                                                                                                    # : get the keyed response for that item
-    raw  <- base::rowSums(x$X, na.rm = T)                                                                                # : calculate raw score per person
+    raw  <- ptp::rsums0(x$X)                                                                                             # : calculate raw score per person
     pct  <- raw / ni                                                                                                     # : percent of responses to omit per person
     U    <- stats::runif(np)                                                                                             # : uniform random values
     U    <- pct * U                                                                                                      # : multiplied to get the probability of each item response being omitted
@@ -259,7 +259,7 @@ add_nrs <- function(x, n.rate = NULL, .quiet = F) {
   ni    <- x$settings$ni                                                                                                 # number of items
   np    <- x$settings$np                                                                                                 # number of persons
   Y     <- 1 - x$X                                                                                                       # matrix of incorrect item score indicators
-  y     <- base::rowSums(Y, na.rm = T)                                                                                   # total of incorrect item scores by person
+  y     <- ptp::rsums0(Y)                                                                                                # total of incorrect item scores by person
   ppNR  <- y / ni                                                                                                        # probability of having not-reached items per person
   ppNR  <- ppNR * stats::runif(np) * n.rate                                                                              # multiplied by random uniform
   niNR  <- ppNR * ni                                                                                                     # current fractional number of items not reached per person
@@ -308,11 +308,11 @@ sim_ctt_mc_problems <- function(name, np = 20000, ni = 50, no = 4, mt = 0, st = 
 }
 
 #' @encoding UTF-8
-#' @family CTT
-#' @family MC
+#' @family ctt
+#' @family mc
 #' @title Calculate Classical Test Theory (CTT) Statistics
 #' @description Calculate CTT statistics for an `ni`-item multiple-choice test as simulated via \code{\link{sim_mc}} or \code{\link{}}.
-#' @param x The result of a call to \code{\link{sim_mc}} or one of its associated `add_xxxx` functions or a call to \code{\link{sim_ctt_problems}}
+#' @param x The result of a call to \code{\link{sim_ctt_mc}} or one of its associated `add_xxxx` functions or a call to \code{\link{sim_ctt_problems}}
 #' @param plot Logical scalar indicating whether to plot the results of the analysis.
 #' @inheritParams plot_ctt_mc_analysis
 #' @return A list of the following structure
@@ -452,8 +452,8 @@ analyze_ctt_mc <- function(x, plot = T, m = 4, cap = NULL, border = "black", cex
 }
 
 #' @encoding UTF-8
-#' @family CTT
-#' @family MC
+#' @family ctt
+#' @family mc
 #' @title Plot and Save/Render Simulated Classical Test Theory Analysis Results
 #' @description Plot the results of CTT statistical analysis
 #' @param x The result of calling \code{\link{analyze_ctt_mc}}.

@@ -29,21 +29,9 @@ even_cs(n = 7, min.c = 0, max.c = 0.4)
 \cr\cr       \strong{\code{even_cs}} generates \code{n} evenly spaced values in the interval \verb{[min.c, max.c]}.
 }
 \seealso{
-Other sim_IRT: 
+Other sim_irt: 
 \code{\link{add_skew}()},
-\code{\link{simX}},
-\code{\link{sim_1PL}()},
-\code{\link{sim_2PL}()},
-\code{\link{sim_3PL}()},
-\code{\link{sim_GPCM}()},
-\code{\link{sim_XPL_from_pars}()},
-\code{\link{sim_X_GPCM}()},
-\code{\link{sim_ab_GPCM}()},
-\code{\link{sim_abs}()},
-\code{\link{sim_ab}()},
-\code{\link{sim_b}()},
-\code{\link{sim_c}()},
-\code{\link{sim_t}()},
-\code{\link{sim_x}()}
+\code{\link{sim_xpl_from_pars}()},
+\code{\link{simulation_subtitles}()}
 }
-\concept{sim_IRT}
+\concept{sim_irt}

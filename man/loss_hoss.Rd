@@ -88,12 +88,9 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 \seealso{
 Other scaling: 
 \code{\link{arcsin}},
-\code{\link{clip_lookup}()},
-\code{\link{g_of_tau}()},
-\code{\link{lin_interp_from_prs}()},
-\code{\link{lookup_1PL}()},
-\code{\link{lookup_CTT}()},
-\code{\link{lookup_ETX}()},
+\code{\link{lookup_1pl}()},
+\code{\link{lookup_ctt}()},
+\code{\link{lookup_etx}()},
 \code{\link{mean_sd}},
 \code{\link{piecewise}},
 \code{\link{plot_X}()},
@@ -104,8 +101,6 @@ Other scaling:
 \code{\link{point_sd}},
 \code{\link{scale_tau}()},
 \code{\link{scaling_subtitles}()},
-\code{\link{score_map}()},
-\code{\link{tau2u}()},
-\code{\link{u2s}()}
+\code{\link{sim_forms}()}
 }
 \concept{scaling}

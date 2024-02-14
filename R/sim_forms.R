@@ -14,13 +14,16 @@ tib <- function(x) {
 # exported ####
 
 #' @encoding UTF-8
+#' @family ctt
+#' @family scaling
+#' @family equating
 #' @title Simulate Test Data with Common Items
 #' @param model Character scalar from `c('CTT', '1PL', '2PL', 'ETX')` for classical test theory, 1PL IRT, 2PL IRT, and 2PL IRT with underlying score being \eqn{ E \left( \hat{ \theta} | x \right) }.
 #' @param nf Positive integer scalar number of test forms to simulate data for.
 #' @param pci Numeric scalar proportion of items common across forms.
 #' @param D Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).
 #' @param .quiet Logical scalar indicating whether to suppress user update message.
-#' @inheritParams sim_2PL
+#' @inheritParams sim_2pl
 #' @return A list with `nf + 1` elements of the form
 #' ```
 #'   $ form1     list of simulated form-1 data
