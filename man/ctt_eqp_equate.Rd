@@ -36,7 +36,7 @@ A four-element list with structure
     $ x           all new form total raw score values
     $ n.raw       unsmoothed [x] frequencies
     $ pr.raw      unsmoothed percentile ranks
-    $ x.raw       equated tau values without presmoothing
+    $ x.raw       equated [x] values without presmoothing
     $ n.m2        smoothed frequencies matching 2 power moments
     $ pr.m2       smoothed percentile ranks matching 2 power moments
     $ dpr.m2      pr.m2 - pr.raw

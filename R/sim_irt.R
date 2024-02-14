@@ -63,7 +63,7 @@ add_skew <- function(x, mx, sx, gx, .quiet = F) {
 #' }
 #' @export
 sim_t <- function(np = 100000, mt = 0, st = 1, gt = 0, .quiet = F) {
-  if (!.quiet) {ptp::say("Simulate theta-parameters for", np, "persons")}                                                # update user
+  if (!.quiet) {ptp::say("Simulate theta-parameters for ", np, " persons")}                                              # update user
   t0 <- base::sort(stats::rnorm(np, mean = mt, sd = st))                                                                 # get a sorted sample drawn from the specified normal distribution
   t  <- ptp::add_skew(t0, mt, st, gt, .quiet = .quiet)                                                                   # add skewness to that result
   base::list(t = t, t0 = t0)
@@ -72,7 +72,7 @@ sim_t <- function(np = 100000, mt = 0, st = 1, gt = 0, .quiet = F) {
 #' @rdname sim_t
 #' @export
 sim_ts <- function(np = 100000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt = c(0, 0), .quiet = F) {
-  if (!.quiet) {ptp::say("Simulate correlated theta-values for", np, "persons")}                                         # user update
+  if (!.quiet) {ptp::say("Simulate correlated theta-values for ", np, " persons")}                                       # user update
   t   <- MASS::mvrnorm(n = np, mu = base::c(0, 0), Sigma = base::matrix(base::c(1, rt, rt, 1), nrow = 2))                # simulate correlated thetas with mean 0, sd 1, and correlation rt
   t10 <- mt[1] + st[1] * ptp::atoms(t[ , 1])                                                                             # set the first vector mean and sd
   t20 <- mt[2] + st[2] * ptp::atoms(t[ , 2])                                                                             #      ...second...
@@ -113,7 +113,7 @@ sim_ts <- function(np = 100000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt =
 #' }
 #' @export
 sim_b <- function(ni = 100, mb = 0, sb = 0.7, gb = 0, .quiet = F) {
-  if (!.quiet) {ptp::say("Simulate b-parameters for", ni, "items")}                                                      # update user
+  if (!.quiet) {ptp::say("Simulate b-parameters for ", ni, " items")}                                                    # update user
   b0  <- base::sort(stats::rnorm(ni, mean = mb, sd = sb))                                                                # get a sorted sample drawn from the specified normal distribution
   b   <- ptp::add_skew(b0, mb, sb, gb, .quiet = .quiet)                                                                  # add skewness to that result
   ord <- base::order(b0)                                                                                                 # index sorted b0s
@@ -125,7 +125,7 @@ sim_b <- function(ni = 100, mb = 0, sb = 0.7, gb = 0, .quiet = F) {
 #' @rdname sim_b
 #' @export
 sim_bs <- function(ni = 100, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb = c(0, 0), .quiet = F) {
-  if (!.quiet) {ptp::say("Simulate correlated b-values for", ni, "items")}                                               # user update
+  if (!.quiet) {ptp::say("Simulate correlated b-values for ", ni, " items")}                                             # user update
   b   <- MASS::mvrnorm(n = ni, mu = base::c(0, 0), Sigma = base::matrix(base::c(1, rb, rb, 1), nrow = 2))                # simulate correlated b-params with mean 0, sd 1, and correlation rb
   b10 <- mb[1] + sb[1] * ptp::atoms(b[ , 1])                                                                             # set the first to have specified mean and sd
   b20 <- mb[2] + sb[2] * ptp::atoms(b[ , 2])                                                                             #      ...second...
@@ -158,7 +158,7 @@ sim_bs <- function(ni = 100, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb 
 #' }
 #' @export
 sim_ab <- function(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0, .quiet = FALSE) {
-  if (!.quiet) {ptp::say("Simulate correlated a and b parameters for", ni, "items")}                                     # update user
+  if (!.quiet) {ptp::say("Simulate correlated a and b parameters for ", ni, " items")}                                   # update user
   va  <- sa ^ 2                                                                                                          # population variance of a-values before transformation to lognormal
   vb  <- sb ^ 2                                                                                                          # population variance of b-values
   mab <- base::c(ma, mb)                                                                                                 # vector of variable means
@@ -204,7 +204,7 @@ sim_ab <- function(ni = 100, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb 
 #' }
 #' @export
 sim_abs <- function(ni = 100, ra = 1, rb = 1, rab = 0.85, ma = c(0, 0), sa = c(0.2, 0.2), mb = c(0, 0), sb = c(1, 1), gb = c(0, 0), .quiet = FALSE) {
-  if (!.quiet) {ptp::say("Simulate correlated a and b parameters for 2 forms and", ni, "items")}                      # update user
+  if (!.quiet) {ptp::say("Simulate correlated a and b parameters for 2 forms and ", ni, " items")}                       # update user
   a1a1 <- 1   * sa[1] * sa[1];  a1a2 <- ra  * sa[1] * sa[2];  a1b1 <- rab * sa[1] * sb[1];  a1b2 <- rab * sa[1] * sb[2]  # elements of covariance matrix
   a2a1 <- ra  * sa[2] * sa[1];  a2a2 <- 1   * sa[2] * sa[2];  a2b1 <- rab * sa[2] * sb[1];  a2b2 <- rab * sa[2] * sb[2]  #   ...
   b1a1 <- rab * sb[1] * sa[1];  b1a2 <- rab * sb[1] * sa[1];  b1b1 <- 1   * sb[1] * sb[1];  b1b2 <- rb  * sb[1] * sb[2]  #   ...
@@ -214,7 +214,7 @@ sim_abs <- function(ni = 100, ra = 1, rb = 1, rab = 0.85, ma = c(0, 0), sa = c(0
                                a2a1, a2a2, a2b1, a2b2,                                                                   #   ...
                                b1a1, b1a2, b1b1, b1b2,                                                                   #   ...
                                b2a1, b2a2, b2b1, b2b2), nrow = 4, ncol = 4)                                              #   ...
-  aabb <- MASS::mvrnorm(n = 16, mu = mab, Sigma = cab)                                                                   # random number generation
+  aabb <- MASS::mvrnorm(n = ni, mu = mab, Sigma = cab)                                                                   # random number generation
   ord  <- base::order(aabb[ , 1])                                                                                        # index b1 as ordered small to large
   a10  <- aabb[ord, 1]  ;  a20 <- aabb[ord , 2] ;  b10 <- aabb[ord , 3];  b20  <- aabb[ord , 4]                          # extract values
   a10  <- base::exp(a10);  a10  <- base::exp(a20)                                                                        # convert to lognormal
@@ -242,7 +242,7 @@ sim_abs <- function(ni = 100, ra = 1, rb = 1, rab = 0.85, ma = c(0, 0), sa = c(0
 #' @return A numeric vector of `ni` 3-PL item response theory \eqn{ c }-parameters.
 #' @export
 sim_c <- function(ni = 100, no = 4, .quiet = F) {
-  if (!.quiet) {ptp::say("Simulate c parameters for", ni, "items")}                                                      # update user
+  if (!.quiet) {ptp::say("Simulate c parameters for ", ni, " items")}                                                    # update user
   mc <- 1 / no / 2                                                                                                       # mean of c parameters
   sc <- mc / 3                                                                                                           # sd of c parameters
   base::pmax(0, base::pmin(0.4, stats::rnorm(ni, mean = mc, sd = sc)))                                                   # bounded and randomly generated
@@ -291,8 +291,8 @@ sim_X <- function(t, b, a = NULL, c = NULL, D = 1.702, .quiet = F) {
 #' @rdname simX
 #' @export
 sim_Xs <- function(t1, t2, b1, b2, a1 = NULL, a2 = NULL, c1 = NULL, c2 = NULL, D = 1.702, .quiet = T) {
-  X1 <- sim_X(t1, b1, a = a1, c = c1, D = D, .quiet = .quiet)                                                            # simulate first item score matrix
-  X2 <- sim_X(t2, b2, a = a2, c = c2, D = D, .quiet = .quiet)                                                            # simulate second item score matrix
+  X1 <- ptp::sim_X(t1, b1, a = a1, c = c1, D = D, .quiet = .quiet)                                                       # simulate first item score matrix
+  X2 <- ptp::sim_X(t2, b2, a = a2, c = c2, D = D, .quiet = .quiet)                                                       # simulate second item score matrix
   base::list(X1 = X1, X2 = X2)
 }
 
@@ -333,9 +333,9 @@ sim_Xs <- function(t1, t2, b1, b2, a1 = NULL, a2 = NULL, c1 = NULL, c2 = NULL, D
 #' ```
 #' @export
 sim_x <- function(t, b, a = NULL, c = NULL, D = 1.702, .quiet = F) {
+  if (!.quiet) {ptp::say("Calculate total raw scores from item score matrix")}                                           # user update
   D <- ptp:::D_value(D)                                                                                                  # validate param
   X <- ptp::sim_X(t, b, a = a, c = c, D = D, .quiet = .quiet)                                                            # simulate a matrix of item scores
-  if (!.quiet) {ptp::say("Calculate total raw scores from item score matrix")}                                           # user update
   ptp::rsums0(X)                                                                                                         # calculate total raw score vector
 }
 
@@ -383,8 +383,8 @@ sim_xs <- function(ni = 50, np = 10000, rt = 1, ra = 1, rb = 1, rab = 0.85, mt =
 #' * Kept alongside associated sorted values of \eqn{ b }.
 #' @export
 sim_1PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 0.7, gb = 0, D = 1.702, .quiet = F) {
-  D <- ptp:::D_value(D)                                                                                                  # validate param
   if (!.quiet) {ptp::say("Simulate data for a 1-PL IRT model")}                                                          # update user
+  D <- ptp:::D_value(D)                                                                                                  # validate param
   t <- ptp::sim_t(np = np, mt = 0, st = 1, gt = 0, .quiet = .quiet)                                                      # simulate known thetas
   b <- ptp::sim_b(ni = ni, mb = 0, sb = 1, gb = 0, .quiet = .quiet)                                                      # simulate known bs
   X <- ptp::sim_X("1PL", t$t, b$b, D = D, .quiet = .quiet)                                                               # simulate observed score matrix
@@ -465,8 +465,8 @@ sim_2PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, m
 #' * Kept alongside associated sorted values of \eqn{ b }.
 #' @export
 sim_3PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 0.7, gb = 0, no = 4, D = 1.702, .quiet = F) {
-  D <- ptp:::D_value(D)                                                                                                  # validate param
   if (!.quiet) {ptp::say("Simulate data for a 3-PL IRT model")}                                                          # update user
+  D <- ptp:::D_value(D)                                                                                                  # validate param
   t <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt, .quiet = .quiet)                                                   # simulate known thetas, if not supplied
   c <- ptp::sim_c(ni = ni, no = no                  , .quiet = .quiet)                                                   # simulate known c's, if not supplied
   B <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, .quiet = .quiet)                     # ELSE simulate known a and b parameters
@@ -549,8 +549,8 @@ sim_3PL <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, m
 #' * Kept alongside associated sorted values of \eqn{ b }.
 #' @export
 sim_XPL_from_pars <- function(t, b, a = NULL, c = NULL, D = 1.702, no = 4, .quiet = .quiet) {
-  D <- ptp:::D_value(D)                                                                                                  # validate param
   if (!.quiet) {ptp::say("Simulate item score and total raw scores for a 3-PL IRT model")}                               # update user
+  D <- ptp:::D_value(D)                                                                                                  # validate param
   X <- ptp::sim_X(t, b, a = a, c = c, D = D, .quiet = .quiet)                                                            # simulate observed score matrix
   x <- ptp::rsums0(X)                                                                                                    # calculate observed total raw score vector
   ptp::fork(!base::is.null(c), base::list(t = t, b = b, a = a, c = c, X = X, x = x, D = D),
@@ -693,6 +693,7 @@ sim_GPCM <- function(np = 10000, ni = 12, mt = 0, st = 1, gt = 0, rab = 0.85, mb
 #' @rdname sim_GPCM
 #' @export
 sim_GPCM_test_from_pars <- function(t, b, a, D = 1.702, .quiet = F) {
+  if (!.quiet) {ptp::say("Simulate GPCM Item Score Matrix and Total Raw Score Vector from Supplied Item Parameters")}    # user update
   X <- sim_X_GPCM(t, b, a, D = D, .quiet = .quiet)                                                                       # generate item score matrix
   x <- ptp::rsums0(X)                                                                                                    # calculate total raw score vector
   base::list(t = t, b = b, a = a, X = X, x = x)

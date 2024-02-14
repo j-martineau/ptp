@@ -15,7 +15,7 @@ prs_from_ns(x, n)
 \value{
 Data frame with the structure
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ x  Vector of scores on the underlying scale
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ x  Vector of total raw scores on the underlying scale
   $ n  Vector of frequencies
   $ pr Vector of percentile ranks
 }\if{html}{\out{</div>}}
