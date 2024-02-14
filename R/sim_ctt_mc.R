@@ -47,7 +47,7 @@
 #' @export
 sim_ctt_mc <- function(name, np = 20000, ni = 50, no = 4, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 1, gb = 0, D = 1.702, .quiet) {
   D <- ptp:::D_value(D)
-  if (!.quiet) {base::cat("Simulate data for a multiple choice test using a 3PL IRT generating model")}                  # major user update
+  if (!.quiet) {ptp::say("Simulate data for a multiple choice test using a 3PL IRT generating model")}                   # major user update
   opts <- LETTERS[1:no]                                                                                                  # multiple choice responses options {A, B, C, ...}
   keys <- base::sample(opts, ni, replace = T)                                                                            # randomly select one of the options as the key for each item
   nf   <- no - 1                                                                                                         # the number of foils
@@ -102,7 +102,7 @@ sim_ctt_mc <- function(name, np = 20000, ni = 50, no = 4, mt = 0, st = 1, gt = 0
 #' @describeIn sim_ctt_mc Randomly selects one item and miskeys that item by swapping the key with a randomly selected foil.
 #' @export
 add_miskey <- function(x, .quiet = F) {
-  if (!.quiet) {base::cat("\nMiskey an item")}                                                                           # user update
+  if (!.quiet) {ptp::say("Miskey an item")}                                                                              # user update
   items <- 1:x$settings$ni                                                                                               # vector of item numbers
   bad   <- base::c(x$miskeys$item, x$nones, x$doubles$item, x$tricky$item, x$omits$item)                                 # vector of item numbers for items with existing problems
   ok    <- items[!(items %in% bad)]                                                                                      # items that do not have a problem
@@ -121,7 +121,7 @@ add_miskey <- function(x, .quiet = F) {
 #' @describeIn sim_ctt_mc Randomly selects one item and randomly assigns a foil as the item response to all but `100 / no` percent of correct responses
 #' @export
 add_none <- function(x, .quiet = F) {
-  if (!.quiet) {base::cat("\nRemove correct response from an item")}                                                     # user update
+  if (!.quiet) {ptp::say("Remove correct response from an item")}                                                        # user update
   ni    <- x$settings$ni                                                                                                 # number of items
   items <- 1:ni                                                                                                          # vector of item numbers
   bad   <- base::c(x$miskeys$item, x$nones, x$doubles$item, x$tricky$item, x$omits$item)                                 # vector of item numbers for items with existing problems
@@ -164,7 +164,7 @@ add_none <- function(x, .quiet = F) {
 #' @describeIn sim_ctt_mc Randomly selects one item, randomly selects a second key (correct response), generates an \eqn{ a }- and \eqn{ b }-parameter for that response, selects `100 * (no - 2) / no` percent of responses not matching the second key, calculates the probability of selecting the second key from known \eqn{ \theta }-parameters and the newly generated \eqn{ a }- and \eqn{ b }-parameters, and based on comparison of that probability to uniformly distributed randomly generated numbers, replaces the selected responses with either the second correct response or a randomly-selected incorrect response.
 #' @export
 add_double <- function(x, .quiet = F) {
-  if (!.quiet) {base::cat("\nDouble key an item")}                                                                       # user update
+  if (!.quiet) {ptp::say("Double key an item")}                                                                          # user update
   ni    <- x$settings$ni                                                                                                 # number of items
   np    <- x$settings$np                                                                                                 # number of persons
   items <- 1:ni                                                                                                          # vector of item numbers
@@ -200,7 +200,7 @@ add_double <- function(x, .quiet = F) {
 #' @describeIn sim_ctt_mc Randomly selects one item to become a "tricky" item with an incorrect response attractive to top scorers, randomly selects a second key attractive to top scoring examinees, and randomly replaces a percent of correct responses of the top scorers with the attractive foil.
 #' @export
 add_tricky <- function(x, .quiet = F) {
-  if (!.quiet) {base::cat("\nMake an item foil attractive to top scorers")}                                              # user update
+  if (!.quiet) {ptp::say("Make an item foil attractive to top scorers")}                                                 # user update
   items <- 1:x$settings$ni                                                                                               # vector of item numbers
   opts  <- x$options                                                                                                     # vector of possible response options
   bad   <- base::c(x$miskeys$item, x$nones, x$doubles$item, x$tricky$item, x$omits$item)                                 # vector of item numbers for items with existing problems
@@ -228,7 +228,7 @@ add_tricky <- function(x, .quiet = F) {
 #' @export
 add_omits <- function(x, o.rate = NULL, .quiet = F) {
   if (x$o.rate > 0) {base::stop("Omit codes were already added.")}                                                       # thrown an error if needed
-  if (!.quiet) {base::cat("\nOmit some responses")}                                                                      # user update
+  if (!.quiet) {ptp::say("Omit some responses")}                                                                         # user update
   ni <- x$settings$ni                                                                                                    # number of items
   np <- x$settings$np                                                                                                    # number of persons
   pv <- ptp::cmeans0(x$X)                                                                                                # calculate item p-values
@@ -254,7 +254,7 @@ add_omits <- function(x, o.rate = NULL, .quiet = F) {
 #' @export
 add_nrs <- function(x, n.rate = NULL, .quiet = F) {
   if (x$n.rate > 0) {base::stop("Not reached codes were already added.")}                                                # thrown an error if needed
-  if (!.quiet) {base::cat("\nEnforce a consequential not-reached rate")}                                                  # user update
+  if (!.quiet) {ptp::say("Enforce a consequential not-reached rate")}                                                    # user update
   if (base::is.null(n.rate)) {n.rate <- 0.1 + 0.1 * stats::runif(1)}                                                     # if rate is not supplied, randomly generate
   ni    <- x$settings$ni                                                                                                 # number of items
   np    <- x$settings$np                                                                                                 # number of persons
@@ -269,7 +269,7 @@ add_nrs <- function(x, n.rate = NULL, .quiet = F) {
   niNR  <- base::pmax(0, base::pmin(ni, base::round(ppNR * ni)))                                                         # final integer numbers of not-reached items per person
   unNR  <- base::sort(base::unique(niNR[niNR != 0]))                                                                     # vector of unique numbers of not-reached items across persons
   for (nNR in unNR) {                                                                                                    # FOR each unique number of responses to mark as not reached for any given examinee
-    base::cat(".")                                                                                                       # : minor user update
+    ptp::say(".")                                                                                                        # : minor user update
     rows <- base::which(niNR == nNR)                                                                                     # : index persons to be recoded
     if (ptp::N(rows) > 0) {                                                                                              # : IF there are any person records to be recoded
       keep <- ni - nNR                                                                                                   # : : number of item values to keep for those persons
@@ -339,12 +339,11 @@ sim_ctt_mc_problems <- function(name, np = 20000, ni = 50, no = 4, mt = 0, st = 
 #'   $ alpha          Cronbach's alpha internal consistency reliability
 #'   $ SEM            Testwide standard error of measurement calculated from alpha
 #'   $ alpha.without  Vector of [ni] values of Cronbach's alpha without the item
-#'
 #' ```
 #' Note: The `+ 2` in `[no + 2]` accounts for omitted and not-reached response codes.
 #' @export
 analyze_ctt_mc <- function(x, plot = T, m = 4, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 7.3, w = 6.515, dir = getwd(), sub.dir = "ctt_mc_stats", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
-  if (!.quiet) {base::cat("Calculate classical item statistics")}                                                        # major user update
+  if (!.quiet) {ptp::say("Calculate classical item statistics")}                                                         # major user update
   arg  <- x                                                                                                              # store the argument so [x] can contain total raw scores
   opts <- base::c(x$options, "o"  , "n" )                                                                                # item response values
   labs <- base::c(x$options, "Omt", "NR")                                                                                # item response labels
@@ -372,7 +371,7 @@ analyze_ctt_mc <- function(x, plot = T, m = 4, cap = NULL, border = "black", cex
   mx   <- ptp::mean0(x)                                                                                                  # calculate total raw score mean
   okX  <- !base::is.na(x) & !base::is.nan(x)                                                                             # : logically index non-NA total raw score values
   for (i in 1:ni) {                                                                                                      # FOR each item
-    base::cat(".")                                                                                                       # : minor user update
+    ptp::say(".")                                                                                                        # : minor user update
     ri     <- R[ , i]                                                                                                    # : extract the item response vector
     xi     <- X[ , i]                                                                                                    # : extract the item score vector
     okI    <- !base::is.na(xi   ) & !base::is.nan(xi   )                                                                 # : logically index non-NA item score values
@@ -422,26 +421,26 @@ analyze_ctt_mc <- function(x, plot = T, m = 4, cap = NULL, border = "black", cex
       vals   <- ptp::atoms(smooth[ , num + 1])                                                                           # : : get the proportional values and convert to counts
       vals[base::is.nan(vals) | base::is.infinite(vals)] <- NA                                                           # : : replace [NaN] and infinite values with [NA]
       ok     <- base::which(!base::is.na(vals))                                                                          # : : index non-missing values for smoothing
-      okVals <- vals[ok]
-      okVals <- np * okVals
-      okSum  <- ptp::sum0(okVals)
+      okVals <- vals[ok]                                                                                                 # : : subset only non-missing values
+      okVals <- np * okVals                                                                                              # : : multiply the proportions by total number of persons to get counts
+      okSum  <- ptp::sum0(okVals)                                                                                        # : : sum the counts
       nuv    <- ptp::N(base::unique(okVals))                                                                             # : : get the number of unique non-missing values
       if (nuv > (2 * m)) {                                                                                               # : : IF there are more more unique values than there are power moments to be matched
-        okVals <- okSum * SNSequate::loglin.smooth(okVals, degree = m, design = "EG")$sp.est                             # : : : smooth the values
-        vals[ ok] <- okVals
+        okVals <- okSum * SNSequate::loglin.smooth(okVals, degree = m, design = "EG")$sp.est                             # : : : smooth the values, multiplying by sum of counts to convert proportions to counts
+        vals[ok] <- okVals                                                                                               # : : : replace the non-missing values with smoothed values
       }                                                                                                                  # : : END IF
       smooth[ , num + 1] <- vals                                                                                         # : : : put the smoothed values back
     }                                                                                                                    # : END FOR
-    nc <- base::ncol(smooth)
-    for (r in 1:base::nrow(smooth)) {
-      vals <- ptp::atoms(smooth[r, 2:nc])
-      ok   <- !base::is.na(vals)
-      if (base::any(ok)) {
-        rsum     <- base::sum(vals[ok])
-        vals[ok] <- vals[ok] / rsum
-        smooth[r, 2:nc] <- base::as.list(vals)
-      }
-    }
+    nc <- base::ncol(smooth)                                                                                             # : number of columns
+    for (r in 1:base::nrow(smooth)) {                                                                                    # : FOR each row of of the smoothed frequency data frame
+      vals <- ptp::atoms(smooth[r, 2:nc])                                                                                # : : smoothed values from that row and all but the first (total raw score) column
+      ok   <- !base::is.na(vals)                                                                                         # : : index non-missing values
+      if (base::any(ok)) {                                                                                               # : : IF there are any non-missing values
+        rsum     <- base::sum(vals[ok])                                                                                  # : : : get the row sum
+        vals[ok] <- vals[ok] / rsum                                                                                      # : : : divide by the row sum to get proportions
+        smooth[r, 2:nc] <- base::as.list(vals)                                                                           # : : : and substitute the proportions
+      }                                                                                                                  # : : END IF
+    }                                                                                                                    # : END FOR
     smooth <- ptp::named_scalar_list(smooth, "item.", i)                                                                 # : store the smoothed curves in a list
     smooths <- base::c(smooths, smooth)                                                                                  # : append to the container for smoothed curves
   }                                                                                                                      # END FOR
@@ -464,7 +463,7 @@ analyze_ctt_mc <- function(x, plot = T, m = 4, cap = NULL, border = "black", cex
 #' @return `NULL`. Called for side effects of building and saving/rendering plots.
 #' @export
 plot_ctt_mc_analysis <- function(x, m = 4, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 7.3, w = 6.515, dir = getwd(), sub.dir = "ctt_mc_stats", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
-  if (!.quiet) {base::cat("\nBuild/render/save analysis plots")}                                                                                 # major user update
+  if (!.quiet) {ptp::say("Build/render/save analysis plots")}                                                                                    # major user update
   smooths  <- x$smooths                                                                                                                          # list of smoothed option-response frequency curves
   opts     <- x$x$options                                                                                                                        # vector of response options
   name     <- x$x$name                                                                                                                           # test name
@@ -491,7 +490,7 @@ plot_ctt_mc_analysis <- function(x, m = 4, cap = NULL, border = "black", cex = 1
   cases0   <- cases0[cases0 <= maxCase]                                                                                                          # get just the cases that exist
   colors   <- ptp::ptp_colors(nOpts)                                                                                                             # color palette
   for (i in 1:ni) {                                                                                                                              # FOR each item
-    if (!.quiet) {base::cat(".")}                                                                                                                # : minor user update
+    if (!.quiet) {ptp::say(".")}                                                                                                                 # : minor user update
     lab <- ptp::p0("Item Analysis for Item ", i, " of ", name)                                                                                   # : plot title
     sub <- ptp::ctt_mc_subtitles(x, i)                                                                                                           # : generate the plot subtitle
     x1  <- smooths[[i]]                                                                                                                          # : extract the item's smoothed response frequency curves
@@ -528,5 +527,5 @@ plot_ctt_mc_analysis <- function(x, m = 4, cap = NULL, border = "black", cex = 1
     ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)       # : process the plot quietly (done here to avoid building a massive list of plots for processing at the end)
     base::rm(p); base::gc()                                                                                                                      # : housekeeping to avoid bogging down with uncollected garbage of large plot objects
   }                                                                                                                                              # END FOR
-  if (!.quiet) {base::cat("\nDone!")}                                                                                                            # major user update
+  if (!.quiet) {ptp::say("Done!")}                                                                                                               # major user update
 }

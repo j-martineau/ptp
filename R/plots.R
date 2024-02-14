@@ -1,5 +1,21 @@
 #' @encoding UTF-8
 #' @family plots
+#' @family plot_sizing
+#' @title Get and Set Plotting Groups
+#' @description Plotting groups determine whether a plot occurs by itself, as part of a set of two, three, four, five, six, seven, eight, or nine plots.
+#' @param x A `ggplot` plot object.
+#' @param group Required character scalar plot group label.
+#' @param sub.group,sub.sub.group,sub.sub.sub.group Optional character scalar plot subgroup, sub-subgroup, and sub-sub-subgroup labels.
+#' @return **`set_groups`** returns `x` with attributes named `'group'`, `'sub.group'`, `'sub.sub.group'`, and `'sub.sub.sub.group'`.
+#' \cr\cr  **`get_groups`** returns a list with four elements named `'group'`, `'sub.group'`, `'sub.sub.group'`, and `'sub.sub.sub.group'`.
+#' @export
+set_groups <- function(x, group = "default", sub.group = NULL, sub.sub.group = NULL, sub.sub.sub.group = NULL) {
+  base::attr(x, "plot.groups") <- base::list(group = group, sub.group = sub.group, sub.sub.group = sub.sub.group, sub.sub.sub.group = sub.sub.sub.group)
+  x
+}
+
+#' @encoding UTF-8
+#' @family plots
 #' @title Package-Specific Color Palette
 #' @param n The number of colors to place in the palette.
 #' @param nu The number of unique colors to place in the palette (max value is 6).
@@ -27,289 +43,29 @@ ptp_linetypes <- function(n, nu = 4) {base::rep(base::c(2, 4, 5, 6)[1:base::min(
 
 #' @encoding UTF-8
 #' @family plots
-#' @family CTT
-#' @family MC
-#' @title Create Item-Level Plot Subtitles for CTT Analysis of a Simulated Multiple Choice Test
-#' @description Creates a subtitle describing simulation settings for use in plotting. Formatted to appear correctly with monospaced font.
-#' @param x A list resulting from a call to a \code{\link{sim_ctt_mc}} function or a call to \code{\link{ctt_mc_problems}}.
-#' @param i Integer scalar item number for which to create the plot subtitle.
-#' @return Character scalar.
+#' @name axis_breaks
+#' @title Functions to Create Axis Tick (break) Values
+#' @param t Numeric vector of \eqn{ \theta } values.
+#' @param ni Integer scalar number of items.
+#' @param max.info Numeric scalar maximum item or test information value.
+#' @return A numeric vector.
+NULL # >
+
+#' @describeIn axis_breaks Probability breaks (0 to 1 in increments of 0,1).
 #' @export
-ctt_mc_subtitles <- function(x, i) {
+pbrks <- function() {base::seq(0, 1, by = 0.1)}
 
-  # internal function to format a data table
-  fmt <- function(.x, .extra = "") {
-    .pad <- "  "
-    for (.k in 1:base::max(.x$col)) {
-      .iK   <- .x$col == .k
-      .labs <- base::paste0(.x$lab[.iK])
-      .side <- .x$side[.iK][1]
-      .len  <- base::max(base::nchar(.labs)) + ptp::fork(.extra == "", 1, 0)
-      .labs <- stringr::str_pad(.labs, .len, side = .side)
-      .labs <- base::paste0(.pad, .labs)
-      .odd  <- (.k / 2) != base::round(.k / 2)
-      .sub  <- ptp::fork(.k == 1, .labs, ptp::fork(.odd, base::paste0(.sub, .labs), base::paste0(.sub, .labs, .extra)))
-    }
-    base::paste0(.sub, collapse = "\n")
-  }
-
-  # internal function to format to a specified number of decimal places
-  float <- function(.x, .n) {
-    .ok      <- !base::is.na(.x) & !base::is.nan(.x)
-    .fmt     <- base::paste0("%0.", .n, "f")
-    .x[ .ok] <- ptp::spf(.fmt, .x[.ok])
-    .x[!.ok] <- "-"
-    .x
-  }
-
-  # value labels for second data table
-  ipLab    <- "Average Item Score"         ;  ivLab   <- "Item Score Variance"
-  irbLab   <- "Biserial Correlation"       ;  irpbLab <- "Point-Biserial Correlation"
-  awLab    <- "Alpha with this item"       ;  awoLab  <- "Alpha without this item"
-
-  # values for second data table
-  itemP    <- ptp::spf("%0.3f", x$p[  i])  ;  itemVar <- ptp::spf("%0.3f", x$vi[i])
-  itemRpb  <- ptp::spf("%0.3f", x$rpb[i])  ;  itemRb  <- ptp::spf("%0.3f", x$rb[i])
-  alphaW   <- ptp::spf("%0.3f", x$alpha )  ;  alphaWO <- ptp::spf("%0.3f", x$alpha.without[i])
-
-  # first data table
-  opts     <- base::c(x$x$options, "Omt (o)", "NR  (n)", "TOTAL")                                                        # row labels for first data table
-  nOpts    <- base::length(opts)                                                                                         # number of data rows in first table
-  nrA      <- nOpts + 2                                                                                                  # total number of rows in first table (with 2 header rows)
-  key      <- x$x$keys[i]                                                                                                # the item key
-  totN     <- ptp::sum0(ptp::atoms(x$n.opt[i, ]))                                                                        # the number of test takers
-  optNs    <- base::c(ptp::atoms(x$n.opt[  i, ])      , totN)  ;  optNs    <- float(optNs  , 0)                          # response option frequencies
-  optPs    <- base::c(ptp::atoms(x$p.opt[  i, ]) * 100, 100 )  ;  optPs    <- float(optPs  , 2)                          # response option proportions
-  optMns   <- base::c(ptp::atoms(x$mn.opt[ i, ])      , x$mx)  ;  optMns   <- float(optMns , 2)                          # response option criterion score means
-  optSDs   <- base::c(ptp::atoms(x$sd.opt[ i, ])      , x$sx)  ;  optSDs   <- float(optSDs , 2)                          # response option criterion score SDs
-  optTops  <- base::c(ptp::atoms(x$p.top10[i, ]) * 100, 100 )  ;  optTops  <- float(optTops, 2)                          # response option top 10% proportion choosing
-  optRpbs  <- base::c(ptp::atoms(x$rpb.opt[i, ])      , NA  )  ;  optRpbs  <- float(optRpbs, 3)                          # response option point-biserial
-  optRbs   <- base::c(ptp::atoms(x$rb.opt[ i, ])      , NA  )  ;  optRbs   <- float(optRbs , 3)                          # response option biserial
-  j        <- opts == key                                                                                                # index number of keyed response
-  R        <- "right"                                                                                                    # right-justification abbrev
-  L        <- "left"                                                                                                     # left-justification abbrev
-  opts[ j] <- base::paste0("*", opts[ j])                                                                                # prefix the keyed response with an asterisk
-  opts[!j] <- base::paste0(" ", opts[!j])                                                                                # prefix the incorrect responses with an space
-  headA1   <- base::c(" "       , " ", " "   , "CRIT", "CRIT", "TOP", "OPTION", "OPTION")                                # first row of column headers
-  headA2   <- base::c("RESPONSE", "N", "%TOT", "MEAN", "SD"  , "10%", "R.PBIS", "R.BIS" )                                # second row of column headers
-  labA1    <- base::c(headA1[1], headA2[1], opts   )  ;  colA1 <- base::rep(1, nrA)  ;  sideA1 <- base::rep(R, nrA)      # data table A, col 1 labels, col nums, and justification
-  labA2    <- base::c(headA1[2], headA2[2], optNs  )  ;  colA2 <- base::rep(2, nrA)  ;  sideA2 <- base::rep(L, nrA)      # data table A, col 2 labels, col nums, and justification
-  labA3    <- base::c(headA1[3], headA2[3], optPs  )  ;  colA3 <- base::rep(3, nrA)  ;  sideA3 <- base::rep(L, nrA)      # data table A, col 3 labels, col nums, and justification
-  labA4    <- base::c(headA1[4], headA2[4], optMns )  ;  colA4 <- base::rep(4, nrA)  ;  sideA4 <- base::rep(L, nrA)      # data table A, col 4 labels, col nums, and justification
-  labA5    <- base::c(headA1[5], headA2[5], optSDs )  ;  colA5 <- base::rep(5, nrA)  ;  sideA5 <- base::rep(L, nrA)      # data table A, col 5 labels, col nums, and justification
-  labA6    <- base::c(headA1[6], headA2[6], optTops)  ;  colA6 <- base::rep(6, nrA)  ;  sideA6 <- base::rep(L, nrA)      # data table A, col 6 labels, col nums, and justification
-  labA7    <- base::c(headA1[7], headA2[7], optRpbs)  ;  colA7 <- base::rep(7, nrA)  ;  sideA7 <- base::rep(L, nrA)      # data table A, col 7 labels, col nums, and justification
-  labA8    <- base::c(headA1[8], headA2[8], optRbs )  ;  colA8 <- base::rep(8, nrA)  ;  sideA8 <- base::rep(L, nrA)      # data table A, col 8 labels, col nums, and justification
-  labB1    <- base::c(ipLab    , irbLab   , awLab  )  ;  colB1 <- base::rep(1, 3  )  ;  sideB1 <- base::rep(R, 3  )      # data table B, col 1 labels, col nums, and justification
-  labB2    <- base::c(itemP    , itemRb   , alphaW )  ;  colB2 <- base::rep(2, 3  )  ;  sideB2 <- base::rep(L, 3  )      # data table B, col 2 labels, col nums, and justification
-  labB3    <- base::c(ivLab    , irpbLab  , awoLab )  ;  colB3 <- base::rep(3, 3  )  ;  sideB3 <- base::rep(R, 3  )      # data table B, col 3 labels, col nums, and justification
-  labB4    <- base::c(itemVar  , itemRpb  , alphaWO)  ;  colB4 <- base::rep(4, 3  )  ;  sideB4 <- base::rep(L, 3  )      # data table B, col 4 labels, col nums, and justification
-  A <- tibble::tibble(lab  = base::c( labA1,  labA2,  labA3,  labA4,  labA5,  labA6,  labA7,  labA8),                    # data table A in tibble form
-                      col  = base::c( colA1,  colA2,  colA3,  colA4,  colA5,  colA6,  colA7,  colA8),
-                      side = base::c(sideA1, sideA2, sideA3, sideA4, sideA5, sideA6, sideA7, sideA8))
-  B <- tibble::tibble(lab  = base::c( labB1,  labB2,  labB3,  labB4),                                                    # data table B in tibble form
-                      col  = base::c( colB1,  colB2,  colB3,  colB4),
-                      side = base::c(sideB1, sideB2, sideB3, sideB4))
-  base::paste0("\n", fmt(A), "\n\n", fmt(B, .extra = "   "), "\n ")                                                      # format the data tables and collapse everything into a character scalar subtitle
-}
-
-#' @encoding UTF-8
-#' @family plots
-#' @family sim_irt
-#' @title Create Plot Subtitles Based on Simulation Settings
-#' @description Creates a subtitle describing simulation settings for use in plotting. Formatted to appear correctly with monospaced font.
-#' @param scale A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.
-#' @return Character scalar.
+#' @describeIn axis_breaks No more than 15 \eqn{ \theta } breaks.
 #' @export
-simulation_subtitles <- function(scale) {
-  if (scale$settings$model == "CTT") {
-    y <- tibble::tribble(
-      ~col, ~lab              , ~val                                                                              ,
-      1   , "underlying scale", " = x"                                                                            ,
-      1   , "generating model", " = 1PL"                                                                          ,
-      1   , "estimated model" , " = CTT"                                                                          ,
-      2   , "(np, ni)"        , ptp::spfs(" = (%, %)"   , scale$settings$np, scale$settings$ni                   ),
-      2   , "(mt, st, gt)"    , ptp::spfs(" = (%, %, %)", scale$settings$mt, scale$settings$st, scale$settings$gt),
-      2   , "(mb, sb, gb)"    , ptp::spfs(" = (%, %, %)", scale$settings$mb, scale$settings$sb, scale$settings$gb)
-    )
-  } else if (scale$settings$model == "1PL") {
-    y <- tibble::tribble(
-      ~col, ~lab                , ~val                                                                              ,
-      1   , "underlying scale"  , " = theta-hat"                                                                    ,
-      1   , "generating model"  , " = 1PL"                                                                          ,
-      1   , "estimated model"   , " = 1PL"                                                                          ,
-      2   , "(np, ni)"          , ptp::spfs(" = (%, %)"   , scale$settings$np, scale$settings$ni                   ),
-      2   , "(mt, st, gt)"      , ptp::spfs(" = (%, %, %)", scale$settings$mt, scale$settings$st, scale$settings$gt),
-      2   , "(mb, sb, gb)"      , ptp::spfs(" = (%, %, %)", scale$settings$mb, scale$settings$sb, scale$settings$gb)
-    )
-  } else if (scale$settings$model == "2PL") {
-    y <- tibble::tribble(
-      ~col, ~lab                , ~val                                                                               ,
-      1   , "underlying scale"  , " = theta-hat"                                                                     ,
-      1   , "generating model"  , " = 2PL"                                                                           ,
-      1   , "estimated model"   , " = 2PL"                                                                           ,
-      1   , ""                  , ""                                                                                 ,
-      2   , "(np, ni)"          , ptp::spfs(" = (%, %)"   , scale$settings$np, scale$settings$ni                    ),
-      2   , "(mt, st, gt)"      , ptp::spfs(" = (%, %, %)", scale$settings$mt, scale$settings$st, scale$settings$gt ),
-      2   , "(mb, sb, gb)"      , ptp::spfs(" = (%, %, %)", scale$settings$mb, scale$settings$sb, scale$settings$gb ),
-      2   , "(ma, sa, rab)"     , ptp::spfs(" = (%, %, %)", scale$settings$ma, scale$settings$sa, scale$settings$rab)
-    )
-  } else {
-    y <- tibble::tribble(
-      ~col, ~lab                , ~val                                                                               ,
-      1   , "underlying scale"  , " = E(theta-hat|x)"                                                                ,
-      1   , "generating model"  , " = 2PL"                                                                           ,
-      1   , "estimated model"   , " = 2PL"                                                                           ,
-      1   , ""                  , ""                                                                                 ,
-      2   , "(np, ni)"          , ptp::spfs(" = (%, %)"   , scale$settings$np, scale$settings$ni                    ),
-      2   , "(mt, st, gt)"      , ptp::spfs(" = (%, %, %)", scale$settings$mt, scale$settings$st, scale$settings$gt ),
-      2   , "(mb, sb, gb)"      , ptp::spfs(" = (%, %, %)", scale$settings$mb, scale$settings$sb, scale$settings$gb ),
-      2   , "(ma, sa, rab)"     , ptp::spfs(" = (%, %, %)", scale$settings$ma, scale$settings$sa, scale$settings$rab)
-    )
-  }
-  i1    <- y$col == 1
-  i2    <- y$col == 2
-  labs1 <- base::paste0(" ", ptp::atoms(y$lab[i1]))
-  labs2 <- base::paste0(" ", ptp::atoms(y$lab[i2]))
-  vals1 <- ptp::atoms(y$val[i1])
-  vals2 <- ptp::atoms(y$val[i2])
-  labs1 <- stringr::str_pad(labs1, base::max(base::nchar(labs1)), side = "left")
-  labs2 <- stringr::str_pad(labs2, base::max(base::nchar(labs2)), side = "left")
-  vals1 <- stringr::str_pad(vals1, base::max(base::nchar(vals1)), side = "right")
-  vals2 <- stringr::str_pad(vals2, base::max(base::nchar(vals2)), side = "right")
-  base::paste0(labs1, vals1, " |", labs2, vals2)
-}
+tbrks <- function(t) {base::pretty(t, n = base::min(15, base::round(ptp::max0(t) - ptp::min0(t) + 1)))}
 
-#' @encoding UTF-8
-#' @family plots
-#' @family scaling
-#' @title Create Plot Subtitles Based on Simulation Settings and Scaling Parameters
-#' @description Creates a subtitle describing minimal simulation settings and all scaling parameters for use in plotting. Formatted to appear correctly with monospaced font.
-#' @param scale A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.
-#' @return Character scalar.
+#' @describeIn axis_breaks Approximately 11 total raw score breaks.
 #' @export
-scaling_subtitles <- function(scale) {
-  tau <- ptp::fork(scale$settings$model == "CTT", " = x", ptp::fork(scale$settings$model == "ETX", " = E(theta-hat|x)", " = theta-hat"))
+xbrks <- function(ni) {base::pretty(0:ni, n = 11)}
 
-  if (scale$params$method == "loss-hoss") {
-    y <- tibble::tribble(
-      ~col, ~lab                , ~val                                                              ,
-      1   , "underlying scale"  , tau                                                               ,
-      1   , "generating model"  , ptp::p0(  " = "      , scale$settings$gen                        ),
-      1   , "estimated model"   , ptp::p0(  " = "      , scale$settings$model                      ),
-      1   , "scaling method"    , ptp::p0(  " = "      , "loss-hoss"                               ),
-      2   , "(tau.min, tau.max)", ptp::spfs(" = (%, %)", scale$params$tau.min, scale$params$tau.max),
-      2   , "(p.loss, p.hoss)"  , ptp::spfs(" = (%, %)", scale$params$p.loss , scale$params$p.hoss ),
-      2   , "(loss, hoss)"      , ptp::spfs(" = (%, %)", scale$params$loss   , scale$params$hoss   ),
-      2   , "(np, ni)"          , ptp::spfs(" = (%, %)", scale$settings$np   , scale$settings$ni   )
-    )
-  } else if (scale$params$method == "piecewise") {
-    y <- tibble::tribble(
-      ~col, ~lab                , ~val                                                                                    ,
-      1   , "underlying scale"  , tau                                                                                     ,
-      1   , "generating model"  , ptp::p0(  " = "      , scale$settings$gen                                              ),
-      1   , "estimated model"   , ptp::p0(  " = "      , scale$settings$model                                            ),
-      1   , "scaling method"    , ptp::p0(  " = "      , "piecewise"                                                     ),
-      1   , "(np, ni)"          , ptp::spfs(" = (%, %)", scale$settings$np, scale$settings$ni                            ),
-      2   , "(tau.min, tau.max)", ptp::spfs(" = (%, %)", scale$params$tau.min, scale$params$tau.max                      ),
-      2   , "(p.loss, p.hoss)"  , ptp::spfs(" = (%, %)", scale$params$p.loss , scale$params$p.hoss                       ),
-      2   , "(loss, hoss)"      , ptp::spfs(" = (%, %)", scale$params$loss   , scale$params$hoss                         ),
-      2   , "(tau0)"            , ptp::p0(  " = ("     , ptp::p0(ptp::spfv("%", scale$params$tau0), collapse = ", "), ")"),
-      2   , "(s0)"              , ptp::p0(  " = ("     , ptp::p0(ptp::spfv("%", scale$params$s0  ), collapse = ", "), ")")
-    )
-  } else if (scale$params$method == "point-point") {
-    y <- tibble::tribble(
-      ~col, ~lab                , ~val                                                              ,
-      1   , "underlying scale"  , tau                                                               ,
-      1   , "generating model"  , ptp::p0(  " = "      , scale$settings$gen                        ),
-      1   , "estimated model"   , ptp::p0(  " = "      , scale$settings$model                      ),
-      1   , "scaling method"    , ptp::p0(  " = "      , "point-point"                             ),
-      1   , ""                  , ptp::p0(  ""         , ""                                        ),
-      2   , "(tau.min, tau.max)", ptp::spfs(" = (%, %)", scale$params$tau.min, scale$params$tau.max),
-      2   , "(p.loss, p.hoss)"  , ptp::spfs(" = (%, %)", scale$params$p.loss , scale$params$p.hoss ),
-      2   , "(tau1, s1)"        , ptp::spfs(" = (%, %)", scale$params$tau1   , scale$params$s1     ),
-      2   , "(tau2, s2)"        , ptp::spfs(" = (%, %)", scale$params$tau2   , scale$params$s2     ),
-      2   , "(np, ni)"          , ptp::spfs(" = (%, %)", scale$settings$np, scale$settings$ni      )
-    )
-  } else if (scale$params$method == "point-mean") {
-    y <- tibble::tribble(
-      ~col, ~lab              , ~val                                                            ,
-      1   , "underlying scale", tau                                                             ,
-      1   , "generating model", ptp::p0(  " = "      , scale$settings$gen                      ),
-      1   , "estimated model" , ptp::p0(  " = "      , scale$settings$model                    ),
-      1   , "scaling method"  , ptp::p0(  " = "      , "point-mean"                            ),
-      2   , "(p.loss, p.hoss)", ptp::spfs(" = (%, %)", scale$params$p.loss, scale$params$p.hoss),
-      2   , "(tau0, s0)"      , ptp::spfs(" = (%, %)", scale$params$tau0  , scale$params$s0    ),
-      2   , "(np, ni)"        , ptp::spfs(" = (%, %)", scale$settings$np  , scale$settings$ni  ),
-      2   , "(s.mn)"          , ptp::spfs(" = (%)"   , scale$params$s.mn                       ),
-    )
-  } else if (scale$params$method == "point-sd") {
-    y <- tibble::tribble(
-      ~col, ~lab              , ~val                                                            ,
-      1   , "underlying scale", tau                                                             ,
-      1   , "generating model", ptp::p0(  " = "      , scale$settings$gen                      ),
-      1   , "estimated model" , ptp::p0(  " = "      , scale$settings$model                    ),
-      1   , "scaling method"  , ptp::p0(  " = "      , "point-sd"                              ),
-      2   , "(p.loss, p.hoss)", ptp::spfs(" = (%, %)", scale$params$p.loss, scale$params$p.hoss),
-      2   , "(tau0, s0)"      , ptp::spfs(" = (%, %)", scale$params$tau0  , scale$params$s0    ),
-      2   , "(np, ni)"        , ptp::spfs(" = (%, %)", scale$settings$np  , scale$settings$ni  ),
-      2   , "(s.sd)"          , ptp::spfs(" = (%)"   , scale$params$s.sd                       ),
-    )
-  } else if (scale$params$method == "mean-sd") {
-    y <- tibble::tribble(
-      ~col, ~lab              , ~val                                                          ,
-      1   , "underlying scale", tau                                                           ,
-      1   , "generating model", ptp::p0(  " = "   , scale$settings$gen                       ),
-      1   , "estimated model" , ptp::p0(  " = "   , scale$settings$model                     ),
-      1   , "scaling method"  , ptp::p0(  " = "   , "mean-sd"                                ),
-      1   , ""                , ptp::p0(  ""      , ""                                       ),
-      2   , "(n.sd.loss)"     , ptp::spfs(" = (%)", scale$params$n.sd.loss                   ),
-      2   , "(n.sd.hoss)"     , ptp::spfs(" = (%)", scale$params$n.sd.hoss                   ),
-      2   , "(np, ni)"        , ptp::spfs(" = (%, %)", scale$settings$np  , scale$settings$ni),
-      2   , "(s.mn)"          , ptp::spfs(" = (%)", scale$params$s.mn                        ),
-      2   , "(s.sd)"          , ptp::spfs(" = (%)", scale$params$s.sd                        )
-    )
-  } else if (scale$params$method == "arcsin") {
-    y <- tibble::tribble(
-      ~col, ~lab              , ~val                                                        ,
-      1   , "underlying scale", tau                                                         ,
-      1   , "generating model", ptp::p0(  " = "      , scale$settings$gen                  ),
-      1   , "estimated model" , ptp::p0(  " = "      , scale$settings$model                ),
-      1   , "scaling method"  , ptp::p0(  " = "      , "arcsin"                            ),
-      2   , "(np, ni)"        , ptp::spfs(" = (%, %)", scale$settings$np, scale$settings$ni),
-      2   , "(x0, s0)"        , ptp::spfs(" = (%, %)", scale$params$x0  , scale$params$s0  ),
-      2   , "(s.sem)"         , ptp::spfs(" = (%)"   , scale$params$s.sem                  ),
-      2   , "(K)"             , ptp::spfs(" = (%)"   , scale$params$K                      ),
-    )
-  }
-  i1    <- y$col == 1
-  i2    <- y$col == 2
-  labs1 <- ptp::p0(" ", ptp::atoms(y$lab[i1]))
-  labs2 <- ptp::p0(" ", ptp::atoms(y$lab[i2]))
-  vals1 <- ptp::atoms(y$val[i1])
-  vals2 <- ptp::atoms(y$val[i2])
-  labs1 <- stringr::str_pad(labs1, base::max(base::nchar(labs1)), side = "left")
-  labs2 <- stringr::str_pad(labs2, base::max(base::nchar(labs2)), side = "left")
-  vals1 <- stringr::str_pad(vals1, base::max(base::nchar(vals1)), side = "right")
-  vals2 <- stringr::str_pad(vals2, base::max(base::nchar(vals2)), side = "right")
-  ptp::p0(labs1, vals1, " |", labs2, vals2)
-}
-
-#' @encoding UTF-8
-#' @family plots
-#' @family plot_sizing
-#' @title Get and Set Plotting Groups
-#' @description Plotting groups determine whether a plot occurs by itself, as part of a set of two, three, four, five, six, seven, eight, or nine plots.
-#' @param x A `ggplot` plot object.
-#' @param group Required character scalar plot group label.
-#' @param sub.group,sub.sub.group,sub.sub.sub.group Optional character scalar plot subgroup, sub-subgroup, and sub-sub-subgroup labels.
-#' @return **`set_groups`** returns `x` with attributes named `'group'`, `'sub.group'`, `'sub.sub.group'`, and `'sub.sub.sub.group'`.
-#' \cr\cr  **`get_groups`** returns a list with four elements named `'group'`, `'sub.group'`, `'sub.sub.group'`, and `'sub.sub.sub.group'`.
+#' @describeIn axis_breaks Approximately 11 information breaks.
 #' @export
-set_groups <- function(x, group = "default", sub.group = NULL, sub.sub.group = NULL, sub.sub.sub.group = NULL) {
-  base::attr(x, "plot.groups") <- base::list(group = group, sub.group = sub.group, sub.sub.group = sub.sub.group, sub.sub.sub.group = sub.sub.sub.group)
-  x
-}
+ibrks <- function(max.info) {base::pretty(base::seq(0, max.info, length.out = 100), n = 11)}
 
 #' @rdname set_groups
 #' @export
@@ -651,12 +407,12 @@ process_plots <- function(plots, save, print, h = NULL, w = NULL, dir = getwd(),
       dir <- ptp::p0(ptp::atoms(dir, sub.dir), collapse = sep)                                                           # : : create the complete directory in which to save plots
       if (!base::dir.exists(dir)) {base::dir.create(dir, recursive = T)}                                                 # : : IF the sub directories don't exist, create them
     }                                                                                                                    # : END IF
-    if (!.quiet & ptp::N(plots) > 1) {base::cat("\nRender and/or save requested plots")}                                 # : major user update
+    if (!.quiet & ptp::N(plots) > 1) {ptp::say("Render and/or save requested plots")}                                    # : major user update
     prefix <- ptp::atoms(prefix)                                                                                         # : atomize [prefix]
     if (base::is.null(prefix)) {prefix <- ""} else {prefix <- ptp::p0(ptp::p0(prefix, collapse = ""), "_")}              # : IF there is no prefix, make it a blank string ELSE collapse it to a character scalar
     labs <- ptp::p0(prefix, base::names(plots))                                                                          # : get plot names
     for (i in 1:ptp::N(plots)) {                                                                                         # : FOR each plot
-      if (!.quiet) {base::cat(".")}                                                                                      # : minor user update
+      if (!.quiet) {ptp::say(".")}                                                                                       # : minor user update
       p <- plots[[i]]                                                                                                    # : : extract the plot
       if (save) {                                                                                                        # : : IF saving is requested
         lab    <- labs[i]                                                                                                # : : : get its name
@@ -691,7 +447,7 @@ process_plots <- function(plots, save, print, h = NULL, w = NULL, dir = getwd(),
 #' @return The argument `p` with any titling annotations attached and common thematic elements applied.
 #' @export
 polish_plot <- function(p, lab = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, cap = NULL, panel = T, blank = F, border = "black", cex = 1, identity = F, hide.leg.lab = F, leg.pos = "right", .quiet = F) {
-  if (!.quiet) {base::cat(".")}                                                                                          # minor user update
+  if (!.quiet) {ptp::say(".")}                                                                                           # minor user update
   if (base::is.list(sub)) {                                                                                              # IF a subtitle is specified as a (named) list
     labels <- base::names(sub)                                                                                           # : get the value labels
     values <- base::unlist(sub, T, F)                                                                                    # : atomize the elements of sub (the values)
@@ -787,7 +543,7 @@ add_identity <- function(p, x, y, x.lab, y.lab, lw = 0.2) {
 #' @return `NULL` (called for side effect of printing and/or saving a plot).
 #' @export
 plot_column <- function(x, lab, x.lab, y.lab = "Frequency", n = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, .quiet = F) {
-  if (!.quiet) {base::cat(ptp::p0("\nBuild column plot of ", base::tolower(x.lab), " ", base::tolower(y.lab)))}
+  if (!.quiet) {ptp::say("Build column plot of ", base::tolower(x.lab), " ", base::tolower(y.lab))}
   col <- ptp::ptp_colors(1)                                                                                              # first color in the ptp palette
   .recount <- function(.x, .n) {                                                                                         # SUB-FUNCTION to consolidate duplicate small sample-bars for the same x-variable value
     .ux <- base::sort(base::unique(.x[!base::is.na(.x)]))                                                                # | unique values of the x-variable
@@ -822,7 +578,7 @@ plot_column <- function(x, lab, x.lab, y.lab = "Frequency", n = NULL, sub = NULL
 #' @return A `ggplot` plot object.
 #' @export
 plot_clean <- function(x, y, lab, x.lab, y.lab, n = NULL, sub = NULL, cap = NULL, show.leg = TRUE, border = "black", cex = 1, identity = FALSE, .quiet) {
-  if (!.quiet) {base::cat(ptp::p0("\nBuild scatterplot of ", base::tolower(x.lab), " vs. ", base::tolower(y.lab)))}
+  if (!.quiet) {ptp::say("\nBuild scatterplot of ", base::tolower(x.lab), " vs. ", base::tolower(y.lab))}
   col <- ptp::ptp_colors(1)                                                                                                # first color in the ptp palette
   if (ptp::N(x) > 200 | ptp::N(y) > 200) {shape <- "."} else {shape <- 1}                                                  # dynamically select the dot (. for large number of points)
   if (base::is.null(n)) {                                                                                                  # IF frequencies are not provided
@@ -850,7 +606,7 @@ plot_clean <- function(x, y, lab, x.lab, y.lab, n = NULL, sub = NULL, cap = NULL
 #' @return A `ggplot` plot object.
 #' @export
 plot_busy <- function(x, y, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1, identity = FALSE, shape = ".", .quiet = F) {
-  if (!.quiet) {base::cat(ptp::p0("\nBuild scatterplot of ", base::tolower(x.lab), " vs. ", base::tolower(y.lab)))}
+  if (!.quiet) {ptp::say("Build scatterplot of ", base::tolower(x.lab), " vs. ", base::tolower(y.lab))}
   col  <- ptp::ptp_colors(1)                                                                                               # first color in the ptp palette
   size <- ptp::fork(shape == ".", 1, 0.5)                                                                                  # normal size for period, half size for all other shapes
   data <- base::unique(base::data.frame(x = x, y = y))                                                                     # store x and y as a data frame
@@ -872,7 +628,7 @@ plot_busy <- function(x, y, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = 
 #' @return A `ggplot` plot object.
 #' @export
 plot_envelope <- function(x, y, lb, ub, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1, .quiet = F) {
-  if (!.quiet) {base::cat(ptp::p0("\nBuild scatterplot of ", base::tolower(x.lab), " vs. ", base::tolower(y.lab), " with a confidence envelope"))}
+  if (!.quiet) {ptp::say("Build scatterplot of ", base::tolower(x.lab), " vs. ", base::tolower(y.lab), " with a confidence envelope")}
   cols <- ptp::ptp_colors(2)                                                                                                # first two colors in the ptp palette
   ok   <- !base::is.na(x + y + lb + ub)                                                                                     # whether envelope values are OK to be plotted
   OK   <- !base::is.na(x + y)                                                                                               # whether point values are OK to be plotted
@@ -895,7 +651,7 @@ plot_envelope <- function(x, y, lb, ub, lab, x.lab, y.lab, sub = NULL, cap = NUL
 #' @return A `ggplot` plot object.
 #' @export
 plot_normality <- function(x, var, mn, sd, sub = NULL, border = "black", cex = 1, .quiet = F) {
-  if (!.quiet) {base::cat(ptp::p0("\nBuild PP and QQ normality QC plots for ", base::tolower(var)))}                     # user update
+  if (!.quiet) {ptp::say("Build PP and QQ normality QC plots for ", base::tolower(var))}                                 # user update
   colors   <- ptp::ptp_colors(2)                                                                                         # first two colors in the ptp palette
   x        <- base::sort(x)                                                                                              # sort low to high
   nVals    <- ptp::N(x)                                                                                                  # number of generated values
@@ -935,7 +691,7 @@ plot_normality <- function(x, var, mn, sd, sub = NULL, border = "black", cex = 1
 #' @return A `ggplot` plot object.
 #' @export
 plot_density <- function(x, lab, x.lab, sub = NULL, cap = NULL, border = "black", cex = 1, .quiet = F) {
-  if (!.quiet) {base::cat(ptp::p0("\nBuild density plot for ", base::tolower(x.lab)))}                                   # user update
+  if (!.quiet) {ptp::say("Build density plot for ", base::tolower(x.lab))}                                               # user update
   col  <- ptp::ptp_colors(1)                                                                                             # first color in the ptp palette
   data <- stats::density(ptp::atoms(x), na.rm = T)                                                                       # estimate the density
   data <- base::data.frame(x = data$x, y = data$y)                                                                       # store x and y
@@ -956,7 +712,7 @@ plot_density <- function(x, lab, x.lab, sub = NULL, cap = NULL, border = "black"
 #' @return `NULL` (called for side effect of printing and/or saving a plot).
 #' @export
 plot_freq_smooth <- function(x, n, lab, x.lab, y.lab = "Frequency", m = 4, n.smooth = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, .quiet = F) {
-  if (!.quiet) {base::cat(ptp::p0("\nBuild raw and smoothed frequency plot for ", base::tolower(x.lab)))}
+  if (!.quiet) {ptp::say("Build raw and smoothed frequency plot for ", base::tolower(x.lab))}
   colors <- ptp::ptp_colors(2)                                                                                            # first two colors in ptp palette
   x <- ptp::atoms(x)                                                                                                      # atomic values in [x] (avoids lingering properties)
   n <- ptp::atoms(n)                                                                                                      # atomic values in [n] (avoids lingering properties)

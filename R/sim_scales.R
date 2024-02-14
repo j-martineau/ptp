@@ -252,7 +252,7 @@ sim_scales <- function(models = sim_models(), methods = scaling_methods(), dir =
   for (mod in models) {                                                                                                  # FOR each model
     mets <- ptp::fork(mod == "CTT", methods, methods[methods != "arcsin"])                                               # : remove the arcsin method if model is not CTT
     for (met in mets) {                                                                                                  # : FOR each method
-      if (!.quiet) {base::cat(ptp::p0("\nPSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n"))}                # : : update user
+      if (!.quiet) {ptp::say("PSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n")}                            # : : update user
       MET  <- base::sub("-", ".", met, fixed = T)                                                                        # : : replace underscore with period for labeling
       lab  <- ptp::p0(base::c("scale", mod, MET, ptp::fork(ideal, "ideal", NULL), "twins"), collapse = "_")              # : : create a label for an object name
       obj  <- ptp::sim_twin_scales(mod, met, D = D, ...)                                                                 # : : create an object to take that name (simulated twin scales)
@@ -279,7 +279,7 @@ sim_scale <- function(model, method, D = 1.702, .quiet = F, ...) {
   dots   <- base::list(...)              # simulation settings and scaling params
   labs   <- base::names(dots)            # names of sim settings and scaling params
 
-  if (!.quiet) {base::cat(ptp::p0("\n\nSIMULATE ", model, "-BASED DATA SCALED VIA ", base::toupper(method), " TRANSFORMATION"))}
+  if (!.quiet) {ptp::say("\nSIMULATE ", model, "-BASED DATA SCALED VIA ", base::toupper(method), " TRANSFORMATION")}
 
   # abbrevs for convenience
   ctt <- model  == "CTT"      ;  etx <- model  == "ETX"        ;  one <- model  == "1PL"
@@ -426,7 +426,7 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet
   base::gc()
 
   # notify user
-  if (!.quiet) {base::cat("\n\nSIMULATE A MINIMALLY DIFFERENT VERSION OF A SCALE")}
+  if (!.quiet) {ptp::say("\nSIMULATE A MINIMALLY DIFFERENT VERSION OF A SCALE")}
 
   # extract key lists for convenience
   settings <- x$settings
@@ -524,7 +524,7 @@ sim_all_maps <- function(h = 6.3, w = 11.93, dir = getwd(), dev = "png", dpi = 3
   for (mod in models) {                                                                                                  # FOR each model
     methods <- base::c(methods0, ptp::fork(mod == "CTT", "arcsin", NULL))                                                # : method are existing methods (if not CTT model) vs. existing methods plus arcsin for CTT model
     for (met in methods) {                                                                                               # : FOR each method
-      if (!.quiet) {base::cat(ptp::p0("\nPSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n"))}                # : : update user
+      if (!.quiet) {ptp::say("\nPSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n")}                          # : : update user
       MET    <- base::sub("-", ".", met, fixed = T)                                                                      # : : replace underscore with period for labeling
       scale  <- ptp::sim_scale(mod, met, D = D, .quiet = .quiet, ...)                                                    # : : create an object to take that name (simulated twin scales)
       subdir <- ptp::p0(mod, "_", MET)                                                                                   # : : create a partial path to a subdirectory for the combination of model and method

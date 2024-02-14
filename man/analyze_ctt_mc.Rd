@@ -80,7 +80,6 @@ A list of the following structure
   $ alpha          Cronbach's alpha internal consistency reliability
   $ SEM            Testwide standard error of measurement calculated from alpha
   $ alpha.without  Vector of [ni] values of Cronbach's alpha without the item
-
 }\if{html}{\out{</div>}}
 
 Note: The \code{+ 2} in \verb{[no + 2]} accounts for omitted and not-reached response codes.

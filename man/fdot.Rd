@@ -35,6 +35,7 @@ Other utilities:
 \code{\link{release}()},
 \code{\link{replace_chars}()},
 \code{\link{save_obj}()},
+\code{\link{say}()},
 \code{\link{spfs}()},
 \code{\link{ss}()},
 \code{\link{xplot}()}

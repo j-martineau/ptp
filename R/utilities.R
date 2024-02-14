@@ -1,5 +1,17 @@
 #' @encoding UTF-8
 #' @family utilities
+#' @title Print a message to the console
+#' @param ... Any arguments (reduced and collapsed to a character scalar for printing to the console).
+#' @return `NULL`
+#' @export
+say <- function(...) {
+  x <- ptp::collapse(...)
+  if (x != ".") {x <- ptp::p0("\n", x)}
+  base::cat(x)
+}
+
+#' @encoding UTF-8
+#' @family utilities
 #' @title Reduce all arguments to an atomic vector of component atomic values
 #' @param ... Any arguments.
 #' @return An atomic vector.

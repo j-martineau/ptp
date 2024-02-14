@@ -3,7 +3,7 @@
 \encoding{UTF-8}
 \name{sim_1PL}
 \alias{sim_1PL}
-\title{Generate Data for a 1-Parameter Logistic Item Response Theory (1PL IRT) Model}
+\title{Generate Data for a Test Based on a 1-Parameter Logistic Item Response Theory (1PL IRT) Model}
 \usage{
 sim_1PL(
   np = 1e+05,
@@ -15,8 +15,6 @@ sim_1PL(
   sb = 0.7,
   gb = 0,
   D = 1.702,
-  t = NULL,
-  b = NULL,
   .quiet = F
 )
 }
@@ -33,10 +31,6 @@ sim_1PL(
 
 \item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 
-\item{t}{Optional vector of known \eqn{ \theta } parameters. The arguments \verb{np, mt, st,} and \code{gt} are ignored if this argument is provided.}
-
-\item{b}{Optional vector of known \eqn{ b } parameters. The arguments \verb{ni, mb, sb,} and \code{gb} are ignored if this argument is provided.}
-
 \item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
 }
 \value{
@@ -44,11 +38,11 @@ A list with the following elements:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t  ... Sorted numeric vector of [np] known [theta] values
   $ b  ... Sorted numeric vector of [ni] known [b] values
+  $ D  ... Value of the argument [D]
   $ X  ... Integer vector of [np] x [ni] dichotomous item scores
   $ x  ... Integer vector of [np] total raw scores
   $ t0 ... Sorted† values of [t] before adding any skewness
   $ b0 ... Sorted* values of [b] before adding any skewness
-  $ D  ... Value of the argument [D]
 }\if{html}{\out{</div>}}
 
 † Kept alongside associated sorted values of \eqn{ t }.
@@ -72,6 +66,8 @@ Other sim_IRT:
 \code{\link{simX}},
 \code{\link{sim_2PL}()},
 \code{\link{sim_3PL}()},
+\code{\link{sim_GPCM}()},
+\code{\link{sim_XPL_from_pars}()},
 \code{\link{sim_X_GPCM}()},
 \code{\link{sim_ab_GPCM}()},
 \code{\link{sim_abs}()},
@@ -80,5 +76,24 @@ Other sim_IRT:
 \code{\link{sim_c}()},
 \code{\link{sim_t}()},
 \code{\link{sim_x}()}
+
+Other XPL: 
+\code{\link{XPL_item_labels}()},
+\code{\link{XPL_item_subtitle}()},
+\code{\link{XPL_items_subtitle}()},
+\code{\link{XPL_test_subtitle}()},
+\code{\link{plot_XPL_all}()},
+\code{\link{simX}},
+\code{\link{sim_2PL}()},
+\code{\link{sim_3PL}()},
+\code{\link{sim_XPL_from_pars}()},
+\code{\link{sim_abs}()},
+\code{\link{sim_ab}()},
+\code{\link{sim_b}()},
+\code{\link{sim_c}()},
+\code{\link{sim_t}()},
+\code{\link{sim_x}()}
 }
+\concept{1PL}
+\concept{XPL}
 \concept{sim_IRT}

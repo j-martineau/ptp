@@ -108,7 +108,7 @@ prep_X <- function(X) {
 #' @export
 est_1PL <- function(X, D = 1.702, .quiet = F) {
   D <- ptp:::D_value(D)
-  if (!.quiet) {base::cat("\nEstimate dichotomous 1PL/Rasch IRT model\n\n")}                                             # update user
+  if (!.quiet) {ptp::say("Estimate dichotomous 1PL/Rasch IRT model\n\n")}                                                # update user
   ptp::prep_X(X)                                                                                                         # prep [X] for analysis
   model <- mirt::mirt(data = X, model = 1, itemtype = "Rasch", D = D)                                                    # estimate a dichotomous Rasch model
   t <- ptp::atoms(mirt::fscores(model))                                                                                  # calculate theta values
@@ -135,7 +135,7 @@ est_1PL <- function(X, D = 1.702, .quiet = F) {
 #' @export
 est_2PL <- function(X, D = 1.702, .quiet = F) {
   D <- ptp:::D_value(D)
-  if (!.quiet) {base::cat("\nEstimate dichotomous 2-PL IRT model\n\n")}                                                  # update user
+  if (!.quiet) {ptp::say("Estimate dichotomous 2-PL IRT model\n\n")}                                                     # update user
   ptp::prep_X(X)                                                                                                         # prep [X] for analysis
   model <- mirt::mirt(data = X, model = 1, itemtype = "2PL", D = D)                                                      # estimate a 2PL IRT model
   t <- ptp::atoms(mirt::fscores(model))                                                                                  # calculate theta values
@@ -164,7 +164,7 @@ est_2PL <- function(X, D = 1.702, .quiet = F) {
 #' @export
 est_3PL <- function(X, D = 1.702, .quiet = F) {
   D <- ptp:::D_value(D)
-  if (!.quiet) {base::cat("\nEstimate dichotomous 3-PL IRT model\n\n")}                                                  # update user
+  if (!.quiet) {ptp::say("Estimate dichotomous 3-PL IRT model\n\n")}                                                     # update user
   ptp::prep_X(X)                                                                                                         # prep [X] for analysis
   model <- mirt::mirt(data = X, model = 1, itemtype = "3PL", D = D)                                                      # estimate a 3PL IRT model
   t <- ptp::atoms(mirt::fscores(model))                                                                                  # calculate theta values
@@ -202,7 +202,7 @@ est_ETX <- function(X, two = TRUE, D = 1.702, .quiet = F) {
   mod <- ptp::fork(two, "2PL", "3PL")
   D   <- ptp:::D_value(D)
   y   <- ptp::fork(two, ptp::est_2PL(X, D = D), ptp::est_3PL(X, D = D))                                                  # estimate a 2PL or a 3PL IRT model
-  if (!.quiet) {base::cat("\nApproximate dichotomous", mod, "IRT model for expected theta-hat at total raw score")}      # update user
+  if (!.quiet) {ptp::say("Approximate dichotomous", mod, "IRT model for expected theta-hat at total raw score")}         # update user
   e   <- ptp::approx_ETX(X, y$t, y$a, y$b, c = ptp::fork(two, NULL, y$c), D = D)                                         # approximate expected theta at x
   if (two) {base::list(e = e, t = y$t, a = y$a, b = y$b,          D = D)}                                                # store and return results
   else     {base::list(e = e, t = y$t, a = y$a, b = y$b, c = y$c, D = D)}

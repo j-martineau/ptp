@@ -46,7 +46,7 @@ sim_bs(
 }
 }
 \description{
-\strong{\code{sim_tb}}
+\strong{\code{sim_b}}
 \cr\cr Generates Known IRT \eqn{ b }-parameter values as \eqn{ \sim N \left( \mu_{ b }, \sigma_{ b } \right) }.
 \cr\cr After initial sampling add skewness \eqn{ \gamma_{ b } } and rescales to have mean \eqn{ \mu_{ b } } and standard deviation \eqn{ \sigma_{ b } }.
 \strong{\code{sim_bs}}\verb{\\cr\\cr Generates two correlated vectors of IRT \eqn{ b }-parameter values as multivariate normal with correlation}rb\verb{, mean vector }mb\verb{, standard deviation }sb\verb{, and skewness }gb\verb{. \\cr\\cr After initial sampling adds skewness to \eqn{ b } values and rescales to have mean }mb\verb{and standard deviation}sb`.
@@ -59,6 +59,8 @@ Other sim_IRT:
 \code{\link{sim_1PL}()},
 \code{\link{sim_2PL}()},
 \code{\link{sim_3PL}()},
+\code{\link{sim_GPCM}()},
+\code{\link{sim_XPL_from_pars}()},
 \code{\link{sim_X_GPCM}()},
 \code{\link{sim_ab_GPCM}()},
 \code{\link{sim_abs}()},
@@ -66,5 +68,23 @@ Other sim_IRT:
 \code{\link{sim_c}()},
 \code{\link{sim_t}()},
 \code{\link{sim_x}()}
+
+Other XPL: 
+\code{\link{XPL_item_labels}()},
+\code{\link{XPL_item_subtitle}()},
+\code{\link{XPL_items_subtitle}()},
+\code{\link{XPL_test_subtitle}()},
+\code{\link{plot_XPL_all}()},
+\code{\link{simX}},
+\code{\link{sim_1PL}()},
+\code{\link{sim_2PL}()},
+\code{\link{sim_3PL}()},
+\code{\link{sim_XPL_from_pars}()},
+\code{\link{sim_abs}()},
+\code{\link{sim_ab}()},
+\code{\link{sim_c}()},
+\code{\link{sim_t}()},
+\code{\link{sim_x}()}
 }
+\concept{XPL}
 \concept{sim_IRT}

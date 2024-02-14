@@ -12,7 +12,7 @@
 #' ```
 #' @export
 score_map <- function(s, x, .quiet = F) {
-  if (!.quiet) {base::cat("\nBuild total raw score to reportable scaled score map")}                                     # update user
+  if (!.quiet) {ptp::say("Build total raw score to reportable scaled score map")}                                        # update user
   j <- !base::is.na(x) & !base::is.na(s) & !base::is.infinite(x) & !base::is.infinite(s)                                 # index non-missing, finite cases on both [s] and [x]
   x <- x[j]                                                                                                              # reduce [x] to just the indexed values
   s <- s[j]                                                                                                              # reduce [s] to just the indexed values

@@ -28,102 +28,6 @@ infer_mod <- function(a = NULL, c = NULL) {
   ptp::fork(customC, "3PL", ptp::fork(customA, "2PL", "1PL"))
 }
 
-# internal functions to create axis breaks
-pbrks <- function() {base::seq(0, 1, by = 0.1)}                                                                          # p(x = 1) breaks at every 0.10
-tbrks <- function(t) {base::pretty(t, n = base::min(15, base::round(ptp::max0(t) - ptp::min0(t) + 1)))}                  # as many breaks as whole numbers in the theta range with a max of 15
-xbrks <- function(ni) {base::pretty(0:ni, n = 11)}                                                                       # about 11 total raw score breaks
-ibrks <- function(maxI) {base::pretty(base::seq(0, maxI, length.out = 100), n = 11)}                                     # about 11 information breaks
-
-# internal function to create a single-item plotting subtitle
-XPL_item_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 3) {
-  mod <- ptp:::infer_mod(a = a, c = c)                                                                                   # infer the model
-  sgn <- b < 0                                                                                                           # whether to include the sign in formats
-  D  <- ptp:::D_value(D)                                                                                                 # validate arg
-  tb <- ptp::p0("b = ", ptp::fork(sgn, "+", ""), "%0.", d, "f")                                                          # sprintf template
-  ta <- ptp::p0("a = ", ptp::fork(sgn, " ", ""), "%0.", d, "f")                                                          # sprintf template
-  tc <- ptp::p0("c = ", ptp::fork(sgn, " ", ""), "%0.", d, "f")                                                          # sprintf template
-  tD <- ptp::p0("D = ", ptp::fork(sgn, " ", ""), "%0.", d, "f")                                                          # sprintf template
-  if      (mod == "1PL") {y <- base::c(ptp::spf(tb, b), ptp::spf(tD, D), " "            , " "            )}              # IF there is no a-parameter, format only b-parameter
-  else if (mod == "2PL") {y <- base::c(ptp::spf(tb, b), ptp::spf(ta, a), ptp::spf(tD, D), " "            )}              # ELSE IF there is no c-parameter, format only a- and b-parameters
-  else                   {y <- base::c(ptp::spf(tb, b), ptp::spf(ta, a), ptp::spf(tc, c), ptp::spf(tD, D))}              # ELSE format all three
-  ptp::p0(base::c(sub, y), collapse = "\n")                                                                              # separate formatted parameters with newlines
-}
-
-# internal function to create a multiple-item ICC or IIF plotting subtitle
-XPL_items_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 2) {
-  mod <- ptp:::infer_mod(a = a, c = c)                                                                                             # infer the model
-  D   <- ptp:::D_value(D)                                                                                                          # validate arg
-  ni  <- ptp:::ni_XPL(b, a = a, c = c)                                                                                             # the number of items
-  nb  <- ptp::N(b)  ;  na  <- ptp::N(a)  ;  nc  <- ptp::N(c)                                                                       # numbers of b, a, and c params
-  sgn <- nb > 1                                                                                                                    # whether to include the sign in single value formats
-  SGN <- ptp::fork(nb == 1, b < 0, F)                                                                                              # whether to include the sign in single value formats
-  tb  <- ptp::p0("%"    , ptp::fork(sgn, "+", ""), "0.", d, "f")                                                                   # template for formatting multiple b-params
-  ta  <- ptp::p0("%"    , ptp::fork(sgn, " ", ""), "0.", d, "f")                                                                   # template for formatting multiple a-params
-  tc  <- ptp::p0("%"    , ptp::fork(sgn, " ", ""), "0.", d, "f")                                                                   # template for formatting multiple c-params
-  tB  <- ptp::p0("%"    , ptp::fork(SGN, "+", ""), "0.", d, "f")                                                                   # template for formatting single b-params
-  tA  <- ptp::p0("%"    , ptp::fork(SGN, " ", ""), "0.", d, "f")                                                                   # template for formatting single a-params
-  tC  <- ptp::p0("%"    , ptp::fork(SGN, " ", ""), "0.", d, "f")                                                                   # template for formatting single c-params
-  tD  <- ptp::p0("D = %", ptp::fork(SGN, " ", ""), "0.", d, "f")                                                                   # template for formatting D scaling constant
-  D   <- ptp::spf(tD, D)                                                                                                           # final formatting of the D parameter
-  if (ni > 9) {                                                                                                                    # IF there are more than 9 items
-    i <- 1:5                                                                                                                       # : index the first five parameters
-    j <- (ni - 3):ni                                                                                                               # : index the last four parameters
-    b <- ptp::fork(nb == 1, ptp::spf(tB, b), base::c(ptp::spf(tb, b[i]), "...", ptp::spf(tb, b[j])))                               # : format the first five b's, ellipsis, format last four b's
-    a <- ptp::fork(mod == "1PL", " ", ptp::fork(na == 1, ptp::spf(tA, a), base::c(ptp::spf(ta, a[i]), "...", ptp::spf(ta, a[j])))) # : format the first five c's, ellipsis, format last four c's
-    c <- ptp::fork(mod != "3PL", " ", ptp::fork(nc == 1, ptp::spf(tC, c), base::c(ptp::spf(tc, c[i]), "...", ptp::spf(tc, c[j])))) # : format the first five c's, ellipsis, format last four c's
-  } else {                                                                                                                         # ELSE
-    b <- ptp::fork(nb == 1, ptp::spf(tB, b), ptp::spf(tb, b))                                                                      # : format the first five b's, ellipsis, format last four b's
-    a <- ptp::fork(mod == "1PL", " ", ptp::fork(na == 1, ptp::spf(tA, a), ptp::spf(ta, a)))                                        # : format the first five c's, ellipsis, format last four a's
-    c <- ptp::fork(mod != "3PL", " ", ptp::fork(nc == 1, ptp::spf(tC, c), ptp::spf(tc, c)))                                        # : format the first five c's, ellipsis, format last four c's
-  }                                                                                                                                # END IF
-  b <- ptp::fork(nb > 1, ptp::p0("b = {", ptp::p0(b, collapse = ", "), "}"), ptp::p0("b = ", b))                                   # final formatting of b-parameters
-  a <- ptp::fork(mod == "1PL", a, ptp::fork(na > 1, ptp::p0("a = {", ptp::p0(a, collapse = ", "), "}"), ptp::p0("a = ", a)))       # final formatting of a-parameters
-  c <- ptp::fork(mod != "3PL", c, ptp::fork(nc > 1, ptp::p0("c = {", ptp::p0(c, collapse = ", "), "}"), ptp::p0("c = ", c)))       # final formatting of c-parameters
-  if      (mod == "1PL") {ptp::p0(base::c(sub, b, D, a, c), collapse = "\n")}                                                      # collapse the subtitle into a character scalar
-  else if (mod == "2PL") {ptp::p0(base::c(sub, b, a, D, c), collapse = "\n")}
-  else                   {ptp::p0(base::c(sub, b, a, c, D), collapse = "\n")}
-}
-
-# internal function to create a multiple-item plotting subtitle
-XPL_test_subtitle <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 2) {
-  mod <- ptp:::infer_mod(a = a, c = c)
-  D   <- ptp:::D_value(D)                                                                                                # validate arg
-  ni  <- ptp:::ni_XPL(b, a = a, c = c)                                                                                   # number of items
-  tb  <- ptp::p0("%+0.", d, "f")                                                                                         # template for formatting b-parameter
-  tx  <- ptp::p0(" %0.", d, "f")                                                                                         # template for formatting all other parameters
-  tD  <- "D = %"                                                                                                         # template for formatting D scaling constant
-  if (ni > 9) {                                                                                                          # IF there are more than 9 items
-    i <- 1:5                                                                                                             # : index the first five parameters
-    j <- (ni - 3):ni                                                                                                     # : index the last four parameters
-    b <- base::c(ptp::spf(tb, b[i]), "...", ptp::spf(tb, b[j]))                                                          # : format the first five b's, ellipsis, format last four b's
-    a <- ptp::fork(mod == "1PL", " ", base::c(ptp::spf(tx, a[i]), "...", ptp::spf(tx, a[j])))                            # : IF there are any a's, format the first five, ellipsis, format the last four
-    c <- ptp::fork(mod != "3PL", " ", base::c(ptp::spf(tx, c[i]), "...", ptp::spf(tx, c[j])))                            # : IF there are any a's, format the first five, ellipsis, format the last four
-  } else {                                                                                                               # ELSE
-    b <- ptp::spf(tb, b)                                                                                                 # : format all b's
-    a <- ptp::fork(mod == "1PL", " ", ptp::spf(tx, a))                                                                   # : IF there are any a's, format them
-    c <- ptp::fork(mod != "3PL", " ", ptp::spf(tx, c))                                                                   # : IF there are any c's, format them
-  }                                                                                                                      # END IF
-  b <- ptp::p0("b = {", ptp::p0(b, collapse = ", "), "}")                                                                # final formatting of b-parameters
-  if (mod != "1PL") {a <- ptp::p0("a = {", ptp::p0(a, collapse = ", "), "}")}                                            # final formatting of any a-parameters
-  if (mod == "3PL") {c <- ptp::p0("c = {", ptp::p0(c, collapse = ", "), "}")}                                            # final formatting of any c-parameters
-  D <- ptp::spfs(tD, D)                                                                                                  # final formatting of the D parameter
-  ptp::fork(mod == "1PL", ptp::p0(base::c(sub, b, D, a, c), collapse = "\n"),                                            # collect all labels and newline separate them
-    ptp::fork(mod == "2PL", ptp::p0(base::c(sub, b, a, D, c), collapse = "\n"),
-                              ptp::p0(base::c(sub, b, a, c, D), collapse = "\n")))
-}
-
-# internal function to label items for legend
-XPL_item_labels <- function(b, a = NULL, c = NULL, d = 2, extra = NULL) {
-  ni  <- ptp:::ni_XPL(b, a = a, c = c)                                                                                   # number of items
-  nb  <- ptp::N(b)  ;  na  <- ptp::N(a)  ;  nc  <- ptp::N(c)                                                             # numbers of item parameters
-  t   <- ptp::p0(base::c("b", "a", "c"), " = %0.", d, "f")                                                               # sprintf template
-  y   <- ptp::fork(nb > 1, ptp::spf(t[1], b), base::rep("", ni))                                                         # if there is more than one b-param, format them, otherwise initialize return value as a vector of blank strings
-  if (na > 1) {y <- ptp::p0(y, ptp::fork(y[1] != "", ", ", ""), ptp::spf(t[2], a))}                                      # if there is more than one a-param, format and append them, otherwise append blank strings
-  if (nc > 1) {y <- ptp::p0(y, ptp::fork(y[1] != "", ", ", ""), ptp::spf(t[3], c))}                                      # if there is more than one c-param, format and append them, otherwise append blank strings
-  y   <- base::c(y, ptp::fork(base::is.null(extra), NULL, extra))                                                        # add an extra label if supplied
-  base::factor(y, levels = y, ordered = T)                                                                               # as factor to ensure ordering matches given item parameters
-}
-
 # exported ####
 
 #' @encoding UTF-8
@@ -151,10 +55,10 @@ XPL_item_labels <- function(b, a = NULL, c = NULL, d = 2, extra = NULL) {
 #' @inheritParams process_plots
 #' @return `NULL`. Called for the side effect of building and saving/rendering a plot.
 #' @export
-plot_XPL_ICC <- function(t, b, a = NULL, c = NULL, D = 1.702, item = NULL, name = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "irt_plots", prefix = NULL, dev = "png", dpi = 300, .annotate = F, .quiet = T) {
+plot_XPL_ICC <- function(t, b, a = NULL, c = NULL, D = 1.702, item = NULL, name = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .annotate = F, .quiet = T) {
   mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                   # infer the XPL IRT model
   dot  <- ptp::caller() == "plot_each_XPL_ICC"                                                                                            # whether the user update should be just a dot
-  if (!.quiet) {if (dot) {base::cat(".")} else {base::cat("\nBuild a", mod, "item characteristic curve plot")}}                           # user update
+  if (!.quiet) {if (dot) {ptp::say(".")} else {ptp::say("Build a", mod, "item characteristic curve plot")}}                               # user update
   item <- ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " "))                                                                 # item label updated
   name <- ptp::fork(base::is.null(name),  ptp::p0(base::tolower(item), mod, " ICC", ptp::fork(.annotate, " (annotated)", "")), name)      # if no file name is provided, build a default one
   D    <- ptp:::D_value(D)                                                                                                                # validate arg
@@ -221,10 +125,10 @@ plot_XPL_ICC <- function(t, b, a = NULL, c = NULL, D = 1.702, item = NULL, name 
 
 #' @rdname plot_XPL_items
 #' @export
-plot_XPL_IIF <- function(item, t, b, a = NULL, c = NULL, D = 1.702, np = 10000, name = NULL, sub = sub, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_XPL_IIF <- function(item, t, b, a = NULL, c = NULL, D = 1.702, np = 10000, name = NULL, sub = sub, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   mod  <- ptp:::infer_mod(a = a, c = c)                                                                                       # infer the XPL IRT model
   dot  <- ptp::caller() == "plot_each_XPL_ICC"                                                                                # whether the user update should be just a dot
-  if (!.quiet) {if (dot) {base::cat(".")} else {base::cat("\nBuild a", mod, "item characteristic curve plot")}}               # user update
+  if (!.quiet) {if (dot) {ptp::say(".")} else {ptp::say("Build a", mod, "item characteristic curve plot")}}                   # user update
   item <- ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " "))                                                     # item label updated
   name <- ptp::fork(base::is.null(name),  ptp::p0(item, mod, " IIF"), name)                                                   # if no file name is provided, build a default one
   lab  <- ptp::p0(item, mod, " IRT Item Information Function")                                                                # plot title
@@ -249,10 +153,10 @@ plot_XPL_IIF <- function(item, t, b, a = NULL, c = NULL, D = 1.702, np = 10000, 
 
 #' @rdname plot_XPL_items
 #' @export
-plot_XPL_ICCs <- function(t, b, a = NULL, c = NULL, D = 1.702, lab = NULL, name = NULL, sub = sub, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_XPL_ICCs <- function(t, b, a = NULL, c = NULL, D = 1.702, lab = NULL, name = NULL, sub = sub, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                           # infer the XPL IRT model
   dot  <- ptp::caller() == "plot_XPL_abc"                                                                                                         # whether the user update should be just a dot
-  if (!.quiet) {base::cat(ptp::fork(dot, ".", base::c("\nBuild a", mod, "plot with multiple item characteristic curves")))}                       # user update
+  if (!.quiet) {ptp::say(ptp::fork(dot, ".", base::c("Build a", mod, "plot with multiple item characteristic curves")))}                          # user update
   sub  <- ptp:::XPL_items_subtitle(b, a = a, c = c, D = D, sub = sub)                                                                             # build the subtitle
   name <- ptp::fork(base::is.null(name), ptp::p0("multi-item ", mod, " ICCs"), name)                                                              # IF no name is provided, use the default
   lab  <- ptp::fork(base::is.null(lab ), ptp::p0("Multiple "  , mod, " ICCs"), lab )                                                              # IF no plot title is provided, use the default
@@ -284,10 +188,10 @@ plot_XPL_ICCs <- function(t, b, a = NULL, c = NULL, D = 1.702, lab = NULL, name 
 
 #' @rdname plot_XPL_items
 #' @export
-plot_XPL_IIFs <- function(t, b, a = NULL, c = NULL, D = 1.702, across = F, lab = NULL, name = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_XPL_IIFs <- function(t, b, a = NULL, c = NULL, D = 1.702, across = F, lab = NULL, name = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                           # infer the XPL IRT model
   dot  <- ptp::caller() == "plot_XPL_abc"                                                                                                         # whether the user update should be just a dot
-  if (!.quiet) {base::cat(ptp::fork(dot, ".", base::c("\nBuild a", mod, "plot with multiple item information functions")))}                       # user update
+  if (!.quiet) {ptp::say(ptp::fork(dot, ".", base::c("Build a", mod, "plot with multiple item information functions")))}                          # user update
   sub  <- ptp:::XPL_items_subtitle(b, a = a, c = c, D = D, sub = sub)                                                                             # build the subtitle
   name <- ptp::fork(base::is.null(name), ptp::p0("multi-item ", mod, " IIFs"), name)                                                              # IF no name is provided, use the default
   lab  <- ptp::fork(base::is.null(lab ), ptp::p0("Multiple "  , mod, " IIFs"), lab )                                                              # IF no plot title is provided, use the default
@@ -321,23 +225,23 @@ plot_XPL_IIFs <- function(t, b, a = NULL, c = NULL, D = 1.702, across = F, lab =
 
 #' @rdname plot_XPL_items
 #' @export
-plot_each_XPL_ICC <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_each_XPL_ICC <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   D <- ptp:::D_value(D)
-  if (!.quiet & ptp::caller() != "plot_XPL_all") {base::cat("\nBuild an item characteristic curve plot for each item")}
-  for (i in 1:base::length(b)) {base::cat("."); ptp::plot_XPL_ICC(t, b[i], a = a[i], c = c[i], item = i, D = D, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = T)}
+  if (!.quiet & ptp::caller() != "plot_XPL_all") {ptp::say("Build an item characteristic curve plot for each item")}
+  for (i in 1:base::length(b)) {ptp::say("."); ptp::plot_XPL_ICC(t, b[i], a = a[i], c = c[i], item = i, D = D, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = T)}
 }
 
 #' @rdname plot_XPL_items
 #' @export
-plot_each_XPL_IIF <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = sub, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_each_XPL_IIF <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = sub, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   D <- ptp:::D_value(D)
-  if (!.quiet & ptp::caller() != "plot_XPL_all") {base::cat("\nBuild an item information function plot for each item")}
-  for (i in 1:ptp::N(b)) {base::cat("."); ptp::plot_XPL_IIF(t, b[i], item = i, a = a[i], c = c[i], D = D, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = T)}
+  if (!.quiet & ptp::caller() != "plot_XPL_all") {ptp::say("Build an item information function plot for each item")}
+  for (i in 1:ptp::N(b)) {ptp::say("."); ptp::plot_XPL_IIF(t, b[i], item = i, a = a[i], c = c[i], D = D, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = T)}
 }
 
 #' @rdname plot_XPL_items
 #' @export
-plot_XPL_abc <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_XPL_abc <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   D       <- ptp:::D_value(D)                                                                                            # validate
   zeroA   <- ptp::N(a) == 0         ;  zeroC <- ptp::N(c) == 0                                                           # whether there are 0 a and c values
   oneB    <- ptp::N(b) == 1         ;  oneA  <- ptp::N(a) == 1         ;  oneC  <- ptp::N(c) == 1                        # whether there are 1 a, b, and c values
@@ -385,7 +289,7 @@ plot_XPL_abc <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = 
   update  <- base::gsub("- "         , " "          , update , fixed = T)
   update  <- base::gsub("-,"         , ","          , update , fixed = T)
   update  <- base::gsub("-"          , " "          , update , fixed = T)
-  if (!.quiet) {base::cat(ptp::p0("\n", update))}                                                                        # update if specified
+  if (!.quiet) {ptp::say(update)}                                                                                        # update if specified
   ptp::plot_XPL_ICCs(t, b, a = a, c = c, D = D, lab = labICC, name = nameICC, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_IIFs(t, b, a = a, c = c, D = D, lab = labIIF, name = nameIIF, sub = sub, cap = cap, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
 }
@@ -404,9 +308,9 @@ plot_XPL_abc <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = 
 #' @inheritParams process_plots
 #' @return `NULL`. Called for the side effect of building and saving/rendering a plot.
 #' @export
-plot_XPL_TCC <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_XPL_TCC <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                        # infer the XPL IRT model
-  if (!.quiet) {base::cat("\nBuild a", mod, "test characteristic curve plot")}                                                                 # user update
+  if (!.quiet) {ptp::say("Build a", mod, "test characteristic curve plot")}                                                                    # user update
   D    <- ptp:::D_value(D)                                                                                                                     # ensure valid value of [D]
   ni   <- ptp::N(b)                                                                                                                            # number of items
   np   <- ptp::N(t)                                                                                                                            # number of persons
@@ -454,9 +358,9 @@ plot_XPL_TCC <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = N
 
 #' @rdname plot_XPL_test
 #' @export
-plot_XPL_TIF <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_XPL_TIF <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   mod  <- ptp:::infer_mod(a = a, c = c)                                                                                                        # infer the XPL IRT model
-  if (!.quiet) {base::cat("\nBuild a", mod, "test information function plot")}                                                                 # user update
+  if (!.quiet) {ptp::say("Build a", mod, "test information function plot")}                                                                    # user update
   D    <- ptp:::D_value(D)                                                                                                                     # validate arg
   ni   <- ptp:::ni_XPL(b, a = a, c = c)                                                                                                        # number of items
   np   <- ptp::N(t)                                                                                                                            # number of persons
@@ -506,9 +410,9 @@ plot_XPL_TIF <- function(t, b, a = NULL, c = NULL, D = 1.702, items = T, sub = N
 
 #' @rdname plot_XPL_test
 #' @export
-plot_XPL_CSEM <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+plot_XPL_CSEM <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
   mod  <- ptp::fork(ptp::N(a) == 0, "1PL", ptp::fork(ptp::N(c) == 0, "2PL", "3PL"))                                                      # what XPL model this is for
-  if (!.quiet) {base::cat("\nBuild a", mod, "test CSEM plot")}                                                                           # user update
+  if (!.quiet) {ptp::say("Build a", mod, "test CSEM plot")}                                                                              # user update
   D    <- ptp:::D_value(D)                                                                                                               # ensure valid value of [D]
   sub  <- ptp:::XPL_test_subtitle(b, a = a, c = c, D = D, sub = sub, d = 2)                                                              # build subtitle
   mod  <- ptp::fork(ptp::N(a) == 0, "1PL", ptp::fork(ptp::N(c) == 0, "2PL", "3PL"))                                                      # what XPL model this is for
@@ -544,8 +448,8 @@ plot_XPL_CSEM <- function(t, b, a = NULL, c = NULL, D = 1.702, sub = NULL, cap =
 #' @param min.c,max.c Numeric scalar minimum and maximum \eqn{ c } value for generating evenly-spaced values in the interval `[min.c, max.c]`.
 #' @return A named list containing all arguments necessary to replicate all plots produced by the call to this function.
 #' @export
-plot_XPL_all <- function(t = NULL, a = NULL, b = NULL, c = NULL, D = 1.702, np = 10000, ni = 40, ni.eff = 7, max.t = NULL, max.b = NULL, min.a = NULL, max.a = NULL, min.c = 0, max.c = 0.4, no = 4, mt = 0, st = 1, gt = 0, rab = 0.85, mb = 0, sb = 0.7, gb = 0, ma = 0, sa = 0.2, sub = NULL, cap = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
-  if (!.quiet) {base::cat("\nBUILD AND SAVE/RENDER 1PL, 2PL, AND 3PL PLOTS")}                                            # user update
+plot_XPL_all <- function(t = NULL, a = NULL, b = NULL, c = NULL, D = 1.702, np = 10000, ni = 40, ni.eff = 7, max.t = NULL, max.b = NULL, min.a = NULL, max.a = NULL, min.c = 0, max.c = 0.4, no = 4, mt = 0, st = 1, gt = 0, rab = 0.85, mb = 0, sb = 0.7, gb = 0, ma = 0, sa = 0.2, sub = NULL, cap = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "xpl_irt_plots", prefix = NULL, dev = "png", dpi = 300, .quiet = F) {
+  if (!.quiet) {ptp::say("BUILD AND SAVE/RENDER 1PL, 2PL, AND 3PL PLOTS")}                                               # user update
   D  <- ptp:::D_value(D)                                                                                                 # validate arg
   NI <- ptp:::ni_XPL(b, a = a, c = c)                                                                                    # number of items with supplied params
   NP <- ptp::N(t)                                                                                                        # number of persons with supplied thetas
@@ -564,27 +468,27 @@ plot_XPL_all <- function(t = NULL, a = NULL, b = NULL, c = NULL, D = 1.702, np =
   i  <- base::which(base::abs(b) <= 1.5)                                                                                 # index items with b params in interval [-1.5, 1.5]
   i  <- base::sample(i, 1)                                                                                               # sample one of those items
   ii <- base::sample(1:ni.eff, 1)                                                                                        # sample one item for parameter effect plots
-  if (!.quiet) {base::cat("\nTESTWIDE 1PL, 2PL, AND 3PL TCCs WITH ITEM CONTRIBUTIONS")}
+  if (!.quiet) {ptp::say("TESTWIDE 1PL, 2PL, AND 3PL TCCs WITH ITEM CONTRIBUTIONS")}
   ptp::plot_XPL_TCC(t, b,               D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_TCC(t, b, a = a,        D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_TCC(t, b, a = a, c = c, D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {base::cat("\nTESTWIDE 1PL, 2PL, AND 3PL TCCs WITHOUT ITEM CONTRIBUTIONS")}
+  if (!.quiet) {ptp::say("TESTWIDE 1PL, 2PL, AND 3PL TCCs WITHOUT ITEM CONTRIBUTIONS")}
   ptp::plot_XPL_TCC(t, b,               D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_TCC(t, b, a = a,        D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_TCC(t, b, a = a, c = c, D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {base::cat("\nTESTWIDE 1PL, 2PL, AND 3PL TIFs WITH ITEM CONTRIBUTIONS")}
+  if (!.quiet) {ptp::say("TESTWIDE 1PL, 2PL, AND 3PL TIFs WITH ITEM CONTRIBUTIONS")}
   ptp::plot_XPL_TIF(t, b,               D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_TIF(t, b, a = a,        D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_TIF(t, b, a = a, c = c, D = D, items = T, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {base::cat("\nTESTWIDE 1PL, 2PL, AND 3PL TIFs WITHOUT ITEM CONTRIBUTIONS")}
+  if (!.quiet) {ptp::say("TESTWIDE 1PL, 2PL, AND 3PL TIFs WITHOUT ITEM CONTRIBUTIONS")}
   ptp::plot_XPL_TIF(t, b,               D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_TIF(t, b, a = a,        D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_TIF(t, b, a = a, c = c, D = D, items = F, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {base::cat("\nTESTWIDE 1PL, 2PL, AND 3PL CSEM")}
+  if (!.quiet) {ptp::say("TESTWIDE 1PL, 2PL, AND 3PL CSEM")}
   ptp::plot_XPL_CSEM(t, b,               D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_CSEM(t, b, a = a,        D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_CSEM(t, b, a = a, c = c, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {base::cat("\nDEMONSTRATIONS OF ITEM PARAMETER EFFECTS")}
+  if (!.quiet) {ptp::say("DEMONSTRATIONS OF ITEM PARAMETER EFFECTS")}
   # Effect of differences in just one parameter
   ptp::plot_XPL_abc(t, bb    ,                         D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_abc(t, 0     , a = aa    ,             D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
@@ -603,17 +507,17 @@ plot_XPL_all <- function(t = NULL, a = NULL, b = NULL, c = NULL, D = 1.702, np =
   # Effect of differences in all 2PL/3PL model parameters
   ptp::plot_XPL_abc(t, bb, a = aa,         D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   ptp::plot_XPL_abc(t, bb, a = aa, c = cc, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {base::cat("\nANNOTATED ITEM CHARACTERISTIC CURVES (ICCs)")}
+  if (!.quiet) {ptp::say("ANNOTATED ITEM CHARACTERISTIC CURVES (ICCs)")}
   ptp::plot_XPL_ICC(t, b[i],                     D = D, item = i, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .annotate = T, .quiet = .quiet)
   ptp::plot_XPL_ICC(t, b[i], a = a[i],           D = D, item = i, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .annotate = T, .quiet = .quiet)
   ptp::plot_XPL_ICC(t, b[i], a = a[i], c = c[i], D = D, item = i, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .annotate = T, .quiet = .quiet)
-  if (!.quiet) {base::cat("\nNON-ANNOTATED ICCs")}
-  if (!.quiet) {base::cat("\n1PL item characteristic curves")};  ptp::plot_each_XPL_ICC(t, b,               D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "1PL ICCs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {base::cat("\n2PL item characteristic curves")};  ptp::plot_each_XPL_ICC(t, b, a = a,        D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "2PL ICCs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {base::cat("\n3PL item characteristic curves")};  ptp::plot_each_XPL_ICC(t, b, a = a, c = c, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "3PL ICCs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {base::cat("\nITEM INFORMATION FUNCTIONS (IIFs)")}
-  if (!.quiet) {base::cat("\n1PL item information functions")};  ptp::plot_each_XPL_IIF(t, b,               D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "1PL IIFs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {base::cat("\n2PL item information functions")};  ptp::plot_each_XPL_IIF(t, b, a = a,        D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "2PL IIFs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
-  if (!.quiet) {base::cat("\n3PL item information functions")};  ptp::plot_each_XPL_IIF(t, b, a = a, c = c, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "3PL IIFs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  if (!.quiet) {ptp::say("NON-ANNOTATED ICCs")}
+  if (!.quiet) {ptp::say("1PL item characteristic curves")};  ptp::plot_each_XPL_ICC(t, b,               D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "1PL ICCs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  if (!.quiet) {ptp::say("2PL item characteristic curves")};  ptp::plot_each_XPL_ICC(t, b, a = a,        D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "2PL ICCs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  if (!.quiet) {ptp::say("3PL item characteristic curves")};  ptp::plot_each_XPL_ICC(t, b, a = a, c = c, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "3PL ICCs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  if (!.quiet) {ptp::say("ITEM INFORMATION FUNCTIONS (IIFs)")}
+  if (!.quiet) {ptp::say("1PL item information functions")};  ptp::plot_each_XPL_IIF(t, b,               D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "1PL IIFs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  if (!.quiet) {ptp::say("2PL item information functions")};  ptp::plot_each_XPL_IIF(t, b, a = a,        D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "2PL IIFs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
+  if (!.quiet) {ptp::say("3PL item information functions")};  ptp::plot_each_XPL_IIF(t, b, a = a, c = c, D = D, sub = sub, cap = cap, border = border, cex = cex, save = T, print = F, h = h, w = w, dir = dir, sub.dir = ptp::p0(sub.dir, base::.Platform$file.sep, "3PL IIFs"), prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)
   base::list(t = t, a = a, b = b, c = c, D = D, i = i, np = np, ni = ni, no = no, mt = mt, st = st, gt = gt, rab = rab, mb = mb, sb = sb, gb = gb, ma = ma, sa = sa, sub = sub, cap = cap, border = border, cex = cex, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi)
 }

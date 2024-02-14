@@ -138,7 +138,7 @@ lin_interp_from_prs <- function(x, from, to) {
 #' ```
 #' @export
 ctt_eqp_equate <- function(x.ref, x.new, m = 3) {
-  base::cat("\nPerform an equipercentile equating")                                                                      # user update
+  ptp::say("Perform an equipercentile equating")                                                                         # user update
   max.m     <- m                                                                                                         # max moments to match
   m         <- 2:m                                                                                                       # all moments to match
   xRefs     <- base::sort(base::unique(x.ref))                                                                           # sorted, unique ref-form [x]s
@@ -208,7 +208,7 @@ ctt_eqp_equate <- function(x.ref, x.new, m = 3) {
 #' @return The return value of \code{\link{eqp_equate}}.
 #' @export
 sim_ctt_eqp_equate <- function(ni = 50, np = 10000, rt = 1, mt = c(0, 0), st = c(1, 1), gt = c(0, 0), rb = 0.95, mb = c(-0.01, 0.01), sb = c(1, 1), gb = c(-0.01, 0.01), D = 1.702, m = 3, .quiet = F) {
-  base::cat("\nGenerate IRT parameters, generate item responses, and perform an equipercentile equating")                             # user update
+  ptp::say("Generate IRT parameters, generate item responses, and perform an equipercentile equating")                                # user update
   D  <- ptp:::D_value(D)                                                                                                              # validate arg
   xs <- ptp::sim_xs(ni = ni, np = np, rt = rt, mt = mt, st = st, gt = gt, rb = rb, mb = mb, sb = sb, gb = gb, D = D, .quiet = .quiet) # simulate total raw scores
   xr <- ptp::atoms(xs$x1)                                                                                                             # extract ref-form total raw scores
@@ -226,7 +226,7 @@ sim_ctt_eqp_equate <- function(ni = 50, np = 10000, rt = 1, mt = c(0, 0), st = c
 #' @return `NULL` (called for the side effect of building and saving plots)
 #' @export
 plot_ctt_eqp_equate <- function(x, border = "black", save = TRUE, print = FALSE, h = 3.6, w = 6.1, dir = getwd(), sub.dir = "eqp_equate", prefix = NULL, dev = "png", dpi = 300, sub = NULL, cap = NULL, .quiet = F) {
-  if (!.quiet) {base::cat("\nBuild and process equipercentile equating plots")}                                          # user update
+  if (!.quiet) {ptp::say("Build and process equipercentile equating plots")}                                             # user update
   suffs <- ptp::p0(".", base::c("raw", ptp::p0("m", 2:x$m)))                                                             # variable suffixes
   xLab  <- "x (total raw score)"                                                                                         # total raw score variable label
   nLab  <- "N (frequency)"                                                                                               # frequency label

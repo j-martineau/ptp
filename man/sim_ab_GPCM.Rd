@@ -65,6 +65,8 @@ Other sim_IRT:
 \code{\link{sim_1PL}()},
 \code{\link{sim_2PL}()},
 \code{\link{sim_3PL}()},
+\code{\link{sim_GPCM}()},
+\code{\link{sim_XPL_from_pars}()},
 \code{\link{sim_X_GPCM}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
@@ -74,7 +76,19 @@ Other sim_IRT:
 \code{\link{sim_x}()}
 
 Other GPCM: 
-\code{\link{GPCM_IRT}}
+\code{\link{GPCM_item_subtitle}()},
+\code{\link{GPCM_items}()},
+\code{\link{GPCM_item}},
+\code{\link{GPCM_test_subtitle}()},
+\code{\link{GPCM_test}},
+\code{\link{plot_GPCM_ICCCs}()},
+\code{\link{plot_GPCM_ICC}()},
+\code{\link{plot_GPCM_ICIFs}()},
+\code{\link{plot_GPCM_IIF}()},
+\code{\link{plot_GPCM_all}()},
+\code{\link{plot_GPCM_test}},
+\code{\link{sim_GPCM}()},
+\code{\link{sim_t}()}
 }
 \concept{GPCM}
 \concept{sim_IRT}

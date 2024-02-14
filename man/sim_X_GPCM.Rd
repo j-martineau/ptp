@@ -8,11 +8,7 @@
 sim_X_GPCM(t, b, a, D = 1.702, .quiet = F)
 }
 \arguments{
-\item{t}{Optional vector of known \eqn{ \theta } parameters. The arguments \verb{np, mt, st,} and \code{gt} are ignored if this argument is provided.}
-
 \item{b}{List of \eqn{ n_i } numeric vectors of item-specific on-zero item score score thresholds (item \eqn{ b }s), where the vector for item \eqn{ i } contains \eqn{ m_i - 1 } thresholds where \eqn{ m_i } is the number of score categories (accounting for the zero category).}
-
-\item{a}{Optional numeric vector of known \eqn{ a }-parameters. The arguments \verb{ma, sa,} and \code{rab} are ignored if this argument is provided. The argument \code{ni} is ignored if both \code{a} and \code{b} are supplied.}
 
 \item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 
@@ -41,6 +37,8 @@ Other sim_IRT:
 \code{\link{sim_1PL}()},
 \code{\link{sim_2PL}()},
 \code{\link{sim_3PL}()},
+\code{\link{sim_GPCM}()},
+\code{\link{sim_XPL_from_pars}()},
 \code{\link{sim_ab_GPCM}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},

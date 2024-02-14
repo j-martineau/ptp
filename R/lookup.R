@@ -17,7 +17,7 @@
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
 lookup_CTT <- function(x, ni, params, .quiet) {
-  if (!.quiet) {base::cat("\nGenerate a CTT scoring lookup table")}                                                      # update user
+  if (!.quiet) {ptp::say("Generate a CTT scoring lookup table")}                                                         # update user
   ux  <- 0:ni                                                                                                            # sorted vector of unique possible total raw score values
   nux <- ptp::N(ux)                                                                                                      # number of unique total raw score values
   y <- tibble::tibble(x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)                                             # allocate result tibble
@@ -48,7 +48,7 @@ lookup_CTT <- function(x, ni, params, .quiet) {
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
 lookup_1PL <- function(x, t, ni, params, .quiet) {
-  if (!.quiet) {base::cat("\nGenerate a 1-PL IRT scoring lookup table")}                                                 # update user
+  if (!.quiet) {ptp::say("Generate a 1-PL IRT scoring lookup table")}                                                    # update user
   ux  <- 0:ni                                                                                                            # sorted vector of all possible unique total raw scores
   nux <- ptp::N(ux)                                                                                                      # number of unique possible total raw scores
   y <- tibble::tibble(t = NA_real_, x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)                               # allocate the result tibble
@@ -83,7 +83,7 @@ lookup_1PL <- function(x, t, ni, params, .quiet) {
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
 lookup_ETX <- function(x, e, ni, params, .quiet = F) {
-  if (!.quiet) {base::cat("\nGenerate a 2-PL IRT E(theta|x) scoring lookup table")}                                      # update user
+  if (!.quiet) {ptp::say("Generate a 2-PL IRT E(theta|x) scoring lookup table")}                                         # update user
   ux  <- 0:ni                                                                                                            # all possible unique total raw scores
   nux <- ptp::N(ux)                                                                                                      # number of unique total raw scores
   y <- tibble::tibble(e = NA_real_, x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)                               # allocate result

@@ -31,6 +31,8 @@ Other sim_IRT:
 \code{\link{sim_1PL}()},
 \code{\link{sim_2PL}()},
 \code{\link{sim_3PL}()},
+\code{\link{sim_GPCM}()},
+\code{\link{sim_XPL_from_pars}()},
 \code{\link{sim_X_GPCM}()},
 \code{\link{sim_ab_GPCM}()},
 \code{\link{sim_abs}()},

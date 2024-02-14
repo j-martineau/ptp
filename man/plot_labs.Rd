@@ -20,9 +20,22 @@ plot_scatter(x$b, x$a, l$ab, l$b, l$a, save = F)
 }
 \seealso{
 Other plots: 
+\code{\link{GPCM_item_subtitle}()},
+\code{\link{GPCM_test_subtitle}()},
+\code{\link{XPL_item_labels}()},
+\code{\link{XPL_item_subtitle}()},
+\code{\link{XPL_items_subtitle}()},
+\code{\link{XPL_test_subtitle}()},
 \code{\link{add_identity}()},
+\code{\link{axis_breaks}},
 \code{\link{ctt_mc_subtitles}()},
 \code{\link{n_plots}()},
+\code{\link{plot_GPCM_ICCCs}()},
+\code{\link{plot_GPCM_ICC}()},
+\code{\link{plot_GPCM_ICIFs}()},
+\code{\link{plot_GPCM_IIF}()},
+\code{\link{plot_GPCM_all}()},
+\code{\link{plot_GPCM_test}},
 \code{\link{plot_LRvLE}()},
 \code{\link{plot_XPL_all}()},
 \code{\link{plot_XPL_items}},

@@ -42,7 +42,7 @@ sim_forms <- function(model, nf, pci = 0.25, D = 1.702, .quiet = F, ...) {
   model <- ptp:::update_model(model)
   dots  <- base::list(...)
   labs  <- base::names(dots)
-  if (!.quiet) {base::cat(ptp::p0("\n\nSIMULATE ", nf, " ", model, "-BASED TEST FORMS"))}
+  if (!.quiet) {ptp::say("\nSIMULATE ", nf, " ", model, "-BASED TEST FORMS")}
 
   # abbrevs for convenience
   ctt <- model == "CTT"

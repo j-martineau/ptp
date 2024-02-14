@@ -19,10 +19,6 @@ sim_3PL(
   gb = 0,
   no = 4,
   D = 1.702,
-  t = NULL,
-  a = NULL,
-  b = NULL,
-  c = NULL,
   .quiet = F
 )
 }
@@ -44,14 +40,6 @@ sim_3PL(
 \item{no}{Number of response options per item.}
 
 \item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
-
-\item{t}{Optional vector of known \eqn{ \theta } parameters. The arguments \verb{np, mt, st,} and \code{gt} are ignored if this argument is provided.}
-
-\item{a}{Optional numeric vector of known \eqn{ a }-parameters. The arguments \verb{ma, sa,} and \code{rab} are ignored if this argument is supplied. The argument \code{ni} is ignored if \code{a}, \code{b}, and \code{c} are supplied.}
-
-\item{b}{Optional numeric vector of known \eqn{ b } parameters. The arguments \verb{mb, sb, gb,} and \code{rab} are ignored if this argument is supplied. The argument \code{ni} is ignored if \code{a}, \code{b}, and \code{c} are supplied.}
-
-\item{c}{Optional numeric vector of known \eqn{ c }-parameters. The argument \code{no} is ignored if this argument is supplied. The argument \code{ni} is ignored if \code{a}, \code{b}, and \code{c} are supplied.}
 
 \item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
 }
@@ -75,11 +63,12 @@ A list with the following elements:
 }
 }
 \description{
-Simulates 1-parameter logistic IRT data following these steps:
+Simulates all data for a 1-parameter logistic IRT-based test using following these steps:
 \enumerate{
 \item Generate a sorted vector of \eqn{ n_p } known person \eqn{ \theta }-parameters.
 \item Generate a sorted matrix of \eqn{ n_i } correlated known item \eqn{ b }-parameters and \eqn{ a }-parameters, sorted on \eqn{ b }.
-\item Generate an \eqn{ n_p } x \eqn{ n_i } matrix of observed dichotomous item scores.
+\item Generate a vector of \eqn{ n_i } known item \eqn{ c } parameters.
+\item Generate an \eqn{ n_p } x \eqn{ n_i } matrix of observed dichotomous item scores from the known parameters.
 \item Calculate a vector of \eqn{ n_p } total raw scores as the row sums of the item score matrix.
 }
 }
@@ -90,6 +79,8 @@ Other sim_IRT:
 \code{\link{simX}},
 \code{\link{sim_1PL}()},
 \code{\link{sim_2PL}()},
+\code{\link{sim_GPCM}()},
+\code{\link{sim_XPL_from_pars}()},
 \code{\link{sim_X_GPCM}()},
 \code{\link{sim_ab_GPCM}()},
 \code{\link{sim_abs}()},
@@ -98,5 +89,24 @@ Other sim_IRT:
 \code{\link{sim_c}()},
 \code{\link{sim_t}()},
 \code{\link{sim_x}()}
+
+Other XPL: 
+\code{\link{XPL_item_labels}()},
+\code{\link{XPL_item_subtitle}()},
+\code{\link{XPL_items_subtitle}()},
+\code{\link{XPL_test_subtitle}()},
+\code{\link{plot_XPL_all}()},
+\code{\link{simX}},
+\code{\link{sim_1PL}()},
+\code{\link{sim_2PL}()},
+\code{\link{sim_XPL_from_pars}()},
+\code{\link{sim_abs}()},
+\code{\link{sim_ab}()},
+\code{\link{sim_b}()},
+\code{\link{sim_c}()},
+\code{\link{sim_t}()},
+\code{\link{sim_x}()}
 }
+\concept{3PL}
+\concept{XPL}
 \concept{sim_IRT}

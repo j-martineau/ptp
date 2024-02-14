@@ -137,7 +137,7 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
 
   # function to format thematic elements to polish the plot appearance
   polish <- function(p) {
-    if (!.quiet) {base::cat(".")}
+    if (!.quiet) {ptp::say(".")}
     p <- p + ggplot2::theme(                                                                                             # : : MODIFY the theme to
       plot.title.position = "plot",                                                                                      # : :    ...position the title to the left edge
       plot.background  = ggplot2::element_rect(color = "black" , fill = "grey95", linewidth = 1),                        # : :    ...format the plot background
@@ -162,7 +162,7 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
   lab.both.eq   <- base::c(lab.n2r.eq , lab.r2n.eq )                                                                             ;  hj.both.eq  <- 0:1  ;  vj.both.eq  <- 1:0  ;  x.both.eq  <- base::c(lb.xy, ub.xy)  ;  y.both.eq  <- base::c(ub.xy, lb.xy)
 
   # plot reg lines polish: ggplot initialization                                                              + add points                                                    + set color for b-values vs. pin points         + set the x-axis scale........title..............without expansion beyond pins      + set the y-axis scale........title..............without expansion beyond pins      + add the regression line(s)                                                                                                       + add a plot title              + add labels in corner(s) for conversion constants
-  if (!.quiet) {base::cat("\nBuild equating vs. simple linear regression plots")}
+  if (!.quiet) {ptp::say("Build equating vs. simple linear regression plots")}
   plot.n2r.reg  <- polish(ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = new, y = ref, color = col)) + ggplot2::geom_point(shape = shape, size = 1, show.legend = F) + ggplot2::scale_color_manual(values = col.pts) + ggplot2::scale_x_continuous(name = at.new.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::scale_y_continuous(name = at.ref.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::geom_abline(slope =  A.n2r.reg , intercept =  B.n2r.reg , color = col.new , linewidth = lwd.new , linetype = type.new ) + ggplot2::ggtitle(pt.n2r.reg ) + ggplot2::annotate("text", x = x.n2r.reg , y = y.n2r.reg , label = lab.n2r.reg , hjust = hj.n2r.reg , vjust = vj.n2r.reg , family = "mono", parse = T))
   plot.r2n.reg  <- polish(ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = new, y = ref, color = col)) + ggplot2::geom_point(shape = shape, size = 1, show.legend = F) + ggplot2::scale_color_manual(values = col.pts) + ggplot2::scale_x_continuous(name = at.new.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::scale_y_continuous(name = at.ref.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::geom_abline(slope = AA.r2n.reg , intercept = BB.r2n.reg , color = col.ref , linewidth = lwd.ref , linetype = type.ref ) + ggplot2::ggtitle(pt.r2n.reg ) + ggplot2::annotate("text", x = x.r2n.reg , y = y.r2n.reg , label = lab.r2n.reg , hjust = hj.r2n.reg , vjust = vj.r2n.reg , family = "mono", parse = T))
   plot.both.reg <- polish(ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = new, y = ref, color = col)) + ggplot2::geom_point(shape = shape, size = 1, show.legend = F) + ggplot2::scale_color_manual(values = col.pts) + ggplot2::scale_x_continuous(name = at.new.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::scale_y_continuous(name = at.ref.obs, expand = ggplot2::expansion(0, 0)) + ggplot2::geom_abline(slope = AA.both.reg, intercept = BB.both.reg, color = col.both, linewidth = lwd.both, linetype = type.both) + ggplot2::ggtitle(pt.both.reg) + ggplot2::annotate("text", x = x.both.reg, y = y.both.reg, label = lab.both.reg, hjust = hj.both.reg, vjust = vj.both.reg, family = "mono", parse = T))
@@ -188,11 +188,11 @@ plot_LRvLE <- function(n = 50, rho = 0.85, h = 3.3, w = 4.31, dir = getwd(), dev
   )
 
   # render and save requested plots
-  if (!.quiet) {base::cat("\nRender and/or save requested plots")}                                                       # major user update
+  if (!.quiet) {ptp::say("Render and/or save requested plots")}                                                          # major user update
   labs <- base::names(plots)                                                                                             # get the names of the plots
 
   for (i in 1:ptp::N(plots)) {                                                                                           # FOR each plot
-    if (!.quiet) {base::cat(".")}                                                                                        # : minor user update
+    if (!.quiet) {ptp::say(".")}                                                                                         # : minor user update
     p <- plots[[i]]                                                                                                      # : extract the plot
     path <- ptp::p0(dir, sep, labs[i], ".", dev)                                                                         # : build the path for saving the plot
     ggplot2::ggsave(path, plot = p, device = dev, dpi = dpi, width = w, height = h, units = "in")                        # : save the plot

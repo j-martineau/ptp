@@ -54,6 +54,8 @@ Other sim_IRT:
 \code{\link{sim_1PL}()},
 \code{\link{sim_2PL}()},
 \code{\link{sim_3PL}()},
+\code{\link{sim_GPCM}()},
+\code{\link{sim_XPL_from_pars}()},
 \code{\link{sim_X_GPCM}()},
 \code{\link{sim_ab_GPCM}()},
 \code{\link{sim_ab}()},
@@ -61,5 +63,23 @@ Other sim_IRT:
 \code{\link{sim_c}()},
 \code{\link{sim_t}()},
 \code{\link{sim_x}()}
+
+Other XPL: 
+\code{\link{XPL_item_labels}()},
+\code{\link{XPL_item_subtitle}()},
+\code{\link{XPL_items_subtitle}()},
+\code{\link{XPL_test_subtitle}()},
+\code{\link{plot_XPL_all}()},
+\code{\link{simX}},
+\code{\link{sim_1PL}()},
+\code{\link{sim_2PL}()},
+\code{\link{sim_3PL}()},
+\code{\link{sim_XPL_from_pars}()},
+\code{\link{sim_ab}()},
+\code{\link{sim_b}()},
+\code{\link{sim_c}()},
+\code{\link{sim_t}()},
+\code{\link{sim_x}()}
 }
+\concept{XPL}
 \concept{sim_IRT}

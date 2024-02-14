@@ -7,7 +7,7 @@
 #' @return TBD
 #' @export
 sim_ctt_eq_eg <- function(ni = 50, np = 1000, rt = 1, ra = 1, rb = 1, rab = 0.85, mt = c(0, 0), st = c(1, 1), gt = c(0, 0), mb = c(0, 0), sb = c(1, 1), gb = c(0, 0), ma = c(0, 0), sa = c(0.2, 0.2), D = 1.702, .quiet = F) {
-  base::cat("\nGenerate IRT parameters, generate item responses, and perform an equipercentile equating")
+  ptp::say("Generate IRT parameters, generate item responses, and perform an equipercentile equating")
   D    <- ptp:::D_value(D)
   xs   <- ptp::sim_xs(ni = ni, np = np, rt = rt, ra = ra, rb = rb, rab = rab, mt = mt, st = st, gt = gt, mb = mb, sb = sb, gb = gb, ma = ma, sa = sa, D = D, .quiet = .quiet)
   xRef <- xs$x1
@@ -44,7 +44,7 @@ sim_ctt_eq_eg <- function(ni = 50, np = 1000, rt = 1, ra = 1, rb = 1, rab = 0.85
 #' @return TBD
 #' @export
 sim_ctt_eq_p2w <- function(n.drop = 2, ni = 50, np = 1000, rab = 0.85, mt = 0, st = 1, gt = 0, mb = 0, sb = 1, gb = 0, ma = 0, sa = 0.2, D = 1.702, .quiet = F) {
-  base::cat("\nGenerate IRT parameters, generate item responses, and perform an equipercentile equating")
+  ptp::say("Generate IRT parameters, generate item responses, and perform an equipercentile equating")
   D     <- ptp:::D_value(D)
   i     <- 1:ni
   iKeep <- base::sample(1:ni, ni - n.drop)
@@ -89,7 +89,7 @@ sim_ctt_eq_p2w <- function(n.drop = 2, ni = 50, np = 1000, rab = 0.85, mt = 0, s
 #' @return TBD
 #' @export
 sim_ctt_eq_w2p <- function(n.add = 2, ni = 50, np = 1000, rab = 0.85, mt = 0, st = 1, gt = 0, mb = 0, sb = 1, gb = 0, ma = 0, sa = 0.2, D = 1.702, .quiet = F) {
-  base::cat("\nGenerate IRT parameters, generate item responses, and perform an equipercentile equating")
+  ptp::say("Generate IRT parameters, generate item responses, and perform an equipercentile equating")
   D     <- ptp:::D_value(D)
   i     <- 1:ni
   iKeep <- base::sample(1:ni, ni - n.add)
