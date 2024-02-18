@@ -1,90 +1,101 @@
-# pcm_item ####
-
 #' @encoding UTF-8
-#' @name pcm_item
-#' @family pcm
-#' @title Calculate Partial Credit Model (PCM) Item-Specific Item Characteristic Curves (ICCs), Item Information Functions (IIFs), Item Category Characteristic Curves (ICCCs), or Item Category Information Functions (ICIFs).
-#' @description Calculates PCM ICCs, IIFs, ICCCs, or ICIFs for test composed solely of constructed response items.
-#' \cr\cr Note that the parameterization of the PCM model is based on item category thresholds defined as the location at which the item score characteristic curve for item score category \eqn{ s } crosses the item score characteristic curve of the next lower item score category \eqn{ s - 1 }.
-#' \cr\cr **References**
-#' \cr\cr Donoghue, J., D. (1994). An empirical examination of the IRT information of Polytomously Scored Reading Items Under the Generalized Partial Credit Model. *Journal of Educational Measurement. 31*(4), pp. 295-311.
-#' \cr\cr Yen, W. M, Fitzpatrick, A. R. (2006). Item Response Theory. In R. L. Brennan (Ed.). *Educational Measurement* (4th ed., pp. 111-153). Praeger Publishers: Westport, CT.
-#' @inheritParams gpcm_item
-#' @return An \eqn{ n_{ p } } by \eqn{ n_{ m + 1 } } matrix of score probabilities.
-pcm_item <- function() {utils::help("pcm_item", package = "ptp")}
+#' @family pcm_functions
+#' @title Functions to Calculate ICCCs, ICIFs, ICCs, IIFs, TCCs, TIFs, and CSEMs Under the Partial Credit Model (pcm)
+#' @description These functions are based on a parameterization of the PCM model with item category thresholds defined as the location at which the item category characteristic curve for item score \eqn{ s } crosses the item category characteristic curve of the next lower item score.
+#'
+#' ## The PCM Model
+#'
+#' For this parameterization of the PCM model, the probability of scoring in item category \eqn{ s = 0 } of item \eqn{ i } given \eqn{ \theta } is
+#'
+#' \deqn{ P_{ i0 } \left( \theta \right) = 1 / \left[ 1 + \sum_{ r = 1 }^{ m_i } e^{ \sum_{ k = 1 }^{ r } \left( \theta - b_{ ik } \right) } \right] }
+#'
+#' and the probability of scoring in each item score category \eqn{ s > 0 } of item \eqn{ i } given \eqn{ \theta } is
+#'
+#' \deqn{ P_{ is } \left( \theta \right) = e^{ \sum_{ k = 1 }^{ s } \left( \theta - b_{ ik } \right) } / \left[ 1 + \sum_{ r = 1 }^{ m_i } e^{ \sum_{ k = 1 }^{ r } \left( \theta - b_{ ik } \right) } \right] }
+#'
+#' where \eqn{ m } is the maximum item score (assuming a score category of 0, which means that the number of item score categories is \eqn{ m_i + 1 }).
+#' \cr
+#' \cr The overall item score probability matrix \eqn{ P_i } is an \eqn{ n_{ \theta } } by \eqn{ m + 1 } matrix where column \eqn{ s + 1 } contains the item category characteristic curve (ICCC) for item score category \eqn{ s }.
+#'
+#' ## Item Category Characteristic Curves (ICCCs)
+#'
+#' The ICCC for item score category \eqn{ s } of item \eqn{ i } is defined simply as \eqn{ P_{ is } \left( \theta \right) }. The collection of ICCCs is gathered into the \eqn{ n_{ \theta } } by \eqn{ m + 1 } item score probability matrix \eqn{ P_i } where \eqn{ P_{ is } \left( \theta \right) } is located in column \eqn{ s + 1 }.
+#'
+#' ## Item Characteristic Curve (ICC)
+#'
+#' The overall ICC for item \eqn{ i } is defined as \eqn{ E_i \left( X | \theta \right ) = \sum_{ s = 1 }^{ m } s P_{ is } \left( \theta \right) }.
+#'
+#' ## Item Information Function (IIF)
+#'
+#' The overall IIF for item \eqn{ i } is defined, following Donoghue (1994), as \eqn{ I_i \left( \theta \right) = D^2 \left( \sum_{ s = 0 }^{ m_i } s^2 P_{ is } \left( \theta \right) - \left[ \sum_{ s = 0 }^{ m_i } s P_{ is } \left( \theta \right) \right]^2 \right) }.
+#'
+#' ## Item Category Information Functions (ICIFs)
+#'
+#' The ICIF for score category \eqn{ s } of item \eqn{ i } is defined, following Yen & Fitzpatrick (2006), as \eqn{ I_{ is } \left( \theta \right) = P_{ is } \left( \theta \right) I_i \left( \theta \right) }. The collection of ICIFs is gathered into an \eqn{ n_{ \theta } } by \eqn{ m_i + 1 } item score information matrix \eqn{ I_i \left( \theta \right) } where \eqn{ I_{ is } \left( \theta \right) } is located in column \eqn{ s + 1 }.
+#'
+#' ## Test Characteristic Curve (TCC)
+#'
+#' The TCC is defined as \eqn{ E \left( x | \theta \right) = \sum_{ i = 1 }^{ n_i } E_i \left( X_i | \theta \right) }.
+#'
+#' ## Test Information Function (TIF)
+#'
+#' The TIF is defined as \eqn{ I \left( \theta \right) = \sum_{ i = 1 }^{ n_i } I_i \left( \theta \right) }.
+#'
+#' ## Conditional Standard Error of Measurement (CSEM)
+#'
+#' The CSEM is defined as \eqn{ SE \left( \theta \right) = 1 / \sqrt{ I \left( \theta \right) } }.
+#'
+#' @section References: Donoghue, J., D. (1994). An empirical examination of the IRT information of polytomously scored reading items under the generalized partial credit Model. *Journal of Educational Measurement. 31*(4), pp. 295-311.
+#' \cr\cr Yen, W. M, Fitzpatrick, A. R. (2006). Item Response Theory. In R. L. Brennan (Ed.), *Educational Measurement* (4th ed., pp. 111-153). Praeger Publishers: Westport, CT.
+#' @param inheritParams gpcm
+#' @return See descriptions of each function in this family,
+#' @export
+pcm <- function() {utils::help("pcm", package = "ptp")}
 
-#' @describeIn pcm_item Calculates an item score probability matrix \eqn{ P } for \eqn{ n_p } persons/test takers and \eqn{ m + 1 } item score categories items (accounting for a zero score category) using the following steps:
-#' \enumerate{
-#'   \item Calculate an \eqn{ n_p } by \eqn{ 1 } matrix of probabilities of each test taker \eqn{ j } scoring in the zero item-score category (\eqn{ s = 0 }) as \eqn{ P_{ i0j } = 1 / \left( 1 + \sum_{ r = 1 }^{ m } e^{ \sum_{ k = 1 }^{ r } \left( \theta_j - b_{ k } \right) } \right) }.
-#'   \item Calculate an \eqn{ n_p } by \eqn{ m } matrix of probabilities of each test taker \eqn{ j } scoring in each non-zero item-score category \eqn{ s } of each item \eqn{ i } as \eqn{ P_{ isj } = e ^ { \sum_{ k = 1 }^{ s } \left( \theta_j - b_{ k } \right) } / \left( 1 + \sum_{ r = 1 }^{ m } e^{ \sum_{ k = 1 }^{ r } \left( \theta_j - b_{ k } \right) } \right) }.
-#'   \item Bind the \eqn{ n_p } by \eqn{ m } matrix to the \eqn{ n_p } by \eqn{ 1 } matrix
-#' }
+#' @describeIn pcm Calculates and returns \eqn{ P_i }.
 #' @export
 pcm_probs <- function(t, b, D = 1.702) {ptp::gpcm_probs(t, b, 1, D = D)}
 
-#' @describeIn pcm_item Alias for `pcm_probs`.
+#' @describeIn pcm An alias for `pcm_probs`.
 #' @export
-pcm_icccs <- function(t, b, D = 1.702) {ptp::gpcm_probs(t, b, 1, D = D)}
+pcm_icccs <- function(t, b, D = 1.702) {ptp::gpcm_iccs(t, b, 1, D = D)}
 
-#' @describeIn pcm_item Calculates a PCM item category characteristic curve for item score \eqn{ x } (see description).
+#' @describeIn pcm Calculates and returns \eqn{ P_{ is } \left( \theta \right) }.
 #' @export
-pcm_iccc <- function(t, b, s, D = 1.702) {ptp::gpcm_probs(t, b, 1, D = D)[ , s + 1]}
+pcm_iccc <- function(t, b, s, D = 1.702) {ptp::gpcm_iccc(t, b, 1, s, D = D)}
 
-#' @describeIn pcm_item Calculates a overall PCM item characteristic curve (ICC) as \eqn{ E \left( X | \theta \right ) = \sum_{ s = 1 }^{ m } k P \left( X = s | \theta \right) }.
+#' @describeIn pcm Calculates and returns \eqn{ E_i \left( X | \theta \right ) }.
 #' @export
-pcm_icc <- function(t, b, a, D = 1.702) {ptp::gpcm_icc(t, b, 1, D = D)}
+pcm_icc <- function(t, b, D = 1.702) {ptp::gpcm_icc(t, b, 1, D = D)}
 
-#' @describeIn pcm_item Calculates a PCM item score information function for a single item score category \eqn{ s } as \eqn{ I_s \left( \theta \right) = P \left( X = s | \theta \right) I \left( \theta \right) } following Yen & Fitzpatric (2006).
-#' @export
-pcm_icif <- function(t, b, s, D = 1.702) {ptp::gpcm_icif(t, b, 1, s, D = D)}
-
-#' @describeIn pcm_items Calculates ICIFs for each of item score category \eqn{ a } of a PCM item as as \eqn{ I_s \left( \theta \right) = P \left( X = s | \theta \right) I \left( \theta \right) } following Yen & Fitzpatric (2006).
+#' @describeIn pcm Calculates and returns \eqn{ I_i }.
 #' @export
 pcm_icifs <- function(t, b, D = 1.702) {ptp::gpcm_icifs(t, b, 1, D = D)}
 
-# pcm_items ####
-
-#' @encoding UTF-8
-#' @name pcm_items
-#' @family pcm
-#' @title Calculate Partial Credit Model (PCM) Item Characteristic Curves (ICCs) and Item Information Functions (IIFs)
-#' @description Calculate either ICCs or IIFs for a collection of PCM item parameters.
-#' @inheritParams gpcm_items
-#' @return An \eqn{ n_p } by \eqn{ n_i } numeric matrix with the ICC or the IIF for item \eqn{ i } in column \eqn{ i }.
-pcm_items <- function() {utils::help("pcm_items", package = "ptp")}
-
-#' @describeIn pcm_items Build an ICC for each of multiple items.
+#' @describeIn pcm Calculates and returns \eqn{ I_{ is } \left( \theta \right) }.
 #' @export
-pcm_iccs <- function(t, b, D = 1.702) {ptp::gpcm_iccs(t, b, 1, D = D)}
+pcm_icif <- function(t, b, s, D = 1.702) {ptp::gpcm_icif(t, b, 1, s, D = D)}
 
-#' @describeIn pcm_items Build an IIF for each of multiple items.
-#' @export
-pcm_iifs <- function(t, b, D = 1.702) {ptp::gpcm_iifs(t, b, 1, D = D)}
-#' @describeIn pcm_items Calculates ICCs for each of \eqn{ n_i } items.
-#' @export
-pcm_iccs <- function(t, b, D = 1.702) {ptp::gpcm_iccs(t, b, 1, D = D)}
-
-#' @describeIn pcm_item Calculates an overall PCM item information function (IIF) for item \eqn{ i } as \eqn{ I_i \left( \theta \right) = D^2 a_i^2 \left[ \sum_{ k = 0 }^{ m_j } k^2 P_{ ik } \left( \theta \right) - \left( \sum){ k = 0 }^{ m_i } k P_{ ik } \left( \theta \right)^2 \right] } following Donoghue (1994).
+#' @describeIn pcm Calculates and returns \eqn{ I_i \left( \theta \right) }.
 #' @export
 pcm_iif <- function(t, b, D = 1.702) {ptp::gpcm_iif(t, b, 1, D = D)}
 
-# pcm_test ####
-
-#' @encoding UTF-8
-#' @name pcm_test
-#' @family pcm
-#' @title Calculate a Partial Credit Model (PCM) Test Characteristic Curve (TCC) or Test Information Function (TIF)
-#' @description Calculate a PCM TCC or TIF for a test composed solely of \eqn{ n_i } constructed response items.
-#' \cr\cr Note that this parameterization of the PCM model is based on item category thresholds defined as the location at which the item score characteristic curve for item score \eqn{ s } crosses the item score characteristic curve of the next lower item score.
-#' @inheritParams gpcm_test
-#' @return A numeric vector of length \eqn{ n_p }.
-pcm_test <- function() {utils::help("pcm_test", package = "ptp")}
-
-#' @describeIn pcm_test Calculates a PCM TCC by calculating item characteristic curves (ICCs) for all items and summing across items.
+#' @describeIn pcm Calculates overall ICCs for an arbitrary number (\eqn{ n }) of items, returning an \eqn{ n_{ \theta } } by \eqn{ n } matrix.
 #' @export
-pcm_tcc <- function(t, b, D = 1.702) {ptp::gpcm_tc(t, b, 1, D = D)}
+pcm_iccs <- function(t, b, D = 1.702) {ptp::gpcm_iccs(t, b, base::rep(1, ptp::N(b)), D = D)}
 
-#' @describeIn pcm_test Calculates a PCM TIF by calculating item information functions (IIFs) for all items and summing across items.
+#' @describeIn pcm Calculates overall IIFs for an arbitrary number (\eqn{ n }) of items, returning an \eqn{ n_{ \theta } } by \eqn{ n } matrix.
 #' @export
-pcm_tif <- function(t, b, D = 1.702) {ptp::gpcm_tif(t, b, 1, D = D)}
+pcm_iifs <- function(t, b, D = 1.702) {ptp::gpcm_iifs(t, b, base::rep(1, ptp::N(b)), D = D)}
 
+#' @describeIn pcm Calculates and returns \eqn{ E \left( x | \theta \right) }.
+#' @export
+pcm_tcc <- function(t, b, D = 1.702) {ptp::gpcm_tcc(t, b, base::rep(1, ptp::N(b)), D = D)}
+
+#' @describeIn pcm Calculates and returns \eqn{ I \left( \theta \right) }.
+#' @export
+pcm_tif <- function(t, b, D = 1.702) {ptp::gpcm_tif(t, b, base::rep(1, ptp::N(b)), D = D)}
+
+#' @describeIn pcm Calculates and returns \eqn{ SE \left( \theta \right)}.
+#' @export
+pcm_csem <- function(t, b, D = 1.702) {ptp::gpcm_csem(t, b, base::rep(1, ptp::N(b)), D = D)}

@@ -39,6 +39,7 @@ Other utilities:
 \code{\link{release}()},
 \code{\link{replace_chars}()},
 \code{\link{say}()},
+\code{\link{spaces}()},
 \code{\link{spfs}()},
 \code{\link{ss}()},
 \code{\link{xplot}()}

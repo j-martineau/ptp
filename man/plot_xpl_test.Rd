@@ -6,7 +6,7 @@
 \alias{plot_xpl_tcc}
 \alias{plot_xpl_tif}
 \alias{plot_xpl_csem}
-\title{Plot a Test Characteristic Curve (TCC), Test Information Function (TIF), or the Conditional Standard Error of Measurement (CSEM) for an xpl IRT Model (1PL, 2PL, 3PL)}
+\title{Plot a Test Characteristic Curve (TCC), Test Information Function (TIF), or the Conditional Standard Error of Measurement (CSEM) for an XPL IRT Model (1PL, 2PL, 3PL)}
 \usage{
 plot_xpl_tcc(
   t,
@@ -15,8 +15,9 @@ plot_xpl_tcc(
   c = NULL,
   D = 1.702,
   items = T,
+  test = NULL,
+  prefix = NULL,
   sub = NULL,
-  cap = NULL,
   border = "black",
   cex = 1,
   save = T,
@@ -24,8 +25,7 @@ plot_xpl_tcc(
   h = 6.5,
   w = 6.5,
   dir = getwd(),
-  sub.dir = "xpl_irt_plots",
-  prefix = NULL,
+  sub.dir = "xpl_plots",
   dev = "png",
   dpi = 300,
   .quiet = F
@@ -38,8 +38,9 @@ plot_xpl_tif(
   c = NULL,
   D = 1.702,
   items = T,
+  test = NULL,
+  prefix = NULL,
   sub = NULL,
-  cap = NULL,
   border = "black",
   cex = 1,
   save = T,
@@ -47,8 +48,7 @@ plot_xpl_tif(
   h = 6.5,
   w = 6.5,
   dir = getwd(),
-  sub.dir = "xpl_irt_plots",
-  prefix = NULL,
+  sub.dir = "xpl_plots",
   dev = "png",
   dpi = 300,
   .quiet = F
@@ -60,8 +60,9 @@ plot_xpl_csem(
   a = NULL,
   c = NULL,
   D = 1.702,
+  test = NULL,
+  prefix = NULL,
   sub = NULL,
-  cap = NULL,
   border = "black",
   cex = 1,
   save = T,
@@ -69,8 +70,7 @@ plot_xpl_csem(
   h = 6.5,
   w = 6.5,
   dir = getwd(),
-  sub.dir = "xpl_irt_plots",
-  prefix = NULL,
+  sub.dir = "xpl_plots",
   dev = "png",
   dpi = 300,
   .quiet = F
@@ -89,6 +89,10 @@ plot_xpl_csem(
 
 \item{items}{Logical scalar indicating whether to include individual item contribution curves on the resulting plot.}
 
+\item{test}{Optional character scalar test name.}
+
+\item{prefix}{Optional character scalar prefix for plot file names.}
+
 \item{save}{Logical scalar indicating whether to save each plot in \code{plots} to PDF format.}
 
 \item{print}{Logical scalar indicating whether to print each plot in \code{plots} to the current graphics device.}
@@ -98,8 +102,6 @@ plot_xpl_csem(
 \item{dir}{Character vector directory in which to save plots.}
 
 \item{sub.dir}{Optional character vector subdirectories in \code{dir} in which to save plots.}
-
-\item{prefix}{Optional character objects flattened and prefixed to file names.}
 
 \item{dev}{Character scalar graphics device name.}
 
@@ -112,19 +114,41 @@ plot_xpl_csem(
 }
 \description{
 Builds a TCC, TIF, or CSEM plot for a test given person and item parameters and saves and/or renders the plot to the current device.
-\cr\cr \strong{\code{plot_xpl_TCC}} plots a TCC, with optional curves for item contributions.
-\cr\cr \strong{\code{plot_xpl_TIF}} plots a TIF, with optional curves for item contributions.
-\cr\cr \strong{\code{plot_xpl_CSEM}} plots a CSEM curve.
+\cr\cr \strong{\code{plot_xpl_tcc}} plots a TCC, with optional curves for item contributions.
+\cr\cr \strong{\code{plot_xpl_tif}} plots a TIF, with optional curves for item contributions.
+\cr\cr \strong{\code{plot_xpl_csem}} plots a CSEM curve.
 }
 \seealso{
-Other plots: 
-\code{\link{plot_lr_vs_le}()},
+Other xpl_plots: 
+\code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_items}}
+
+Other xpl: 
+\code{\link{.labs_xpl_items}()},
+\code{\link{.sub_xpl_items}()},
+\code{\link{.sub_xpl_item}()},
+\code{\link{.sub_xpl_test}()},
+\code{\link{approx_etx}()},
+\code{\link{est_1pl}()},
+\code{\link{est_2pl}()},
+\code{\link{est_3pl}()},
+\code{\link{est_etx}()},
+\code{\link{even_params}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_items}},
-\code{\link{xpl_item_labels}()}
-
-Other IRT: 
-\code{\link{xpl}}
+\code{\link{plot_xpl_param_effects}()},
+\code{\link{prep_X}()},
+\code{\link{simX}()},
+\code{\link{sim_1pl}()},
+\code{\link{sim_2pl}()},
+\code{\link{sim_3pl}()},
+\code{\link{sim_abs}()},
+\code{\link{sim_ab}()},
+\code{\link{sim_b_vals}()},
+\code{\link{sim_c}()},
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_from_pars}()}
 }
-\concept{IRT}
-\concept{plots}
+\concept{xpl}
+\concept{xpl_plots}

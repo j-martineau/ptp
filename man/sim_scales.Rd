@@ -42,7 +42,6 @@ sim_all_maps(
   dev = "png",
   dpi = 300,
   sub = NULL,
-  cap = NULL,
   border = NA,
   cex = 1,
   D = 1.702,

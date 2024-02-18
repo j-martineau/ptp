@@ -253,3 +253,11 @@ replace_chars <- function(x, old, new) {
 #' @return A named single-element list.
 #' @export
 named_scalar_list <- function(x, ...) {x <- base::list(x); base::names(x) <- ptp::collapse(...); x}
+
+#' @encoding UTF-8
+#' @family utilities
+#' @title Create a String of Spaces of a Given Length
+#' @param n The number of spaces to collapse into a string.
+#' @return A character scalar of `n` spaces.
+#' @export
+spaces <- function(n) {ptp::collapse(base::rep(" ", n))}

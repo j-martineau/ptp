@@ -94,10 +94,10 @@ plot_busy <- function(x, y, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = 
 plot_envelope <- function(x, y, lb, ub, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1, .quiet = F) {
   if (!.quiet) {ptp::say("Build scatterplot of ", base::tolower(x.lab), " vs. ", base::tolower(y.lab), " with a confidence envelope")}
   cols <- ptp::ptp_colors(2)                                                                                                # first two colors in the ptp palette
-  ok   <- !base::is.na(x + y + lb + ub)                                                                                     # whether envelope values are OK to be plotted
-  OK   <- !base::is.na(x + y)                                                                                               # whether point values are OK to be plotted
-  data <- base::data.frame(x = x[ok], y = y[ok], ymin = lb[ok], ymax = ub[ok])                                              # store x and ci bounds
-  p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, ymin = ymin, ymax = ymax))                                # initialize a plot
+  ok <- !base::is.na(x + y + lb + ub)                                                                                       # whether envelope values are OK to be plotted
+  OK <- !base::is.na(x + y)                                                                                                 # whether point values are OK to be plotted
+  x <- base::data.frame(x = x[ok], y = y[ok], ymin = lb[ok], ymax = ub[ok])                                                 # store x and ci bounds
+  p <- ggplot2::ggplot(data = x, mapping = ggplot2::aes(x = x, ymin = ymin, ymax = ymax))                                   # initialize a plot
   p <- p + ggplot2::geom_ribbon(color = cols[2], fill = scales::alpha(cols[2], alpha = 0.2))                                # add a ribbon geom to the plot (the envelope)
   p <- p + ggplot2::annotate(geom = "line", x = x[OK], y = y[OK], color = cols[1], na.rm = T)                               # add a line geom to the plot (the means)
   p <- p + ggplot2::annotate(geom = "point", x = x[OK], y = y[OK], shape = 21, color = cols[1], fill = "white", na.rm = T)  # add a point geom to the plot (the means)
@@ -108,13 +108,13 @@ plot_envelope <- function(x, y, lb, ub, lab, x.lab, y.lab, sub = NULL, cap = NUL
 #' @family generic_plots
 #' @title Build a P-P/Q-Q Plot
 #' @param x Numeric vector of randomly generated values from the normal distribution with mean `mn` and standard deviation `sd`.
-#' @param var Character scalar name of the variable being plotted.
 #' @param mn Numeric scalar mean of the normal distribution from which values of `x` were drawn.
 #' @param sd Positive numeric scalar standar deviation of the normal distribution from which values of `x` were drawn.
+#' @param lab Character scalar plot title.
 #' @inheritParams polish_plot
 #' @return A `ggplot` plot object.
 #' @export
-plot_normality <- function(x, var, mn, sd, sub = NULL, border = "black", cex = 1, .quiet = F) {
+plot_normality <- function(x, mn, sd, lab, sub = NULL, border = "black", cex = 1, .quiet = F) {
   if (!.quiet) {ptp::say("Build PP and QQ normality QC plots for ", base::tolower(var))}                                 # user update
   colors   <- ptp::ptp_colors(2)                                                                                         # first two colors in the ptp palette
   x        <- base::sort(x)                                                                                              # sort low to high
@@ -133,9 +133,8 @@ plot_normality <- function(x, var, mn, sd, sub = NULL, border = "black", cex = 1
   type     <- base::c(base::rep("Q-Q Plot", 4), base::rep("P-P Plot", 4))                                                # facet identifiers for which facet each pin applies to
   pins     <- base::data.frame(x = pinsX, y = pinsY, type = type)                                                        # data frame for the pins.
   clear    <- "#FFFFFF01"                                                                                                # white, but 99.6% transparent (alpha = 255/256)
-  cap      <- " \n* before any requested transformation"                                                                 # footnote
-  xLab     <- " \nreference distribution value*"                                                                         # x axis title
-  yLab     <- "sample distribution value*\n "                                                                            # y axis title
+  xLab     <- ptp::.lab(ref.dist.val)                                                                                    # x axis title
+  yLab     <- ptp::.lab(samp.dist.val)                                                                                   # y axis title
   lab      <- ptp::p0("normality( ", var, " )")                                                                          # plot title
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a ggplot object
   p <- p + ggplot2::geom_point(shape = 16, color = colors[1], alpha = 0.5, na.rm = T)                                    # draw the PP and QQ points on the plot with a dark orange x shape
@@ -144,7 +143,7 @@ plot_normality <- function(x, var, mn, sd, sub = NULL, border = "black", cex = 1
   p <- p + ggplot2::geom_abline(slope = 1, intercept = 0, color = "white", linewidth = 0.75)                             # draw an identity reference line in dark blue
   p <- p + ggplot2::geom_abline(slope = 1, intercept = 0, color = colors[2], linewidth = 0.25)                           # draw an identity reference line in dark blue
   p <- p + ggplot2::facet_wrap(facets = ggplot2::vars(type), ncol = 2, scales = "free")                                  # facet the plot with two columns, allowing axis limits to vary by facet
-  ptp::polish_plot(p, lab = lab, x.lab = xLab, y.lab = yLab, sub = sub, cap = cap, border = border, cex = cex, .quiet = .quiet)
+  ptp::polish_plot(p, lab = lab, x.lab = xLab, y.lab = yLab, sub = sub, border = border, cex = cex, .quiet = .quiet)
 }
 
 #' @encoding UTF-8
@@ -159,7 +158,7 @@ plot_density <- function(x, lab, x.lab, sub = NULL, cap = NULL, border = "black"
   col  <- ptp::ptp_colors(1)                                                                                             # first color in the ptp palette
   data <- stats::density(ptp::atoms(x), na.rm = T)                                                                       # estimate the density
   data <- base::data.frame(x = data$x, y = data$y)                                                                       # store x and y
-  yLab <- "estimated density"                                                                                            # y-axis label
+  yLab <- ptp::.lab(dens)                                                                                                # y-axis label
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a plot
   p <- p + ggplot2::geom_area(color = col, fill = scales::alpha(col, 0.25), na.rm = T)                                   # add a point geom to the plot
   ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = yLab, sub = sub, cap = cap, border = border, cex = cex, .quiet = .quiet)
@@ -175,7 +174,7 @@ plot_density <- function(x, lab, x.lab, sub = NULL, cap = NULL, border = "black"
 #' @inheritParams polish_plot
 #' @return `NULL` (called for side effect of printing and/or saving a plot).
 #' @export
-plot_freq_smooth <- function(x, n, lab, x.lab, y.lab = "Frequency", m = 4, n.smooth = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, .quiet = F) {
+plot_freq_smooth <- function(x, n, lab, x.lab, y.lab = "frequency", m = 4, n.smooth = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, .quiet = F) {
   if (!.quiet) {ptp::say("Build raw and smoothed frequency plot for ", base::tolower(x.lab))}
   colors <- ptp::ptp_colors(2)                                                                                            # first two colors in ptp palette
   x <- ptp::atoms(x)                                                                                                      # atomic values in [x] (avoids lingering properties)
@@ -186,5 +185,5 @@ plot_freq_smooth <- function(x, n, lab, x.lab, y.lab = "Frequency", m = 4, n.smo
   p <- p + ggplot2::geom_col(color = colors[1], fill = scales::alpha(colors[1], 0.25), linewidth = 0.15, na.rm = T)       # add a column geom to the plot
   p <- p + ggplot2::annotate(geom = "line", x = x$x, y = x$n.smooth, color = "white"  , linewidth = 1.5)                  # add a wide white background smoothed curve
   p <- p + ggplot2::annotate(geom = "line", x = x$x, y = x$n.smooth, color = colors[2], linewidth = 0.5)                  # add a narrow, non-white foreground smoothed curve
-  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = "frequency", sub = sub, cap = cap, border = border, cex = cex, .quiet = .quiet)
+  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, cap = cap, border = border, cex = cex, .quiet = .quiet)
 }

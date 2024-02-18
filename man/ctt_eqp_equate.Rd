@@ -5,7 +5,7 @@
 \alias{ctt_eqp_equate}
 \title{Conduct an Equipercentile Equating of Total Raw Scores from a Reference Form and a New Form}
 \usage{
-ctt_eqp_equate(x.ref, x.new, m = 3)
+ctt_eqp_equate(x.ref, x.new, m = 3, test = NULL, prefix = NULL)
 }
 \arguments{
 \item{x.ref}{A vector of total raw scores scores on the reference form (\eqn{ x_{ ref } }).}
@@ -13,11 +13,17 @@ ctt_eqp_equate(x.ref, x.new, m = 3)
 \item{x.new}{A vector of underlying scores on the new form (\eqn{ x_{ new } }).}
 
 \item{m}{Integer scalar maximum number of power moments which should be preserved in loglinear-smoothed frequency distributions of \eqn{ x } scores.}
+
+\item{test}{Character scalar test name.}
+
+\item{prefix}{Character scalar plot name prefix for any plots.}
 }
 \value{
 A four-element list with structure
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ m           Integer scalar value of argument [m]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test        Value of the argument [test]
+  $ prefix      Value of the argument [prefix]
+  $ m           Integer scalar value of argument [m]
   $ lookup.R2N  Lookup data frame for equating from ref form to new form
     $ x           all ref form total raw score values
     $ n.raw       unsmoothed [x] frequencies
@@ -77,32 +83,42 @@ Conducts an equipercentile equating using the \code{\link[SNSequate:loglin.smoot
 }
 \seealso{
 Other ctt: 
+\code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_convert_eqp}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_eqp_equate}()},
-\code{\link{sim_ctt_mc}()},
+\code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_forms}()}
 
 Other equating: 
 \code{\link{ctt_convert_eqp}()},
-\code{\link{lin_interp_from_prs}()},
 \code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_lr_vs_le}()},
-\code{\link{prs_from_ns}()},
+\code{\link{plot_lin_reg_vs_lin_eq}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{sim_ctt_eq_cr_scoring_change}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_eqp_equate}()},
 \code{\link{sim_forms}()}
+
+Other equipercentile_equating: 
+\code{\link{ctt_convert_eqp}()},
+\code{\link{lin_interp_from_prs}()},
+\code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{prs_from_ns}()},
+\code{\link{sim_ctt_eqp_equate}()}
 }
 \concept{ctt}
 \concept{equating}
+\concept{equipercentile_equating}

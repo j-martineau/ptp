@@ -26,8 +26,7 @@ Adds skewness to values sampled from a normal distribution with mean \eqn{ \mu_x
 }
 \seealso{
 Other sim_irt: 
-\code{\link{even_params}},
-\code{\link{sim_xpl_from_pars}()},
-\code{\link{simulation_subtitles}()}
+\code{\link{even_params}()},
+\code{\link{sim_xpl_from_pars}()}
 }
 \concept{sim_irt}

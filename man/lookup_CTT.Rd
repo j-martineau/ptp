@@ -30,18 +30,20 @@ Creates a scoring lookup \code{\link[tibble]{tibble}} for CTT psychometrics with
 }
 \seealso{
 Other ctt: 
+\code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_eqp_equate}()},
-\code{\link{sim_ctt_mc}()},
+\code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_forms}()}
 
 Other lookup: 
@@ -49,20 +51,20 @@ Other lookup:
 \code{\link{lookup_etx}()}
 
 Other scaling: 
-\code{\link{arcsin}},
+\code{\link{.sub_scale}()},
+\code{\link{arcin_scaling_method}()},
 \code{\link{lookup_1pl}()},
 \code{\link{lookup_etx}()},
-\code{\link{loss_hoss}},
-\code{\link{mean_sd}},
-\code{\link{piecewise}},
+\code{\link{loss_hoss_scaling_method}()},
+\code{\link{mean_sd_scaling_method}()},
+\code{\link{piecewise_scaling_method}()},
 \code{\link{plot_X}()},
 \code{\link{plot_map}()},
-\code{\link{plot_scale}()},
-\code{\link{point_mean}},
-\code{\link{point_point}},
-\code{\link{point_sd}},
+\code{\link{plot_scales}()},
+\code{\link{point_mean_scaling_method}()},
+\code{\link{point_point_scaling_method}()},
+\code{\link{point_sd_scaling_method}()},
 \code{\link{scale_tau}()},
-\code{\link{scaling_subtitles}()},
 \code{\link{sim_forms}()}
 }
 \concept{ctt}

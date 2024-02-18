@@ -22,8 +22,7 @@ Coders of this package can insert a new \verb{else if \{...\}} statement into th
 \seealso{
 Other plot_utils: 
 \code{\link{add_identity}()},
-\code{\link{axis_breaks}},
-\code{\link{plot_labs}()},
+\code{\link{axis_breaks}()},
 \code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},

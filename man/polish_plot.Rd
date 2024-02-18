@@ -60,9 +60,8 @@ Attach title, subtitle, axis titles, and/or caption and apply common thematic pl
 \seealso{
 Other plot_utils: 
 \code{\link{add_identity}()},
-\code{\link{axis_breaks}},
+\code{\link{axis_breaks}()},
 \code{\link{n_plots}()},
-\code{\link{plot_labs}()},
 \code{\link{plot_size}()},
 \code{\link{process_plots}()},
 \code{\link{ptp_colors}()},

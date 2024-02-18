@@ -34,6 +34,7 @@ Other utilities:
 \code{\link{replace_chars}()},
 \code{\link{save_obj}()},
 \code{\link{say}()},
+\code{\link{spaces}()},
 \code{\link{spfs}()},
 \code{\link{ss}()},
 \code{\link{xplot}()}

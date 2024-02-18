@@ -211,9 +211,8 @@ See the \emph{canvas configurations} section for information about how this is o
 \seealso{
 Other plot_utils: 
 \code{\link{add_identity}()},
-\code{\link{axis_breaks}},
+\code{\link{axis_breaks}()},
 \code{\link{n_plots}()},
-\code{\link{plot_labs}()},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
 \code{\link{ptp_colors}()},

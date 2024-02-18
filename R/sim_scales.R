@@ -255,12 +255,12 @@ sim_scales <- function(models = sim_models(), methods = scaling_methods(), dir =
       lab  <- ptp::p0(base::c("scale", mod, MET, ptp::fork(ideal, "ideal", NULL), "twins"), collapse = "_")              # : : create a label for an object name
       obj  <- ptp::sim_twin_scales(mod, met, D = D, ...)                                                                 # : : create an object to take that name (simulated twin scales)
       file <- ptp::p0(datadir, sep, lab, ".Robj")                                                                        # : : create the file name for the data object
-      base::assign(lab, obj)                                                                                             # : : create an objecte with the specified object name
+      base::assign(lab, obj)                                                                                             # : : create an object with the specified object name
       base::save(list = lab, file = file)                                                                                # : : save it in the [results/data] directory
       base::rm(list = lab)                                                                                               # : : remove the extra object
       base::gc()                                                                                                         # : : and do garbage collection
-      subdir <- ptp::p0(mod, "_", MET)                                                                                   # : : create a partial path to a subdirectory for the combination of model and method
-      savdir <- ptp::p0(base::c(plotdir, subdir), collapse = sep)                                                        # : : create the full path to that subdirectory
+      subdir <- ptp::p0(mod, "_", MET)                                                                                   # : : create a partial path to a sub-directory for the combination of model and method
+      savdir <- ptp::p0(base::c(plotdir, subdir), collapse = sep)                                                        # : : create the full path to that sub-directory
       if (!base::dir.exists(savdir)) {base::dir.create(savdir)}                                                          # : : IF it doesn't already exist, create it
       ptp::plot_twin_scales(obj, dir = savdir)                                                                           # : : plot the
       base::rm(obj)                                                                                                      # : : remove the object
@@ -508,7 +508,7 @@ sim_all_scales <- function(dir = getwd(), D = 1.702, .quiet = F, ...) {ptp::sim_
 
 #' @rdname sim_scales
 #' @export
-sim_all_maps <- function(h = 6.3, w = 11.93, dir = getwd(), dev = "png", dpi = 300, sub = NULL, cap = NULL, border = NA, cex = 1, D = 1.702, .quiet = F, ...) {
+sim_all_maps <- function(h = 6.3, w = 11.93, dir = getwd(), dev = "png", dpi = 300, sub = NULL, border = NA, cex = 1, D = 1.702, .quiet = F, ...) {
   D        <- ptp::D_value(D)
   sep      <- base::.Platform$file.sep                                                                                   # for convenience
   methods0 <- base::c("loss-hoss", "piecewise", "point-point", "point-mean", "point-sd", "mean-sd")                      # all scaling methods except for arcsin
@@ -528,9 +528,9 @@ sim_all_maps <- function(h = 6.3, w = 11.93, dir = getwd(), dev = "png", dpi = 3
       subdir <- ptp::p0(mod, "_", MET)                                                                                   # : : create a partial path to a subdirectory for the combination of model and method
       savdir <- ptp::p0(base::c(plotdir, subdir), collapse = sep)                                                        # : : create the full path to that subdirectory
       if (!base::dir.exists(savdir)) {base::dir.create(savdir)}                                                          # : : IF it doesn't already exist: create it
-      p <- base::list(MAP = ptp::set_groups(ptp::plot_map(scale, sub = sub, cap = cap, border = border, cex = cex,       # : : build and store score mapping plot
-                                                          .quiet = .quiet)))                                             # : :   ...
-      ptp::process_plots(p, T, F, h = h, w = w, dir = savdir, dev = dev, dpi = dpi, .quiet = .quiet)                     # : : process the plots
+      p <- ptp::plot_map(scale, sub = sub, border = border, cex = cex, .quiet = .quiet)                                  # : : build score mapping plot
+      p <- base::List(score_map = ptp::set_groups(p))                                                                    # : : store score mapping plot
+      ptp::process_plots(p, T, F, h = h, w = w, dir = savdir, dev = dev, dpi = dpi, .quiet = .quiet)                     # : : process the plot
       base::gc()                                                                                                         # : : and do garbage collection
   }}                                                                                                                     # END FOR : END FOR
 }

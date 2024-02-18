@@ -8,8 +8,11 @@
 \alias{tbrks}
 \alias{xbrks}
 \alias{ibrks}
+\alias{ebrks}
 \title{Functions to Create Axis Tick (break) Values}
 \usage{
+axis_breaks()
+
 nbrks(max.n)
 
 pbrks()
@@ -19,6 +22,8 @@ tbrks(min.t, max.t)
 xbrks(ni)
 
 ibrks(max.i)
+
+ebrks(max.e)
 }
 \arguments{
 \item{max.n}{Integer scalar maximum frequency.}
@@ -28,6 +33,8 @@ ibrks(max.i)
 \item{ni}{Integer scalar number of items.}
 
 \item{max.i}{Numeric scalar maximum item or test information value.}
+
+\item{max.e}{Numeric scalar maximum conditional standard error of measurement value.}
 }
 \value{
 A numeric vector.
@@ -47,12 +54,13 @@ Functions to Create Axis Tick (break) Values
 
 \item \code{ibrks()}: Approximately 11 information breaks.
 
+\item \code{ebrks()}: Approximately 11 information breaks.
+
 }}
 \seealso{
 Other plot_utils: 
 \code{\link{add_identity}()},
 \code{\link{n_plots}()},
-\code{\link{plot_labs}()},
 \code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},

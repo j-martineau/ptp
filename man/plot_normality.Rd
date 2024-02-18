@@ -7,9 +7,9 @@
 \usage{
 plot_normality(
   x,
-  var,
   mn,
   sd,
+  lab,
   sub = NULL,
   border = "black",
   cex = 1,
@@ -19,11 +19,11 @@ plot_normality(
 \arguments{
 \item{x}{Numeric vector of randomly generated values from the normal distribution with mean \code{mn} and standard deviation \code{sd}.}
 
-\item{var}{Character scalar name of the variable being plotted.}
-
 \item{mn}{Numeric scalar mean of the normal distribution from which values of \code{x} were drawn.}
 
 \item{sd}{Positive numeric scalar standar deviation of the normal distribution from which values of \code{x} were drawn.}
+
+\item{lab}{Character scalar plot title.}
 
 \item{sub}{An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.}
 

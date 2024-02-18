@@ -13,8 +13,7 @@ plot_ctt_eqp_equate(
   h = 6.5,
   w = 6.5,
   dir = getwd(),
-  sub.dir = "eqp_equate",
-  prefix = NULL,
+  sub.dir = "equating_plots",
   dev = "png",
   dpi = 300,
   sub = NULL,
@@ -23,7 +22,7 @@ plot_ctt_eqp_equate(
 )
 }
 \arguments{
-\item{x}{The result of a call to \code{\link{eqp_equate}}.}
+\item{x}{The result of a call to \code{\link{eqp_equate}} or \code{\link{sim_ctt_eqp_equate}}.}
 
 \item{border}{Valid color representation (including \code{NA} for no border).}
 
@@ -36,8 +35,6 @@ plot_ctt_eqp_equate(
 \item{dir}{Character vector directory in which to save plots.}
 
 \item{sub.dir}{Optional character vector subdirectories in \code{dir} in which to save plots.}
-
-\item{prefix}{Optional character objects flattened and prefixed to file names.}
 
 \item{dev}{Character scalar graphics device name.}
 
@@ -57,33 +54,46 @@ Plot Results of Simple Equipercentile Equating
 }
 \seealso{
 Other ctt: 
+\code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_mc_analysis}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_eqp_equate}()},
-\code{\link{sim_ctt_mc}()},
+\code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_forms}()}
 
 Other equating: 
 \code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
-\code{\link{lin_interp_from_prs}()},
-\code{\link{plot_lr_vs_le}()},
-\code{\link{prs_from_ns}()},
+\code{\link{plot_lin_reg_vs_lin_eq}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{sim_ctt_eq_cr_scoring_change}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_eqp_equate}()},
 \code{\link{sim_forms}()}
+
+Other plot_equating: 
+\code{\link{plot_sim_ctt_eqp_equate}()}
+
+Other equipercentile_equating: 
+\code{\link{ctt_convert_eqp}()},
+\code{\link{ctt_eqp_equate}()},
+\code{\link{lin_interp_from_prs}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{prs_from_ns}()},
+\code{\link{sim_ctt_eqp_equate}()}
 }
 \concept{ctt}
 \concept{equating}
-\concept{plot_scaling_and_equating}
+\concept{equipercentile_equating}
+\concept{plot_equating}

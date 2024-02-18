@@ -7,25 +7,29 @@
 \usage{
 sim_abs(
   ni = 100,
-  ra = 1,
   rb = 1,
+  ra = 1,
   rab = 0.85,
-  ma = c(0, 0),
-  sa = c(0.2, 0.2),
   mb = c(0, 0),
   sb = c(1, 1),
   gb = c(0, 0),
+  ma = c(0, 0),
+  sa = c(0.2, 0.2),
   .quiet = FALSE
 )
 }
 \arguments{
 \item{ni}{A positive whole number count of items.}
 
-\item{rab}{Numeric scalar correlation of \eqn{ a } and \eqn{ b } before transforming \eqn{ a } to lognormal and \eqn{ b } to skewnormal.}
+\item{rb}{Numeric scalar correlation (\eqn{ \rho_{ b_1 b_2 } }) of the two vectors of \eqn{ b }-parameters before transformation to skewnormal.}
 
-\item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw values of \eqn{ a } (before transformation to lognormal).}
+\item{ra}{Numeric scalar correlation (\eqn{ \rho_{ a_1 a_2 } }) of the two vectors of \eqn{ a }-parameters before transformation to lognormal and rescaling.}
 
-\item{mb, sb, gb}{Numeric scalar location/mean, scale/standard deviation, and skewness of the skewnormal distribution from which to dray values of \eqn{ b }. When \code{gb = 0}, the distribution is the normal distribution with the specified mean and standard deviation.}
+\item{rab}{Numeric scalar correlation (\eqn{ \rho_{ a_{ . } b_{ . } } }) of \eqn{ a_{ . } } and \eqn{ b_{ . } } before transforming \eqn{ a }s to lognormal and \eqn{ b }s to skewnormal.}
+
+\item{mb, sb, gb}{Two-element numeric vectors of locations/means, scales/standard deviations, and skewnesses of the skewnormal distribution from which to draw two vectors of known \eqn{ b }-parameters. When \code{gb = c(0, 0)}, the distributions are the normal distribution with the specified means and standard deviations.}
+
+\item{ma, sa}{Two-element numeric vectors of means and standard deviations of the normal distribution from which to draw two correlated vectors of \eqn{ a } (before transformation to lognormal).}
 
 \item{quiet}{Logical scalar indicating whether to suppres progress messages.}
 }
@@ -48,7 +52,12 @@ Conducts simulation using the following steps:
 }
 \seealso{
 Other sim: 
-\code{\link{simX}},
+\code{\link{.sub_sim}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{plot_sim_gpcm_all}()},
+\code{\link{plot_sim_pcm_all}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
 \code{\link{sim_3pl}()},
@@ -57,36 +66,40 @@ Other sim:
 \code{\link{sim_ab_gpcm}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
-\code{\link{sim_b}()},
+\code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_eqp_equate}()},
 \code{\link{sim_c}()},
-\code{\link{sim_gpcm}()},
-\code{\link{sim_pcm}()},
-\code{\link{sim_t}()},
-\code{\link{sim_x}()}
+\code{\link{sim_gpcms}()},
+\code{\link{sim_pcms}()},
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()}
 
 Other xpl: 
+\code{\link{.labs_xpl_items}()},
+\code{\link{.sub_xpl_items}()},
+\code{\link{.sub_xpl_item}()},
+\code{\link{.sub_xpl_test}()},
 \code{\link{approx_etx}()},
 \code{\link{est_1pl}()},
 \code{\link{est_2pl}()},
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
+\code{\link{even_params}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_param_effects}()},
+\code{\link{plot_xpl_test}},
 \code{\link{prep_X}()},
-\code{\link{simX}},
+\code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
 \code{\link{sim_3pl}()},
 \code{\link{sim_ab}()},
-\code{\link{sim_b}()},
+\code{\link{sim_b_vals}()},
 \code{\link{sim_c}()},
-\code{\link{sim_t}()},
-\code{\link{sim_xpl_from_pars}()},
-\code{\link{sim_x}()},
-\code{\link{xpl_item_labels}()},
-\code{\link{xpl_item_subtitle}()},
-\code{\link{xpl_items_subtitle}()},
-\code{\link{xpl_test_subtitle}()}
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_from_pars}()}
 }
 \concept{sim}
 \concept{xpl}

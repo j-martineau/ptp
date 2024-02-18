@@ -10,8 +10,10 @@
 \alias{xpl_tif}
 \alias{xpl_csem}
 \alias{xpl_tcc}
-\title{Calculate Basic Values for an XPL IRT MODEL (1PL, 2PL, or 3PL)}
+\title{Calculate Basic Values for an XPL IRT model (1PL, 2PL, or 3PL)}
 \usage{
+xpl()
+
 xpl_icc(t, b, a = NULL, c = NULL, D = 1.702)
 
 xpl_prob(t, b, a = NULL, c = NULL, D = 1.702)
@@ -42,19 +44,74 @@ xpl_tcc(t, b, a = NULL, c = NULL, D = 1.702)
 \cr\cr \strong{\code{xpl_tif}}, \strong{\code{xpl_csem}}, and \strong{\code{xpl_tcc}} return a numeric vector of length \eqn{ n_p }.
 }
 \description{
-This family of functions calculates basic 1PL, 2PL, or 3PL quantities for \eqn{ n_p } persons and \eqn{ n_i } items from a vector of \eqn{ n_p } \eqn{ \theta } values, a vector of \eqn{n_i} \eqn{ b } values, a vector of \eqn{n_i} \eqn{ a } values, and a vector of \eqn{n_i} \eqn{ c } values.
-\cr\cr \strong{\code{xpl_icc}} (alias \code{xpl_prob}) calculates the probability of correct response on item \eqn{ i } at \eqn{ \theta } with the 3PL IRT model \eqn{ p_i \left( \theta \right) = c_i + \left( 1 - c_i \right) / \left( 1 + e^{ -a_i \left( \theta - b_i \right) } \right) }.
-When \code{c} is \code{NULL}, this resolves to the 2PL IRT model \eqn{ p_i \left( \theta \right) =  1 / \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right) }.
-When \code{a} is also \code{NULL}, this resolves to the 1PL IRT model \eqn{ p_i \left( \theta \right) = 1 / \left( 1 + e^{ - \left( \theta - b_i \right) } \right) }.
-\cr\cr \strong{\code{xpl_iif}} (alias \code{xpl_info}) calculates item information function values at \eqn{ \theta } as \eqn{ I_i \left( \theta \right) = a_i^2 q_i \left( p_i \left( \theta \right) - c_i \right)^2 / p_i \left( 1 - c_i \right)^2 } where \eqn{ q_i \left( \theta \right) = 1 - p_i \left( \theta \right) }.
-When \code{c} is \code{NULL}, this resolves to \eqn{ I_i \left( \theta \right) = a_i^2 p_i \left( \theta \right) q_i \left( \theta \right) }.
-When \code{a} is also \code{NULL}, this resolves to  \eqn{ I_i \left( \theta \right) = p_i \left( \theta \right) q_i \left( \theta \right) }.
-\cr\cr \strong{\code{xpl_tif}} calculates values of the test information function at \eqn{ \theta } as \eqn{ I \left( \theta \right) = \sum_i I_i \left( \theta \right) }.
-\cr\cr \strong{\code{xpl_csem}} calculates conditional standard error of measurement at \eqn{ \theta } as \eqn{ CSEM \left( \theta \right) = 1 / \sqrt{ I \left( \theta \right) } }.
-\cr\cr \strong{\code{xpl_tcc}} calculates a test characteristic curve (or the expected total raw score at \eqn{ \theta }) as \eqn{ E_x \left( \theta \right) = \sum_i p_i \left( \theta \right) }.
+This family of functions calculates basic 1PL, 2PL, or 3PL quantities for \eqn{ n_p } persons and \eqn{ n_i } items from a vector of \eqn{ n_p } person train (\eqn{ \theta }) values, a vector of \eqn{n_i} item difficulty (\eqn{ b }) values, an optional vector of \eqn{n_i} item discrimination (\eqn{ a }) values, and an optional vector of \eqn{n_i} pseudo-guessin (\eqn{ c }) values.
+\cr\cr The 1-parameter logistic (1PL) IRT model is parameterized as \eqn{ P \left( X_{ ij } = 1 | \theta_j, b_i \right) = 1 / \left( 1 + e^{ -D \left( \theta_j - b_i \right) } \right) } where
+\tabular{lrll}{
+   \tab \eqn{ X_{ ij } } \tab    \tab is person \eqn{ j }'s score on item \eqn{ i }, \cr
+   \tab \eqn{ \theta_j } \tab    \tab is person \eqn{ j }'s latent trait parameter,  \cr
+   \tab \eqn{ b_i      } \tab    \tab is item \eqn{ i }'s difficulty parameter, and  \cr
+   \tab \eqn{ D        } \tab    \tab is a scaling parameter (either \eqn{ 1 } or \eqn{ 1.702 } where a value of
+\eqn{ 1.702 } ensures that a logistic IRT model closely approximates an IRT
+model based on the normal ogive).
 }
-\seealso{
-Other IRT: 
-\code{\link{plot_xpl_test}}
+The 2-parameter logistic (2PL) IRT model is parameterized as \eqn{ P \left( X_{ ij } = 1 | \theta_j, b_i, a_i \right) = 1 / \left( 1 + e^{ -D a_i \left( \theta_j - b_i \right) } \right) } where
+\tabular{lrll}{
+   \tab \eqn{ a_i } \tab    \tab is item \eqn{ i }'s discrimination parameter
 }
+When \eqn{ a_i = 1 }, the 2PL IRT model resolves to the 1PL IRT model.
+\cr\cr The 3-parameter logistic (2PL) IRT model is parameterized as \eqn{ P \left( X_{ ij } = 1 | \theta_j, b_i, a_i, c_i \right) = c_i + \left( 1 - c_i \right) / \left( 1 + e^{ -D a_i \left( \theta_j - b_i \right) } \right) } where
+\tabular{lrll}{
+   \tab \eqn{ c_i } \tab    \tab is item \eqn{ i }'s pseudo-guessing parameter (which might rather be thought of as some combination of item guessability and the sample mean examinee propensity to guess).
+}
+When \eqn{ c_i = 0 }, the 3PL IRT model resolves to the 2PL IRT model.
+\subsection{Item Characteristic Curve (ICC)}{
+
+Item \eqn{ i }' 1PL ICC is simply \eqn{ P_i \left( \theta \right) = P \left( X_i = 1 | \theta, b_i \right) }.
+\cr
+\cr Its 2PL ICC is simply \eqn{ P_i \left( \theta \right) = P \left( X_i = 1 | \theta, b_i, a_i \right) }.
+\cr
+\cr Its 3PL ICC is simply \eqn{ P_i \left( \theta \right) = P \left( X_i = 1 | \theta, b_i, a_i, c_i \right) }.
+}
+
+\subsection{Item Information Function (IIF)}{
+
+Item \eqn{ i }' 1PL IIF is \eqn{ I_i \left( \theta \right) = P_i \left( \theta, \right) Q_i \left( \theta, \right) } where \eqn{ Q_i \left( \theta \right) = 1 - P_i \left( \theta \right)}
+\cr
+\cr Its 2PL IIF is \eqn{ I_i \left( \theta \right) = D^2 a_i^2 P_i \left( \theta \right) Q_i \left( \theta \right) }.
+\cr
+\cr Its 3PL IIF is \eqn{ I_i \left( \theta \right) = D^2 a_i^2 Q_i \left( P_i \left( \theta \right) - c_i \right)^2 / P_i \left( 1 - c_i \right)^2 }.
+}
+
+\subsection{Test Characteristic Curve (TCC)}{
+
+A TCC is calculated for a collection of items as \eqn{ E \left( x | \theta \right) = \sum_i P_i \left( \theta \right) }.
+}
+
+\subsection{Test Information Function (TIF)}{
+
+A TIF is calculated for a collection of items as \eqn{ I \left( \theta \right) = \sum_i I_i \left( \theta \right) }.
+}
+
+\subsection{Conditional Standard Error of Measurement (CSEM) Curve}{
+
+A test's CSEM curve is calculated as \eqn{ CSEM \left( \theta \right) = 1 / \sqrt{ I \left( \theta \right) } }.
+}
+}
+\section{Functions}{
+\itemize{
+\item \code{xpl_icc()}: Calculates a 1PL, 2PL, or 3PL ICC.
+
+\item \code{xpl_prob()}: An alias for \code{xpl_icc}
+
+\item \code{xpl_iif()}: Calculates a 1PL, 2PL, or 3PL IIF.
+
+\item \code{xpl_info()}: An alias for \code{xpl_iif}
+
+\item \code{xpl_tif()}: Calculates a 1PL, 2PL, or 3PL TIF.
+
+\item \code{xpl_csem()}: Calculates a 1PL, 2PL, or 3PL CSEM curve.
+
+\item \code{xpl_tcc()}: Calculates a 1PL, 2PL, or 3PL TCC.
+
+}}
 \concept{IRT}

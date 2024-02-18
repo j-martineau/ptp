@@ -27,9 +27,8 @@ Scales a vector of values to a plot location given the minimum and maximum possi
 \seealso{
 Other plot_utils: 
 \code{\link{add_identity}()},
-\code{\link{axis_breaks}},
+\code{\link{axis_breaks}()},
 \code{\link{n_plots}()},
-\code{\link{plot_labs}()},
 \code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},

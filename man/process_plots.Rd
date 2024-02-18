@@ -52,9 +52,8 @@ Plot height is calculated as \code{ph * (h - xh)} and plot width is calculated a
 \seealso{
 Other plot_utils: 
 \code{\link{add_identity}()},
-\code{\link{axis_breaks}},
+\code{\link{axis_breaks}()},
 \code{\link{n_plots}()},
-\code{\link{plot_labs}()},
 \code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{ptp_colors}()},

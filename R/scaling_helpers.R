@@ -47,6 +47,7 @@ clip_lookup <- function(scale, excerpt = TRUE) {
 #' @return A numeric vector of length `length(tau)`.
 #' @export
 tau2u <- function(tau, params) {
+
   method <- params$method                                                                                                # extract the scaling method
   tau <- ptp::atoms(tau)                                                                                                 # reduce tau to a naked atomic vector
   if (method == "piecewise") {                                                                                           # IF method is piecewise
@@ -109,17 +110,23 @@ u2s <- function(u, params) {base::as.integer(base::round(base::pmax(params$loss,
 #' @param tau.min,tau.max Numeric scalar minimum and maximum underlying score scale values, respectively. `t.max` and `t.max` are ignored when `p.loss < 0` and `p.hoss < 0`, respectively. Default values are the minimum and maximum non-infinite observed scores on the underlying score scale. However, the observed values may not give enough range. For example, it may be desirable to anchor the scale to a score of zero on the bottom end and/or a perfect score on the top end, but it is possible that those scores are not observed.
 #' @export
 tau_loss <- function(tau, p.loss, tau.min = NULL, tau.max = NULL) {
+
   if (base::is.null(tau.min)) {tau.min <- base::min(tau[!base::is.infinite(tau)], na.rm = T)}                            # if no value of tau has been specified as the minimum, make it the minimum observed value
   if (base::is.null(tau.max)) {tau.max <- base::max(tau[!base::is.infinite(tau)], na.rm = T)}                            # if no value of tau has been specified as the maximum, make it the maximum observed value
+
   if (p.loss < 0) {ptp::atoms(stats::quantile(tau, base::abs(p.loss)))} else {tau.min - p.loss * (tau.max - tau.min)}    # if [p.loss] specifies capping at a quantile, do it, otherwise decrease by [p.loss] times the range of tau
+
 }
 
 #' @rdname tau_loss
 #' @export
 tau_hoss <- function(tau, p.hoss, tau.min, tau.max) {
+
   if (base::is.null(tau.min)) {tau.min <- base::min(tau[!base::is.infinite(tau)], na.rm = T)}                             # if no value of tau has been specified as the minimum, make it the minimum observed value
   if (base::is.null(tau.max)) {tau.max <- base::max(tau[!base::is.infinite(tau)], na.rm = T)}                             # if no value of tau has been specified as the maximum, make it the maximum observed value
+
   if (p.hoss < 0) {ptp::atoms(stats::quantile(tau, 1 - base::abs(p.hoss)))} else {tau.max + p.hoss * (tau.max - tau.min)} # if [p.hoss] specifies capping at a quantile, do it, otherwise increase by [p.hoss] times the range of tau
+
 }
 
 #' @encoding UTF-8
@@ -136,17 +143,24 @@ tau_hoss <- function(tau, p.hoss, tau.min, tau.max) {
 #' ```
 #' @export
 score_map <- function(s, x, .quiet = F) {
+
   if (!.quiet) {ptp::say("Build total raw score to reportable scaled score map")}                                        # update user
+
   j <- !base::is.na(x) & !base::is.na(s) & !base::is.infinite(x) & !base::is.infinite(s)                                 # index non-missing, finite cases on both [s] and [x]
+
   x <- x[j]                                                                                                              # reduce [x] to just the indexed values
   s <- s[j]                                                                                                              # reduce [s] to just the indexed values
+
   us <- base::sort(base::unique(s))                                                                                      # get sorted, unique values of [s]
   y <- tibble::tibble(s = us, x.min = NA_integer_, x.max = NA_integer_)                                                  # preallocate the results tibble
+
   for (i in 1:ptp::N(us)) {                                                                                              # FOR each unique value of [s]
     ix <- x[s == us[i]]                                                                                                  # : get values of [x] associated with the unique value of [s]
     if (ptp::N(ix) > 0) {                                                                                                # : IF there are any
       y$x.min[i] <- ptp::min0(ix)                                                                                        # : : store the minimum value of [x] associated with the unique value of [x]
       y$x.max[i] <- ptp::max0(ix)                                                                                        # : : store the maximum value of [x] associated with the unique value of [x]
     }}                                                                                                                     # END IF : END FOR
+
   y
+
 }

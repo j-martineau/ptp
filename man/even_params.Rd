@@ -9,6 +9,8 @@
 \alias{even_cs}
 \title{Generate Evenly Spaced Known IRT Parameter Values}
 \usage{
+even_params()
+
 even_ts(D = 1.702, n = 10000, max.t = NULL)
 
 even_bs(D = 1.702, n = 7, max.b = NULL)
@@ -23,15 +25,50 @@ even_cs(n = 7, min.c = 0, max.c = 0.4)
 \item{n}{Number of evenly spaced values to produce.}
 }
 \description{
-\strong{\code{even_ts}} generates \code{n} evenly spaced values in the interval \verb{[-max.t, max.t]}. Defaults to \verb{[-4, 4]} when \code{D = 1.702} vs. \verb{[-6, 6]} when \code{D = 1}.
-\cr\cr       \strong{\code{even_bs}} generates \code{n} evenly spaced values in the interval \verb{[-max.b, max.b]}. Defaults to \verb{[-2, 2]} when \code{D = 1.702} vs. \verb{[-3, 3]} when \code{D = 1}.
-\cr\cr       \strong{\code{even_as}} generates \code{n} evenly spaced values in the interval \verb{[min.a, max.a]}. Defaults to \verb{[0.5, 2.75]} when \code{D = 1.702} vs. \verb{[0.75, 3]} when \code{D = 1}.
-\cr\cr       \strong{\code{even_cs}} generates \code{n} evenly spaced values in the interval \verb{[min.c, max.c]}.
+Simulates even spaced \eqn{ \theta }-, \eqn{ b }-, \eqn{ a }-, or \eqn{ c }-parameters.
 }
+\section{Functions}{
+\itemize{
+\item \code{even_ts()}: Generates \code{n} evenly spaced values in the interval \verb{[-max.t, max.t]}. Defaults to \verb{[-4, 4]} when \code{D = 1.702} vs. \verb{[-6, 6]} when \code{D = 1}.
+
+\item \code{even_bs()}: Generates \code{n} evenly spaced values in the interval \verb{[-max.b, max.b]}. Defaults to \verb{[-2, 2]} when \code{D = 1.702} vs. \verb{[-3, 3]} when \code{D = 1}.
+
+\item \code{even_as()}: Generates \code{n} evenly spaced values in the interval \verb{[min.a, max.a]}. Defaults to \verb{[0.5, 2.75]} when \code{D = 1.702} vs. \verb{[0.75, 3]} when \code{D = 1}.
+
+\item \code{even_cs()}: Generates \code{n} evenly spaced values in the interval \verb{[min.c, max.c]}.
+
+}}
 \seealso{
 Other sim_irt: 
 \code{\link{add_skew}()},
-\code{\link{sim_xpl_from_pars}()},
-\code{\link{simulation_subtitles}()}
+\code{\link{sim_xpl_from_pars}()}
+
+Other xpl: 
+\code{\link{.labs_xpl_items}()},
+\code{\link{.sub_xpl_items}()},
+\code{\link{.sub_xpl_item}()},
+\code{\link{.sub_xpl_test}()},
+\code{\link{approx_etx}()},
+\code{\link{est_1pl}()},
+\code{\link{est_2pl}()},
+\code{\link{est_3pl}()},
+\code{\link{est_etx}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_param_effects}()},
+\code{\link{plot_xpl_test}},
+\code{\link{prep_X}()},
+\code{\link{simX}()},
+\code{\link{sim_1pl}()},
+\code{\link{sim_2pl}()},
+\code{\link{sim_3pl}()},
+\code{\link{sim_abs}()},
+\code{\link{sim_ab}()},
+\code{\link{sim_b_vals}()},
+\code{\link{sim_c}()},
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_from_pars}()}
 }
 \concept{sim_irt}
+\concept{xpl}

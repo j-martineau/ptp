@@ -5,8 +5,10 @@
 \alias{simX}
 \alias{sim_X}
 \alias{sim_Xs}
-\title{Generate a Dichotomous Item Score Matrix \eqn{ X } from Known Person and Item Parameters of a 1-PL or 2-PL IRT model}
+\title{Generate Item Score Matrices from 1PL, 2PL, or 3PL Model Parameters}
 \usage{
+simX()
+
 sim_X(t, b, a = NULL, c = NULL, D = 1.702, .quiet = F)
 
 sim_Xs(
@@ -42,14 +44,25 @@ sim_Xs(
 \item{c1, c2}{Optional numeric vectors containing \eqn{ N_{item} } known \eqn{ c }-parameters.}
 }
 \value{
-A \code{length(t)} by \code{nrow(ip)} matrix of simulated dichotomous item scores.
+\code{sim_X} returns an \eqn{ n_p } by \eqn{ n_i } item score matrix; \code{sim_Xs} returns two such matrices.
 }
 \description{
-\strong{\code{sim_X}} simulates a matrix of dichotomous item scores (\eqn{ X }) based on the 1-PL or 2-PL logistic IRT model \deqn{ P \left( x_{ ij } 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right)^{ -1} } where \eqn{ x_{ ij } } is the score of person \eqn{ j } on item \eqn{ i }, \eqn{ \theta_j } is the trait of person \eqn{ j }, \eqn{ a_i } is the discrimination parameter of item \eqn{ i }, and \eqn{ b_i } is the difficulty parameter of item \eqn{ i }. For the 1-PL model, \eqn{ a_i } is fixed at \code{1}.
-\cr\cr \strong{\code{sim_Xs}} simulate two matrices of dichotomous item scores, each from their own known IRT parameter values.
+Generate one or two dichotomous item score matrices \eqn{ X } from known person and item parameters
 }
+\section{Functions}{
+\itemize{
+\item \code{sim_X()}: Simulates a matrix of dichotomous item scores (\eqn{ X }) based on the 1-PL or 2-PL logistic IRT model \deqn{ P \left( x_{ ij } 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right)^{ -1} } where \eqn{ x_{ ij } } is the score of person \eqn{ j } on item \eqn{ i }, \eqn{ \theta_j } is the trait of person \eqn{ j }, \eqn{ a_i } is the discrimination parameter of item \eqn{ i }, and \eqn{ b_i } is the difficulty parameter of item \eqn{ i }. For the 1-PL model, \eqn{ a_i } is fixed at \code{1}.
+
+\item \code{sim_Xs()}: Simulates two matrices of dichotomous item scores, each from their own known IRT parameter values.
+
+}}
 \seealso{
 Other sim: 
+\code{\link{.sub_sim}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{plot_sim_gpcm_all}()},
+\code{\link{plot_sim_pcm_all}()},
+\code{\link{plot_xpl_all}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
 \code{\link{sim_3pl}()},
@@ -59,36 +72,40 @@ Other sim:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
-\code{\link{sim_b}()},
+\code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_eqp_equate}()},
 \code{\link{sim_c}()},
-\code{\link{sim_gpcm}()},
-\code{\link{sim_pcm}()},
-\code{\link{sim_t}()},
-\code{\link{sim_x}()}
+\code{\link{sim_gpcms}()},
+\code{\link{sim_pcms}()},
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()}
 
 Other xpl: 
+\code{\link{.labs_xpl_items}()},
+\code{\link{.sub_xpl_items}()},
+\code{\link{.sub_xpl_item}()},
+\code{\link{.sub_xpl_test}()},
 \code{\link{approx_etx}()},
 \code{\link{est_1pl}()},
 \code{\link{est_2pl}()},
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
+\code{\link{even_params}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_param_effects}()},
+\code{\link{plot_xpl_test}},
 \code{\link{prep_X}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
 \code{\link{sim_3pl}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
-\code{\link{sim_b}()},
+\code{\link{sim_b_vals}()},
 \code{\link{sim_c}()},
-\code{\link{sim_t}()},
-\code{\link{sim_xpl_from_pars}()},
-\code{\link{sim_x}()},
-\code{\link{xpl_item_labels}()},
-\code{\link{xpl_item_subtitle}()},
-\code{\link{xpl_items_subtitle}()},
-\code{\link{xpl_test_subtitle}()}
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_from_pars}()}
 }
 \concept{sim}
 \concept{xpl}

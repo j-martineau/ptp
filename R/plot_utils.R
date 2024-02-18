@@ -281,10 +281,12 @@ ptp_linetypes <- function(n, nu = 4) {base::rep(base::c(2, 4, 5, 6)[1:base::min(
 #' @title Functions to Create Axis Tick (break) Values
 #' @param ni Integer scalar number of items.
 #' @param max.n Integer scalar maximum frequency.
+#' @param max.e Numeric scalar maximum conditional standard error of measurement value.
 #' @param max.i Numeric scalar maximum item or test information value.
 #' @param min.t,max.t Numeric scalar minimum and maximum \eqn{ \theta } values.
 #' @return A numeric vector.
-NULL # >
+#' @export
+axis_breaks <- function() {utils::help("axis_breaks", package = "ptp")}
 
 #' @describeIn axis_breaks Frequency breaks.
 #' @export
@@ -317,120 +319,9 @@ xbrks <- function(ni) {base::pretty(0:ni, n = 10)}
 #' @export
 ibrks <- function(max.i) {base::pretty(base::seq(0, max.i, length.out = 100), n = 10)}
 
-# pcm labeling ####
-
-pcm_lab <- function(type, item = NULL) {
-  prefix <- ptp::fork( base::is.null(item), "", ptp::p0("Item-", item, " "                 ))
-  suffix <- ptp::fork(!base::is.null(item), "", ptp::p0(" (", base::sample(1:10000, 1), ")"))
-  if      (type == "ICC"  ) {infix <- "PCM Item Characteristic Curve"}
-  else if (type == "IIF"  ) {infix <- "PCM Item Information Function"}
-  else if (type == "ICCCs") {infix <- "PCM Item Category Characteristic Curves"}
-  else                      {infix <- "PCM Item Category Information Functions"}
-  ptp::p0(prefix, infix, suffix)
-}
-
-pcm_name <- function(type, item = NULL) {
-  prefix <- ptp::fork( base::is.null(item), "", ptp::p0("Item-", item, " "                 ))
-  suffix <- ptp::fork(!base::is.null(item), "", ptp::p0(" (", base::sample(1:10000, 1), ")"))
-  if      (type == "ICC"  ) {infix <- "PCM ICC"}
-  else if (type == "IIF"  ) {infix <- "PCM IIF"}
-  else if (type == "ICCCs") {infix <- "PCM ICCCs"}
-  else                      {infix <- "PCM ICIFs"}
-  ptp::p0(prefix, infix, suffix)
-}
-
-# pcm labeling ####
-
-gpcm_lab <- function(type, item = NULL) {
-  prefix <- ptp::fork( base::is.null(item), "", ptp::p0("Item-", item, " "                 ))
-  suffix <- ptp::fork(!base::is.null(item), "", ptp::p0(" (", base::sample(1:10000, 1), ")"))
-  if      (type == "ICC"  ) {infix <- "GPCM Item Characteristic Curve"}
-  else if (type == "IIF"  ) {infix <- "GPCM Item Information Function"}
-  else if (type == "ICCCs") {infix <- "GPCM Item Category Characteristic Curves"}
-  else                      {infix <- "GPCM Item Category Information Functions"}
-  ptp::p0(prefix, infix, suffix)
-}
-
-gpcm_name <- function(type, item = NULL) {
-  prefix <- ptp::fork( base::is.null(item), "", ptp::p0("Item-", item, " "                 ))
-  suffix <- ptp::fork(!base::is.null(item), "", ptp::p0(" (", base::sample(1:10000, 1), ")"))
-  if      (type == "ICC"  ) {infix <- "GPCM ICC"}
-  else if (type == "IIF"  ) {infix <- "GPCM IIF"}
-  else if (type == "ICCCs") {infix <- "GPCM ICCCs"}
-  else                      {infix <- "GPCM ICIFs"}
-  ptp::p0(prefix, infix, suffix)
-}
-
-#' @encoding UTF-8
-#' @family plot_utils
-#' @title Get Standard Plot Label Values
-#' @description Used as a shortcut in other functions. See examples.
-#' @examples
-#' xy <- sim_ab()
-#' l  <- plot_labs()
-#' plot_scatter(x$b, x$a, l$ab, l$b, l$a, save = F)
-#' @return A named list of character scalar plot labeling strings.
+#' @describeIn axis_breaks Approximately 11 information breaks.
 #' @export
-plot_labs <- function() {
-  base::list(
-    ctt = "classical test theory",                                                                                       # subtitling values
-    etx = "expected 2-PL theta-hat given x",
-    one = "1-PL item response theory",
-    th1 = "1-PL IRT theta-hat",
-    th2 = "2-PL IRT theta-hat",
-    tp  = "pattern-scored theta-hat",
-    two = "2-PL item response theory",
-    x2  = "total raw score",
-    a   = "a (known)",                                                                                                   # axis labels or plotted labels
-    ah  = "a-hat",
-    b   = "b (known)",
-    bh  = "b-hat",
-    d   = "estimated density",
-    e   = "E(theta-hat | x)",
-    n   = "frequency",
-    s   = "s (reportable scaled score)",
-    t   = "theta (known)",
-    th  = "theta-hat",
-    u   = "u (unprocessed scaled score)",
-    x   = "x (total raw score)",
-    AA  = "scatter(a, a-hat)",                                                                                           # plot file names and titles
-    AB  = "scatter(a, b)",
-    AD  = "density(a)",
-    AN  = "normality(a)",
-    BB  = "scatter(b, b-hat)",
-    BD  = "density(b)",
-    BN  = "normality(b)",
-    EF  = "frequency(E(theta-hat | x ))",
-    EU  = "scatter(E( theta-hat | x ), u)",
-    ES  = "scatter(E( theta-hat | x ), s)",
-    MAP = "score.map(x, s)",
-    SF  = "frequency(s)",
-    TD  = "density(theta)",
-    THD = "density(theta-hat)",
-    TE  = "scatter(theta-hat, E(theta-hat | x))",
-    TF  = "frequency(theta-hat)",
-    TN  = "normality(theta)",
-    TT  = "scatter(theta, theta-hat)",
-    TS  = "scatter(theta-hat, s)",
-    TU  = "scatter(theta-hat, u)",
-    UD  = "density(u)",
-    US  = "scatter(u, s)",
-    UF  = "frequency(u)",
-    XE  = "scatter(x, E(theta-hat | x))",
-    XF  = "frequency(x)",
-    XS  = "scatter(x, s)",
-    XT  = "scatter(x, theta-hat)",
-    XU  = "scatter(x, u)",
-    map = "score map — ",                                                                                                # labels specific to score mapping plot
-    mrs = "total raw score — ",
-    mss = "reportable scaled score — ",
-    mf  = "frequency — ",
-    X   = "bin counts of correct item responses",                                                                        # labels specific to item score matrix plot
-    XM  = "bin.counts(X)",
-    Xx  = "item bin — sorted on difficulty",
-    Xy  = "person bin — sorted on ability"
-  )
-}
+ebrks <- function(max.e) {base::pretty(base::seq(0, max.e, length.out = 100), n = 10)}
 
 # scaling ####
 

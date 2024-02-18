@@ -8,9 +8,8 @@
 \alias{plot_xpl_iccs}
 \alias{plot_xpl_iifs}
 \alias{plot_each_xpl_icc}
-\alias{plot_each_xpl_iig}
-\alias{plot_xpl_abc}
-\title{Plot One or More Item Characteristic Curve (TCC) or Item Information Function (IIF) for an xpl IRT Model (1PL, 2PL, 3PL)}
+\alias{plot_each_xpl_iif}
+\title{Plot One or More Item Characteristic Curve (TCC) or Item Information Function (IIF) for an XPL IRT Model (1PL, 2PL, 3PL)}
 \usage{
 plot_xpl_icc(
   t,
@@ -19,9 +18,9 @@ plot_xpl_icc(
   c = NULL,
   D = 1.702,
   item = NULL,
-  name = NULL,
+  test = NULL,
+  prefix = NULL,
   sub = NULL,
-  cap = NULL,
   border = "black",
   cex = 1,
   save = T,
@@ -29,8 +28,7 @@ plot_xpl_icc(
   h = 6.5,
   w = 6.5,
   dir = getwd(),
-  sub.dir = "xpl_irt_plots",
-  prefix = NULL,
+  sub.dir = "xpl_plots",
   dev = "png",
   dpi = 300,
   .annotate = F,
@@ -38,16 +36,16 @@ plot_xpl_icc(
 )
 
 plot_xpl_iif(
-  item,
   t,
   b,
   a = NULL,
   c = NULL,
   D = 1.702,
   np = 10000,
-  name = NULL,
+  item = NULL,
+  test = NULL,
+  prefix = NULL,
   sub = sub,
-  cap = NULL,
   border = "black",
   cex = 1,
   save = T,
@@ -55,8 +53,7 @@ plot_xpl_iif(
   h = 6.5,
   w = 6.5,
   dir = getwd(),
-  sub.dir = "xpl_irt_plots",
-  prefix = NULL,
+  sub.dir = "xpl_plots",
   dev = "png",
   dpi = 300,
   .quiet = F
@@ -68,10 +65,9 @@ plot_xpl_iccs(
   a = NULL,
   c = NULL,
   D = 1.702,
-  lab = NULL,
-  name = NULL,
+  test = NULL,
+  prefix = NULL,
   sub = sub,
-  cap = NULL,
   border = "black",
   cex = 1,
   save = T,
@@ -79,11 +75,12 @@ plot_xpl_iccs(
   h = 6.5,
   w = 6.5,
   dir = getwd(),
-  sub.dir = "xpl_irt_plots",
-  prefix = NULL,
+  sub.dir = "xpl_plots",
   dev = "png",
   dpi = 300,
-  .quiet = F
+  .quiet = F,
+  .title = NULL,
+  .name = NULL
 )
 
 plot_xpl_iifs(
@@ -93,10 +90,9 @@ plot_xpl_iifs(
   c = NULL,
   D = 1.702,
   across = F,
-  lab = NULL,
-  name = NULL,
+  test = NULL,
+  prefix = NULL,
   sub = NULL,
-  cap = NULL,
   border = "black",
   cex = 1,
   save = T,
@@ -104,11 +100,12 @@ plot_xpl_iifs(
   h = 6.5,
   w = 6.5,
   dir = getwd(),
-  sub.dir = "xpl_irt_plots",
-  prefix = NULL,
+  sub.dir = "xpl_plots",
   dev = "png",
   dpi = 300,
-  .quiet = F
+  .quiet = F,
+  .title = NULL,
+  .name = NULL
 )
 
 plot_each_xpl_icc(
@@ -117,8 +114,9 @@ plot_each_xpl_icc(
   a = NULL,
   c = NULL,
   D = 1.702,
+  test = NULL,
+  prefix = NULL,
   sub = NULL,
-  cap = NULL,
   border = "black",
   cex = 1,
   save = T,
@@ -126,21 +124,21 @@ plot_each_xpl_icc(
   h = 6.5,
   w = 6.5,
   dir = getwd(),
-  sub.dir = "xpl_irt_plots",
-  prefix = NULL,
+  sub.dir = "xpl_plots",
   dev = "png",
   dpi = 300,
   .quiet = F
 )
 
-plot_each_xpl_iig(
+plot_each_xpl_iif(
   t,
   b,
   a = NULL,
   c = NULL,
   D = 1.702,
+  test = NULL,
+  prefix = NULL,
   sub = sub,
-  cap = NULL,
   border = "black",
   cex = 1,
   save = T,
@@ -148,30 +146,7 @@ plot_each_xpl_iig(
   h = 6.5,
   w = 6.5,
   dir = getwd(),
-  sub.dir = "xpl_irt_plots",
-  prefix = NULL,
-  dev = "png",
-  dpi = 300,
-  .quiet = F
-)
-
-plot_xpl_abc(
-  t,
-  b,
-  a = NULL,
-  c = NULL,
-  D = 1.702,
-  sub = NULL,
-  cap = NULL,
-  border = "black",
-  cex = 1,
-  save = T,
-  print = F,
-  h = 6.5,
-  w = 6.5,
-  dir = getwd(),
-  sub.dir = "xpl_irt_plots",
-  prefix = NULL,
+  sub.dir = "xpl_plots",
   dev = "png",
   dpi = 300,
   .quiet = F
@@ -190,7 +165,9 @@ plot_xpl_abc(
 
 \item{item}{Optional integer scalar item number for which to produce a plot.}
 
-\item{name}{Optional character scalar file name.}
+\item{test}{Optional character scalar test name.}
+
+\item{prefix}{Optional character scalar prefix for plot file names.}
 
 \item{save}{Logical scalar indicating whether to save each plot in \code{plots} to PDF format.}
 
@@ -202,8 +179,6 @@ plot_xpl_abc(
 
 \item{sub.dir}{Optional character vector subdirectories in \code{dir} in which to save plots.}
 
-\item{prefix}{Optional character objects flattened and prefixed to file names.}
-
 \item{dev}{Character scalar graphics device name.}
 
 \item{dpi}{Dots per inch of resolution.}
@@ -214,7 +189,9 @@ plot_xpl_abc(
 
 \item{np}{Integer scalar numbers of evenly-spaced \eqn{ \theta }-parameters to generate.}
 
-\item{lab}{Optional plot title.}
+\item{.title}{Optional character scalar plot title.}
+
+\item{.name}{Optional character scalar plot file name.}
 
 \item{across}{Logical scalar indicating whether to include a curve summing information across items.}
 }
@@ -229,38 +206,38 @@ Builds an ICC or TIF for one or more items given person and item parameters and 
 \cr\cr \strong{\code{plot_xpl_iif}} plots a single item's IIF.
 \cr\cr \strong{\code{plot_xpl_iifs}} plots IIFs for multiple items on the same plot.
 \cr\cr \strong{\code{plot_each_xpl_iif}} plots all item IIFs.
-\cr\cr \strong{\code{plot_xpl_abc}} Plots effects of difference in 1-, 2-, and 3-PL IRT item parameters on ICCs and Item Information Functions (IIFs). Plot titles are dependent on characteristics of the \code{a}, \code{b}, an \code{c} arguments, which are identified to determine whether the plot is for a 1PL, 2PL, or 3PL IRT model and to determine which item parameters are variable.
 }
 \seealso{
-Other plots: 
-\code{\link{plot_lr_vs_le}()},
+Other xpl_plots: 
 \code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_test}},
-\code{\link{xpl_item_labels}()}
+\code{\link{plot_xpl_test}}
 
 Other xpl: 
+\code{\link{.labs_xpl_items}()},
+\code{\link{.sub_xpl_items}()},
+\code{\link{.sub_xpl_item}()},
+\code{\link{.sub_xpl_test}()},
 \code{\link{approx_etx}()},
 \code{\link{est_1pl}()},
 \code{\link{est_2pl}()},
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
+\code{\link{even_params}()},
 \code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_param_effects}()},
+\code{\link{plot_xpl_test}},
 \code{\link{prep_X}()},
-\code{\link{simX}},
+\code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
 \code{\link{sim_3pl}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
-\code{\link{sim_b}()},
+\code{\link{sim_b_vals}()},
 \code{\link{sim_c}()},
-\code{\link{sim_t}()},
-\code{\link{sim_xpl_from_pars}()},
-\code{\link{sim_x}()},
-\code{\link{xpl_item_labels}()},
-\code{\link{xpl_item_subtitle}()},
-\code{\link{xpl_items_subtitle}()},
-\code{\link{xpl_test_subtitle}()}
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_from_pars}()}
 }
-\concept{plots}
 \concept{xpl}
+\concept{xpl_plots}

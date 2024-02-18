@@ -10,7 +10,7 @@ plot_freq_smooth(
   n,
   lab,
   x.lab,
-  y.lab = "Frequency",
+  y.lab = "frequency",
   m = 4,
   n.smooth = NULL,
   sub = NULL,

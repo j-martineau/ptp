@@ -5,7 +5,17 @@
 \alias{sim_xpl_from_pars}
 \title{Generate Data for a 1PL, 2PL, or 3PL IRT Model from Supplied, Known Person and Item Paramters}
 \usage{
-sim_xpl_from_pars(t, b, a = NULL, c = NULL, D = 1.702, no = 4, .quiet = .quiet)
+sim_xpl_from_pars(
+  test = "Simulated MC Test",
+  prefix = "MC Test",
+  t,
+  b,
+  a = NULL,
+  c = NULL,
+  D = 1.702,
+  no = 4,
+  .quiet = .quiet
+)
 }
 \arguments{
 \item{t}{Numeric vector of person \eqn{ \theta }-parameters.}
@@ -23,15 +33,17 @@ sim_xpl_from_pars(t, b, a = NULL, c = NULL, D = 1.702, no = 4, .quiet = .quiet)
 \value{
 When both \code{a} and \code{c} are supplied, a list with the following elements:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t  ... Sorted numeric vector of [np] known [theta] values
-  $ b  ... Sorted numeric vector of [ni] known [b] values
-  $ a  ... Sorted* numeric vector of [ni] known [a] values
-  $ c  ... Sorted* numeric vector of [ni] known [c] values
-  $ X  ... Integer vector of [np] x [ni] dichotomous item scores
-  $ x  ... Integer vector of [np] total raw scores
-  $ t0 ... Sorted† numeric vector of [np] known [theta] values before adding any skewness
-  $ b0 ... Sorted* numeric vector of [ni] known [b] values before adding any skewness
-  $ a0 ... Sorted* numeric vector of [ni] known [a] values before conversion to lognormal and rescaling
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar name of the simulated test
+  $ prefix ... Character scalar plot file name prefix for the simulated test
+  $ t      ... Sorted numeric vector of [np] known [theta] values
+  $ b      ... Sorted numeric vector of [ni] known [b] values
+  $ a      ... Sorted* numeric vector of [ni] known [a] values
+  $ c      ... Sorted* numeric vector of [ni] known [c] values
+  $ X      ... Integer vector of [np] x [ni] dichotomous item scores
+  $ x      ... Integer vector of [np] total raw scores
+  $ t0     ... Sorted† numeric vector of [np] known [theta] values before adding any skewness
+  $ b0     ... Sorted* numeric vector of [ni] known [b] values before adding any skewness
+  $ a0     ... Sorted* numeric vector of [ni] known [a] values before conversion to lognormal and rescaling
 }\if{html}{\out{</div>}}
 
 † Kept alongside associated sorted values of \eqn{ t }.
@@ -41,14 +53,16 @@ When both \code{a} and \code{c} are supplied, a list with the following elements
 When \code{a} is supplied, but \code{c} is not, a list with the following elements:
 }
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t  ... Sorted numeric vector of [np] known [theta] values
-  $ b  ... Sorted numeric vector of [ni] known [b] values
-  $ a  ... Sorted* numeric vector of [ni] known [a] values
-  $ X  ... Integer vector of [np] x [ni] dichotomous item scores
-  $ x  ... Integer vector of [np] total raw scores
-  $ t0 ... Sorted† numeric vector of [np] known [theta] values before adding any skewness
-  $ b0 ... Sorted* numeric vector of [ni] known [b] values before adding any skewness
-  $ a0 ... Sorted* numeric vector of [ni] known [a] values before conversion to lognormal and rescaling
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar name of the simulated test
+  $ prefix ... Character scalar plot file name prefix for the simulated test
+  $ t      ... Sorted numeric vector of [np] known [theta] values
+  $ b      ... Sorted numeric vector of [ni] known [b] values
+  $ a      ... Sorted* numeric vector of [ni] known [a] values
+  $ X      ... Integer vector of [np] x [ni] dichotomous item scores
+  $ x      ... Integer vector of [np] total raw scores
+  $ t0     ... Sorted† numeric vector of [np] known [theta] values before adding any skewness
+  $ b0     ... Sorted* numeric vector of [ni] known [b] values before adding any skewness
+  $ a0     ... Sorted* numeric vector of [ni] known [a] values before conversion to lognormal and rescaling
 }\if{html}{\out{</div>}}
 
 † Kept alongside associated sorted values of \eqn{ t }.
@@ -58,12 +72,14 @@ When \code{a} is supplied, but \code{c} is not, a list with the following elemen
 When neither \code{a} nor \code{c} is supplied, a list with the following elements:
 }
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t  ... Sorted numeric vector of [np] known [theta] values
-  $ b  ... Sorted numeric vector of [ni] known [b] values
-  $ X  ... Integer vector of [np] x [ni] dichotomous item scores
-  $ x  ... Integer vector of [np] total raw scores
-  $ t0 ... Sorted† numeric vector of [np] known [theta] values before adding any skewness
-  $ b0 ... Sorted* numeric vector of [ni] known [b] values before adding any skewness
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar name of the simulated test
+  $ prefix ... Character scalar plot file name prefix for the simulated test
+  $ t      ... Sorted numeric vector of [np] known [theta] values
+  $ b      ... Sorted numeric vector of [ni] known [b] values
+  $ X      ... Integer vector of [np] x [ni] dichotomous item scores
+  $ x      ... Integer vector of [np] total raw scores
+  $ t0     ... Sorted† numeric vector of [np] known [theta] values before adding any skewness
+  $ b0     ... Sorted* numeric vector of [ni] known [b] values before adding any skewness
 }\if{html}{\out{</div>}}
 
 † Kept alongside associated sorted values of \eqn{ t }.
@@ -98,32 +114,34 @@ When \code{a} and \code{c} are both supplied, simulates all data for a 1-paramet
 \seealso{
 Other sim_irt: 
 \code{\link{add_skew}()},
-\code{\link{even_params}},
-\code{\link{simulation_subtitles}()}
+\code{\link{even_params}()}
 
 Other xpl: 
+\code{\link{.labs_xpl_items}()},
+\code{\link{.sub_xpl_items}()},
+\code{\link{.sub_xpl_item}()},
+\code{\link{.sub_xpl_test}()},
 \code{\link{approx_etx}()},
 \code{\link{est_1pl}()},
 \code{\link{est_2pl}()},
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
+\code{\link{even_params}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_param_effects}()},
+\code{\link{plot_xpl_test}},
 \code{\link{prep_X}()},
-\code{\link{simX}},
+\code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
 \code{\link{sim_3pl}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
-\code{\link{sim_b}()},
+\code{\link{sim_b_vals}()},
 \code{\link{sim_c}()},
-\code{\link{sim_t}()},
-\code{\link{sim_x}()},
-\code{\link{xpl_item_labels}()},
-\code{\link{xpl_item_subtitle}()},
-\code{\link{xpl_items_subtitle}()},
-\code{\link{xpl_test_subtitle}()}
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()}
 }
 \concept{sim_irt}
 \concept{xpl}

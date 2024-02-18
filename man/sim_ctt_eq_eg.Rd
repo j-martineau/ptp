@@ -29,9 +29,13 @@ sim_ctt_eq_eg(
 
 \item{np}{Positive whole number scalar count of persons for whom to simulate data.}
 
-\item{rt}{Numeric scalar correlation of the two vectors of known \eqn{ \theta }-values to be generated.}
+\item{rt}{Numeric scalar correlation (\eqn{ \rho_{ \theta_1 \theta_2 } }) of the two vectors of known \eqn{ \theta }-values to be generated.}
 
-\item{rab}{Numeric scalar correlation of \eqn{ a } and \eqn{ b } before transforming \eqn{ a } to lognormal and \eqn{ b } to skewnormal.}
+\item{ra}{Numeric scalar correlation (\eqn{ \rho_{ a_1 a_2 } }) of the two vectors of \eqn{ a }-parameters before transformation to lognormal and rescaling.}
+
+\item{rb}{Numeric scalar correlation (\eqn{ \rho_{ b_1 b_2 } }) of the two vectors of \eqn{ b }-parameters before transformation to skewnormal.}
+
+\item{rab}{Numeric scalar correlation (\eqn{ \rho_{ a_{ . } b_{ . } } }) of \eqn{ a_{ . } } and \eqn{ b_{ . } } before transforming \eqn{ a }s to lognormal and \eqn{ b }s to skewnormal.}
 
 \item{mt}{For \code{sim_t}, a numeric scalar mean of the normal distribution from which to draw known \eqn{ \theta } values.
 \cr\cr For \code{sim_ts}, a two-element numeric vector means of the normal distributions from which to draw known \eqn{ \theta } values.}
@@ -42,9 +46,9 @@ sim_ctt_eq_eg(
 \item{gt}{For \code{sim_t}, a numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when \code{gt = 0}.
 \cr\cr For \code{sim_ts}, a two-element numeric vector of skewness added to known values of \eqn{ \theta }.}
 
-\item{mb, sb, gb}{Numeric scalar location/mean, scale/standard deviation, and skewness of the skewnormal distribution from which to dray values of \eqn{ b }. When \code{gb = 0}, the distribution is the normal distribution with the specified mean and standard deviation.}
+\item{mb, sb, gb}{Two-element numeric vectors of locations/means, scales/standard deviations, and skewnesses of the skewnormal distribution from which to draw two vectors of known \eqn{ b }-parameters. When \code{gb = c(0, 0)}, the distributions are the normal distribution with the specified means and standard deviations.}
 
-\item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw values of \eqn{ a } (before transformation to lognormal).}
+\item{ma, sa}{Two-element numeric vectors of means and standard deviations of the normal distribution from which to draw two correlated vectors of \eqn{ a } (before transformation to lognormal).}
 
 \item{.quiet}{Logical scalar indicating whether to mute progress updates.}
 }
@@ -56,6 +60,7 @@ Simulate 2-PL IRT data for equivalent groups on two parallel forms, simulate two
 }
 \seealso{
 Other ctt: 
+\code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
@@ -63,20 +68,20 @@ Other ctt:
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_eqp_equate}()},
-\code{\link{sim_ctt_mc}()},
+\code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_forms}()}
 
 Other equating: 
 \code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
-\code{\link{lin_interp_from_prs}()},
 \code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_lr_vs_le}()},
-\code{\link{prs_from_ns}()},
+\code{\link{plot_lin_reg_vs_lin_eq}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{sim_ctt_eq_cr_scoring_change}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},

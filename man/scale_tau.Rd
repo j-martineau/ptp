@@ -131,20 +131,20 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 
 \seealso{
 Other scaling: 
-\code{\link{arcsin}},
+\code{\link{.sub_scale}()},
+\code{\link{arcin_scaling_method}()},
 \code{\link{lookup_1pl}()},
 \code{\link{lookup_ctt}()},
 \code{\link{lookup_etx}()},
-\code{\link{loss_hoss}},
-\code{\link{mean_sd}},
-\code{\link{piecewise}},
+\code{\link{loss_hoss_scaling_method}()},
+\code{\link{mean_sd_scaling_method}()},
+\code{\link{piecewise_scaling_method}()},
 \code{\link{plot_X}()},
 \code{\link{plot_map}()},
-\code{\link{plot_scale}()},
-\code{\link{point_mean}},
-\code{\link{point_point}},
-\code{\link{point_sd}},
-\code{\link{scaling_subtitles}()},
+\code{\link{plot_scales}()},
+\code{\link{point_mean_scaling_method}()},
+\code{\link{point_point_scaling_method}()},
+\code{\link{point_sd_scaling_method}()},
 \code{\link{sim_forms}()}
 }
 \concept{scaling}

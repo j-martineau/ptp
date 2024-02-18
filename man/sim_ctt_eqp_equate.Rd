@@ -6,6 +6,8 @@
 \title{Conduct Equivalent Groups Equipercentile Equating of Total Raw Scores with Non-presmoothed an Loglinear-Presmoothed Frequency Distributions and Linear Interpolation of Percentile Ranks}
 \usage{
 sim_ctt_eqp_equate(
+  test = NULL,
+  prefix = NULL,
   ni = 50,
   np = 10000,
   rt = 1,
@@ -22,11 +24,15 @@ sim_ctt_eqp_equate(
 )
 }
 \arguments{
+\item{test}{Character scalar test name.}
+
+\item{prefix}{Character scalar plot name prefix for any plots.}
+
 \item{ni}{Integer scalar number of items for which to simulate known \eqn{ b } parameters.}
 
 \item{np}{Integer scalar number of persons for which to simulate known \eqn{ \theta } parameters.}
 
-\item{rt}{Numeric scalar \eqn{ \rho_{ \theta_{ 1 },\theta_{ 2 } } }.}
+\item{rt}{Numeric scalar \eqn{ \rho_{ \theta_1 \theta_2 } }.}
 
 \item{mt}{Two-element numeric vector \eqn{ \mu_{ \theta } }.}
 
@@ -34,7 +40,7 @@ sim_ctt_eqp_equate(
 
 \item{gt}{Two-element numeric vector \eqn{ \gamma_{ \theta } }.}
 
-\item{rb}{Numeric scalar \eqn{ \rho_{ b_{ 1 },b_{ 2 } } }.}
+\item{rb}{Numeric scalar \eqn{ \rho_{ b_1 b_2 } }.}
 
 \item{mb}{Two-element numeric vector \eqn{ \mu_b }.}
 
@@ -56,6 +62,7 @@ Conduct Equivalent Groups Equipercentile Equating of Total Raw Scores with Non-p
 }
 \seealso{
 Other ctt: 
+\code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
@@ -63,25 +70,58 @@ Other ctt:
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_mc}()},
+\code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_forms}()}
+
+Other sim: 
+\code{\link{.sub_sim}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{plot_sim_gpcm_all}()},
+\code{\link{plot_sim_pcm_all}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{simX}()},
+\code{\link{sim_1pl}()},
+\code{\link{sim_2pl}()},
+\code{\link{sim_3pl}()},
+\code{\link{sim_X_gpcm}()},
+\code{\link{sim_X_pcm}()},
+\code{\link{sim_ab_gpcm}()},
+\code{\link{sim_abs}()},
+\code{\link{sim_ab}()},
+\code{\link{sim_b_pcm}()},
+\code{\link{sim_b_vals}()},
+\code{\link{sim_c}()},
+\code{\link{sim_gpcms}()},
+\code{\link{sim_pcms}()},
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()}
 
 Other equating: 
 \code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
-\code{\link{lin_interp_from_prs}()},
 \code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_lr_vs_le}()},
-\code{\link{prs_from_ns}()},
+\code{\link{plot_lin_reg_vs_lin_eq}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{sim_ctt_eq_cr_scoring_change}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_forms}()}
+
+Other equipercentile_equating: 
+\code{\link{ctt_convert_eqp}()},
+\code{\link{ctt_eqp_equate}()},
+\code{\link{lin_interp_from_prs}()},
+\code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{prs_from_ns}()}
 }
 \concept{ctt}
 \concept{equating}
+\concept{equipercentile_equating}
+\concept{sim}

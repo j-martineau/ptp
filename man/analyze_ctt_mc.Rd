@@ -5,55 +5,14 @@
 \alias{analyze_ctt_mc}
 \title{Calculate Classical Test Theory (CTT) Statistics}
 \usage{
-analyze_ctt_mc(
-  x,
-  plot = T,
-  m = 4,
-  cap = NULL,
-  border = "black",
-  cex = 1,
-  save = T,
-  print = F,
-  h = 7.3,
-  w = 6.515,
-  dir = getwd(),
-  sub.dir = "ctt_mc_stats",
-  prefix = NULL,
-  dev = "png",
-  dpi = 300,
-  .quiet = F
-)
+analyze_ctt_mc(x, m = 4, .quiet = F)
 }
 \arguments{
 \item{x}{The result of a call to \code{\link{sim_ctt_mc}} or one of its associated \code{add_xxxx} functions or a call to \code{\link{sim_ctt_problems}}}
 
-\item{plot}{Logical scalar indicating whether to plot the results of the analysis.}
+\item{m}{Integer scalar number of moments to match in calculating frequency distributions.}
 
-\item{m}{Number of power-moments to be matched in loglinear smoothing of frequencies (i.e., the \code{degree} parameter of \code{\link[SNSequate:loglin.smooth]{SNSequate::loglin.smooth}}). Ignored when \code{n.smooth} is not \code{NULL}.}
-
-\item{cap}{An optional character scalar plot caption (rendered in italic 50\% black/50\% white text).}
-
-\item{border}{Valid color representation (including \code{NA} for no border).}
-
-\item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
-
-\item{save}{Logical scalar indicating whether to save each plot in \code{plots} to PDF format.}
-
-\item{print}{Logical scalar indicating whether to print each plot in \code{plots} to the current graphics device.}
-
-\item{h, w}{Optional positive numeric scalar plot height and width in inches. Used to override default plot height and width. Ignored when \code{save = FALSE}. Default plot sizes are calculated automatically to fit the canvas configurations described in \code{\link{plot_size}} based on the number of plots per canvas returned from \code{\link{n_plots}}.}
-
-\item{dir}{Character vector directory in which to save plots.}
-
-\item{sub.dir}{Optional character vector subdirectories in \code{dir} in which to save plots.}
-
-\item{prefix}{Optional character objects flattened and prefixed to file names.}
-
-\item{dev}{Character scalar graphics device name.}
-
-\item{dpi}{Dots per inch of resolution.}
-
-\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
+\item{.quiet}{Logical scalar indicating whether to suppress progress messages updates.}
 }
 \value{
 A list of the following structure
@@ -89,23 +48,26 @@ Calculate CTT statistics for an \code{ni}-item multiple-choice test as simulated
 }
 \seealso{
 Other ctt: 
+\code{\link{.sub_mc_ctt}()},
 \code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_eqp_equate}()},
-\code{\link{sim_ctt_mc}()},
+\code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_forms}()}
 
 Other mc: 
+\code{\link{.sub_mc_ctt}()},
 \code{\link{plot_ctt_mc_analysis}()},
-\code{\link{sim_ctt_mc}()}
+\code{\link{sim_ctt_mc_test}()}
 }
 \concept{ctt}
 \concept{mc}

@@ -3,98 +3,164 @@
 \encoding{UTF-8}
 \name{plot_xpl_all}
 \alias{plot_xpl_all}
-\title{Generate IRT Data and Build All 1PL, 2PL, and 3PL IRT Plots}
+\alias{plot_sim_xpl_all}
+\title{Generate IRT Data and Build All XPL IRT Plots (1PL, 2PL, and 3PL)}
 \usage{
 plot_xpl_all(
-  t = NULL,
-  a = NULL,
-  b = NULL,
-  c = NULL,
+  t,
+  b,
+  a,
+  c,
   D = 1.702,
-  np = 10000,
-  ni = 40,
-  ni.eff = 7,
-  max.t = NULL,
-  max.b = NULL,
-  min.a = NULL,
-  max.a = NULL,
-  min.c = 0,
-  max.c = 0.4,
-  no = 4,
-  mt = 0,
-  st = 1,
-  gt = 0,
-  rab = 0.85,
-  mb = 0,
-  sb = 0.7,
-  gb = 0,
-  ma = 0,
-  sa = 0.2,
+  test = NULL,
+  prefix = NULL,
   sub = NULL,
-  cap = NULL,
   border = "black",
   cex = 1,
   h = 6.5,
   w = 6.5,
   dir = getwd(),
-  sub.dir = "xpl_irt_plots",
+  sub.dir = "xpl_plots",
+  dev = "png",
+  dpi = 300,
+  .quiet = F
+)
+
+plot_sim_xpl_all(
+  test = NULL,
   prefix = NULL,
+  np = 1e+05,
+  ni = 100,
+  mt = 0,
+  st = 1,
+  gt = 0,
+  rab = 0.85,
+  ma = 0,
+  sa = 0.2,
+  mb = 0,
+  sb = 0.7,
+  gb = 0,
+  no = 4,
+  D = 1.702,
+  sub = NULL,
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dir = getwd(),
+  sub.dir = "xpl_plots",
   dev = "png",
   dpi = 300,
   .quiet = F
 )
 }
 \arguments{
-\item{ni.eff}{Integer scalar number of evenly-spaced item parameters to generate to show the effect of differences in item parameters on ICC and IIF plots.}
+\item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 
-\item{max.t}{Optional numeric scalar maximum \eqn{ \theta } value for generating evenly-spaced values in the interval \verb{[-max.t, max.t]}.}
+\item{test}{Character scalar name of the simulated test.}
 
-\item{max.b}{Optional numeric scalar maximum \eqn{ b } value for generating evenly-spaced values in the interval \verb{[-max.b, max.b]}.}
+\item{prefix}{Character scalar file name prefix for the simulated test}
 
-\item{min.a, max.a}{Optional numeric scalar minimum and maximum \eqn{ a } value for generating evenly-spaced values in the interval \verb{[min.a, max.a]}.}
+\item{sub}{An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.}
 
-\item{min.c, max.c}{Numeric scalar minimum and maximum \eqn{ c } value for generating evenly-spaced values in the interval \verb{[min.c, max.c]}.}
+\item{border}{Valid color representation (including \code{NA} for no border).}
 
-\item{inheritParams}{sim_2PL}
+\item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
 
-\item{interitParams}{process_plots}
+\item{h, w}{Optional positive numeric scalar plot height and width in inches. Used to override default plot height and width. Ignored when \code{save = FALSE}. Default plot sizes are calculated automatically to fit the canvas configurations described in \code{\link{plot_size}} based on the number of plots per canvas returned from \code{\link{n_plots}}.}
+
+\item{dir}{Character vector directory in which to save plots.}
+
+\item{sub.dir}{Optional character vector subdirectories in \code{dir} in which to save plots.}
+
+\item{dev}{Character scalar graphics device name.}
+
+\item{dpi}{Dots per inch of resolution.}
+
+\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
+
+\item{np, ni}{Positive integer scalar counts of persons and items, respectively.}
+
+\item{mt, st}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ \theta } (before adding any requested skewness).}
+
+\item{gt}{Numeric scalar skewness to add to values of \eqn{ \theta } after sampling from a normal distribution.}
+
+\item{rab}{Numeric scalar correlation among \eqn{ a }- and \eqn{ b }-parameters before conversion from normal to lognormal and skewnormal, respectively.}
+
+\item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ a } (before conversion to lognormal and rescaling to the interval \eqn{ \left[ 0.7, 1.9 \right] }).}
+
+\item{mb, sb}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).}
+
+\item{gb}{Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.}
+
+\item{no}{Number of response options per item.}
 }
 \value{
 A named list containing all arguments necessary to replicate all plots produced by the call to this function.
 }
 \description{
-Includes an annotated 1PL, 2PL, and 3PL ICC plot for a random item, a TIF, a CSEM curve, plots demonstrating the effects of differences in item parameters, non-annotated ICCs for all items, and IIFs for all items.
+Includes an annotated 1PL, 2PL, and 3PL ICC plot for a random item, a TIF, a CSEM curve, non-annotated ICCs for all items, and IIFs for all items.
 }
+\section{Functions}{
+\itemize{
+\item \code{plot_sim_xpl_all()}: Calls \code{\link{sim_3pl}}, uses the result to call \code{\link{plot_xpl_all}} to build, render, and/or store all possible 1PL, 2PL, and 3PL plots for the simulated test, and returns the result of the call to \code{\link{sim_3pl}}.
+
+}}
 \seealso{
-Other plots: 
-\code{\link{plot_lr_vs_le}()},
+Other xpl_plots: 
 \code{\link{plot_xpl_items}},
-\code{\link{plot_xpl_test}},
-\code{\link{xpl_item_labels}()}
+\code{\link{plot_xpl_test}}
 
 Other xpl: 
+\code{\link{.labs_xpl_items}()},
+\code{\link{.sub_xpl_items}()},
+\code{\link{.sub_xpl_item}()},
+\code{\link{.sub_xpl_test}()},
 \code{\link{approx_etx}()},
 \code{\link{est_1pl}()},
 \code{\link{est_2pl}()},
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
+\code{\link{even_params}()},
 \code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_param_effects}()},
+\code{\link{plot_xpl_test}},
 \code{\link{prep_X}()},
-\code{\link{simX}},
+\code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
 \code{\link{sim_3pl}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
-\code{\link{sim_b}()},
+\code{\link{sim_b_vals}()},
 \code{\link{sim_c}()},
-\code{\link{sim_t}()},
-\code{\link{sim_xpl_from_pars}()},
-\code{\link{sim_x}()},
-\code{\link{xpl_item_labels}()},
-\code{\link{xpl_item_subtitle}()},
-\code{\link{xpl_items_subtitle}()},
-\code{\link{xpl_test_subtitle}()}
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_from_pars}()}
+
+Other sim: 
+\code{\link{.sub_sim}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{plot_sim_gpcm_all}()},
+\code{\link{plot_sim_pcm_all}()},
+\code{\link{simX}()},
+\code{\link{sim_1pl}()},
+\code{\link{sim_2pl}()},
+\code{\link{sim_3pl}()},
+\code{\link{sim_X_gpcm}()},
+\code{\link{sim_X_pcm}()},
+\code{\link{sim_ab_gpcm}()},
+\code{\link{sim_abs}()},
+\code{\link{sim_ab}()},
+\code{\link{sim_b_pcm}()},
+\code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_c}()},
+\code{\link{sim_gpcms}()},
+\code{\link{sim_pcms}()},
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()}
 }
-\concept{plots}
+\concept{sim}
 \concept{xpl}
+\concept{xpl_plots}

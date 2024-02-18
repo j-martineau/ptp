@@ -6,6 +6,8 @@
 \title{Generate Data for a 2-Parameter Logistic Item Response Theory (2PL IRT) Model}
 \usage{
 sim_2pl(
+  test = "MC Test Analysized via 2PL",
+  prefix = "2PL MC Test",
   np = 1e+05,
   ni = 100,
   mt = 0,
@@ -22,6 +24,10 @@ sim_2pl(
 )
 }
 \arguments{
+\item{test}{Character scalar name of the simulated test.}
+
+\item{prefix}{Character scalar file name prefix for the simulated test}
+
 \item{np, ni}{Positive integer scalar counts of persons and items, respectively.}
 
 \item{mt, st}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ \theta } (before adding any requested skewness).}
@@ -43,15 +49,17 @@ sim_2pl(
 \value{
 A list with the following elements:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t  ... Sorted numeric vector of [np] known [theta] values
-  $ a  ... Sorted* numeric vector of [ni] known [a] values
-  $ b  ... Sorted numeric vector of [ni] known [b] values
-  $ D  ... Value of the argument [D]
-  $ X  ... Integer vector of [np] x [ni] dichotomous item scores
-  $ x  ... Integer vector of [np] total raw scores
-  $ t0 ... Sorted† numeric vector of [np] known [theta] values before adding any skewness
-  $ b0 ... Sorted* numeric vector of [ni] known [b] values before adding any skewness
-  $ a0 ... Sorted* numeric vector of [ni] known [a] values before conversion to lognormal and rescaling
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar name of the simulated test
+  $ prefix ... Character scalar plot file name prefix for the simulated test
+  $ t      ... Sorted numeric vector of [np] known [theta] values
+  $ a      ... Sorted* numeric vector of [ni] known [a] values
+  $ b      ... Sorted numeric vector of [ni] known [b] values
+  $ D      ... Value of the argument [D]
+  $ X      ... Integer vector of [np] x [ni] dichotomous item scores
+  $ x      ... Integer vector of [np] total raw scores
+  $ t0     ... Sorted† numeric vector of [np] known [theta] values before adding any skewness
+  $ b0     ... Sorted* numeric vector of [ni] known [b] values before adding any skewness
+  $ a0     ... Sorted* numeric vector of [ni] known [a] values before conversion to lognormal and rescaling
 }\if{html}{\out{</div>}}
 
 † Kept alongside associated sorted values of \eqn{ t }.
@@ -72,7 +80,12 @@ Simulates 2-parameter logistic IRT data following these steps:
 }
 \seealso{
 Other sim: 
-\code{\link{simX}},
+\code{\link{.sub_sim}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{plot_sim_gpcm_all}()},
+\code{\link{plot_sim_pcm_all}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_3pl}()},
 \code{\link{sim_X_gpcm}()},
@@ -81,36 +94,40 @@ Other sim:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
-\code{\link{sim_b}()},
+\code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_eqp_equate}()},
 \code{\link{sim_c}()},
-\code{\link{sim_gpcm}()},
-\code{\link{sim_pcm}()},
-\code{\link{sim_t}()},
-\code{\link{sim_x}()}
+\code{\link{sim_gpcms}()},
+\code{\link{sim_pcms}()},
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()}
 
 Other xpl: 
+\code{\link{.labs_xpl_items}()},
+\code{\link{.sub_xpl_items}()},
+\code{\link{.sub_xpl_item}()},
+\code{\link{.sub_xpl_test}()},
 \code{\link{approx_etx}()},
 \code{\link{est_1pl}()},
 \code{\link{est_2pl}()},
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
+\code{\link{even_params}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_items}},
+\code{\link{plot_xpl_param_effects}()},
+\code{\link{plot_xpl_test}},
 \code{\link{prep_X}()},
-\code{\link{simX}},
+\code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_3pl}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
-\code{\link{sim_b}()},
+\code{\link{sim_b_vals}()},
 \code{\link{sim_c}()},
-\code{\link{sim_t}()},
-\code{\link{sim_xpl_from_pars}()},
-\code{\link{sim_x}()},
-\code{\link{xpl_item_labels}()},
-\code{\link{xpl_item_subtitle}()},
-\code{\link{xpl_items_subtitle}()},
-\code{\link{xpl_test_subtitle}()}
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_from_pars}()}
 
 Other 2pl: 
 \code{\link{est_2pl}()}

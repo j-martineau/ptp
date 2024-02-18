@@ -22,32 +22,29 @@ Linear Interpolation of Equated Total Raw Scores (\eqn{ x }) Using Percentile Ra
 }
 \seealso{
 Other ctt: 
+\code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_eqp_equate}()},
-\code{\link{sim_ctt_mc}()},
+\code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_forms}()}
 
-Other equating: 
+Other equipercentile_equating: 
 \code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
 \code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_lr_vs_le}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
-\code{\link{sim_ctt_eq_cr_scoring_change}()},
-\code{\link{sim_ctt_eq_eg}()},
-\code{\link{sim_ctt_eq_p2w}()},
-\code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_eqp_equate}()},
-\code{\link{sim_forms}()}
+\code{\link{sim_ctt_eqp_equate}()}
 }
 \concept{ctt}
-\concept{equating}
+\concept{equipercentile_equating}

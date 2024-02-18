@@ -60,7 +60,12 @@ Note that this parameterization of the GPCM model is based on item difficulty th
 }
 \seealso{
 Other sim: 
-\code{\link{simX}},
+\code{\link{.sub_sim}()},
+\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{plot_sim_gpcm_all}()},
+\code{\link{plot_sim_pcm_all}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
 \code{\link{sim_3pl}()},
@@ -69,28 +74,20 @@ Other sim:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
-\code{\link{sim_b}()},
+\code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_eqp_equate}()},
 \code{\link{sim_c}()},
-\code{\link{sim_gpcm}()},
-\code{\link{sim_pcm}()},
-\code{\link{sim_t}()},
-\code{\link{sim_x}()}
+\code{\link{sim_gpcms}()},
+\code{\link{sim_pcms}()},
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()}
 
 Other gpcm: 
-\code{\link{gpcm_icifs}()},
-\code{\link{gpcm_item_subtitle}()},
-\code{\link{gpcm_item}()},
-\code{\link{gpcm_test_subtitle}()},
-\code{\link{gpcm_test}},
-\code{\link{plot_gpcm_iccs}()},
-\code{\link{plot_gpcm_icc}()},
-\code{\link{plot_gpcm_icifs}()},
-\code{\link{plot_gpcm_iif}()},
-\code{\link{plot_gpcm_test}},
-\code{\link{plot_pcm_all}()},
+\code{\link{.sub_gpcm_item}()},
+\code{\link{.sub_gpcm_test}()},
 \code{\link{sim_X_gpcm}()},
-\code{\link{sim_gpcm}()},
-\code{\link{sim_t}()}
+\code{\link{sim_gpcms}()},
+\code{\link{sim_theta_vals}()}
 }
 \concept{gpcm}
 \concept{sim}

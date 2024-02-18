@@ -1,13 +1,13 @@
 #' @encoding UTF-8
-#' @name even_params
 #' @family sim_irt
+#' @family xpl
 #' @title Generate Evenly Spaced Known IRT Parameter Values
-#' @description **`even_ts`** generates `n` evenly spaced values in the interval `[-max.t, max.t]`. Defaults to `[-4, 4]` when `D = 1.702` vs. `[-6, 6]` when `D = 1`.
-#' \cr\cr       **`even_bs`** generates `n` evenly spaced values in the interval `[-max.b, max.b]`. Defaults to `[-2, 2]` when `D = 1.702` vs. `[-3, 3]` when `D = 1`.
-#' \cr\cr       **`even_as`** generates `n` evenly spaced values in the interval `[min.a, max.a]`. Defaults to `[0.5, 2.75]` when `D = 1.702` vs. `[0.75, 3]` when `D = 1`.
-#' \cr\cr       **`even_cs`** generates `n` evenly spaced values in the interval `[min.c, max.c]`.
+#' @description Simulates even spaced \eqn{ \theta }-, \eqn{ b }-, \eqn{ a }-, or \eqn{ c }-parameters.
 #' @param D IRT scaling constant (default causes an XPL ICC to closely approximates a normal ogive ICC; the other common value is `1`).
 #' @param n Number of evenly spaced values to produce.
+even_params <- function() {utils::help("even_pars", package = "ptp")}
+
+#' @describeIn even_params Generates `n` evenly spaced values in the interval `[-max.t, max.t]`. Defaults to `[-4, 4]` when `D = 1.702` vs. `[-6, 6]` when `D = 1`.
 #' @export
 even_ts <- function(D = 1.702, n = 10000, max.t = NULL) {
   D     <- ptp:::D_value(D)                                                                                              # validate arg
@@ -15,7 +15,7 @@ even_ts <- function(D = 1.702, n = 10000, max.t = NULL) {
   base::seq(-max.t, max.t, length.out = n)                                                                               # return evenly spaced thetas in the range [-max.t, max.t]
 }
 
-#' @rdname even_params
+#' @describeIn even_params Generates `n` evenly spaced values in the interval `[-max.b, max.b]`. Defaults to `[-2, 2]` when `D = 1.702` vs. `[-3, 3]` when `D = 1`.
 #' @export
 even_bs <- function(D = 1.702, n = 7, max.b = NULL) {
   D     <- ptp:::D_value(D)                                                                                              # validate arg
@@ -23,7 +23,7 @@ even_bs <- function(D = 1.702, n = 7, max.b = NULL) {
   base::seq(-max.b, max.b, length.out = n)                                                                               # return evenly spaced [b]s in the range [-max.b, max.b]
 }
 
-#' @rdname even_params
+#' @describeIn even_params Generates `n` evenly spaced values in the interval `[min.a, max.a]`. Defaults to `[0.5, 2.75]` when `D = 1.702` vs. `[0.75, 3]` when `D = 1`.
 #' @export
 even_as <- function(D = 1.702, n = 7, min.a = NULL, max.a = NULL) {
   D     <- ptp:::D_value(D)                                                                                              # validate arg
@@ -32,6 +32,6 @@ even_as <- function(D = 1.702, n = 7, min.a = NULL, max.a = NULL) {
   base::seq(min.a, max.a, length.out = n)                                                                                # return evenly spaced [a]s in the range [min.a, max.a]
 }
 
-#' @rdname even_params
+#' @describeIn even_params Generates `n` evenly spaced values in the interval `[min.c, max.c]`.
 #' @export
 even_cs <- function(n = 7, min.c = 0, max.c = 0.4) {base::seq(min.c, max.c, length.out = n)}                             # evenly spaced [c]s in the range [min.c, max.c]
