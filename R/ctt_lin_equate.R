@@ -7,10 +7,10 @@
 #' @inheritParams sim_abs
 #' @return TBD
 #' @export
-sim_ctt_eq_eg <- function(ni = 50, np = 1000, rt = 1, ra = 1, rb = 1, rab = 0.85, mt = c(0, 0), st = c(1, 1), gt = c(0, 0), mb = c(0, 0), sb = c(1, 1), gb = c(0, 0), ma = c(0, 0), sa = c(0.2, 0.2), D = 1.702, .quiet = F) {
+sim_ctt_eq_eg <- function(ni = 50, np = 1000, rt = 1, ra = 1, rb = 1, rab = 0.85, mt = c(0, 0), st = c(1, 1), gt = c(0, 0), mb = c(0, 0), sb = c(1, 1), gb = c(0, 0), ma = c(0, 0), sa = c(0.2, 0.2), D = 1.702, test = NULL, abbrev = NULL, quiet = F) {
   ptp::say("Generate IRT parameters, generate item responses, and perform an equipercentile equating")
   D    <- ptp:::D_value(D)
-  xs   <- ptp::sim_xs(ni = ni, np = np, rt = rt, ra = ra, rb = rb, rab = rab, mt = mt, st = st, gt = gt, mb = mb, sb = sb, gb = gb, ma = ma, sa = sa, D = D, .quiet = .quiet)
+  xs   <- ptp::sim_xs(ni = ni, np = np, rt = rt, ra = ra, rb = rb, rab = rab, mt = mt, st = st, gt = gt, mb = mb, sb = sb, gb = gb, ma = ma, sa = sa, D = D, quiet = quiet)
   xRef <- xs$x1
   xNew <- xs$x2
   mRef <- ptp::mean0(xRef)
@@ -45,15 +45,15 @@ sim_ctt_eq_eg <- function(ni = 50, np = 1000, rt = 1, ra = 1, rb = 1, rab = 0.85
 #' @inheritParams sim_abs
 #' @return TBD
 #' @export
-sim_ctt_eq_p2w <- function(n.drop = 2, ni = 50, np = 1000, rab = 0.85, mt = 0, st = 1, gt = 0, mb = 0, sb = 1, gb = 0, ma = 0, sa = 0.2, D = 1.702, .quiet = F) {
+sim_ctt_eq_p2w <- function(n.drop = 2, ni = 50, np = 1000, rab = 0.85, mt = 0, st = 1, gt = 0, mb = 0, sb = 1, gb = 0, ma = 0, sa = 0.2, D = 1.702, quiet = F) {
   ptp::say("Generate IRT parameters, generate item responses, and perform an equipercentile equating")
   D     <- ptp:::D_value(D)
   i     <- 1:ni
   iKeep <- base::sample(1:ni, ni - n.drop)
   iDrop <- i[!(i %in% iKeep)]
-  t     <- ptp::sim_ts(np = np, rt = rt, mt = mt, st = st, gt = gt, .quiet = .quiet)
-  ab    <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, .quiet = .quiet)
-  XRef  <- ptp::sim_X(t = t, b = ab$b, a = ab$a, D = D, .quiet = .quiet)
+  t     <- ptp::sim_ts(np = np, rt = rt, mt = mt, st = st, gt = gt, quiet = quiet)
+  ab    <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, quiet = quiet)
+  XRef  <- ptp::sim_X(t = t, b = ab$b, a = ab$a, D = D, quiet = quiet)
   XNew  <- XRef[ , iKeep]
   xNew  <- ptp::rsums0(XNew)
   xRef  <- ptp::rsums0(XRef)
@@ -91,15 +91,15 @@ sim_ctt_eq_p2w <- function(n.drop = 2, ni = 50, np = 1000, rab = 0.85, mt = 0, s
 #' @inheritParams sim_abs
 #' @return TBD
 #' @export
-sim_ctt_eq_w2p <- function(n.add = 2, ni = 50, np = 1000, rab = 0.85, mt = 0, st = 1, gt = 0, mb = 0, sb = 1, gb = 0, ma = 0, sa = 0.2, D = 1.702, .quiet = F) {
+sim_ctt_eq_w2p <- function(n.add = 2, ni = 50, np = 1000, rab = 0.85, mt = 0, st = 1, gt = 0, mb = 0, sb = 1, gb = 0, ma = 0, sa = 0.2, D = 1.702, quiet = F) {
   ptp::say("Generate IRT parameters, generate item responses, and perform an equipercentile equating")
   D     <- ptp:::D_value(D)
   i     <- 1:ni
   iKeep <- base::sample(1:ni, ni - n.add)
   iDrop <- i[!(i %in% iKeep)]
-  t     <- ptp::sim_ts(np = np, rt = rt, mt = mt, st = st, gt = gt, .quiet = .quiet)
-  ab    <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, .quiet = .quiet)
-  XNew  <- ptp::sim_X(t = t, b = ab$b, a = ab$a, D = D, .quiet = .quiet)
+  t     <- ptp::sim_ts(np = np, rt = rt, mt = mt, st = st, gt = gt, quiet = quiet)
+  ab    <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, quiet = quiet)
+  XNew  <- ptp::sim_X(t = t, b = ab$b, a = ab$a, D = D, quiet = quiet)
   XRef  <- XNew[ , iKeep]
   xNew  <- ptp::rsums0(XNew)
   xRef  <- ptp::rsums0(XRef)
@@ -132,9 +132,9 @@ sim_ctt_eq_w2p <- function(n.add = 2, ni = 50, np = 1000, rab = 0.85, mt = 0, st
 #' @family equating
 #' @title Simulate a Scoring Change to an Essay Essay-Only Test with a Scoring Change and Equate Scores Using the Original and Revised Scores
 #'
-sim_ctt_eq_cr_scoring_change <- function(np = 500, ni = 12, max.ix.lims = c(3, 6), mt = 0, st = 1, gt = 0, mb = -1, sb = 0.7, gb = 0, m.db = 0.5, s.db = 0.25, .quiet = F) {
-  t        <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt, .quiet = .quiet)
-  b1       <- ptp::sim_b(ni = ni, mb = mb, sb = sb, gb = gb, .quiet = .quiet)
+sim_ctt_eq_cr_scoring_change <- function(np = 500, ni = 12, max.ix.lims = c(3, 6), mt = 0, st = 1, gt = 0, mb = -1, sb = 0.7, gb = 0, m.db = 0.5, s.db = 0.25, quiet = F) {
+  t        <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt, quiet = quiet)
+  b1       <- ptp::sim_b(ni = ni, mb = mb, sb = sb, gb = gb, quiet = quiet)
   ixMaxes  <- base::sample(ptp::min0(max.ix.lims):ptp::max0(max.ix.lims), ni, replace = T)
   nbParams <- ptp::sum0(ixMaxes)
   bDeltas  <- stats::rnorm(nbParams - ni, mean = m.db, sd = s.db)

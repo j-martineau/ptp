@@ -27,27 +27,25 @@ Takes a vector of frequencies ordered from lowest to highest value of the variab
 Other ctt: 
 \code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
-\code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
+\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_forms}()}
 
 Other equipercentile_equating: 
-\code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
+\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
-\code{\link{sim_ctt_eqp_equate}()}
+\code{\link{sim_ctt_mc_eqp_equate}()}
 }
 \concept{ctt}
 \concept{equipercentile_equating}

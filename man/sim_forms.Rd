@@ -5,18 +5,18 @@
 \alias{sim_forms}
 \title{Simulate Test Data with Common Items}
 \usage{
-sim_forms(model, nf, pci = 0.25, D = 1.702, .quiet = F, ...)
+sim_forms(model, nf, pci = 0.25, D = 1.702, quiet = F, ...)
 }
 \arguments{
 \item{model}{Character scalar from \code{c('CTT', '1PL', '2PL', 'ETX')} for classical test theory, 1PL IRT, 2PL IRT, and 2PL IRT with underlying score being \eqn{ E \left( \hat{ \theta} | x \right) }.}
 
-\item{nf}{Positive integer scalar number of test forms to simulate data for.}
+\item{nf}{Integer scalar number of test forms to simulate data for.}
 
 \item{pci}{Numeric scalar proportion of items common across forms.}
 
 \item{D}{Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).}
 
-\item{.quiet}{Logical scalar indicating whether to suppress user update message.}
+\item{quiet}{Logical scalar indicating whether to suppress user update message.}
 }
 \value{
 A list with \code{nf + 1} elements of the form
@@ -42,18 +42,17 @@ Simulate Test Data with Common Items
 Other ctt: 
 \code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
-\code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
+\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_ctt_mc_test}()}
 
 Other scaling: 
@@ -74,16 +73,15 @@ Other scaling:
 \code{\link{scale_tau}()}
 
 Other equating: 
-\code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
+\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_lin_reg_vs_lin_eq}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{plot_reg_vs_eq}()},
 \code{\link{sim_ctt_eq_cr_scoring_change}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_eqp_equate}()}
+\code{\link{sim_ctt_mc_eqp_equate}()}
 }
 \concept{ctt}
 \concept{equating}

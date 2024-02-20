@@ -5,7 +5,7 @@
 \alias{lookup_1pl}
 \title{Create a 1-Parameter Logistic Item Response Theory (1PL IRT) Scoring Lookup Table}
 \usage{
-lookup_1pl(x, t, ni, params, .quiet)
+lookup_1pl(x, t, ni, params, quiet = F)
 }
 \arguments{
 \item{x}{Numeric vector of \eqn{ n_i + 1 } values of CTT total raw score.}
@@ -16,7 +16,7 @@ lookup_1pl(x, t, ni, params, .quiet)
 
 \item{params}{The result of a call to \code{\link{params_loss_loss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, or \code{\link{params_mean_sd}} with 1PL IRT \eqn{\hat{\theta}} as the argument \code{tau}.}
 
-\item{.quiet}{Logical scalar indicating whether to suppress user update message.}
+\item{quiet}{Logical scalar indicating whether to suppress user update message.}
 }
 \value{
 A \code{\link[tibble]{tibble}}.

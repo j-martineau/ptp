@@ -17,7 +17,7 @@ sim_ab_gpcm(
   lims.max.x = c(2, 7),
   m.db = 0.5,
   s.db = 0.15,
-  .quiet = F
+  quiet = F
 )
 }
 \arguments{
@@ -61,9 +61,6 @@ Note that this parameterization of the GPCM model is based on item difficulty th
 \seealso{
 Other sim: 
 \code{\link{.sub_sim}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
-\code{\link{plot_sim_gpcm_all}()},
-\code{\link{plot_sim_pcm_all}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -75,12 +72,13 @@ Other sim:
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
 \code{\link{sim_theta_vals}()},
-\code{\link{sim_x_vals}()}
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_param_effects}()}
 
 Other gpcm: 
 \code{\link{.sub_gpcm_item}()},

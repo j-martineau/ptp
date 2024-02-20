@@ -3,6 +3,10 @@
 \encoding{UTF-8}
 \name{plot_pcm}
 \alias{plot_pcm}
+\alias{plot_pcm_icc}
+\alias{plot_pcm_iif}
+\alias{plot_pcm_icccs}
+\alias{plot_pcm_icifs}
 \alias{plot_pcm_tcc}
 \alias{plot_pcm_tif}
 \alias{plot_pcm_csem}
@@ -11,118 +15,172 @@
 \usage{
 plot_pcm()
 
+plot_pcm_icc(
+  test,
+  abb,
+  t,
+  b,
+  D = 1.702,
+  item = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = "pcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300
+)
+
+plot_pcm_iif(
+  test,
+  abb,
+  t,
+  b,
+  D = 1.702,
+  item = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = "pcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300
+)
+
+plot_pcm_icccs(
+  test,
+  abb,
+  t,
+  b,
+  a,
+  ...,
+  D = 1.702,
+  item = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = "pcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300
+)
+
+plot_pcm_icifs(
+  test,
+  abb,
+  t,
+  b,
+  D = 1.702,
+  inc.overall = T,
+  item = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = "pcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300
+)
+
 plot_pcm_tcc(
+  test,
+  abb,
   t,
   b,
   D = 1.702,
   items = F,
-  test = NULL,
-  prefix = NULL,
-  sub = NULL,
-  cap = NULL,
-  border = "black",
-  cex = 1,
-  save = T,
-  print = F,
-  h = 6.5,
-  w = 6.5,
+  quiet = F,
   dir = getwd(),
   sub.dir = "pcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
   dev = "png",
-  dpi = 300,
-  .quiet = F
+  dpi = 300
 )
 
 plot_pcm_tif(
+  test,
+  abb,
   t,
   b,
   D = 1.702,
   items = F,
-  test = NULL,
-  prefix = NULL,
-  sub = NULL,
-  cap = NULL,
-  border = "black",
-  cex = 1,
-  save = T,
-  print = F,
-  h = 6.5,
-  w = 6.5,
+  quiet = F,
   dir = getwd(),
   sub.dir = "pcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
   dev = "png",
-  dpi = 300,
-  .quiet = F
+  dpi = 300
 )
 
 plot_pcm_csem(
+  test,
+  abb,
   t,
   b,
   D = 1.702,
-  items = F,
-  test = NULL,
-  prefix = NULL,
-  sub = NULL,
-  cap = NULL,
-  border = "black",
-  cex = 1,
-  save = T,
-  print = F,
-  h = 6.5,
-  w = 6.5,
+  quiet = F,
   dir = getwd(),
   sub.dir = "pcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
   dev = "png",
-  dpi = 300,
-  .quiet = F
+  dpi = 300
 )
 
 plot_pcm_all(
+  test,
+  abb,
   t,
   b,
   D = 1.702,
-  test = NULL,
-  prefix = NULL,
-  sub = NULL,
-  border = "black",
-  cex = 1,
-  save = T,
-  print = F,
-  h = 6.5,
-  w = 6.5,
+  inc.overall = T,
+  quiet = F,
   dir = getwd(),
   sub.dir = "pcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
   dev = "png",
-  dpi = 300,
-  .quiet = F
+  dpi = 300
 )
 }
 \arguments{
-\item{prefix}{Optional character objects flattened and prefixed to file names.}
+\item{test}{Character scalar test name (shown in the plot caption).}
 
-\item{sub}{An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.}
+\item{abb}{Character scalar test name abbreviation.}
 
-\item{cap}{An optional character scalar plot caption (rendered in italic 50\% black/50\% white text).}
+\item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
-\item{border}{Valid color representation (including \code{NA} for no border).}
+\item{dir}{Character scalar directory in which to save files.}
 
-\item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
+\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
 
-\item{save}{Logical scalar indicating whether to save each plot in \code{plots} to PDF format.}
+\item{border}{\code{NA} or a character scalar color specification.}
 
-\item{print}{Logical scalar indicating whether to print each plot in \code{plots} to the current graphics device.}
+\item{cex}{Numeric scalar multiplier for font size.}
 
-\item{h, w}{Optional positive numeric scalar plot height and width in inches. Used to override default plot height and width. Ignored when \code{save = FALSE}. Default plot sizes are calculated automatically to fit the canvas configurations described in \code{\link{plot_size}} based on the number of plots per canvas returned from \code{\link{n_plots}}.}
+\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
 
-\item{dir}{Character vector directory in which to save plots.}
+\item{dev}{Character scalar plotting device to use for saving plot files.}
 
-\item{sub.dir}{Optional character vector subdirectories in \code{dir} in which to save plots.}
-
-\item{dev}{Character scalar graphics device name.}
-
-\item{dpi}{Dots per inch of resolution.}
-
-\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
+\item{dpi}{Integer scalar dots per inch of resolution.}
 }
 \value{
 \code{NULL} (called for side effect of saving/rendering a plot).
@@ -132,6 +190,14 @@ Item- and Test-Level Plots for the Partial Credit Model (PCM)
 }
 \section{Functions}{
 \itemize{
+\item \code{plot_pcm_icc()}: Plot a PCM item characteristic curve (ICC).
+
+\item \code{plot_pcm_iif()}: Plot a PCM item information function (IIF).
+
+\item \code{plot_pcm_icccs()}: Plot PCM item category characteristic curves (ICCCs) for an item.
+
+\item \code{plot_pcm_icifs()}: Plot PCM item category information functions (ICIFs) for an item.
+
 \item \code{plot_pcm_tcc()}: Plot a PCM TCC, optionally with individual item contributions.
 
 \item \code{plot_pcm_tif()}: Plot a PCM TIF, optionally with individual item contributions.
@@ -155,7 +221,6 @@ Item- and Test-Level Plots for the Partial Credit Model (PCM)
 }}
 \seealso{
 Other pcm_functions: 
-\code{\link{pcm}()},
-\code{\link{plot_sim_pcm_all}()}
+\code{\link{pcm}()}
 }
 \concept{pcm_functions}

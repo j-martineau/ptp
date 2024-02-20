@@ -5,14 +5,14 @@
 \alias{est_1pl}
 \title{Estimate a Dichotomous 1PL/Rasch IRT Model}
 \usage{
-est_1pl(X, D = 1.702, .quiet = F)
+est_1pl(X, D = 1.702, quiet = F)
 }
 \arguments{
 \item{X}{An \eqn{ n_p } (number of persons) by \eqn{ n_i } (number of items) matrix of dichotomous item responses.}
 
 \item{D}{Numeric scalar scaling constant (default of 1.702 closely approximates a normal ogive).}
 
-\item{.quiet}{Logical scalar indicating whether to suppress user update messages)}
+\item{quiet}{Logical scalar indicating whether to suppress user update messages)}
 }
 \value{
 A 2-element list with the following structure:
@@ -43,9 +43,8 @@ Other xpl:
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
 \code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_items}},
 \code{\link{plot_xpl_param_effects}()},
-\code{\link{plot_xpl_test}},
+\code{\link{plot_xpl}()},
 \code{\link{prep_X}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},

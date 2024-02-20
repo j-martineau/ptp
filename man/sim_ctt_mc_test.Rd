@@ -16,8 +16,6 @@
 sim_ctt_mc_test()
 
 sim_ctt_mc(
-  test = NULL,
-  prefix = NULL,
   np = 20000,
   ni = 50,
   no = 4,
@@ -31,24 +29,31 @@ sim_ctt_mc(
   ma = 0,
   sa = 0.2,
   D = 1.702,
-  .quiet = F
+  quiet = T,
+  plot = T,
+  border = "black",
+  dir = getwd(),
+  sub.dir = "eqp_equate",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300
 )
 
-add_miskey(x, .quiet = F)
+add_miskey(x, quiet = F)
 
-add_none(x, .quiet = F)
+add_none(x, quiet = F)
 
-add_double(x, .quiet = F)
+add_double(x, quiet = F)
 
-add_tricky(x, .quiet = F)
+add_tricky(x, quiet = F)
 
-add_omits(x, o.rate = NULL, .quiet = F)
+add_omits(x, o.rate = NULL, quiet = F)
 
-add_nrs(x, n.rate = NULL, .quiet = F)
+add_nrs(x, n.rate = NULL, quiet = F)
 
 sim_ctt_mc_problems(
-  test = NULL,
-  prefix = NULL,
   np = 20000,
   ni = 50,
   no = 4,
@@ -64,17 +69,22 @@ sim_ctt_mc_problems(
   D = 1.702,
   n.rate = NULL,
   o.rate = NULL,
-  .quiet = F
+  quiet = T,
+  plot = T,
+  border = "black",
+  dir = getwd(),
+  sub.dir = "eqp_equate",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300
 )
 }
 \arguments{
-\item{test}{Optional character scalar test name}
-
-\item{prefix}{Optional character scalar plot file name prefix.}
-
 \item{np, ni}{Positive integer scalar counts of persons and items, respectively.}
 
-\item{no}{Integer scalar number of response options per MC item.}
+\item{no}{Number of response options per item.}
 
 \item{mt, st}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ \theta } (before adding any requested skewness).}
 
@@ -88,9 +98,25 @@ sim_ctt_mc_problems(
 
 \item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ a } (before conversion to lognormal and rescaling to the interval \eqn{ \left[ 0.7, 1.9 \right] }).}
 
-\item{D}{Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).}
+\item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 
-\item{.quiet}{Logical scalar indicating whether to suppress user updates.}
+\item{quiet}{Logical scalar indicating whether to suppress user update messages.}
+
+\item{plot}{Logical scalar indicating whether to plot the results of analyses.}
+
+\item{border}{\code{NA} or a character scalar color specification.}
+
+\item{dir}{Character scalar directory in which to save files.}
+
+\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
+
+\item{cex}{Numeric scalar multiplier for font size.}
+
+\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
+
+\item{dev}{Character scalar plotting device to use for saving plot files.}
+
+\item{dpi}{Integer scalar dots per inch of resolution.}
 
 \item{x}{The result of a call to \code{sim_ctt_mc}, the result of a call to one of the \code{add_xxxx} functions with the result of a call to \code{sim_ctt_mc}, or the result of a call to \code{ctt_mc_problems}.}
 
@@ -101,7 +127,8 @@ sim_ctt_mc_problems(
 \value{
 A list with the following structure:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ name      Character scalar test name (value of argument [name])
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test      Character scalar test name (value of argument [name])
+  $ abbrev    Character scalar test name (value of argument [name])
   $ t         A numeric vector of [np] known theta parameters
   $ A         An [ni] x [no] matrix of option-specific known item a-parameters
   $ B         An [ni] x [no] matrix of option-specific known item b-parameters
@@ -171,24 +198,24 @@ See other functions for how rates \code{n.rate} and \code{o.rate} are generated 
 Other ctt: 
 \code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
-\code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
+\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_forms}()}
 
 Other mc: 
 \code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
-\code{\link{plot_ctt_mc_analysis}()}
+\code{\link{plot_ctt_mc_analysis}()},
+\code{\link{sim_ctt_mc_eqp_equate}()}
 }
 \concept{ctt}
 \concept{mc}

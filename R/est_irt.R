@@ -101,7 +101,7 @@ prep_X <- function(X) {
 #' @description Uses \code{\link[mirt]{mirt}} to estimate the following dichotomous 1PL/Rasch IRT model: \deqn{ P \left( x_{ij} = 1 | \hat{ \theta }_j, \hat{ b }_i \right) = \left( 1 + e^{ - \left( \hat{ \theta }_j - \hat{ b }_i \right) } \right)^{ -1 }}
 #' @param X An \eqn{ n_p } (number of persons) by \eqn{ n_i } (number of items) matrix of dichotomous item responses.
 #' @param D Numeric scalar scaling constant (default of 1.702 closely approximates a normal ogive).
-#' @param .quiet Logical scalar indicating whether to suppress user update messages)
+#' @param quiet Logical scalar indicating whether to suppress user update messages)
 #' @return A 2-element list with the following structure:
 #' \tabular{llll}{
 #'      \tab `$ t` \tab    \tab is a vector of \eqn{ n_p } person \eqn{ \theta }-parameter estimates, \cr
@@ -109,9 +109,9 @@ prep_X <- function(X) {
 #'      \tab `$ b` \tab    \tab is a vector of \eqn{ n_i } item \eqn{ b }-parameter estimates.
 #' }
 #' @export
-est_1pl <- function(X, D = 1.702, .quiet = F) {
+est_1pl <- function(X, D = 1.702, quiet = F) {
   D <- ptp:::D_value(D)
-  if (!.quiet) {ptp::say("Estimate dichotomous 1PL/Rasch IRT model\n\n")}                                                # update user
+  if (!quiet) {ptp::say("Estimate dichotomous 1PL/Rasch IRT model\n\n")}                                                # update user
   ptp::prep_X(X)                                                                                                         # prep [X] for analysis
   model <- mirt::mirt(data = X, model = 1, itemtype = "Rasch", D = D)                                                    # estimate a dichotomous Rasch model
   t <- ptp::atoms(mirt::fscores(model))                                                                                  # calculate theta values
@@ -137,9 +137,9 @@ est_1pl <- function(X, D = 1.702, .quiet = F) {
 #'      \tab `$ b` \tab    \tab is a vector of \eqn{ n_i } item \eqn{ b }-parameter estimates.
 #' }
 #' @export
-est_2pl <- function(X, D = 1.702, .quiet = F) {
+est_2pl <- function(X, D = 1.702, quiet = F) {
   D <- ptp:::D_value(D)
-  if (!.quiet) {ptp::say("Estimate dichotomous 2-PL IRT model\n\n")}                                                     # update user
+  if (!quiet) {ptp::say("Estimate dichotomous 2-PL IRT model\n\n")}                                                     # update user
   ptp::prep_X(X)                                                                                                         # prep [X] for analysis
   model <- mirt::mirt(data = X, model = 1, itemtype = "2PL", D = D)                                                      # estimate a 2PL IRT model
   t <- ptp::atoms(mirt::fscores(model))                                                                                  # calculate theta values
@@ -167,9 +167,9 @@ est_2pl <- function(X, D = 1.702, .quiet = F) {
 #'      \tab `$ c` \tab    \tab is a vector of \eqn{ n_i } item \eqn{ c }-parameter estimates.
 #' }
 #' @export
-est_3pl <- function(X, D = 1.702, .quiet = F) {
+est_3pl <- function(X, D = 1.702, quiet = F) {
   D <- ptp:::D_value(D)
-  if (!.quiet) {ptp::say("Estimate dichotomous 3-PL IRT model\n\n")}                                                     # update user
+  if (!quiet) {ptp::say("Estimate dichotomous 3-PL IRT model\n\n")}                                                     # update user
   ptp::prep_X(X)                                                                                                         # prep [X] for analysis
   model <- mirt::mirt(data = X, model = 1, itemtype = "3PL", D = D)                                                      # estimate a 3PL IRT model
   t <- ptp::atoms(mirt::fscores(model))                                                                                  # calculate theta values
@@ -204,11 +204,11 @@ est_3pl <- function(X, D = 1.702, .quiet = F) {
 #'      \tab `$ c` \tab    \tab is a vector of \eqn{ n_i } item \eqn{ c }-parameter estimates.
 #' }
 #' @export
-est_etx <- function(X, two = TRUE, D = 1.702, .quiet = F) {
+est_etx <- function(X, two = TRUE, D = 1.702, quiet = F) {
   mod <- ptp::fork(two, "2PL", "3PL")
   D   <- ptp:::D_value(D)
   y   <- ptp::fork(two, ptp::est_2PL(X, D = D), ptp::est_3pl(X, D = D))                                                  # estimate a 2PL or a 3PL IRT model
-  if (!.quiet) {ptp::say("Approximate dichotomous", mod, "IRT model for expected theta-hat at total raw score")}         # update user
+  if (!quiet) {ptp::say("Approximate dichotomous", mod, "IRT model for expected theta-hat at total raw score")}         # update user
   e   <- ptp::approx_etx(X, y$t, y$a, y$b, c = ptp::fork(two, NULL, y$c), D = D)                                         # approximate expected theta at x
   if (two) {base::list(e = e, t = y$t, a = y$a, b = y$b,          D = D)}                                                # store and return results
   else     {base::list(e = e, t = y$t, a = y$a, b = y$b, c = y$c, D = D)}

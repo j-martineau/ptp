@@ -17,7 +17,7 @@ sim_ctt_eq_cr_scoring_change(
   gb = 0,
   m.db = 0.5,
   s.db = 0.25,
-  .quiet = F
+  quiet = F
 )
 }
 \description{
@@ -25,15 +25,14 @@ Simulate a Scoring Change to an Essay Essay-Only Test with a Scoring Change and 
 }
 \seealso{
 Other equating: 
-\code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
+\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_lin_reg_vs_lin_eq}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{plot_reg_vs_eq}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_forms}()}
 }
 \concept{equating}

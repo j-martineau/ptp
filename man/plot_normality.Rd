@@ -6,32 +6,60 @@
 \title{Build a P-P/Q-Q Plot}
 \usage{
 plot_normality(
+  test,
+  abb,
   x,
   mn,
   sd,
-  lab,
+  var,
+  title = NULL,
   sub = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = NULL,
   border = "black",
   cex = 1,
-  .quiet = F
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300,
+  return = T
 )
 }
 \arguments{
+\item{test}{Character scalar test name (shown in the plot caption).}
+
+\item{abb}{Character scalar test name abbreviation.}
+
 \item{x}{Numeric vector of randomly generated values from the normal distribution with mean \code{mn} and standard deviation \code{sd}.}
 
 \item{mn}{Numeric scalar mean of the normal distribution from which values of \code{x} were drawn.}
 
-\item{sd}{Positive numeric scalar standar deviation of the normal distribution from which values of \code{x} were drawn.}
+\item{sd}{Positive numeric scalar standard deviation of the normal distribution from which values of \code{x} were drawn.}
 
-\item{lab}{Character scalar plot title.}
+\item{var}{Character scalar name of the variable to be plotted.}
 
-\item{sub}{An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.}
+\item{title}{Optional character scalar plot title.}
 
-\item{border}{Valid color representation (including \code{NA} for no border).}
+\item{sub}{Optional character scalar plot subtitle.}
 
-\item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
+\item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
-\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
+\item{dir}{Character scalar directory in which to save files.}
+
+\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
+
+\item{border}{\code{NA} or a character scalar color specification.}
+
+\item{cex}{Numeric scalar multiplier for font size.}
+
+\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
+
+\item{dev}{Character scalar plotting device to use for saving plot files.}
+
+\item{dpi}{Integer scalar dots per inch of resolution.}
+
+\item{return}{Logical scalar indicating whether to return the ggplot object instead of saving it.}
 }
 \value{
 A \code{ggplot} plot object.
@@ -45,7 +73,6 @@ Other generic_plots:
 \code{\link{plot_clean}()},
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
-\code{\link{plot_envelope}()},
 \code{\link{plot_freq_smooth}()}
 }
 \concept{generic_plots}

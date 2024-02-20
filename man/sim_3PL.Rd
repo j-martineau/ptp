@@ -6,8 +6,6 @@
 \title{Generate Data for a 2-Parameter Logistic Item Response Theory (2PL IRT) Model}
 \usage{
 sim_3pl(
-  test = "MC Test Analysized via 3PL",
-  prefix = "3PL MC Test",
   np = 1e+05,
   ni = 100,
   mt = 0,
@@ -21,14 +19,10 @@ sim_3pl(
   gb = 0,
   no = 4,
   D = 1.702,
-  .quiet = F
+  quiet = F
 )
 }
 \arguments{
-\item{test}{Character scalar name of the simulated test.}
-
-\item{prefix}{Character scalar file name prefix for the simulated test}
-
 \item{np, ni}{Positive integer scalar counts of persons and items, respectively.}
 
 \item{mt, st}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ \theta } (before adding any requested skewness).}
@@ -47,13 +41,13 @@ sim_3pl(
 
 \item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 
-\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
+\item{quiet}{Logical scalar indicating whether to suppress user update messages.}
 }
 \value{
 A list with the following elements:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar name of the simulated test
-  $ prefix ... Character scalar plot file name prefix for the simulated test
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar test name
+  $ abbrev ... Character scalar abbreviation of the test name
   $ t      ... Sorted numeric vector of [np] known [theta] values
   $ b      ... Sorted numeric vector of [ni] known [b] values
   $ a      ... Sorted* numeric vector of [ni] known [a] values
@@ -83,9 +77,6 @@ Simulates all data for a 1-parameter logistic IRT-based test using following the
 \seealso{
 Other sim: 
 \code{\link{.sub_sim}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
-\code{\link{plot_sim_gpcm_all}()},
-\code{\link{plot_sim_pcm_all}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -97,12 +88,13 @@ Other sim:
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
 \code{\link{sim_theta_vals}()},
-\code{\link{sim_x_vals}()}
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_param_effects}()}
 
 Other xpl: 
 \code{\link{.labs_xpl_items}()},
@@ -116,9 +108,8 @@ Other xpl:
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
 \code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_items}},
 \code{\link{plot_xpl_param_effects}()},
-\code{\link{plot_xpl_test}},
+\code{\link{plot_xpl}()},
 \code{\link{prep_X}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},

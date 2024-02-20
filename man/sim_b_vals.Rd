@@ -9,7 +9,7 @@
 \usage{
 sim_b_vals()
 
-sim_b(ni = 100, mb = 0, sb = 0.7, gb = 0, .quiet = F)
+sim_b(ni = 100, mb = 0, sb = 0.7, gb = 0, quiet = F)
 
 sim_bs(
   ni = 100,
@@ -17,7 +17,7 @@ sim_bs(
   mb = c(-0.1, 0.1),
   sb = c(0.7, 0.7),
   gb = c(0, 0),
-  .quiet = F
+  quiet = F
 )
 }
 \arguments{
@@ -32,9 +32,9 @@ sim_bs(
 \item{gb}{For \code{sim_b}, a numeric scalar skewness added to known values of \eqn{ b }. No skew is added when \code{gb = 0}.
 \cr\cr For \code{sim_bs}, a two-element numeric vector of skewness added to known values of \eqn{ b }.}
 
-\item{rb}{Numeric scalar correlation (\eqn{ \rho_{ b_{ 1 } b_{ 2 } } }) of the two vectors of known item difficulty parameters to be simulated.}
-
 \item{quiet}{Logical scalar indicating whether to mute progress updates.}
+
+\item{rb}{Numeric scalar correlation (\eqn{ \rho_{ b_{ 1 } b_{ 2 } } }) of the two vectors of known item difficulty parameters to be simulated.}
 }
 \value{
 \strong{\code{sim_b}} returns a two-element list with the following structure:
@@ -61,9 +61,6 @@ Simulate one or two vectors of known \eqn{ b }-parameters.
 \seealso{
 Other sim: 
 \code{\link{.sub_sim}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
-\code{\link{plot_sim_gpcm_all}()},
-\code{\link{plot_sim_pcm_all}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -75,12 +72,13 @@ Other sim:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
 \code{\link{sim_theta_vals}()},
-\code{\link{sim_x_vals}()}
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_param_effects}()}
 
 Other xpl: 
 \code{\link{.labs_xpl_items}()},
@@ -94,9 +92,8 @@ Other xpl:
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
 \code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_items}},
 \code{\link{plot_xpl_param_effects}()},
-\code{\link{plot_xpl_test}},
+\code{\link{plot_xpl}()},
 \code{\link{prep_X}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},

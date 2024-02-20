@@ -6,44 +6,63 @@
 \title{Visualize Discrete Value Frequencies as a Column Plot with a Smoothed Frequency Curve}
 \usage{
 plot_freq_smooth(
+  test,
+  abb,
   x,
   n,
-  lab,
-  x.lab,
-  y.lab = "frequency",
+  var,
   m = 4,
   n.smooth = NULL,
+  title = NULL,
   sub = NULL,
-  cap = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = NULL,
   border = "black",
   cex = 1,
-  .quiet = F
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300,
+  return = T
 )
 }
 \arguments{
+\item{test}{Character scalar test name (shown in the plot caption).}
+
+\item{abb}{Character scalar test name abbreviation.}
+
 \item{x}{Numeric vector of \eqn{ x }-axis values to be plotted.}
 
 \item{n}{Integer vector of frequencies of length \code{length(x)}.}
 
-\item{lab}{An optional character scalar plot title (rendered in bold black text).}
-
-\item{x.lab}{An optional character scalar \eqn{x}-axis title (rendered in bold black text).}
-
-\item{y.lab}{An optional character scalar \eqn{y}-axis title (rendered in bold black text).}
+\item{var}{Character scalar name of the variable to be plotted.}
 
 \item{m}{Number of power-moments to be matched in loglinear smoothing of frequencies (i.e., the \code{degree} parameter of \code{\link[SNSequate:loglin.smooth]{SNSequate::loglin.smooth}}). Ignored when \code{n.smooth} is not \code{NULL}.}
 
 \item{n.smooth}{Optional numeric vector of smoothed frequencies of length \code{length(x)}. If not supplied, smoothed frequencies are calculated via \code{\link[SNSequate:loglin.smooth]{SNSequate::loglin.smooth}}.}
 
-\item{sub}{An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.}
+\item{title}{Optional character scalar plot title.}
 
-\item{cap}{An optional character scalar plot caption (rendered in italic 50\% black/50\% white text).}
+\item{sub}{Optional character scalar plot subtitle.}
 
-\item{border}{Valid color representation (including \code{NA} for no border).}
+\item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
-\item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
+\item{dir}{Character scalar directory in which to save files.}
 
-\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
+\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
+
+\item{border}{\code{NA} or a character scalar color specification.}
+
+\item{cex}{Numeric scalar multiplier for font size.}
+
+\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
+
+\item{dev}{Character scalar plotting device to use for saving plot files.}
+
+\item{dpi}{Integer scalar dots per inch of resolution.}
+
+\item{return}{Logical scalar indicating whether to return the ggplot object instead of saving it.}
 }
 \value{
 \code{NULL} (called for side effect of printing and/or saving a plot).
@@ -57,7 +76,6 @@ Other generic_plots:
 \code{\link{plot_clean}()},
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
-\code{\link{plot_envelope}()},
 \code{\link{plot_normality}()}
 }
 \concept{generic_plots}

@@ -5,7 +5,7 @@
 \alias{lookup_ctt}
 \title{Create a Classical Test Theory (CTT) Scoring Lookup Table}
 \usage{
-lookup_ctt(x, ni, params, .quiet)
+lookup_ctt(x, ni, params, quiet = F)
 }
 \arguments{
 \item{x}{Numeric vector of \eqn{ n_i + 1 } values of total raw score.}
@@ -14,7 +14,7 @@ lookup_ctt(x, ni, params, .quiet)
 
 \item{params}{The result of a call to \code{\link{params_loss_loss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, or \code{\link{params_mean_sd}} with total raw score as the argument \code{tau}.}
 
-\item{.quiet}{Logical scalar indicating whether to suppress user update message.}
+\item{quiet}{Logical scalar indicating whether to suppress user update message.}
 }
 \value{
 A \code{\link[tibble]{tibble}}.
@@ -32,17 +32,16 @@ Creates a scoring lookup \code{\link[tibble]{tibble}} for CTT psychometrics with
 Other ctt: 
 \code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
-\code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
+\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_forms}()}
 

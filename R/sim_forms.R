@@ -19,10 +19,10 @@ tib <- function(x) {
 #' @family equating
 #' @title Simulate Test Data with Common Items
 #' @param model Character scalar from `c('CTT', '1PL', '2PL', 'ETX')` for classical test theory, 1PL IRT, 2PL IRT, and 2PL IRT with underlying score being \eqn{ E \left( \hat{ \theta} | x \right) }.
-#' @param nf Positive integer scalar number of test forms to simulate data for.
+#' @param nf Integer scalar number of test forms to simulate data for.
 #' @param pci Numeric scalar proportion of items common across forms.
 #' @param D Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).
-#' @param .quiet Logical scalar indicating whether to suppress user update message.
+#' @param quiet Logical scalar indicating whether to suppress user update message.
 #' @inheritParams sim_2pl
 #' @return A list with `nf + 1` elements of the form
 #' ```
@@ -40,12 +40,12 @@ tib <- function(x) {
 #'   $ settings  list of data simulation settings including arguments [model], [nf], [pci], and [...]
 #' ```
 #' @export
-sim_forms <- function(model, nf, pci = 0.25, D = 1.702, .quiet = F, ...) {
+sim_forms <- function(model, nf, pci = 0.25, D = 1.702, quiet = F, ...) {
   D     <- ptp:::D_value(D)
   model <- ptp:::update_model(model)
   dots  <- base::list(...)
   labs  <- base::names(dots)
-  if (!.quiet) {ptp::say("\nSIMULATE ", nf, " ", model, "-BASED TEST FORMS")}
+  if (!quiet) {ptp::say("\nSIMULATE ", nf, " ", model, "-BASED TEST FORMS")}
 
   # abbrevs for convenience
   ctt <- model == "CTT"
@@ -84,18 +84,18 @@ sim_forms <- function(model, nf, pci = 0.25, D = 1.702, .quiet = F, ...) {
   s$nci    <- nci
   NI       <- nci + nf * (s$ni - nci)
   items    <- 1:NI
-  t        <- ptp::sim_t(np = s$np, mt = s$mt, st = s$st, gt = s$gt, .quiet = .quiet)
+  t        <- ptp::sim_t(np = s$np, mt = s$mt, st = s$st, gt = s$gt, quiet = quiet)
   ci       <- base::sample(items, nci)
   items    <- items[!(items %in% ci)]
-  if (ctt | one) {b <- ptp::sim_b( ni = NI, mb = s$mb, sb = s$sb, gb = s$gb, .quiet = .quiet)}
-  else           {b <- ptp::sim_ab(ni = NI, mb = s$mb, sb = s$sb, gb = s$gb, ma = s$ma, sa = s$sa, rab = s$rab, .quiet = .quiet)}
+  if (ctt | one) {b <- ptp::sim_b( ni = NI, mb = s$mb, sb = s$sb, gb = s$gb, quiet = quiet)}
+  else           {b <- ptp::sim_ab(ni = NI, mb = s$mb, sb = s$sb, gb = s$gb, ma = s$ma, sa = s$sa, rab = s$rab, quiet = quiet)}
   for (f in 1:nf) {
     fi    <- base::c(ci, base::sample(items, s$ni - nci))
     items <- items[!(items %in% fi)]
     if (ctt | one) {
       B     <- b$b[fi]
       B0    <- b$b0[fi]
-      X     <- ptp::sim_X(model, t$t, B, D = D, .quiet = .quiet)
+      X     <- ptp::sim_X(model, t$t, B, D = D, quiet = quiet)
       x     <- ptp::rsums(X)
       temp  <- base::list(base::list(t = t$t, b = B, X = X, x = x, t0 = t$t0, b0 = B0))
     } else {
@@ -103,7 +103,7 @@ sim_forms <- function(model, nf, pci = 0.25, D = 1.702, .quiet = F, ...) {
       A0   <- b$a0[fi]
       B    <- b$b[ fi]
       B0   <- b$b0[fi]
-      X    <- ptp::sim_X(model, t$t, B, a = A, D = D, .quiet = .quiet)
+      X    <- ptp::sim_X(model, t$t, B, a = A, D = D, quiet = quiet)
       x    <- base::rowSums(X, na.rm = T)
       temp <- base::list(base::list(t = t$t, a = A, b = B, X = X, x = x, t0 = t$t0, a0 = A0, b0 = B0))
     }

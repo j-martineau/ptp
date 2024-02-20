@@ -5,14 +5,14 @@
 \alias{sim_X_pcm}
 \title{Simulate an Item Score Matrix from Partial Credit Model (PCM) Person and Item Parameters}
 \usage{
-sim_X_pcm(t, b, D = 1.702, .quiet = F)
+sim_X_pcm(t, b, D = 1.702, quiet = F)
 }
 \arguments{
 \item{b}{List of \eqn{ n_i } numeric vectors of item-specific on-zero item score score thresholds (item \eqn{ b }s), where the vector for item \eqn{ i } contains \eqn{ m_i - 1 } thresholds where \eqn{ m_i } is the number of score categories (accounting for the zero category).}
 
 \item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 
-\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
+\item{quiet}{Logical scalar indicating whether to suppress user update messages.}
 }
 \value{
 An \eqn{ n_p } by \eqn{ n_i } matrix of item scores.
@@ -32,9 +32,6 @@ Note that this parameterization of the PCM model is based on item difficulty thr
 \seealso{
 Other sim: 
 \code{\link{.sub_sim}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
-\code{\link{plot_sim_gpcm_all}()},
-\code{\link{plot_sim_pcm_all}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -46,12 +43,13 @@ Other sim:
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
 \code{\link{sim_theta_vals}()},
-\code{\link{sim_x_vals}()}
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_param_effects}()}
 
 Other pcm: 
 \code{\link{.sub_pcm_test}()},

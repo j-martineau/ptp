@@ -13,11 +13,11 @@
 #' @param x Numeric vector of \eqn{ n_i + 1 } values of total raw score.
 #' @param ni Positive integer scalar count of items \eqn{ n_i }.
 #' @param params The result of a call to \code{\link{params_loss_loss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, or \code{\link{params_mean_sd}} with total raw score as the argument `tau`.
-#' @param .quiet Logical scalar indicating whether to suppress user update message.
+#' @param quiet Logical scalar indicating whether to suppress user update message.
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
-lookup_ctt <- function(x, ni, params, .quiet) {
-  if (!.quiet) {ptp::say("Generate a CTT scoring lookup table")}                                                         # update user
+lookup_ctt <- function(x, ni, params, quiet = F) {
+  if (!quiet) {ptp::say("Generate a CTT scoring lookup table")}                                                         # update user
   ux  <- 0:ni                                                                                                            # sorted vector of unique possible total raw score values
   nux <- ptp::N(ux)                                                                                                      # number of unique total raw score values
   y <- tibble::tibble(x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)                                             # allocate result tibble
@@ -44,11 +44,11 @@ lookup_ctt <- function(x, ni, params, .quiet) {
 #' @param t Numeric vector of \eqn{ n_i + 1 } values of \eqn{ \hat{ \theta } }.
 #' @param ni Positive integer scalar count of items \eqn{ n_i }.
 #' @param params The result of a call to \code{\link{params_loss_loss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, or \code{\link{params_mean_sd}} with 1PL IRT \eqn{\hat{\theta}} as the argument `tau`.
-#' @param .quiet Logical scalar indicating whether to suppress user update message.
+#' @param quiet Logical scalar indicating whether to suppress user update message.
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
-lookup_1pl <- function(x, t, ni, params, .quiet) {
-  if (!.quiet) {ptp::say("Generate a 1-PL IRT scoring lookup table")}                                                    # update user
+lookup_1pl <- function(x, t, ni, params, quiet = F) {
+  if (!quiet) {ptp::say("Generate a 1-PL IRT scoring lookup table")}                                                    # update user
   ux  <- 0:ni                                                                                                            # sorted vector of all possible unique total raw scores
   nux <- ptp::N(ux)                                                                                                      # number of unique possible total raw scores
   y <- tibble::tibble(t = NA_real_, x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)                               # allocate the result tibble
@@ -79,11 +79,11 @@ lookup_1pl <- function(x, t, ni, params, .quiet) {
 #' @param e Numeric vector of \eqn{ n_i + 1 } values of \eqn{ E \left( \hat{ \theta } | x \right) }.
 #' @param ni Integer scalar count of items \eqn{ n_i }.
 #' @param params The result of a call to \code{\link{params_loss_loss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, or \code{\link{params_mean_sd}} with 1PL IRT \eqn{\hat{\theta}} as the argument `tau`.
-#' @param .quiet Logical scalar indicating whether to suppress user update message.
+#' @param quiet Logical scalar indicating whether to suppress user update message.
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
-lookup_etx <- function(x, e, ni, params, .quiet = F) {
-  if (!.quiet) {ptp::say("Generate a 2-PL IRT E(theta|x) scoring lookup table")}                                         # update user
+lookup_etx <- function(x, e, ni, params, quiet = F) {
+  if (!quiet) {ptp::say("Generate a 2-PL IRT E(theta|x) scoring lookup table")}                                         # update user
   ux  <- 0:ni                                                                                                            # all possible unique total raw scores
   nux <- ptp::N(ux)                                                                                                      # number of unique total raw scores
   y <- tibble::tibble(e = NA_real_, x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)                               # allocate result

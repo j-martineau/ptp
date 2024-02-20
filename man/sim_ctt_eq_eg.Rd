@@ -21,7 +21,9 @@ sim_ctt_eq_eg(
   ma = c(0, 0),
   sa = c(0.2, 0.2),
   D = 1.702,
-  .quiet = F
+  test = NULL,
+  abbrev = NULL,
+  quiet = F
 )
 }
 \arguments{
@@ -50,7 +52,7 @@ sim_ctt_eq_eg(
 
 \item{ma, sa}{Two-element numeric vectors of means and standard deviations of the normal distribution from which to draw two correlated vectors of \eqn{ a } (before transformation to lognormal).}
 
-\item{.quiet}{Logical scalar indicating whether to mute progress updates.}
+\item{quiet}{Logical scalar indicating whether to mute progress updates.}
 }
 \value{
 TBD
@@ -62,30 +64,28 @@ Simulate 2-PL IRT data for equivalent groups on two parallel forms, simulate two
 Other ctt: 
 \code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
-\code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
+\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_forms}()}
 
 Other equating: 
-\code{\link{ctt_convert_eqp}()},
 \code{\link{ctt_eqp_equate}()},
+\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_lin_reg_vs_lin_eq}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{plot_reg_vs_eq}()},
 \code{\link{sim_ctt_eq_cr_scoring_change}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_forms}()}
 }
 \concept{ctt}

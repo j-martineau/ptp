@@ -7,49 +7,49 @@
 \usage{
 polish_plot(
   p,
-  lab = NULL,
+  quiet = F,
+  test = NULL,
+  title = NULL,
   sub = NULL,
   x.lab = NULL,
   y.lab = NULL,
-  cap = NULL,
-  panel = T,
-  blank = F,
   border = "black",
-  cex = 1,
   identity = F,
-  hide.leg.lab = F,
-  leg.pos = "right",
-  .quiet = F
+  blank = F,
+  panel = T,
+  pos = "right",
+  hide = F,
+  cex = 1
 )
 }
 \arguments{
 \item{p}{A \code{ggplot} plot object.}
 
-\item{lab}{An optional character scalar plot title (rendered in bold black text).}
+\item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
-\item{sub}{An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.}
+\item{test}{Character scalar test name (shown in the plot caption).}
 
-\item{x.lab}{An optional character scalar \eqn{x}-axis title (rendered in bold black text).}
+\item{title}{Optional character scalar plot title.}
 
-\item{y.lab}{An optional character scalar \eqn{y}-axis title (rendered in bold black text).}
+\item{sub}{Optional character scalar plot subtitle.}
 
-\item{cap}{An optional character scalar plot caption (rendered in italic 50\% black/50\% white text).}
+\item{x.lab}{Optional character scalar x-axis title.}
 
-\item{panel}{Logical scalar indicating whether to draw the panel background rectangle (only if \code{TRUE}).}
+\item{y.lab}{Optional character scalar y-axis title.}
 
-\item{blank}{Logical scalar indicating whether to draw on a blank canvas (with only a black outline and 95\% white/5\% black background).}
+\item{border}{\code{NA} or a character scalar color specification.}
 
-\item{border}{Valid color representation (including \code{NA} for no border).}
+\item{identity}{Logical scalar indicating whether an identity line has been added to the plot.}
 
-\item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
+\item{blank}{Logical scalar indicating whether the plot is drawn on a blank canvas.}
 
-\item{identity}{Logical scalar indicating whether an identity line was added to the plot via \code{\link{add_identity}}.}
+\item{panel}{Logical scalar indicating whether to draw a boundary around the plot panel.}
 
-\item{hide.leg.lab}{Logical scalar indicating whethe to hide the legend title.}
+\item{pos}{Logical scalar indicating where to display the legend.}
 
-\item{leg.pos}{Character scalar from \verb{c('left', 'right', 'bottom', 'top'}.}
+\item{hide}{Logical scalar indicating whether to hide the legend label.}
 
-\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
+\item{cex}{Numeric scalar multiplier for font size.}
 }
 \value{
 The argument \code{p} with any titling annotations attached and common thematic elements applied.
@@ -61,13 +61,10 @@ Attach title, subtitle, axis titles, and/or caption and apply common thematic pl
 Other plot_utils: 
 \code{\link{add_identity}()},
 \code{\link{axis_breaks}()},
-\code{\link{n_plots}()},
-\code{\link{plot_size}()},
 \code{\link{process_plots}()},
 \code{\link{ptp_colors}()},
 \code{\link{ptp_linetypes}()},
 \code{\link{ptp_shapes}()},
-\code{\link{scale_reg}()},
-\code{\link{set_groups}()}
+\code{\link{scale_reg}()}
 }
 \concept{plot_utils}

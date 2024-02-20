@@ -1,13 +1,13 @@
 #' @encoding UTF-8
 #' @family generic_plots
 #' @title Visualize Discrete Value Frequencies
-#' @param x Numeric vector to be plotted.
-#' @param n Optional integer vector of frequencies of length `length(x)`.
-#' @inheritParams polish_plot
-#' @return `NULL` (called for side effect of printing and/or saving a plot).
+#' @inheritParams plotting_args
+#' @param x Numeric vector whose frequencies are to be plotted.
+#' @param n An optional vector of observation frequencies.
+#' @return `NULL` if `return = F`, a ggplot object if `return = T`.
 #' @export
-plot_column <- function(x, lab, x.lab, y.lab = "Frequency", n = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, .quiet = F) {
-  if (!.quiet) {ptp::say("Build column plot of ", base::tolower(x.lab), " ", base::tolower(y.lab))}
+plot_column <- function(test, abb, x, var, n = NULL, title = NULL, sub = NULL, quiet = F, dir = getwd(), sub.dir = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, return = T) {
+  if (!quiet) {ptp::say("Build frequency column plot of ", base::tolower(var))}
   col <- ptp::ptp_colors(1)                                                                                              # first color in the ptp palette
   .recount <- function(.x, .n) {                                                                                         # SUB-FUNCTION to consolidate duplicate small sample-bars for the same x-variable value
     .ux <- base::sort(base::unique(.x[!base::is.na(.x)]))                                                                # | unique values of the x-variable
@@ -26,82 +26,71 @@ plot_column <- function(x, lab, x.lab, y.lab = "Frequency", n = NULL, sub = NULL
     data <- base::as.data.frame(base::table(ptp::atoms(x)))                                                              # : get a frequency table
     data <- base::data.frame(x = base::as.numeric(base::as.character(data$x)), y = data$Freq)                            # : restore original values and store results
   } else {data <- .recount(x, n)}                                                                                        # ELSE consolidate duplicate small sample values in the same column
+  title <- ptp::fork(base::is.null(title), ptp::p0("Frequency Distribution of ", var), title)
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a plot
   p <- p + ggplot2::geom_col(color = col, fill = scales::alpha(col, 0.25), linewidth = 0.15, na.rm = T)                  # add a column geom to the plot
-  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, cap = cap, border = border, cex = cex, .quiet = .quiet)
+  p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = var, y.lab = "frequency", border = border, cex = cex)
+  if (!return) {
+    p <- ptp::named_scalar_list(p, "freq(", var, ")")
+    ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
+  } else {p}
 }
 
 #' @encoding UTF-8
 #' @family generic_plots
 #' @title Create a Clean (non-busy) Scatter Plot of Two Variables with Optional Weights
 #' @param x,y Numeric vectors of equal length to be plotted.
-#' @param n Integer vector of length `length(x)` frequencies of length `length(x)` (mapped to alpha opacity level if provided).
+#' @param n Integer vector of length `length(x)` giving frequency observations (mapped to alpha opacity level if provided).
 #' @param show.leg Logical scalar indicating whether to draw a legend interpreting alpha transparency level according to values of `n`.
-#' @param identity Logical scalar whether to plot an identity line underneat the points.
-#' @param inheritParams polish_plot
-#' @return A `ggplot` plot object.
+#' @param identity Logical scalar whether to plot an identity line underneath the points.
+#' @param inheritParams plotting_args
+#' @return `NULL` if `return = F`, a ggplot object if `return = T`.
 #' @export
-plot_clean <- function(x, y, lab, x.lab, y.lab, n = NULL, sub = NULL, cap = NULL, show.leg = TRUE, border = "black", cex = 1, identity = FALSE, .quiet) {
-  if (!.quiet) {ptp::say("\nBuild scatterplot of ", base::tolower(x.lab), " vs. ", base::tolower(y.lab))}
+plot_clean <- function(test, abb, x, y, x.var, y.var, n = NULL, title = NULL, sub = NULL, show.leg = T, identity = F, quiet = F, dir = getwd(), sub.dir = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, return = T) {
+  if (!quiet) {ptp::say("\nBuild scatterplot of ", base::tolower(x.var), " vs. ", base::tolower(y.var))}
+  title <- ptp::fork(base::is.null(title), ptp::p0("Relationship of ", x.var, " and ", y.var), title)
   col <- ptp::ptp_colors(1)                                                                                                # first color in the ptp palette
   if (ptp::N(x) > 200 | ptp::N(y) > 200) {shape <- "."} else {shape <- 1}                                                  # dynamically select the dot (. for large number of points)
   if (base::is.null(n)) {                                                                                                  # IF frequencies are not provided
     data <- base::data.frame(x = x, y = y)                                                                                 # : store x and y
     p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # : initialize a plot
-    if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                          # : plot an identity line if requested
+    if (identity) {p <- ptp::add_identity(p, x, y, x.var, y.var)}                                                          # : plot an identity line if requested
     p <- p + ggplot2::geom_point(shape = shape, color = col, alpha = 0.5, na.rm = T)                                       # : add a point geom to the plot
   } else {                                                                                                                 # ELSE
     data <- base::data.frame(x = x, y = y)                                                                                 # : store x, y, and frequencies as a data.frame
     p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y, alpha = n))                                     # : initialize a plot
-    if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                          # : plot an identity line if requested
+    if (identity) {p <- ptp::add_identity(p, x, y, x.var, y.var)}                                                          # : plot an identity line if requested
     p <- p + ggplot2::geom_point(shape = shape, color = col, show.legend = base::c(n = show.leg), na.rm = T)               # : add a point geom to the plot
     p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                           # : set the minimum transparency 65%
   }                                                                                                                        # END IF
-  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, border = border, cex = cex, identity = identity, .quiet = .quiet)
+  p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = x.var, y.lab = y.var, border = border, cex = cex)
+  if (!return) {
+    p <- ptp::named_scalar_list(p, "scatter(", x.var, ", ", y.var, ")")
+    ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
+  } else {p}
 }
 
 #' @encoding UTF-8
 #' @family generic_plots
 #' @title Create a Scatterplot with Thousands of Points
 #' @param x,y Numeric vectors of equal length to be plotted.
-#' @param identity Logical scalar whether to plot an identity line underneath the points.
-#' @param shape See the `pch` entry in the *details* section of the help page for \code{\link[base]{points}}.
-#' @param inheritParams polish_plot
-#' @return A `ggplot` plot object.
+#' @param inheritParams plot_clean
+#' @return `NULL` if `return = F`, a ggplot object if `return = T`.
 #' @export
-plot_busy <- function(x, y, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1, identity = FALSE, shape = ".", .quiet = F) {
-  if (!.quiet) {ptp::say("Build scatterplot of ", base::tolower(x.lab), " vs. ", base::tolower(y.lab))}
-  col  <- ptp::ptp_colors(1)                                                                                               # first color in the ptp palette
-  size <- ptp::fork(shape == ".", 1, 0.5)                                                                                  # normal size for period, half size for all other shapes
+plot_busy <- function(test, abb, x, y, x.var, y.var, title = NULL, sub = NULL, identity = F, quiet = F, dir = getwd(), sub.dir = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, return = T) {
+  if (!quiet) {ptp::say("Build scatterplot of ", base::tolower(x.var), " vs. ", base::tolower(y.var))}
+  title <- ptp::fork(base::is.null(title), ptp::p0("Relationship of ", x.var, " and ", y.var), title)
   data <- base::unique(base::data.frame(x = x, y = y))                                                                     # store x and y as a data frame
+  col <- ptp::ptp_colors(1)                                                                                                # first color in the ptp palette
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                  # initialize a plot
-  if (identity) {p <- ptp::add_identity(p, x, y, x.lab, y.lab)}                                                            # plot an identity line if requested
-  p <- p + ggplot2::geom_point(shape = shape, color = col, alpha = 0.3, size = size, na.rm = T)                            # add a point geom to the plot
+  if (identity) {p <- ptp::add_identity(p, x, y, x.var, y.var)}                                                            # plot an identity line if requested
+  p <- p + ggplot2::geom_point(shape = ".", color = col, alpha = 0.3, na.rm = T)                                           # add a point geom to the plot
   p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                             # set the minimum transparency 65%
-  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, border = border, cex = cex, identity = identity, .quiet = .quiet)
-}
-
-#' @encoding UTF-8
-#' @family generic_plots
-#' @title Create a Plot of Two Variables with Y-axis Values being Point Estimate and Confidence Envelope
-#' @param x Numeric vector of values to plot on the \eqn{x}-axis.
-#' @param y Numeric vector of mean values to plot on the \eqn{y}-axis (of length equal to `x`)
-#' @param lb Numeric vector of lower bounds on the values of `y`.
-#' @param ub Numeric vector of upper bounds on the values of `y`.
-#' @param inheritParams polish_plot
-#' @return A `ggplot` plot object.
-#' @export
-plot_envelope <- function(x, y, lb, ub, lab, x.lab, y.lab, sub = NULL, cap = NULL, border = "black", cex = 1, .quiet = F) {
-  if (!.quiet) {ptp::say("Build scatterplot of ", base::tolower(x.lab), " vs. ", base::tolower(y.lab), " with a confidence envelope")}
-  cols <- ptp::ptp_colors(2)                                                                                                # first two colors in the ptp palette
-  ok <- !base::is.na(x + y + lb + ub)                                                                                       # whether envelope values are OK to be plotted
-  OK <- !base::is.na(x + y)                                                                                                 # whether point values are OK to be plotted
-  x <- base::data.frame(x = x[ok], y = y[ok], ymin = lb[ok], ymax = ub[ok])                                                 # store x and ci bounds
-  p <- ggplot2::ggplot(data = x, mapping = ggplot2::aes(x = x, ymin = ymin, ymax = ymax))                                   # initialize a plot
-  p <- p + ggplot2::geom_ribbon(color = cols[2], fill = scales::alpha(cols[2], alpha = 0.2))                                # add a ribbon geom to the plot (the envelope)
-  p <- p + ggplot2::annotate(geom = "line", x = x[OK], y = y[OK], color = cols[1], na.rm = T)                               # add a line geom to the plot (the means)
-  p <- p + ggplot2::annotate(geom = "point", x = x[OK], y = y[OK], shape = 21, color = cols[1], fill = "white", na.rm = T)  # add a point geom to the plot (the means)
-  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, border = border, cex = cex, .quiet = .quiet)
+  p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = x.var, y.lab = y.var, border = border, cex = cex)
+  if (!return) {
+    p <- ptp::named_scalar_list(p, "scatter(", x.var, ", ", y.var, ")")
+    ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
+  } else {p}
 }
 
 #' @encoding UTF-8
@@ -109,13 +98,12 @@ plot_envelope <- function(x, y, lb, ub, lab, x.lab, y.lab, sub = NULL, cap = NUL
 #' @title Build a P-P/Q-Q Plot
 #' @param x Numeric vector of randomly generated values from the normal distribution with mean `mn` and standard deviation `sd`.
 #' @param mn Numeric scalar mean of the normal distribution from which values of `x` were drawn.
-#' @param sd Positive numeric scalar standar deviation of the normal distribution from which values of `x` were drawn.
-#' @param lab Character scalar plot title.
-#' @inheritParams polish_plot
+#' @param sd Positive numeric scalar standard deviation of the normal distribution from which values of `x` were drawn.
+#' @inheritParams plotting_args
 #' @return A `ggplot` plot object.
 #' @export
-plot_normality <- function(x, mn, sd, lab, sub = NULL, border = "black", cex = 1, .quiet = F) {
-  if (!.quiet) {ptp::say("Build PP and QQ normality QC plots for ", base::tolower(var))}                                 # user update
+plot_normality <- function(test, abb, x, mn, sd, var, title = NULL, sub = NULL, quiet = F, dir = getwd(), sub.dir = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, return = T) {
+  if (!quiet) {ptp::say("Build PP and QQ normality QC plots for ", base::tolower(var))}                                 # user update
   colors   <- ptp::ptp_colors(2)                                                                                         # first two colors in the ptp palette
   x        <- base::sort(x)                                                                                              # sort low to high
   nVals    <- ptp::N(x)                                                                                                  # number of generated values
@@ -133,9 +121,9 @@ plot_normality <- function(x, mn, sd, lab, sub = NULL, border = "black", cex = 1
   type     <- base::c(base::rep("Q-Q Plot", 4), base::rep("P-P Plot", 4))                                                # facet identifiers for which facet each pin applies to
   pins     <- base::data.frame(x = pinsX, y = pinsY, type = type)                                                        # data frame for the pins.
   clear    <- "#FFFFFF01"                                                                                                # white, but 99.6% transparent (alpha = 255/256)
-  xLab     <- ptp::.lab(ref.dist.val)                                                                                    # x axis title
-  yLab     <- ptp::.lab(samp.dist.val)                                                                                   # y axis title
-  lab      <- ptp::p0("normality( ", var, " )")                                                                          # plot title
+  xLab     <- "reference (normal) distribution value"
+  yLab     <- "sample distribution value\n(before any requested transformation)"                                         # x axis title
+  title    <- ptp::fork(base::is.null(title), ptp::p0("Normal P-P and Q-Q Plot for ", var), title)
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a ggplot object
   p <- p + ggplot2::geom_point(shape = 16, color = colors[1], alpha = 0.5, na.rm = T)                                    # draw the PP and QQ points on the plot with a dark orange x shape
   p <- p + ggplot2::geom_line(color = colors[1], linewidth = 0.25, na.rm = T)                                            # draw the PP and QQ points on the plot with a dark orange x shape
@@ -143,25 +131,34 @@ plot_normality <- function(x, mn, sd, lab, sub = NULL, border = "black", cex = 1
   p <- p + ggplot2::geom_abline(slope = 1, intercept = 0, color = "white", linewidth = 0.75)                             # draw an identity reference line in dark blue
   p <- p + ggplot2::geom_abline(slope = 1, intercept = 0, color = colors[2], linewidth = 0.25)                           # draw an identity reference line in dark blue
   p <- p + ggplot2::facet_wrap(facets = ggplot2::vars(type), ncol = 2, scales = "free")                                  # facet the plot with two columns, allowing axis limits to vary by facet
-  ptp::polish_plot(p, lab = lab, x.lab = xLab, y.lab = yLab, sub = sub, border = border, cex = cex, .quiet = .quiet)
+  p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = xLab, y.lab = yLab, border = border, cex = cex)
+  if (!return) {
+    p <- ptp::named_scalar_list(p, "normal_pp_qq(", var, ")")
+    ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
+  } else {p}
 }
 
 #' @encoding UTF-8
 #' @family generic_plots
 #' @title Build an Estimated Density Plot
 #' @param x Numeric vector to be plotted.
-#' @inheritParams polish_plot
+#' @inheritParams plotting_args
 #' @return A `ggplot` plot object.
 #' @export
-plot_density <- function(x, lab, x.lab, sub = NULL, cap = NULL, border = "black", cex = 1, .quiet = F) {
-  if (!.quiet) {ptp::say("Build density plot for ", base::tolower(x.lab))}                                               # user update
-  col  <- ptp::ptp_colors(1)                                                                                             # first color in the ptp palette
-  data <- stats::density(ptp::atoms(x), na.rm = T)                                                                       # estimate the density
-  data <- base::data.frame(x = data$x, y = data$y)                                                                       # store x and y
-  yLab <- ptp::.lab(dens)                                                                                                # y-axis label
-  p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a plot
-  p <- p + ggplot2::geom_area(color = col, fill = scales::alpha(col, 0.25), na.rm = T)                                   # add a point geom to the plot
-  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = yLab, sub = sub, cap = cap, border = border, cex = cex, .quiet = .quiet)
+plot_density <- function(test, abb, x, var, title = NULL, sub = NULL, quiet = F, dir = getwd(), sub.dir = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, return = T) {
+  if (!quiet) {ptp::say("Build estimated density plot for ", base::tolower(var))}                                        # user update
+  col   <- ptp::ptp_colors(1)                                                                                             # first color in the ptp palette
+  data  <- stats::density(ptp::atoms(x), na.rm = T)                                                                       # estimate the density
+  data  <- base::data.frame(x = data$x, y = data$y)                                                                       # store x and y
+  yLab  <- "estimated density"                                                                                            # y-axis label
+  title <- ptp::fork(base::is.null(title), ptp::p0("Estimated Density of ", var), title)
+  p     <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                             # initialize a plot
+  p     <- p + ggplot2::geom_area(color = col, fill = scales::alpha(col, 0.25), na.rm = T)                                # add a point geom to the plot
+  p     <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = var, y.lab = yLab, border = border, cex = cex)
+  if (!return) {
+    p <- ptp::named_scalar_list(p, "normal_pp_qq(", var, ")")
+    ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
+  } else {p}
 }
 
 #' @encoding UTF-8
@@ -171,12 +168,13 @@ plot_density <- function(x, lab, x.lab, sub = NULL, cap = NULL, border = "black"
 #' @param n Integer vector of frequencies of length `length(x)`.
 #' @param m Number of power-moments to be matched in loglinear smoothing of frequencies (i.e., the `degree` parameter of \code{\link[SNSequate:loglin.smooth]{SNSequate::loglin.smooth}}). Ignored when `n.smooth` is not `NULL`.
 #' @param n.smooth Optional numeric vector of smoothed frequencies of length `length(x)`. If not supplied, smoothed frequencies are calculated via \code{\link[SNSequate:loglin.smooth]{SNSequate::loglin.smooth}}.
-#' @inheritParams polish_plot
+#' @inheritParams plotting_args
 #' @return `NULL` (called for side effect of printing and/or saving a plot).
 #' @export
-plot_freq_smooth <- function(x, n, lab, x.lab, y.lab = "frequency", m = 4, n.smooth = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, .quiet = F) {
-  if (!.quiet) {ptp::say("Build raw and smoothed frequency plot for ", base::tolower(x.lab))}
+plot_freq_smooth <- function(test, abb, x, n, var, m = 4, n.smooth = NULL, title = NULL, sub = NULL, quiet = F, dir = getwd(), sub.dir = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, return = T) {
+  if (!quiet) {ptp::say("Build raw and smoothed frequency plot for ", base::tolower(var))}
   colors <- ptp::ptp_colors(2)                                                                                            # first two colors in ptp palette
+  title <- ptp::fork(base::is.null(title), ptp::p0("Raw and Smoothed Frequency Distribution of ", var), title)
   x <- ptp::atoms(x)                                                                                                      # atomic values in [x] (avoids lingering properties)
   n <- ptp::atoms(n)                                                                                                      # atomic values in [n] (avoids lingering properties)
   if (base::is.null(n.smooth)) {n.smooth <- ptp::sum0(n) * SNSequate::loglin.smooth(n, degree = m, design = "EG")$sp.est} # IF not supplied: calculated smoothed frequencies
@@ -185,5 +183,9 @@ plot_freq_smooth <- function(x, n, lab, x.lab, y.lab = "frequency", m = 4, n.smo
   p <- p + ggplot2::geom_col(color = colors[1], fill = scales::alpha(colors[1], 0.25), linewidth = 0.15, na.rm = T)       # add a column geom to the plot
   p <- p + ggplot2::annotate(geom = "line", x = x$x, y = x$n.smooth, color = "white"  , linewidth = 1.5)                  # add a wide white background smoothed curve
   p <- p + ggplot2::annotate(geom = "line", x = x$x, y = x$n.smooth, color = colors[2], linewidth = 0.5)                  # add a narrow, non-white foreground smoothed curve
-  ptp::polish_plot(p, lab = lab, x.lab = x.lab, y.lab = y.lab, sub = sub, cap = cap, border = border, cex = cex, .quiet = .quiet)
+  p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = var, y.lab = "frequency", border = border, cex = cex)
+  if (!return) {
+    p <- ptp::named_scalar_list(p, "raw_smooth_freqs(", var, ")")
+    ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
+  } else {p}
 }

@@ -6,34 +6,42 @@
 \title{Create a Clean (non-busy) Scatter Plot of Two Variables with Optional Weights}
 \usage{
 plot_clean(
+  test,
+  abb,
   x,
   y,
-  lab,
-  x.lab,
-  y.lab,
+  x.var,
+  y.var,
   n = NULL,
+  title = NULL,
   sub = NULL,
-  cap = NULL,
-  show.leg = TRUE,
+  show.leg = T,
+  identity = F,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = NULL,
   border = "black",
   cex = 1,
-  identity = FALSE,
-  .quiet
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300,
+  return = T
 )
 }
 \arguments{
 \item{x, y}{Numeric vectors of equal length to be plotted.}
 
-\item{n}{Integer vector of length \code{length(x)} frequencies of length \code{length(x)} (mapped to alpha opacity level if provided).}
+\item{n}{Integer vector of length \code{length(x)} giving frequency observations (mapped to alpha opacity level if provided).}
 
 \item{show.leg}{Logical scalar indicating whether to draw a legend interpreting alpha transparency level according to values of \code{n}.}
 
-\item{identity}{Logical scalar whether to plot an identity line underneat the points.}
+\item{identity}{Logical scalar whether to plot an identity line underneath the points.}
 
-\item{inheritParams}{polish_plot}
+\item{inheritParams}{plotting_args}
 }
 \value{
-A \code{ggplot} plot object.
+\code{NULL} if \code{return = F}, a ggplot object if \code{return = T}.
 }
 \description{
 Create a Clean (non-busy) Scatter Plot of Two Variables with Optional Weights
@@ -43,7 +51,6 @@ Other generic_plots:
 \code{\link{plot_busy}()},
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
-\code{\link{plot_envelope}()},
 \code{\link{plot_freq_smooth}()},
 \code{\link{plot_normality}()}
 }

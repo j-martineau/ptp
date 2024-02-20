@@ -47,7 +47,6 @@ clip_lookup <- function(scale, excerpt = TRUE) {
 #' @return A numeric vector of length `length(tau)`.
 #' @export
 tau2u <- function(tau, params) {
-
   method <- params$method                                                                                                # extract the scaling method
   tau <- ptp::atoms(tau)                                                                                                 # reduce tau to a naked atomic vector
   if (method == "piecewise") {                                                                                           # IF method is piecewise
@@ -134,7 +133,7 @@ tau_hoss <- function(tau, p.hoss, tau.min, tau.max) {
 #' @title Create a Total Raw Score / Reportable Scaled Score Mapping Tibble
 #' @param s Numeric vector of \eqn{ n_p } reportable scaled scores (\eqn{ s }).
 #' @param x Numeric vector of \eqn{ n_p } total raw scores (\eqn{ x }).
-#' @param .quiet Logical scalar indicating whether to suppress user update message.
+#' @param quiet Logical scalar indicating whether to suppress user update message.
 #' @return A \code{\link[tibble]{tibble}} with the variables
 #' ```
 #'   $s     ... Unique reportable scaled scores in ascending order.
@@ -142,9 +141,9 @@ tau_hoss <- function(tau, p.hoss, tau.min, tau.max) {
 #'   $x.max ... Maximum reportable scaled score value associated with [s].
 #' ```
 #' @export
-score_map <- function(s, x, .quiet = F) {
+score_map <- function(s, x, quiet = F) {
 
-  if (!.quiet) {ptp::say("Build total raw score to reportable scaled score map")}                                        # update user
+  if (!quiet) {ptp::say("Build total raw score to reportable scaled score map")}                                        # update user
 
   j <- !base::is.na(x) & !base::is.na(s) & !base::is.infinite(x) & !base::is.infinite(s)                                 # index non-missing, finite cases on both [s] and [x]
 

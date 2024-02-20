@@ -2,116 +2,117 @@
 #' @family gpcm_functions
 #' @title Item- and Test-Level Plots for the Generalized Partial Credit Model (GPCM)
 #' @inheritParams gpcm
-#' @inheritParams polish_plot
-#' @inheritParams process_plots
+#' @inheritParams plotting_args
 #' @return `NULL` (called for side effect of saving/rendering a plot).
 #' @export
 plot_gpcm <- function() {utils::help("plot_gpcm", package = "ptp")}
 
-#' @describeIn plot_gpcm_item Plot a GPCM item characteristic curve (ICC).
+#' @describeIn plot_gpcm Plot a GPCM item characteristic curve (ICC).
 #' @export
-plot_gpcm_icc <- function(t, b, a, D = 1.702, test = NULL, prefix = NULL, item = NULL, sub = NULL, border = "black", cex = 1, save = T, print = F, return = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "gpcm_plots", dev = "png", dpi = 300, .quiet = F) {
-  if (!.quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say(".")} else {ptp::say("Build a GPCM ICC plot for one item")}}
-  prefix <- ptp::.prefix(prefix, "gpcm")
-  test <- ptp::.test(test, "gpcm")
-  lab  <- ptp:::gpcm_lab( "icc", item)                                                                                                    # build plot title
-  name <- ptp:::gpcm_name("icc", item)                                                                                                    # plot file name (generic default if not provided)
-  sub  <- ptp::gpcm_item_subtitle(b, a, D = D, sub = sub)                                                                                 # build plot subtitle
-  cap  <- ptp::.cap(test)                                                                                                                 # build plot caption
-  maxX <- ptp::sum0(ptp::N(b))                                                                                                            # maximum item score
-  minT <- ptp::min0(t)                                                                                                                    # minimum theta value
-  maxT <- ptp::max0(t)                                                                                                                    # maximum theta value
-  exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                        # x-axis expansion controls for ggplot2
-  exY  <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                        # y-axis expansion controls for ggplot2
-  ex   <- ptp::gpcm_icc(t, b, a, D = D)                                                                                                   # get an [np] by [nc] matrix of of score probabilities
-  x    <- tibble::tibble(x = t, y = ex)                                                                                                   # build the plotting data frame (theta on x, probability on y, item score as aesthetic mapping)
-  p <- ggplot2::ggplot(data = x, mapping = ggplot2::aes(x = x, y = y))                                                                    # init the plot
-  p <- p + ggplot2::geom_hline(yintercept = 0, color = "grey60", linetype = "22", linewidth = 0.35)                                       # add light grey dashed horizontal reference lines at y = 0
-  p <- p + ggplot2::geom_line(na.rm = T)                                                                                                  # add a line geometry to the plot
-  p <- p + ggplot2::scale_x_continuous(name = ptp::.lab(t), breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX) # set the x-axis scale
-  p <- p + ggplot2::scale_y_continuous(name = ptp::.lab(e), breaks = ptp:::xbrks(maxX      ), limits = base::c(0   , maxX), expand = exY) # set the y-axis scale
-  p <- ptp::polish_plot(p, lab = lab, sub = sub, cap = cap, border = border, cex = cex, .quiet = .quiet)                                  # polish the plot appearance
-  p <- ptp::named_scalar_list(p, name)                                                                                                    # store in a named scalar list
-  ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)  # and process
-  if (return) {return(p)}
+plot_gpcm_icc <- function(test, abb, t, b, a, D = 1.702, item = NULL, quiet = F, dir = getwd(), sub.dir = "gpcm_plots", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+  if (!quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say(".")} else {ptp::say("Build a GPCM ICC plot for one item")}}
+  item  <- ptp::fork(base::is.null(item), "", ptp::p0(" for Item ", item))
+  flab  <- ptp::fork(base::is.null(item), "", ptp::p0("_item.", item))
+  title <- ptp::p0("Generalized Partial Credit Model ICC", item)
+  file  <- ptp::p0("gpcm_icc", flab)
+  xlab  <- "θ"
+  ylab  <- "E(item.score | θ)"
+  sub   <- ptp::.sub_gpcm_item(b, a, D = D, sub = sub)                                                                             # build plot subtitle
+  maxX  <- ptp::sum0(ptp::N(b))                                                                                                    # maximum item score
+  minT  <- ptp::min0(t)                                                                                                            # minimum theta value
+  maxT  <- ptp::max0(t)                                                                                                            # maximum theta value
+  exX   <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                # x-axis expansion controls for ggplot2
+  exY   <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                # y-axis expansion controls for ggplot2
+  ex    <- ptp::gpcm_icc(t, b, a, D = D)                                                                                           # get an [np] by [nc] matrix of of score probabilities
+  x     <- tibble::tibble(x = t, y = ex)                                                                                           # build the plotting data frame (theta on x, probability on y, item score as aesthetic mapping)
+  p <- ggplot2::ggplot(data = x, mapping = ggplot2::aes(x = x, y = y))                                                            # init the plot
+  p <- p + ggplot2::geom_hline(yintercept = 0, color = "grey60", linetype = "22", linewidth = 0.35)                               # add light grey dashed horizontal reference lines at y = 0
+  p <- p + ggplot2::geom_line(na.rm = T)                                                                                          # add a line geometry to the plot
+  p <- p + ggplot2::scale_x_continuous(name = xlab, breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX) # set the x-axis scale
+  p <- p + ggplot2::scale_y_continuous(name = ylab, breaks = ptp:::xbrks(maxX      ), limits = base::c(0   , maxX), expand = exY) # set the y-axis scale
+  p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, border = border, cex = cex)
+  p <- ptp::named_scalar_list(p, file)                                                                                            # store in a named scalar list
+  ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
 }
 
-#' @describeIn plot_gpcm_item Plot a GPCM item information function (IIF).
+#' @describeIn plot_gpcm Plot a GPCM item information function (IIF).
 #' @export
-plot_gpcm_iif <- function(t, b, a, D = 1.702, test = NULL, prefix = NULL, item = NULL, sub = NULL, border = "black", cex = 1, save = T, print = F, return = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "gpcm_plots", dev = "png", dpi = 300, .quiet = F) {
-  if (!.quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say(".")} else {ptp::say("Build a GPCM IIF plot for one item")}}
-  prefix <- ptp::.prefix(prefix, "gpcm")
-  test <- ptp::.test(test, "gpcm")
-  lab  <- ptp:::gpcm_lab( "iif", item)                                                                                                       # build plot title
-  name <- ptp:::gpcm_name("iif", item)                                                                                                       # plot file name (generic default if not provided)
-  sub  <- ptp::gpcm_item_subtitle(b, a, D = D, sub = sub)                                                                                    # build plot subtitle
-  cap  <- ptp::.cap(test)                                                                                                                    # build plot caption
-  minT <- ptp::min0(t)                                                                                                                       # minimum theta value
-  maxT <- ptp::max0(t)                                                                                                                       # maximum theta value
-  exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                           # x-axis expansion controls for ggplot2
-  exY  <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                           # y-axis expansion controls for ggplot2
-  ix   <- ptp::gpcm_iif(t, b, a, D = D)                                                                                                      # get an [np] by [nc] matrix of of item score information values
-  maxI <- 1.05 * ptp::max0(ix)                                                                                                               # maximum information value
-  x    <- tibble::tibble(x = t, y = ix)                                                                                                      # build plotting data frame (theta on x, information on y, )
-  p <- ggplot2::ggplot(data = x, mapping = ggplot2::aes(x = x, y = y))                                                                       # init the plot
-  p <- p + ggplot2::geom_hline(yintercept = 0, color = "grey60", linetype = "22", linewidth = 0.35)                                          # add light grey dashed horizontal reference lines at y = 0
-  p <- p + ggplot2::geom_line(na.rm = T)                                                                                                     # add a line geometry to the plot
-  p <- p + ggplot2::scale_x_continuous(name = ptp::.lab(t   ), breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX) # set the x-axis scale
-  p <- p + ggplot2::scale_y_continuous(name = ptp::.lab(info), breaks = ptp:::ibrks(maxI      ), limits = base::c(0   , maxI), expand = exY) # set the y-axis scale
-  p <- ptp::polish_plot(p, lab = lab, sub = sub, cap = cap, border = border, cex = cex, .quiet = .quiet)                                     # polish the plot apparance
-  p <- ptp::named_scalar_list(p, name)                                                                                                       # store in a named scalar list
-  ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)     # and process
-  if (return) {return(p)}
+plot_gpcm_iif <- function(test, abb, t, b, a, D = 1.702, item = NULL, quiet = F, dir = getwd(), sub.dir = "gpcm_plots", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+  if (!quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say(".")} else {ptp::say("Build a GPCM IIF plot for one item")}}
+  item  <- ptp::fork(base::is.null(item), "", ptp::p0(" for Item ", item))
+  flab  <- ptp::fork(base::is.null(item), "", ptp::p0("_item.", item))
+  title <- ptp::p0("Generalized Partial Credit Model IIF", item)
+  file  <- ptp::p0("gpcm_iif", flab)
+  xlab  <- "θ"
+  ylab  <- "I(θ)"
+  minT  <- ptp::min0(t)                                                                                                            # minimum theta value
+  maxT  <- ptp::max0(t)                                                                                                            # maximum theta value
+  exX   <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                # x-axis expansion controls for ggplot2
+  exY   <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                # y-axis expansion controls for ggplot2
+  ix    <- ptp::gpcm_iif(t, b, a, D = D)                                                                                           # get an [np] by [nc] matrix of of item score information values
+  maxI  <- 1.05 * ptp::max0(ix)                                                                                                    # maximum information value
+  x     <- tibble::tibble(x = t, y = ix)                                                                                           # build plotting data frame (theta on x, information on y, )
+  p <- ggplot2::ggplot(data = x, mapping = ggplot2::aes(x = x, y = y))                                                            # init the plot
+  p <- p + ggplot2::geom_hline(yintercept = 0, color = "grey60", linetype = "22", linewidth = 0.35)                               # add light grey dashed horizontal reference lines at y = 0
+  p <- p + ggplot2::geom_line(na.rm = T)                                                                                          # add a line geometry to the plot
+  p <- p + ggplot2::scale_x_continuous(name = xlab, breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX) # set the x-axis scale
+  p <- p + ggplot2::scale_y_continuous(name = ylab, breaks = ptp:::xbrks(maxI      ), limits = base::c(0   , maxI), expand = exY) # set the y-axis scale
+  p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, border = border, cex = cex)
+  p <- ptp::named_scalar_list(p, file)                                                                                            # store in a named scalar list
+  ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
 }
 
-#' @describeIn plot_gpcm_item Plot GPCM item category characteristic curves (ICCCs) for an item.
+#' @describeIn plot_gpcm Plot GPCM item category characteristic curves (ICCCs) for an item.
 #' @export
-plot_gpcm_icccs <- function(t, b, a, D = 1.702, test = NULL, prefix = NULL, item = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, return = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "gpcm_plots", dev = "png", dpi = 300, .quiet = F) {
-  if (!.quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say(".")} else {ptp::say("Build a plot of ICCCs for one item")}}
-  prefix <- ptp::.prefix(prefix, "gpcm")
-  test <- ptp::.test(test, "gpcm")
-  lab  <- ptp:::gpcm_lab( "icccs", item)                                                                                                 # build plot title
-  name <- ptp:::gpcm_name("icccs", item)                                                                                                 # plot file name (generic default if not provided)
-  np   <- ptp::N(t)                                                                                                                      # number of persons
-  nb   <- ptp::N(b)                                                                                                                      # number of b-params
-  nc   <- nb + 1                                                                                                                         # number of item score categories
-  sub  <- ptp::gpcm_item_subtitle(b, a, D = D, sub = sub)                                                                                # build plot subtitle
-  minT <- ptp::min0(t)                                                                                                                   # minimum theta value
-  maxT <- ptp::max0(t)                                                                                                                   # maximum theta value
-  exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                       # x-axis expansion controls for ggplot2
-  exY  <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                       # y-axis expansion controls for ggplot2
-  col  <- ptp::ptp_colors(nc)                                                                                                            # get the first [ni] ptp-package colors
-  lty  <- ptp::ptp_linetypes(nc)                                                                                                         # get the first [ni] ptp-package linetypes
-  levs <- base::factor(0:nb, levels = 0:nb, ordered = T)                                                                                 # ordered factor levels for item scores
-  levs <- base::rep(levs, each = np)                                                                                                     # replicate levels so that there are [np] replicates for each curve
-  prob <- ptp::atoms(ptp::gpcm_icccs(t, b, a, D = D))                                                                                    # get an [np] by [nc] matrix of of score probabilities
-  t    <- base::rep(t, nc)                                                                                                               # replicate theta for each curve
-  x    <- tibble::tibble(x = t, y = prob, `Item Score` = levs)                                                                           # build the plotting data frame (theta on x, probability on y, item score for aesthetic mapping)
+plot_gpcm_icccs <- function(test, abb, t, b, a, ..., D = 1.702, item = NULL, quiet = F, dir = getwd(), sub.dir = "gpcm_plots", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+  if (!quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say(".")} else {ptp::say("Build a plot of ICCCs for one item")}}
+  item  <- ptp::fork(base::is.null(item), "", ptp::p0(" for Item ", item))
+  flab  <- ptp::fork(base::is.null(item), "", ptp::p0("_item.", item))
+  title <- ptp::p0("Generalized Partial Credit Model ICCCs", item)
+  file  <- ptp::p0("gpcm_icccs", flab)
+  xlab  <- "θ"
+  ylab  <- "P(X | θ)"
+  sub   <- ptp::.sub_gpcm_item(b, a, D = D, sub = sub)                                                                                    # build plot subtitle
+  np    <- ptp::N(t)                                                                                                                      # number of persons
+  nb    <- ptp::N(b)                                                                                                                      # number of b-params
+  nc    <- nb + 1                                                                                                                         # number of item score categories
+  minT  <- ptp::min0(t)                                                                                                                   # minimum theta value
+  maxT  <- ptp::max0(t)                                                                                                                   # maximum theta value
+  exX   <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                       # x-axis expansion controls for ggplot2
+  exY   <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                       # y-axis expansion controls for ggplot2
+  col   <- ptp::ptp_colors(nc)                                                                                                            # get the first [ni] ptp-package colors
+  lty   <- ptp::ptp_linetypes(nc)                                                                                                         # get the first [ni] ptp-package linetypes
+  levs  <- base::factor(0:nb, levels = 0:nb, ordered = T)                                                                                 # ordered factor levels for item scores
+  levs  <- base::rep(levs, each = np)                                                                                                     # replicate levels so that there are [np] replicates for each curve
+  prob  <- ptp::atoms(ptp::gpcm_icccs(t, b, a, D = D))                                                                                    # get an [np] by [nc] matrix of of score probabilities
+  t <- base::rep(t, nc)                                                                                                               # replicate theta for each curve
+  x <- tibble::tibble(x = t, y = prob, `Item Score` = levs)                                                                           # build the plotting data frame (theta on x, probability on y, item score for aesthetic mapping)
   p <- ggplot2::ggplot(data = x, mapping = ggplot2::aes(x = x, y = y, color = `Item Score`, linetype = `Item Score`))                    # init the plot, mapping color and linetype to item score
   p <- p + ggplot2::geom_hline(yintercept = 0:1, color = "grey60", linetype = "22", linewidth = 0.35)                                    # add light grey dashed horizontal reference lines at y = 0
   p <- p + ggplot2::geom_line(na.rm = T)                                                                                                 # add a line geometry to the plot
-  p <- p + ggplot2::scale_x_continuous(name = "θ"       , breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX)  # set the x-axis scale
-  p <- p + ggplot2::scale_y_continuous(name = "P(x | θ)", breaks = ptp:::pbrks(          ), limits = base::c(0   , 1   ), expand = exY)  # set the y-axis scale
+  p <- p + ggplot2::scale_x_continuous(name = xlab, breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX) # set the x-axis scale
+  p <- p + ggplot2::scale_y_continuous(name = ylab, breaks = ptp:::pbrks(          ), limits = base::c(0   , 1   ), expand = exY) # set the y-axis scale
   p <- p + ggplot2::scale_color_manual(values = col)                                                                                     # set the color values
   p <- p + ggplot2::scale_linetype_manual(values = lty)                                                                                  # set the linetype values
-  p <- ptp::polish_plot(p, lab = lab, sub = sub, cap = cap, border = border, cex = cex, leg.pos = "bottom", .quiet = .quiet)             # polish the plot appearance
-  p <- ptp::named_scalar_list(p, name)                                                                                                   # store in a named scalar list
-  ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet) # and process
-  if (return) {return(p)}
+  p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, border = border, cex = cex)
+  p <- ptp::named_scalar_list(p, file)                                                                                            # store in a named scalar list
+  ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
 }
 
-#' @describeIn plot_gpcm_item Plot GPCM item category information functions (ICIFs) for an item.
+#' @describeIn plot_gpcm Plot GPCM item category information functions (ICIFs) for an item.
 #' @export
-plot_gpcm_icifs <- function(t, b, a, D = 1.702, inc.overall = T, test = NULL, prefix = NULL, item = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, return = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "gpcm_plots", dev = "png", dpi = 300, .quiet = F) {
-  if (!.quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say(".")} else {ptp::say("Build a plot of ICIFs for one item")}}
-  prefix <- ptp::.prefix(prefix, "gpcm")
-  test <- ptp::.test(test, "gpcm")
-  lab  <- ptp:::gpcm_lab( "icifs", item)                                                                                                     # build plot title
-  name <- ptp:::gpcm_name("icifs", item)                                                                                                     # plot file name (generic default if not provided)
+plot_gpcm_icifs <- function(test, abb, t, b, a, D = 1.702, inc.overall = T, item = NULL, quiet = F, dir = getwd(), sub.dir = "gpcm_plots", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+  if (!quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say(".")} else {ptp::say("Build a plot of ICIFs for one item")}}
+  item  <- ptp::fork(base::is.null(item), "", ptp::p0(" for Item ", item))
+  flab  <- ptp::fork(base::is.null(item), "", ptp::p0("_item.", item))
+  title <- ptp::p0("Generalized Partial Credit Model ICCCs", item)
+  file <- ptp::p0("gpcm_icifs", flab)
+  xlab <- "θ"
+  ylab <- "P(X | θ)"
+  sub  <- ptp::.sub_gpcm_item(b, a, D = D, sub = sub)                                                                                    # build plot subtitle
   np   <- ptp::N(t)                                                                                                                          # number of persons
   nb   <- ptp::N(b)                                                                                                                          # number of b-params
   nc   <- nb + 1                                                                                                                             # number of item score categories
-  sub  <- ptp::gpcm_item_subtitle(b, a, D = D, sub = sub)                                                                                    # build plot subtitle
   minT <- ptp::min0(t)                                                                                                                       # minimum theta value
   maxT <- ptp::max0(t)                                                                                                                       # maximum theta value
   exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                           # x-axis expansion controls for ggplot2
@@ -136,33 +137,33 @@ plot_gpcm_icifs <- function(t, b, a, D = 1.702, inc.overall = T, test = NULL, pr
   p <- ggplot2::ggplot(data = x, mapping = ggplot2::aes(x = x, y = y, color = `Item Score`, linetype = `Item Score`))                        # init the plot, mapping color and linetype to item score
   p <- p + ggplot2::geom_hline(yintercept = 0, color = "grey60", linetype = "22", linewidth = 0.35)                                          # add light grey dashed horizontal reference lines at y = 0
   p <- p + ggplot2::geom_line(na.rm = T)                                                                                                     # add a line geometry to the plot
-  p <- p + ggplot2::scale_x_continuous(name = ptp::.lab(t   ), breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX) # set the x-axis scale
-  p <- p + ggplot2::scale_y_continuous(name = ptp::.lab(info), breaks = ptp:::ibrks(maxI      ), limits = base::c(0   , maxI), expand = exY) # set the y-axis scale
+  p <- p + ggplot2::scale_x_continuous(name = xlab, breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX) # set the x-axis scale
+  p <- p + ggplot2::scale_y_continuous(name = ylab, breaks = ptp:::ibrks(maxI      ), limits = base::c(0   , maxI), expand = exY) # set the y-axis scale
   p <- p + ggplot2::scale_color_manual(values = col)                                                                                         # set the color values
   p <- p + ggplot2::scale_linetype_manual(values = lty)                                                                                      # set the linetype values
-  p <- ptp::polish_plot(p, lab = lab, sub = sub, cap = cap, border = border, cex = cex, leg.pos = "bottom", .quiet = .quiet)                 # polish the plot appearance
-  p <- ptp::named_scalar_list(p, name)                                                                                                       # store in a named scalar list
-  ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)     # and process
-  if (return) {return(p)}
+  p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, border = border, cex = cex)
+  p <- ptp::named_scalar_list(p, file)                                                                                            # store in a named scalar list
+  ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
 }
 
 #' @describeIn plot_gpcm Plot a GPCM TCC, optionally with individual item contributions.
 #' @export
-plot_gpcm_tcc <- function(t, b, a, D = 1.702, items = F, test = NULL, prefix = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "gpcm_plots", dev = "png", dpi = 300, .quiet = F) {
-  if (!.quiet) {ptp::say("Build a GPCM TCC plot", ptp::fork(items, " with individual item contributions", ""))}
-  prefix <- ptp::.prefix(prefix, "gpcm")
-  test <- ptp::.test(test, "gpcm")
-  ni   <- ptp::N(a)                                                                                                                            # number of items
-  maxX <- ptp::sum0(base::lengths(b))                                                                                                          # max possible total raw score
-  TCC  <- ptp::gpcm_tcc(t, b, a, D = D)                                                                                                        # calculate TCC
-  sub  <- ptp::gpcm_test_subtitle(b, a, D = D, sub = sub)                                                                                      # build plot subtitle
-  minT <- ptp::min0(t)                                                                                                                         # minimum theta value
-  maxT <- ptp::max0(t)                                                                                                                         # maximum theta value
-  exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                             # x-axis expansion controls for ggplot2
-  exY  <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                             # y-axis expansion controls for ggplot2
+plot_gpcm_tcc <- function(test, abb, t, b, a, D = 1.702, items = F, quiet = F, dir = getwd(), sub.dir = "gpcm_plots", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+  if (!quiet) {ptp::say("Build a GPCM TCC plot", ptp::fork(items, " with individual item contributions", ""))}
+  title <- ptp::p0("Generalized Partial Credit Model TCC", ptp::fork(!items, "", " (with item contributions)"))
+  file  <- ptp::p0("gpcm_tcc", ptp::fork(!items, "", "_with_item_contributions"))
+  xlab  <- "θ"
+  ylab  <- "E(X | θ)"
+  ni    <- ptp::N(b)
+  sub   <- ptp::.sub_gpcm_item(b, a, D = D, sub = sub)                                                                                    # build plot subtitle
+  maxX  <- ptp::sum0(base::lengths(b))                                                                                                          # max possible total raw score
+  TCC   <- ptp::gpcm_tcc(t, b, a, D = D)                                                                                                        # calculate TCC
+  sub   <- ptp::gpcm_test_subtitle(b, a, D = D, sub = sub)                                                                                      # build plot subtitle
+  minT  <- ptp::min0(t)                                                                                                                         # minimum theta value
+  maxT  <- ptp::max0(t)                                                                                                                         # maximum theta value
+  exX   <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                             # x-axis expansion controls for ggplot2
+  exY   <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                             # y-axis expansion controls for ggplot2
   if (items) {                                                                                                                                 # IF item contributions should be included
-    name <- "tcc_with_item_contributions"                                                                                                      # : plot file name suffix
-    lab  <- "Generalized Partial Credit Model Test Characteristic\nCurve with Individual Item Contributions"                                   # : plot title
     np   <- ptp::N(t)                                                                                                                          # : number of persons
     labT <- "test characteristic curve"                                                                                                        # : one label for the overall TCC
     labI <- "individual item contribution"                                                                                                     # : one label for each individual item contribution curve
@@ -180,40 +181,38 @@ plot_gpcm_tcc <- function(t, b, a, D = 1.702, items = F, test = NULL, prefix = N
     p <- p + ggplot2::geom_line(na.rm = T)                                                                                                     # : add a line geometry
     p <- p + ggplot2::scale_color_manual(values = col)                                                                                         # : set the color values
   } else {                                                                                                                                     # ELSE
-    name <- "tcc"                                                                                                                              # : plot file name suffix
-    lab  <- "Generalized Partial Credit Model Test Characteristic Curve"                                                                       # : plot title
     x <- tibble::tibble(x = t, y = TCC)                                                                                                        # : plotting data
     p <- ggplot2::ggplot(data = x, mapping = ggplot2::aes(x = x, y = y))                                                                       # : init plot
     p <- p + ggplot2::geom_hline(yintercept = base::c(0, maxX), color = "grey60", linetype = "22", linewidth = 0.35)                           # : add horizontal reference line at y = 0
     p <- p + ggplot2::geom_line(na.rm = T)                                                                                                     # : add a line geometry
   }                                                                                                                                            # END IF
-  p <- p + ggplot2::scale_x_continuous(name = ptp::.lab(t), breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX)      # set the x-axis scale
-  p <- p + ggplot2::scale_y_continuous(name = ptp::.lab(e), breaks = ptp:::xbrks(maxX      ), limits = base::c(0   , maxX), expand = exY)      # set the y-axis scale
-  p <- ptp::polish_plot(p, lab = lab, sub = sub, cap = cap, border = border, cex = cex, hide.leg.lab = T, leg.pos = "bottom", .quiet = .quiet) # polish the plot appearance, hiding the legend label
-  p <- ptp::named_scalar_list(p, name)                                                                                                         # store in a named scalar list
-  ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)       # and process
+  p <- p + ggplot2::scale_x_continuous(name = xlab, breaks = ptp:::tbrks(minT, maxT), limits = base::c(minT, maxT), expand = exX)    # set the x-axis scale
+  p <- p + ggplot2::scale_y_continuous(name = ylab, breaks = ptp:::xbrks(maxX      ), limits = base::c(0   , maxX), expand = exY)    # set the y-axis scale
+  p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, border = border, cex = cex)
+  p <- ptp::named_scalar_list(p, file)                                                                                            # store in a named scalar list
+  ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
 }
 
 #' @describeIn plot_gpcm Plot a GPCM TIF, optionally with individual item contributions.
 #' @export
-plot_gpcm_tif <- function(t, b, a, D = 1.702, items = F, test = NULL, prefix = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "gpcm_plots", dev = "png", dpi = 300, .quiet = F) {
-  if (!.quiet) {ptp::say("Build a GPCM TIF plot", ptp::fork(items, " with individual item contributions", ""))}
-  prefix <- ptp::.prefix(prefix, "gpcm")
-  test <- ptp::.test(test, "gpcm")
-  ni   <- ptp::N(a)                                                                                                                            # number of items
+plot_gpcm_tif <- function(test, abb, t, b, a, D = 1.702, items = F, quiet = F, dir = getwd(), sub.dir = "gpcm_plots", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+  if (!quiet) {ptp::say("Build a GPCM TIF plot", ptp::fork(items, " with individual item contributions", ""))}
+  title <- ptp::p0("Generalized Partial Credit Model TIF", ptp::fork(!items, "", " (with item contributions)"))
+  file  <- ptp::p0("gpcm_tif", ptp::fork(!items, "", "_with_item_contributions"))
+  xlab  <- "θ"
+  ylab  <- "I(θ)"
+  ni    <- ptp::N(b)
+  sub   <- ptp::.sub_gpcm_item(b, a, D = D, sub = sub)                                                                                         # build plot subtitle
   TIF  <- ptp::gpcm_tif(t, b, a, D = D)                                                                                                        # calculate TCTIFC
   maxI <- 1.05 * ptp::max0(TIF)                                                                                                                # minimum information value
-  sub  <- ptp::gpcm_test_subtitle(b, a, D = D, sub = sub)                                                                                      # build plot subtitle
   minT <- ptp::min0(t)                                                                                                                         # minimum theta value
   maxT <- ptp::max0(t)                                                                                                                         # maximum theta value
   exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                             # x-axis expansion controls for ggplot2
   exY  <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                             # y-axis expansion controls for ggplot2
   if (items) {                                                                                                                                 # IF item contributions should be included
-    name <- "tcc_with_item_contributions"                                                                                                      # : plot file name suffix
-    lab  <- ptp::.title("gpcm_tif")                                                                     # : plot title
     np   <- ptp::N(t)                                                                                                                          # : number of persons
-    labT <- "Test Characteristic Curve"                                                                                                        # : one label for the overall TCC
-    labI <- "Individual Item Contribution"                                                                                                     # : one label for each individual item contribution curve
+    labT <- "test information function"                                                                                                        # : one label for the overall TCC
+    labI <- "individual item contribution"                                                                                                     # : one label for each individual item contribution curve
     levs <- base::c(labT, labI)                                                                                                                # : levels for turning labels into ordered factor
     labI <- base::rep(labI, ni)                                                                                                                # : one label for each individual item contribution curve
     labs <- base::factor(base::rep(base::c(labT, labI), each = np), levels = levs, ordered = T)                                                # : labels for every data point (each label replicated for each person) as ordered factor
@@ -228,44 +227,43 @@ plot_gpcm_tif <- function(t, b, a, D = 1.702, items = F, test = NULL, prefix = N
     p <- p + ggplot2::geom_line(na.rm = T)                                                                                                     # : add a line geometry
     p <- p + ggplot2::scale_color_manual(values = col)                                                                                         # : set the color values
   } else {                                                                                                                                     # ELSE
-    name <- "tcc"                                                                                                                              # : plot file name suffix
-    lab <- "Generalized Partial Credit Model Test Information Function"                                                                        # : plot title
     x <- tibble::tibble(x = t, y = TIF)                                                                                                        # : plotting data
     p <- ggplot2::ggplot(data = x, mapping = ggplot2::aes(x = x, y = y))                                                                       # : init plot
     p <- p + ggplot2::geom_hline(yintercept = 0, color = "grey60", linetype = "22", linewidth = 0.35)                                          # : add horizontal reference line at y = 0
     p <- p + ggplot2::geom_line(na.rm = T)                                                                                                     # : add a line geometry
   }                                                                                                                                            # END IF
-  p <- p + ggplot2::scale_x_continuous(name = ptp::.lab(t   ), breaks = ptp:::tbrks(minT,maxT), limits = base::c(minT, maxT), expand = exX)    # set the x-axis scale
-  p <- p + ggplot2::scale_y_continuous(name = ptp::.lab(info), breaks = ptp:::ibrks(maxI     ), limits = base::c(0   , maxI), expand = exY)    # set the y-axis scale
-  p <- ptp::polish_plot(p, lab = lab, sub = sub, cap = cap, border = border, cex = cex, hide.leg.lab = T, leg.pos = "bottom", .quiet = .quiet) # polish plot appearance
-  p <- ptp::named_scalar_list(p, name)                                                                                                         # store in a named scalar list
-  ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)       # and process
+  p <- p + ggplot2::scale_x_continuous(name = xlab, breaks = ptp:::tbrks(minT,maxT), limits = base::c(minT, maxT), expand = exX)  # set the x-axis scale
+  p <- p + ggplot2::scale_y_continuous(name = ylab, breaks = ptp:::ibrks(maxI     ), limits = base::c(0   , maxI), expand = exY)  # set the y-axis scale
+  p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, border = border, cex = cex)
+  p <- ptp::named_scalar_list(p, file)                                                                                            # store in a named scalar list
+  ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
 }
 
 #' @describeIn plot_gpcm Plot a GPCM CSEM curve.
 #' @export
-plot_gpcm_csem <- function(t, b, a, D = 1.702, items = F, test = NULL, prefix = NULL, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "gpcm_plots", dev = "png", dpi = 300, .quiet = F) {
-  prefix <- ptp::.prefix(prefix, "gpcm")
-  test <- ptp::.test(test, "gpcm")
-  if (!.quiet) {ptp::say("Build a GPCM CSEM plot")}
-  CSEM <- ptp::gpcm_tif(t, b, a, D = D)                                                                                                        # calculate TCTIFC
+plot_gpcm_csem <- function(test, abb, t, b, a, D = 1.702, quiet = F, dir = getwd(), sub.dir = "gpcm_plots", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+  if (!quiet) {ptp::say("Build a GPCM CSEM plot")}
+  title <- "Generalized Partial Credit Model CSEM Curve"
+  file  <- "gpcm_csem"
+  xlab  <- "θ"
+  ylab  <- "SE(θ)"
+  sub   <- ptp::.sub_gpcm_item(b, a, D = D, sub = sub)                                                                                         # build plot subtitle
+  CSEM <- ptp::gpcm_csem(t, b, a, D = D)                                                                                                        # calculate TCTIFC
   maxE <- 1.05 * ptp::max0(CSEM)                                                                                                               # minimum information value
   sub  <- ptp::gpcm_test_subtitle(b, a, D = D, sub = sub)                                                                                      # build plot subtitle
   minT <- ptp::min0(t)                                                                                                                         # minimum theta value
   maxT <- ptp::max0(t)                                                                                                                         # maximum theta value
   exX  <- ggplot2::expansion(mult = 0.00, add = 0)                                                                                             # x-axis expansion controls for ggplot2
   exY  <- ggplot2::expansion(mult = 0.02, add = 0)                                                                                             # y-axis expansion controls for ggplot2
-  name <- "csem"                                                                                                                               # : plot file name suffix
-  lab <- "Generalized Partial Credit Model\nConditional Standard Error of Measurement"                                                         # : plot title
   x <- tibble::tibble(x = t, y = CSEM)                                                                                                         # : plotting data
   p <- ggplot2::ggplot(data = x, mapping = ggplot2::aes(x = x, y = y))                                                                         # : init plot
   p <- p + ggplot2::geom_hline(yintercept = 0, color = "grey60", linetype = "22", linewidth = 0.35)                                            # : add horizontal reference line at y = 0
   p <- p + ggplot2::geom_line(na.rm = T)                                                                                                       # : add a line geometry
-  p <- p + ggplot2::scale_x_continuous(name = ptp::.lab(t   ), breaks = ptp:::tbrks(minT,maxT), limits = base::c(minT, maxT), expand = exX)    # set the x-axis scale
-  p <- p + ggplot2::scale_y_continuous(name = ptp::.lab(csem), breaks = ptp:::ebrks(maxE     ), limits = base::c(0   , maxE), expand = exY)    # set the y-axis scale
-  p <- ptp::polish_plot(p, lab = lab, sub = sub, cap = cap, border = border, cex = cex, hide.leg.lab = T, leg.pos = "bottom", .quiet = .quiet) # polish plot appearance
-  p <- ptp::named_scalar_list(p, name)                                                                                                         # store in a named scalar list
-  ptp::process_plots(p, save, print, h = h, w = w, dir = dir, sub.dir = sub.dir, prefix = prefix, dev = dev, dpi = dpi, .quiet = .quiet)       # and process
+  p <- p + ggplot2::scale_x_continuous(name = xlab, breaks = ptp:::tbrks(minT,maxT), limits = base::c(minT, maxT), expand = exX)  # set the x-axis scale
+  p <- p + ggplot2::scale_y_continuous(name = ylab, breaks = ptp:::ibrks(maxE     ), limits = base::c(0   , maxE), expand = exY)  # set the y-axis scale
+  p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, border = border, cex = cex)
+  p <- ptp::named_scalar_list(p, file)                                                                                            # store in a named scalar list
+  ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
 }
 
 #' @describeIn plot_gpcm Builds and processes all of the following GPCM plots:
@@ -282,46 +280,19 @@ plot_gpcm_csem <- function(t, b, a, D = 1.702, items = F, test = NULL, prefix = 
 #'   }
 #' }
 #' @export
-plot_gpcm_all <- function(t, b, a, D = 1.702, test = NULL, prefix = NULL, sub = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "gpcm_plots", dev = "png", dpi = 300, .quiet = F) {
-  prefix <- ptp::.prefix(prefix, "gpcm")
-  test <- ptp::.test(test, "gpcm")
-  ni <- ptp::N(a)
-  if (!.quiet) {ptp::say("BUILD ALL POSSIBLE GPCM PLOTS FOR A CONSTRUCTED-RESPONSE-ONLY TEST")}
-  ptp::plot_gpcm_tcc( t, b, a, D = D, items = F, test = test, prefix = prefix, sub = sub, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_gpcm_tif( t, b, a, D = D, items = F, test = test, prefix = prefix, sub = sub, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_gpcm_tcc( t, b, a, D = D, items = T, test = test, prefix = prefix, sub = sub, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_gpcm_tif( t, b, a, D = D, items = T, test = test, prefix = prefix, sub = sub, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, dev = dev, dpi = dpi, .quiet = .quiet)
-  ptp::plot_gpcm_csem(t, b, a, D = D,            test = test, prefix = prefix, sub = sub, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, dev = dev, dpi = dpi, .quiet = .quiet)
+plot_gpcm_all <- function(test, abb, t, b, a, D = 1.702, inc.overall = T, quiet = F, dir = getwd(), sub.dir = "gpcm_plots", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+  if (!quiet) {ptp::say("BUILD ALL POSSIBLE GPCM PLOTS FOR A CONSTRUCTED-RESPONSE-ONLY TEST")}
+  ni <- ptp::N(b)
+  ptp::plot_gpcm_csem(test, abb, t, b, a, D = D,            quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
+  ptp::plot_gpcm_tcc( test, abb, t, b, a, D = D, items = F, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
+  ptp::plot_gpcm_tif( test, abb, t, b, a, D = D, items = F, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
+  ptp::plot_gpcm_tcc( test, abb, t, b, a, D = D, items = T, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
+  ptp::plot_gpcm_tif( test, abb, t, b, a, D = D, items = T, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
   sub.dirs <- ptp::p0(sub.dir, base::.Platform$file.sep, "item_", base::c("ICCs", "IIFs", "ICCCs", "ICIFs"))
-  if (!.quiet) {ptp::say("Build ICC plots for all items" )}; for (i in 1:ni) {ptp::plot_gpcm_icc(  t, b[[i]], a[i], D = D, item = i, test = test, prefix = prefix, sub = sub, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dirs[1], dev = dev, dpi = dpi, .quiet = .quiet)}
-  if (!.quiet) {ptp::say("Build IIF plots for all items" )}; for (i in 1:ni) {ptp::plot_gpcm_iif(  t, b[[i]], a[i], D = D, item = i, test = test, prefix = prefix, sub = sub, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dirs[2], dev = dev, dpi = dpi, .quiet = .quiet)}
-  if (!.quiet) {ptp::say("Build ICCC plots for all items")}; for (i in 1:ni) {ptp::plot_gpcm_icccs(t, b[[i]], a[i], D = D, item = i, test = test, prefix = prefix, sub = sub, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dirs[3], dev = dev, dpi = dpi, .quiet = .quiet)}
-  if (!.quiet) {ptp::say("Build ICIF plots for all items")}; for (i in 1:ni) {ptp::plot_gpcm_icifs(t, b[[i]], a[i], D = D, item = i, test = test, prefix = prefix, sub = sub, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dirs[4], dev = dev, dpi = dpi, .quiet = .quiet)}
-  if (!.quiet) {ptp::say("DONE!")}
+  if (!quiet) {ptp::say("Build ICC plots for all items"  )}; for (i in 1:ni) {ptp::plot_gpcm_icc(  test, abb, t, b[[i]], a[i], D = D, item = i, quiet = quiet, dir = dir, sub.dir = sub.dirs[1], border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)}
+  if (!quiet) {ptp::say("Build IIF plots for all items"  )}; for (i in 1:ni) {ptp::plot_gpcm_iif(  test, abb, t, b[[i]], a[i], D = D, item = i, quiet = quiet, dir = dir, sub.dir = sub.dirs[2], border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)}
+  if (!quiet) {ptp::say("Build ICCCs plots for all items")}; for (i in 1:ni) {ptp::plot_gpcm_icccs(test, abb, t, b[[i]], a[i], D = D, item = i, quiet = quiet, dir = dir, sub.dir = sub.dirs[3], border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)}
+  if (!quiet) {ptp::say("Build ICIFs plots for all items")}; for (i in 1:ni) {ptp::plot_gpcm_icifs(test, abb, t, b[[i]], a[i], D = D, item = i, quiet = quiet, dir = dir, sub.dir = sub.dirs[4], border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)}
+  if (!quiet) {ptp::say("DONE!")}
 }
 
-#' @encoding UTF-8
-#' @family sim
-#' @family gpcm_functions
-#' @title Simulate a Constructed Response Test from Partial Credit Model (PCM) IRT Parameters, Analyze It via PCM, Plot the Results, and Return the Results
-#' @inheritParams sim_gpcm
-#' @inheritParams plot_gpcm
-#' @return A list with the following structure:
-#' ```
-#'   $ test     Character scalar name of the simulated test
-#'   $ prefix   Character scalar plot file name prefix for the simulated test
-#'   $ t        A vector of [np] theta parameters.
-#'   $ b        A list of [ni] vectors of GPCMM item [b] parameters.
-#'   $ a        A vector of [ni] item [a] parameters
-#'   $ X        An [np] by [ni] matrix of item scores.
-#'   $ x        A vector of [np] total raw scores
-#'   $ settings A named list containing all arguments of this function except for [.quiet]
-#' ```
-#' @export
-plot_sim_gpcm_all <- function(test = NULL, prefix = NULL, np = 10000, ni = 12, mt = 0, st = 1, gt = 0, rab = 0.85, mb = -1, sb = 0.7, gb = 0, ma = 0, sa = 0.2, D = 1.702, lims.max.x = c(2, 7), m.db = 0.5, s.db = 0.15, sub = NULL, cap = NULL, border = "black", cex = 1, save = T, print = F, h = 6.5, w = 6.5, dir = getwd(), sub.dir = "PCM_plots", dev = "png", dpi = 300, .quiet = F) {
-  prefix <- ptp::.prefix(prefix, "gpcm")
-  test <- ptp::.test(test, "gpcm")
-  x <- ptp::sim_gpcm(test = test, prefix = prefix, np = np, ni = ni, mt = mt, st = st, gt = gt, rab = rab, mb = mb, sb = sb, gb = gb, ma = ma, sa = sa, D = D, lims.max.x = lims.max.x, m.db = m.db, s.db = s.db, .quiet = .quiet)
-  ptp::plot_gpcm_all(x$t, x$b, x$a, D = D, sub = sub, test = test, prefix = prefix, border = border, cex = cex, save = save, print = print, h = h, w = w, dir = dir, sub.dir = sub.dir, dev = dev, dpi = dpi, .quiet = .quiet)
-  x
-}

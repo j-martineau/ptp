@@ -6,63 +6,63 @@
 \title{Generate IRT Data for \eqn{ n }}
 \usage{
 plot_xpl_param_effects(
-  t = NULL,
-  b = NULL,
-  a = NULL,
-  c = NULL,
+  test,
+  abb,
+  t,
+  b,
+  a,
+  c,
   D = 1.702,
-  np = 10000,
-  ni = 7,
-  max.t = 4,
-  max.b = 2.5,
-  min.a = 0.5,
-  max.a = 2,
-  min.c = 0,
-  max.c = 0.4,
-  sub = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = "xpl_param_effects",
   border = "black",
   cex = 1,
   h = 6.5,
   w = 6.5,
-  dir = getwd(),
-  sub.dir = "xpl_param_effects",
   dev = "png",
-  dpi = 300,
-  .quiet = F
+  dpi = 300
 )
 }
 \arguments{
-\item{t}{Optional vector of \eqn{ \theta } values.}
+\item{test}{Character scalar test name (shown in the plot caption).}
 
-\item{b}{Optional vector of \eqn{ b } values.}
+\item{abb}{Character scalar test name abbreviation.}
 
-\item{a}{Optional vector of \eqn{ a } values.}
+\item{t}{Numeric vector of \eqn{ n_p } person \eqn{ \hat{ \theta } } values.}
 
-\item{c}{Optional vector of \eqn{ c } values.}
+\item{b}{Numeric vector of \eqn{ n_i } item \eqn{ \hat{ b } } values.}
 
-\item{np}{Integer scalar number of evenly-spaced \eqn{ \theta } values to generate to show the effect of differences in item parameters on ICC and IIF plots.}
+\item{a}{Numeric vector of \eqn{ n_i } item \eqn{ \hat{ c } } values.}
 
-\item{ni}{Integer scalar number of evenly-spaced item-parameter values to generate to show the effect of differences in item parameters on ICC and IIF plots.}
+\item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 
-\item{max.t}{Optional numeric scalar maximum \eqn{ \theta } value for generating evenly-spaced values in the interval \verb{[-max.t, max.t]}.}
+\item{quiet}{Logical scalar indicating whether to suppress user update messages.}
 
-\item{max.b}{Optional numeric scalar maximum \eqn{ b } value for generating evenly-spaced values in the interval \verb{[-max.b, max.b]}.}
+\item{dir}{Character scalar directory in which to save files.}
 
-\item{min.a, max.a}{Optional numeric scalar minimum and maximum \eqn{ a } value for generating evenly-spaced values in the interval \verb{[min.a, max.a]}.}
+\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
 
-\item{min.c, max.c}{Numeric scalar minimum and maximum \eqn{ c } value for generating evenly-spaced values in the interval \verb{[min.c, max.c]}.}
+\item{border}{\code{NA} or a character scalar color specification.}
 
-\item{interitParams}{process_plots}
+\item{cex}{Numeric scalar multiplier for font size.}
+
+\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
+
+\item{dev}{Character scalar plotting device to use for saving plot files.}
+
+\item{dpi}{Integer scalar dots per inch of resolution.}
 }
 \value{
-A named list containing all arguments necessary to replicate all plots produced by the call to this function.
+\code{NULL} (called for side effect of building and saving plots).
 }
 \description{
 Includes an annotated 1PL, 2PL, and 3PL ICC plot for a random item, a TIF, a CSEM curve, plots demonstrating the effects of differences in item parameters, non-annotated ICCs for all items, and IIFs for all items.
 }
 \seealso{
 Other plots: 
-\code{\link{plot_lin_reg_vs_lin_eq}()}
+\code{\link{plot_reg_vs_eq}()},
+\code{\link{sim_xpl_param_effects}()}
 
 Other xpl: 
 \code{\link{.labs_xpl_items}()},
@@ -76,8 +76,7 @@ Other xpl:
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
 \code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_items}},
-\code{\link{plot_xpl_test}},
+\code{\link{plot_xpl}()},
 \code{\link{prep_X}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},

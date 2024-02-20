@@ -135,7 +135,6 @@ The CSEM is defined as \eqn{ SE \left( \theta \right) = 1 / \sqrt{ I \left( \the
 
 \seealso{
 Other pcm_functions: 
-\code{\link{plot_pcm}()},
-\code{\link{plot_sim_pcm_all}()}
+\code{\link{plot_pcm}()}
 }
 \concept{pcm_functions}

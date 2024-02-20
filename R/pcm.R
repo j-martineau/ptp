@@ -2,9 +2,7 @@
 #' @family pcm_functions
 #' @title Functions to Calculate ICCCs, ICIFs, ICCs, IIFs, TCCs, TIFs, and CSEMs Under the Partial Credit Model (pcm)
 #' @description These functions are based on a parameterization of the PCM model with item category thresholds defined as the location at which the item category characteristic curve for item score \eqn{ s } crosses the item category characteristic curve of the next lower item score.
-#'
 #' ## The PCM Model
-#'
 #' For this parameterization of the PCM model, the probability of scoring in item category \eqn{ s = 0 } of item \eqn{ i } given \eqn{ \theta } is
 #'
 #' \deqn{ P_{ i0 } \left( \theta \right) = 1 / \left[ 1 + \sum_{ r = 1 }^{ m_i } e^{ \sum_{ k = 1 }^{ r } \left( \theta - b_{ ik } \right) } \right] }
@@ -18,31 +16,24 @@
 #' \cr The overall item score probability matrix \eqn{ P_i } is an \eqn{ n_{ \theta } } by \eqn{ m + 1 } matrix where column \eqn{ s + 1 } contains the item category characteristic curve (ICCC) for item score category \eqn{ s }.
 #'
 #' ## Item Category Characteristic Curves (ICCCs)
-#'
 #' The ICCC for item score category \eqn{ s } of item \eqn{ i } is defined simply as \eqn{ P_{ is } \left( \theta \right) }. The collection of ICCCs is gathered into the \eqn{ n_{ \theta } } by \eqn{ m + 1 } item score probability matrix \eqn{ P_i } where \eqn{ P_{ is } \left( \theta \right) } is located in column \eqn{ s + 1 }.
 #'
 #' ## Item Characteristic Curve (ICC)
-#'
 #' The overall ICC for item \eqn{ i } is defined as \eqn{ E_i \left( X | \theta \right ) = \sum_{ s = 1 }^{ m } s P_{ is } \left( \theta \right) }.
 #'
 #' ## Item Information Function (IIF)
-#'
 #' The overall IIF for item \eqn{ i } is defined, following Donoghue (1994), as \eqn{ I_i \left( \theta \right) = D^2 \left( \sum_{ s = 0 }^{ m_i } s^2 P_{ is } \left( \theta \right) - \left[ \sum_{ s = 0 }^{ m_i } s P_{ is } \left( \theta \right) \right]^2 \right) }.
 #'
 #' ## Item Category Information Functions (ICIFs)
-#'
 #' The ICIF for score category \eqn{ s } of item \eqn{ i } is defined, following Yen & Fitzpatrick (2006), as \eqn{ I_{ is } \left( \theta \right) = P_{ is } \left( \theta \right) I_i \left( \theta \right) }. The collection of ICIFs is gathered into an \eqn{ n_{ \theta } } by \eqn{ m_i + 1 } item score information matrix \eqn{ I_i \left( \theta \right) } where \eqn{ I_{ is } \left( \theta \right) } is located in column \eqn{ s + 1 }.
 #'
 #' ## Test Characteristic Curve (TCC)
-#'
 #' The TCC is defined as \eqn{ E \left( x | \theta \right) = \sum_{ i = 1 }^{ n_i } E_i \left( X_i | \theta \right) }.
 #'
 #' ## Test Information Function (TIF)
-#'
 #' The TIF is defined as \eqn{ I \left( \theta \right) = \sum_{ i = 1 }^{ n_i } I_i \left( \theta \right) }.
 #'
 #' ## Conditional Standard Error of Measurement (CSEM)
-#'
 #' The CSEM is defined as \eqn{ SE \left( \theta \right) = 1 / \sqrt{ I \left( \theta \right) } }.
 #'
 #' @section References: Donoghue, J., D. (1994). An empirical examination of the IRT information of polytomously scored reading items under the generalized partial credit Model. *Journal of Educational Measurement. 31*(4), pp. 295-311.

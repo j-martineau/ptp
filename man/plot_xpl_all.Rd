@@ -3,114 +3,57 @@
 \encoding{UTF-8}
 \name{plot_xpl_all}
 \alias{plot_xpl_all}
-\alias{plot_sim_xpl_all}
-\title{Generate IRT Data and Build All XPL IRT Plots (1PL, 2PL, and 3PL)}
+\title{Generate IRT Data and/or Build All XPL IRT Plots (1PL, 2PL, and 3PL)}
 \usage{
 plot_xpl_all(
+  test,
+  abb,
   t,
   b,
   a,
   c,
   D = 1.702,
-  test = NULL,
-  prefix = NULL,
-  sub = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = "xpl_irt",
   border = "black",
   cex = 1,
   h = 6.5,
   w = 6.5,
-  dir = getwd(),
-  sub.dir = "xpl_plots",
   dev = "png",
-  dpi = 300,
-  .quiet = F
-)
-
-plot_sim_xpl_all(
-  test = NULL,
-  prefix = NULL,
-  np = 1e+05,
-  ni = 100,
-  mt = 0,
-  st = 1,
-  gt = 0,
-  rab = 0.85,
-  ma = 0,
-  sa = 0.2,
-  mb = 0,
-  sb = 0.7,
-  gb = 0,
-  no = 4,
-  D = 1.702,
-  sub = NULL,
-  border = "black",
-  cex = 1,
-  h = 6.5,
-  w = 6.5,
-  dir = getwd(),
-  sub.dir = "xpl_plots",
-  dev = "png",
-  dpi = 300,
-  .quiet = F
+  dpi = 300
 )
 }
 \arguments{
+\item{test}{Character scalar test name (shown in the plot caption).}
+
+\item{abb}{Character scalar test name abbreviation.}
+
 \item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 
-\item{test}{Character scalar name of the simulated test.}
+\item{quiet}{Logical scalar indicating whether to suppress user update messages.}
 
-\item{prefix}{Character scalar file name prefix for the simulated test}
+\item{dir}{Character scalar directory in which to save files.}
 
-\item{sub}{An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.}
+\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
 
-\item{border}{Valid color representation (including \code{NA} for no border).}
+\item{border}{\code{NA} or a character scalar color specification.}
 
-\item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
+\item{cex}{Numeric scalar multiplier for font size.}
 
-\item{h, w}{Optional positive numeric scalar plot height and width in inches. Used to override default plot height and width. Ignored when \code{save = FALSE}. Default plot sizes are calculated automatically to fit the canvas configurations described in \code{\link{plot_size}} based on the number of plots per canvas returned from \code{\link{n_plots}}.}
+\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
 
-\item{dir}{Character vector directory in which to save plots.}
+\item{dev}{Character scalar plotting device to use for saving plot files.}
 
-\item{sub.dir}{Optional character vector subdirectories in \code{dir} in which to save plots.}
-
-\item{dev}{Character scalar graphics device name.}
-
-\item{dpi}{Dots per inch of resolution.}
-
-\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
-
-\item{np, ni}{Positive integer scalar counts of persons and items, respectively.}
-
-\item{mt, st}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ \theta } (before adding any requested skewness).}
-
-\item{gt}{Numeric scalar skewness to add to values of \eqn{ \theta } after sampling from a normal distribution.}
-
-\item{rab}{Numeric scalar correlation among \eqn{ a }- and \eqn{ b }-parameters before conversion from normal to lognormal and skewnormal, respectively.}
-
-\item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ a } (before conversion to lognormal and rescaling to the interval \eqn{ \left[ 0.7, 1.9 \right] }).}
-
-\item{mb, sb}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).}
-
-\item{gb}{Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.}
-
-\item{no}{Number of response options per item.}
+\item{dpi}{Integer scalar dots per inch of resolution.}
 }
 \value{
 A named list containing all arguments necessary to replicate all plots produced by the call to this function.
 }
 \description{
-Includes an annotated 1PL, 2PL, and 3PL ICC plot for a random item, a TIF, a CSEM curve, non-annotated ICCs for all items, and IIFs for all items.
+Includes an annotated 1PL, 2PL, and 3PL ICC plot for a random item, a TCC, a TIF, a CSEM curve, non-annotated ICCs for all items, and IIFs for all items.
 }
-\section{Functions}{
-\itemize{
-\item \code{plot_sim_xpl_all()}: Calls \code{\link{sim_3pl}}, uses the result to call \code{\link{plot_xpl_all}} to build, render, and/or store all possible 1PL, 2PL, and 3PL plots for the simulated test, and returns the result of the call to \code{\link{sim_3pl}}.
-
-}}
 \seealso{
-Other xpl_plots: 
-\code{\link{plot_xpl_items}},
-\code{\link{plot_xpl_test}}
-
 Other xpl: 
 \code{\link{.labs_xpl_items}()},
 \code{\link{.sub_xpl_items}()},
@@ -122,9 +65,8 @@ Other xpl:
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
-\code{\link{plot_xpl_items}},
 \code{\link{plot_xpl_param_effects}()},
-\code{\link{plot_xpl_test}},
+\code{\link{plot_xpl}()},
 \code{\link{prep_X}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -140,9 +82,6 @@ Other xpl:
 
 Other sim: 
 \code{\link{.sub_sim}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
-\code{\link{plot_sim_gpcm_all}()},
-\code{\link{plot_sim_pcm_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
@@ -154,12 +93,13 @@ Other sim:
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
 \code{\link{sim_theta_vals}()},
-\code{\link{sim_x_vals}()}
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_param_effects}()}
 }
 \concept{sim}
 \concept{xpl}

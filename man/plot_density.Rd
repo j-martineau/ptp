@@ -6,32 +6,54 @@
 \title{Build an Estimated Density Plot}
 \usage{
 plot_density(
+  test,
+  abb,
   x,
-  lab,
-  x.lab,
+  var,
+  title = NULL,
   sub = NULL,
-  cap = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = NULL,
   border = "black",
   cex = 1,
-  .quiet = F
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300,
+  return = T
 )
 }
 \arguments{
+\item{test}{Character scalar test name (shown in the plot caption).}
+
+\item{abb}{Character scalar test name abbreviation.}
+
 \item{x}{Numeric vector to be plotted.}
 
-\item{lab}{An optional character scalar plot title (rendered in bold black text).}
+\item{var}{Character scalar name of the variable to be plotted.}
 
-\item{x.lab}{An optional character scalar \eqn{x}-axis title (rendered in bold black text).}
+\item{title}{Optional character scalar plot title.}
 
-\item{sub}{An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.}
+\item{sub}{Optional character scalar plot subtitle.}
 
-\item{cap}{An optional character scalar plot caption (rendered in italic 50\% black/50\% white text).}
+\item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
-\item{border}{Valid color representation (including \code{NA} for no border).}
+\item{dir}{Character scalar directory in which to save files.}
 
-\item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
+\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
 
-\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
+\item{border}{\code{NA} or a character scalar color specification.}
+
+\item{cex}{Numeric scalar multiplier for font size.}
+
+\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
+
+\item{dev}{Character scalar plotting device to use for saving plot files.}
+
+\item{dpi}{Integer scalar dots per inch of resolution.}
+
+\item{return}{Logical scalar indicating whether to return the ggplot object instead of saving it.}
 }
 \value{
 A \code{ggplot} plot object.
@@ -44,7 +66,6 @@ Other generic_plots:
 \code{\link{plot_busy}()},
 \code{\link{plot_clean}()},
 \code{\link{plot_column}()},
-\code{\link{plot_envelope}()},
 \code{\link{plot_freq_smooth}()},
 \code{\link{plot_normality}()}
 }

@@ -36,60 +36,9 @@ sim_models <- function() {base::c("CTT", "1PL", "2PL", "ETX")}
 scaling_methods <- function() {base::c("loss-hoss", "piecewise", "point-point", "point-mean", "point-sd", "mean-sd", "arcsin")}
 
 #' @encoding UTF-8
-#' @name sim_scales
+#' @name sim_scaling
 #' @title Simulate a Single Psychometric Scale, a Twin Scale, or an Original and Twin Scale
 #' @description Functions in this family simulate item and person parameters and observed score data, estimate psychometric models, and scale the results either for a single scale, for a twin to an original scale, or both an original scale and a twin scale.
-#' \cr\cr There is a separate section in this documentation for each function in this family.
-#' @section `sim_scale`: Generates a set of \eqn{ n_p } known person parameters and \eqn{ n_i } item parameters for a dichotomous 1-parameter logistic item response theory (1PL IRT) model of the form
-#' \deqn{ P \left( X_{ ij } = 1 | \theta_j, b_i \right) = 1 / \left( 1 + e^{ - \left( \theta_j - b_i \right) } \right) }
-#' or a dichotomous 2-parameter logistic item response theory (2PL IRT) model of the form
-#' \deqn{ P \left( X_{ ij } = 1 | \theta_j, a_i, b_i \right) = 1 / \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right) }
-#' where
-#' \tabular{lrll}{
-#'      \tab \eqn{ X_{ ij } } \tab    \tab is student \eqn{ j }'s score on item \eqn{ i },             \cr
-#'      \tab \eqn{ \theta_j } \tab    \tab is the known latent trait parameter for person \eqn{ j },   \cr
-#'      \tab \eqn{ a_i }      \tab    \tab is the known discrimination parameter of item \eqn{ i}, and \cr
-#'      \tab \eqn{ b_i }      \tab    \tab is the known difficulty parameter of item \eqn{ i }.
-#' }
-#' When `model = 'CTT'` or `model = '1PL'`, the data-generating models is the 1PL IRT model where steps in data simulation are as follows:
-#' \enumerate{
-#'   \item Draw \eqn{ n_p } known values of \eqn{ \theta } as \eqn{ \theta \sim N \left( \mu_{\theta} , \sigma_{\theta} \right) },
-#'   \item Draw \eqn{ n_i } known values of \eqn{ b } as \eqn{ b \sim N \left( \mu_b , \sigma_b \right) },
-#'   \item Add skewness of \eqn{ \gamma_{\theta} } to known values of \eqn{ \theta }, and
-#'   \item Add skewness of \eqn{ \gamma_b } to known values of \eqn{ b }.
-#' }
-#' When `model = '2PL'` or `model = 'ETX'`, the data-generating model is the 2PL IRT model where steps in data simulation are as follows:
-#' \enumerate{
-#'   \item Draw \eqn{ n_p } known values of \eqn{ \theta } as \eqn{ \theta \sim N \left( \mu_{\theta} , \sigma_{\theta} \right) }.
-#'   \item Draw \eqn{ n_i } known values of \eqn{ a } and \eqn{ b } as \eqn{ N \sim \left[ \left( { \mu_a } \atop { \mu_b } \right), \left( { { \sigma_a^2 } \atop { \rho_{ ab } \sigma_a \sigma_b } } ~ { { \rho_{ ab } \sigma_a \sigma_b } \atop { \sigma_b^2 } } \right) \right] }.
-#'   \item Add skewness of \eqn{ \gamma_{\theta} } to known values of \eqn{ \theta },
-#'   \item Add skewness of \eqn{ \gamma_b } to known values of \eqn{ b }, and
-#'   \item Convert known values of \eqn{ a } to lognormal and rescale to the interval \eqn{ \left[ 0.4, 1.9 \right] }.
-#' }
-#' From the known parameters, simulates an observed item score matrix (\eqn{ X }) and calculates observed total raw scores (\eqn{ x }).
-#' \cr\cr From the observed item score matrix (\eqn{ X }), estimates either a 1PL IRT model (when `model = 'CTT'` or `model = '1PL'`) or a 2PL IRT model (when `model = '2PL'` or `model = 'ETX'`).
-#' \cr\cr Selects \eqn{ \tau } as the underlying score scale either \eqn{ x } (when `model = 'CTT'`), \eqn{ \hat{ \theta } } (when `model = '1PL'` or `model = '2PL'`) or expected \eqn{ \hat{ \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }, when `model = 'ETX'`.
-#' \cr\cr Finally, converts \eqn{ \tau } to to unprocessed scaled scores (\eqn{ u }) and converts \eqn{ u } to reportable scaled scores (\eqn{ s }) as described in \code{\link[=loss_hoss]{loss-hoss}}, \code{\link{piecewise}}, \code{\link[=point_point]{point-point}}, \code{\link[=point_mean]{point-mean}}, \code{\link[=point_sd]{point-sd}}, \code{\link[=mean_sd]{mean-sd}}, or \code{\link{arcsin}}, depending on the value of the argument `method`.
-#' \cr\cr See the *Value* section for the return value of this function.
-#' @section `sim_twin_scale`: Simulates a scale differing minimally from that in the argument `original` via the following steps:
-#' \enumerate{
-#'   \item Add a random deviate \eqn{ \Delta b \sim N \left( \Delta \mu_b, \Delta \sigma_b \right) } to the known \eqn{ b }-parameter values in `original$knowns$b`,
-#'   \item Generate a new observed item score matrix appropriate to `original$settings$model`,
-#'   \item Estimate the psychometric model appropriate to `original$settings$model`,
-#'   \item Select underlying scores (\eqn{ \tau }) appropriate to `original$settings$model`,
-#'   \item Convert \eqn{ \tau } to unprocessed scaled scores (\eqn{ u }) using the scaling method in `original$params$method`,
-#'   \item Convert \eqn{ u } to reportable scaled scores (\eqn{ s }),
-#'   \item Calculate a new scoring lookup \code{\link[tibble]{tibble}} appropriate to `original$settings$model`, and
-#'   \item Calculate a new total raw score to reportable scaled score mapping \code{\link[tibble]{tibble}}.
-#' }
-#' @section `sim_twin_scales`: Simulates an original scale and a twin scale differing only in item difficulty by:
-#' \enumerate{
-#'   \item Simulating an original score scale by calling `sim_scale`,
-#'   \item Simulating a twin scale by calling `sim_twin_scale` with the result of step 1, and
-#'   \item Storing them in a list with elements `$original`, `$twin`, and `$delta = list(d.mb, d.sb)`.
-#' }
-#' @section `sim_all_scales`: Simulates scales using default simulation settings and default scaling parameters for all combinations of psychometric model from `c('CTT', '1PL', '2PL', 'ETX')` and scaling method from `c('loss-hoss', 'piecewise', 'point-point', 'point-mean', 'point-sd', 'mean-sd', 'arcsin')` where the `'arcsin'` scaling method is only valid for the psychometric model `'CTT'`.
-#' @section `sim_all_maps`: Simulate scales for all combinations of psychometric model and scaling method and create and save raw to scaled score mapping plots for each.
 #' @param models Character vector of psychometric models from \code{c('CTT', '\link[est_1PL]{1PL}', '\link[est_2PL]{2PL}', '\link[=est_ETX]{ETX}')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }. Converted to uppercase to make this argument case insensitive. Also accepts `1` and `'ONE'` for `'1PL'` and accepts `2` and `'TWO'` for `'2PL'`
 #' @param methods Character vector of scaling methods from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where `'lh'` indicates `'loss-hoss'`, `'pw'` indicates `'piecewise'`, `'pp'` indicates `'point-point'`, `'pm'` indicates `'point-mean'`, `'ps'` indicates `'point-sd'`, `'ms'` indicates `'mean-sd'`, and `'arc'` indicates `'arcsin'`. Note that method `'arcsin'` is implemented only for `model = 'CTT'`.
 #' @param model Character scalar psychometric model from \code{c('CTT', '\link[est_1PL]{1PL}', '\link[est_2PL]{2PL}', '\link[=est_ETX]{ETX}')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }. Converted to uppercase to make this argument case insensitive. Also accepts `1` and `'ONE'` for `'1PL'` and accepts `2` and `'TWO'` for `'2PL'`
@@ -100,7 +49,7 @@ scaling_methods <- function() {base::c("loss-hoss", "piecewise", "point-point", 
 #' @param D Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).
 #' @param ... Named arguments giving simulation settings and scaling parameters. See sections entitled *dot arguments — simulation settings* and *dot arguments — scaling parameters* for details.
 #' @param dir Character scalar directories in which to save simulated datasets and plots. If directories and subdirectories do not exist, creates them to allow for saving data and plot files.
-#' @inheritParams process_plots
+#' @inheritParams plotting_args
 #' @section Dot Arguments — Simulation Settings: Possible simulation settings by value of `model` are as follows ((`...` arguments are ignored if they are not applicable to the specified psychometric model or the specified scaling method):):
 #' \tabular{lllllllll}{
 #'      \tab NAME  \tab    \tab VARIABLE                  \tab    \tab DEFAULT VALUE \tab    \tab MODELS                                                    \cr
@@ -235,49 +184,83 @@ scaling_methods <- function() {base::c("loss-hoss", "piecewise", "point-point", 
 #' }
 #' \cr **`sim_all_scales`** and **`sim_all_maps`** return NULL as they are called for their side effects of simulating scales, saving resulting data, and plotting the results.
 #' @export
-sim_scales <- function(models = sim_models(), methods = scaling_methods(), dir = getwd(), D = 1.702, .quiet = F, ...) {
+sim_scaling <- function() {utils::help("sim_scaling", package = "ptp")}
+
+#' @describeIn sim_scaling Simulates multiple scales (all valid combinations of `models` and `methods`).
+#' @export
+sim_scales <- function(models = sim_models(), methods = scaling_methods(), D = 1.702, quiet = F, dir = getwd(), sub.dir = "scaling", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, ...) {
   D       <- ptp:::D_value(D)
   dots    <- base::list(...)                                                                                             # get [...] arguments
   both    <- base::all(base::c("p.loss", "p.hoss") %in% base::names(dots))                                               # whether there is both a [...] arg named [p.loss] and one named [p.hoss]
   ideal   <- ptp::fork(!both, F, ptp::fork(dots$p.loss != 0 , F, dots$p.hoss == 0))                                      # whether this is for an idealized scale
   sep     <- base::.Platform$file.sep                                                                                    # for convenience
-  rootdir <- ptp::p0(base::c(dir, "results"), collapse = sep)                                                            # path to a [results] folder in the specified directory
-  datadir <- ptp::p0(base::c(rootdir, "data"), collapse = sep)                                                           # path to a [data] folder inside the [results] folder
-  plotdir <- ptp::p0(base::c(rootdir, "plots"), collapse = sep)                                                          # path to a [plots] folder inside the [results] folder
-  if (!base::dir.exists(rootdir)) {base::dir.create(rootdir)}                                                            # if the specified folders don't exist, create them
-  if (!base::dir.exists(datadir)) {base::dir.create(datadir)}                                                            #   ...
-  if (!base::dir.exists(plotdir)) {base::dir.create(plotdir)}                                                            #   ...
+  rootDir <- ptp::p0(base::c(dir, sub.dir), collapse = sep)                                                              # path to a [results] folder in the specified directory
+  dataDir <- ptp::p0(base::c(rootDir, "data"), collapse = sep)                                                           # path to a [data] folder inside the [results] folder
+  plotDir <- ptp::p0(base::c(rootDir, "plots"), collapse = sep)                                                          # path to a [plots] folder inside the [results] folder
+  if (!base::dir.exists(rootDir)) {base::dir.create(rootDir)}                                                            # if the specified folders don't exist, create them
+  if (!base::dir.exists(dataDir)) {base::dir.create(dataDir)}                                                            #   ...
+  if (!base::dir.exists(plotDir)) {base::dir.create(plotDir)}                                                            #   ...
   for (mod in models) {                                                                                                  # FOR each model
     mets <- ptp::fork(mod == "CTT", methods, methods[methods != "arcsin"])                                               # : remove the arcsin method if model is not CTT
     for (met in mets) {                                                                                                  # : FOR each method
-      if (!.quiet) {ptp::say("PSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n")}                            # : : update user
+      if (!quiet) {ptp::say("PSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n")}                             # : : update user
       MET  <- base::sub("-", ".", met, fixed = T)                                                                        # : : replace underscore with period for labeling
       lab  <- ptp::p0(base::c("scale", mod, MET, ptp::fork(ideal, "ideal", NULL), "twins"), collapse = "_")              # : : create a label for an object name
-      obj  <- ptp::sim_twin_scales(mod, met, D = D, ...)                                                                 # : : create an object to take that name (simulated twin scales)
-      file <- ptp::p0(datadir, sep, lab, ".Robj")                                                                        # : : create the file name for the data object
+      obj  <- ptp::sim_twin_scales(mod, met, D = D, plot = F)                                                            # : : create an object to take that name (simulated twin scales)
+      file <- ptp::p0(dataDir, sep, lab, ".Robj")                                                                        # : : create the file name for the data object
       base::assign(lab, obj)                                                                                             # : : create an object with the specified object name
       base::save(list = lab, file = file)                                                                                # : : save it in the [results/data] directory
       base::rm(list = lab)                                                                                               # : : remove the extra object
       base::gc()                                                                                                         # : : and do garbage collection
-      subdir <- ptp::p0(mod, "_", MET)                                                                                   # : : create a partial path to a sub-directory for the combination of model and method
-      savdir <- ptp::p0(base::c(plotdir, subdir), collapse = sep)                                                        # : : create the full path to that sub-directory
-      if (!base::dir.exists(savdir)) {base::dir.create(savdir)}                                                          # : : IF it doesn't already exist, create it
-      ptp::plot_twin_scales(obj, dir = savdir)                                                                           # : : plot the
+      scaleDir <- ptp::p0(mod, "_", MET)                                                                                 # : : create the full path to that sub-directory
+      test <- "2PL Simulated MC Test"
+      abb <- "mc.test_sim.2pl"
+      ptp::plot_twin_scales(test, abb, obj, dir = plotDir, sub.dir = scaleDir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
       base::rm(obj)                                                                                                      # : : remove the object
       base::gc()                                                                                                         # : : and do garbage collection
   }}                                                                                                                     # END FOR : END FOR
 }
 
-#' @rdname sim_scales
+#' @describeIn sim_scaling Generates a set of \eqn{ n_p } known person parameters and \eqn{ n_i } item parameters for a dichotomous 1-parameter logistic item response theory (1PL IRT) model of the form
+#' \deqn{ P \left( X_{ ij } = 1 | \theta_j, b_i \right) = 1 / \left( 1 + e^{ - \left( \theta_j - b_i \right) } \right) }
+#' or a dichotomous 2-parameter logistic item response theory (2PL IRT) model of the form
+#' \deqn{ P \left( X_{ ij } = 1 | \theta_j, a_i, b_i \right) = 1 / \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right) }
+#' where
+#' \tabular{lrll}{
+#'      \tab \eqn{ X_{ ij } } \tab    \tab is student \eqn{ j }'s score on item \eqn{ i },             \cr
+#'      \tab \eqn{ \theta_j } \tab    \tab is the known latent trait parameter for person \eqn{ j },   \cr
+#'      \tab \eqn{ a_i }      \tab    \tab is the known discrimination parameter of item \eqn{ i}, and \cr
+#'      \tab \eqn{ b_i }      \tab    \tab is the known difficulty parameter of item \eqn{ i }.
+#' }
+#' When `model = 'CTT'` or `model = '1PL'`, the data-generating models is the 1PL IRT model where steps in data simulation are as follows:
+#' \enumerate{
+#'   \item Draw \eqn{ n_p } known values of \eqn{ \theta } as \eqn{ \theta \sim N \left( \mu_{\theta} , \sigma_{\theta} \right) },
+#'   \item Draw \eqn{ n_i } known values of \eqn{ b } as \eqn{ b \sim N \left( \mu_b , \sigma_b \right) },
+#'   \item Add skewness of \eqn{ \gamma_{\theta} } to known values of \eqn{ \theta }, and
+#'   \item Add skewness of \eqn{ \gamma_b } to known values of \eqn{ b }.
+#' }
+#' When `model = '2PL'` or `model = 'ETX'`, the data-generating model is the 2PL IRT model where steps in data simulation are as follows:
+#' \enumerate{
+#'   \item Draw \eqn{ n_p } known values of \eqn{ \theta } as \eqn{ \theta \sim N \left( \mu_{\theta} , \sigma_{\theta} \right) }.
+#'   \item Draw \eqn{ n_i } known values of \eqn{ a } and \eqn{ b } as \eqn{ N \sim \left[ \left( { \mu_a } \atop { \mu_b } \right), \left( { { \sigma_a^2 } \atop { \rho_{ ab } \sigma_a \sigma_b } } ~ { { \rho_{ ab } \sigma_a \sigma_b } \atop { \sigma_b^2 } } \right) \right] }.
+#'   \item Add skewness of \eqn{ \gamma_{\theta} } to known values of \eqn{ \theta },
+#'   \item Add skewness of \eqn{ \gamma_b } to known values of \eqn{ b }, and
+#'   \item Convert known values of \eqn{ a } to lognormal and rescale to the interval \eqn{ \left[ 0.4, 1.9 \right] }.
+#' }
+#' From the known parameters, simulates an observed item score matrix (\eqn{ X }) and calculates observed total raw scores (\eqn{ x }).
+#' \cr\cr From the observed item score matrix (\eqn{ X }), estimates either a 1PL IRT model (when `model = 'CTT'` or `model = '1PL'`) or a 2PL IRT model (when `model = '2PL'` or `model = 'ETX'`).
+#' \cr\cr Selects \eqn{ \tau } as the underlying score scale either \eqn{ x } (when `model = 'CTT'`), \eqn{ \hat{ \theta } } (when `model = '1PL'` or `model = '2PL'`) or expected \eqn{ \hat{ \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }, when `model = 'ETX'`.
+#' \cr\cr Finally, converts \eqn{ \tau } to to unprocessed scaled scores (\eqn{ u }) and converts \eqn{ u } to reportable scaled scores (\eqn{ s }) as described in \code{\link[=loss_hoss]{loss-hoss}}, \code{\link{piecewise}}, \code{\link[=point_point]{point-point}}, \code{\link[=point_mean]{point-mean}}, \code{\link[=point_sd]{point-sd}}, \code{\link[=mean_sd]{mean-sd}}, or \code{\link{arcsin}}, depending on the value of the argument `method`.
+#' \cr\cr See the *Value* section for the return value of this function.
 #' @export
-sim_scale <- function(model, method, D = 1.702, .quiet = F, ...) {
+sim_scale <- function(model, method, D = 1.702, quiet = F, plot = T, dir = getwd(), sub.dir = "scaling", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, ...) {
   D      <- ptp:::D_value(D)             # validate [D]
   model  <- ptp:::update_model(model)    # finalize the model
   method <- ptp:::update_method(method)  # finalize the method
   dots   <- base::list(...)              # simulation settings and scaling params
   labs   <- base::names(dots)            # names of sim settings and scaling params
 
-  if (!.quiet) {ptp::say("\nSIMULATE ", model, "-BASED DATA SCALED VIA ", base::toupper(method), " TRANSFORMATION")}
+  if (!quiet) {ptp::say("\nSIMULATE ", model, "-BASED DATA SCALED VIA ", base::toupper(method), " TRANSFORMATION")}
 
   # abbrevs for convenience
   ctt <- model  == "CTT"      ;  etx <- model  == "ETX"        ;  one <- model  == "1PL"
@@ -399,21 +382,39 @@ sim_scale <- function(model, method, D = 1.702, .quiet = F, ...) {
   estimates$s <- ptp::u2s(estimates$u, params)                                                                           # calculate and store reportable scaled scores
 
   # create lookup table
-  if      (ctt) {lookup <- ptp::lookup_ctt(observeds$x,              settings$ni, params, .quiet = .quiet)}              # IF      model is CTT             : build CTT lookup table
-  else if (one) {lookup <- ptp::lookup_1pl(observeds$x, estimates$t, settings$ni, params, .quiet = .quiet)}              # ELSE IF model is 1PL             : build 1PL lookuptable
-  else if (etx) {lookup <- ptp::lookup_etx(observeds$x, estimates$e, settings$ni, params, .quiet = .quiet)}              # ELSE IF model is E(theta-hat | x): build ETX lookup table
+  if      (ctt) {lookup <- ptp::lookup_ctt(observeds$x,              settings$ni, params, quiet = quiet)}              # IF      model is CTT             : build CTT lookup table
+  else if (one) {lookup <- ptp::lookup_1pl(observeds$x, estimates$t, settings$ni, params, quiet = quiet)}              # ELSE IF model is 1PL             : build 1PL lookuptable
+  else if (etx) {lookup <- ptp::lookup_etx(observeds$x, estimates$e, settings$ni, params, quiet = quiet)}              # ELSE IF model is E(theta-hat | x): build ETX lookup table
   else          {lookup <- NULL}                                                                                         # ELSE    (model is 2PL)           : no lookup table needed
 
   # create score mapping table
   map <- ptp::score_map(observeds$x, estimates$s)                                                                        # build data frame mapping observed scores to reportable scaled scores
 
   # finalize the results
-  base::list(knowns = knowns, observeds = observeds, estimates = estimates, lookup = lookup, map = map, settings = settings, params = params)
+  scale <- base::list(knowns = knowns, observeds = observeds, estimates = estimates, lookup = lookup, map = map, settings = settings, params = params)
+
+  if (plot) {
+    test <- "Simulated MC Test (simulated via 2PL IRT)"
+    abb <- "mc.test_sim.2pl"
+    ptp::plot_scale(test, abb, scale, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
+  }
+
+  scale
 }
 
-#' @rdname sim_scales
+#' @describeIn sim_scaling Simulates a scale differing minimally from that in the argument `original` via the following steps:
+#' \enumerate{
+#'   \item Add a random deviate \eqn{ \Delta b \sim N \left( \Delta \mu_b, \Delta \sigma_b \right) } to the known \eqn{ b }-parameter values in `original$knowns$b`,
+#'   \item Generate a new observed item score matrix appropriate to `original$settings$model`,
+#'   \item Estimate the psychometric model appropriate to `original$settings$model`,
+#'   \item Select underlying scores (\eqn{ \tau }) appropriate to `original$settings$model`,
+#'   \item Convert \eqn{ \tau } to unprocessed scaled scores (\eqn{ u }) using the scaling method in `original$params$method`,
+#'   \item Convert \eqn{ u } to reportable scaled scores (\eqn{ s }),
+#'   \item Calculate a new scoring lookup \code{\link[tibble]{tibble}} appropriate to `original$settings$model`, and
+#'   \item Calculate a new total raw score to reportable scaled score mapping \code{\link[tibble]{tibble}}.
+#' }
 #' @export
-sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet = F) {
+sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, quiet = F) {
   D <- ptp:::D_value(D)
 
   # for convenience
@@ -424,7 +425,7 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet
   base::gc()
 
   # notify user
-  if (!.quiet) {ptp::say("\nSIMULATE A MINIMALLY DIFFERENT VERSION OF A SCALE")}
+  if (!quiet) {ptp::say("\nSIMULATE A MINIMALLY DIFFERENT VERSION OF A SCALE")}
 
   # extract key lists for convenience
   settings <- x$settings
@@ -447,12 +448,12 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet
   y$knowns$b <- y$knowns$b + stats::rnorm(y$settings$ni, d.mb, d.sb)
 
   # resimulate the item score, store it, and store the new total raw score vector
-  X <- ptp::sim_X(y$knowns$t, y$knowns$b, a = y$knowns$a, D = D, .quiet = .quiet)
+  X <- ptp::sim_X(y$knowns$t, y$knowns$b, a = y$knowns$a, D = D, quiet = quiet)
   y$observeds$X <- X
   y$observeds$x <- ptp::rsums(X)
 
   # re-estimate the psychometric model
-  y$estimates <- ptp::fork(ctt | one, ptp::est_1pl(X, D = D), ptp::fork(etx, ptp::est_etx(X, D = D, .quiet = .quiet), ptp::est_2pl(X, D = D, .quiet = .quiet)))
+  y$estimates <- ptp::fork(ctt | one, ptp::est_1pl(X, D = D), ptp::fork(etx, ptp::est_etx(X, D = D, quiet = quiet), ptp::est_2pl(X, D = D, quiet = quiet)))
 
   # re-select the underlying score scale
   tau <- ptp::fork(ctt, y$observeds$x, ptp::fork(etx, y$estimates$e, y$estimates$t))
@@ -478,9 +479,9 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet
   y$estimates$s <- ptp::u2s(y$estimates$u, params)
 
   # recreate and store lookup table
-  if      (ctt) {y$lookup <- ptp::lookup_ctt(y$observeds$x,                settings$ni, params, .quiet = .quiet)}
-  else if (one) {y$lookup <- ptp::lookup_1pl(y$observeds$x, y$estimates$t, settings$ni, params, .quiet = .quiet)}
-  else if (etx) {y$lookup <- ptp::lookup_etx(y$observeds$x, y$estimates$e, settings$ni, params, .quiet = .quiet)}
+  if      (ctt) {y$lookup <- ptp::lookup_ctt(y$observeds$x,                settings$ni, params, quiet = quiet)}
+  else if (one) {y$lookup <- ptp::lookup_1pl(y$observeds$x, y$estimates$t, settings$ni, params, quiet = quiet)}
+  else if (etx) {y$lookup <- ptp::lookup_etx(y$observeds$x, y$estimates$e, settings$ni, params, quiet = quiet)}
   else          {y$lookup <- NULL                                                                               }
 
   # recreate and store the score mapping table
@@ -490,47 +491,60 @@ sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet
 
 }
 
-#' @rdname sim_scales
+#' @describeIn sim_scaling Simulates an original scale and a twin scale differing only in item difficulty by:
+#' \enumerate{
+#'   \item Simulating an original score scale by calling `sim_scale`,
+#'   \item Simulating a twin scale by calling `sim_twin_scale` with the result of step 1, and
+#'   \item Storing them in a list with elements `$original`, `$twin`, and `$delta = list(d.mb, d.sb)`.
+#' }
 #' @export
-sim_twin_scales <- function(model, method, d.mb = 0.05, d.sb = 0.05, D = 1.702, .quiet = F, ...) {
+sim_twin_scales <- function(model, method, d.mb = 0.05, d.sb = 0.05, D = 1.702, quiet = F, plot = T, dir = getwd(), sub.dir = "scaling", border = "black", cex = 1, w = 6.5, h = 6.5, dev = "png", dpi = 300, ...) {
   D        <- ptp:::D_value(D)                                                                                           # validate arg
   model    <- ptp:::update_model(model)                                                                                  # finalize the psychometric model
   method   <- ptp:::update_method(method)                                                                                # finalize the scaling method
-  original <- ptp::sim_scale(model, method, D = D, .quiet = .quiet, ...)                                                 # simulate a score scale
-  twin     <- ptp::sim_twin_scale(original, d.mb, d.sb, D = D, .quiet = .quiet)                                          # simulate a twin scale
+  original <- ptp::sim_scale(model, method, D = D, quiet = quiet, plot = F, ...)                                         # simulate a score scale
+  twin     <- ptp::sim_twin_scale(original, d.mb, d.sb, D = D, quiet = quiet)                                            # simulate a twin scale
   delta    <- base::list(d.mb = d.mb, d.sb = d.sb)                                                                       # store delta args for documentation
-  base::list(original = original, twin = twin, delta = delta)
+  scales   <- base::list(original = original, twin = twin, delta = delta)
+  if (plot) {
+    test <- "2PL Simulated MC Test"
+    abb <- "mc.test_sim.2pl"
+    ptp::plot_twin_scales(test, abb, scales, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
+  }
+  scales
 }
 
-#' @rdname sim_scales
+#' @describeIn sim_scaling Simulates scales using default simulation settings and default scaling parameters for all combinations of psychometric model from `c('CTT', '1PL', '2PL', 'ETX')` and scaling method from `c('loss-hoss', 'piecewise', 'point-point', 'point-mean', 'point-sd', 'mean-sd', 'arcsin')` where the `'arcsin'` scaling method is only valid for the psychometric model `'CTT'`.
 #' @export
-sim_all_scales <- function(dir = getwd(), D = 1.702, .quiet = F, ...) {ptp::sim_scales(models = ptp::sim_models(), methods = ptp::scaling_methods(), dir = dir, D = D, .quiet = .quiet, ...)}
+sim_all_scales <- function(D = 1.702, quiet = F, dir = getwd(), sub.dir = "scaling", border = NA, cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, ...) {
+  ptp::sim_scales(models = ptp::sim_models(), methods = ptp::scaling_methods(), dir = dir, D = D, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, dev = dev, dpi = dpi, ...)
+}
 
-#' @rdname sim_scales
+#' @describeIn sim_scaling Simulate scales for all combinations of psychometric model and scaling method and create and save raw to scaled score mapping plots for each.
 #' @export
-sim_all_maps <- function(h = 6.3, w = 11.93, dir = getwd(), dev = "png", dpi = 300, sub = NULL, border = NA, cex = 1, D = 1.702, .quiet = F, ...) {
+sim_all_maps <- function(D = 1.702, quiet = F, dir = getwd(), sub.dir = "scaling", border = NA, cex = 1, h = 6.5, w = 12.33, dev = "png", dpi = 300, ...) {
   D        <- ptp::D_value(D)
   sep      <- base::.Platform$file.sep                                                                                   # for convenience
   methods0 <- base::c("loss-hoss", "piecewise", "point-point", "point-mean", "point-sd", "mean-sd")                      # all scaling methods except for arcsin
   models   <- base::c("CTT", "1PL", "2PL", "ETX")                                                                        # all data models
-  rootdir  <- ptp::p0(base::c(dir, "results"), collapse = sep)                                                           # path to a [results] folder in the specified directory
-  datadir  <- ptp::p0(base::c(rootdir, "data"), collapse = sep)                                                          # path to a [data] folder inside the [results] folder
-  plotdir  <- ptp::p0(base::c(rootdir, "plots"), collapse = sep)                                                         # path to a [plots] folder inside the [results] folder
-  if (!base::dir.exists(rootdir)) {base::dir.create(rootdir)}                                                            # if the specified folders don't exist, create them
-  if (!base::dir.exists(datadir)) {base::dir.create(datadir)}                                                            #   ...
-  if (!base::dir.exists(plotdir)) {base::dir.create(plotdir)}                                                            #   ...
+  rootDir  <- ptp::p0(base::c(dir, sub.dir), collapse = sep)                                                             # path to a [results] folder in the specified directory
+  dataDir  <- ptp::p0(base::c(rootDir, "data"), collapse = sep)                                                          # path to a [data] folder inside the [results] folder
+  plotDir  <- ptp::p0(base::c(rootDir, "plots"), collapse = sep)                                                         # path to a [plots] folder inside the [results] folder
+  if (!base::dir.exists(rootDir)) {base::dir.create(rootDir)}                                                            # if the specified folders don't exist, create them
+  if (!base::dir.exists(dataDir)) {base::dir.create(dataDir)}                                                            #   ...
+  if (!base::dir.exists(plotDir)) {base::dir.create(plotDir)}                                                            #   ...
   for (mod in models) {                                                                                                  # FOR each model
     methods <- base::c(methods0, ptp::fork(mod == "CTT", "arcsin", NULL))                                                # : method are existing methods (if not CTT model) vs. existing methods plus arcsin for CTT model
     for (met in methods) {                                                                                               # : FOR each method
-      if (!.quiet) {ptp::say("\nPSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n")}                          # : : update user
+      if (!quiet) {ptp::say("\nPSYCHOMETRIC MODEL = ", mod, ", SCALING METHOD = ", met, "\n")}                           # : : update user
       MET    <- base::sub("-", ".", met, fixed = T)                                                                      # : : replace underscore with period for labeling
-      scale  <- ptp::sim_scale(mod, met, D = D, .quiet = .quiet, ...)                                                    # : : create an object to take that name (simulated twin scales)
-      subdir <- ptp::p0(mod, "_", MET)                                                                                   # : : create a partial path to a subdirectory for the combination of model and method
-      savdir <- ptp::p0(base::c(plotdir, subdir), collapse = sep)                                                        # : : create the full path to that subdirectory
-      if (!base::dir.exists(savdir)) {base::dir.create(savdir)}                                                          # : : IF it doesn't already exist: create it
-      p <- ptp::plot_map(scale, sub = sub, border = border, cex = cex, .quiet = .quiet)                                  # : : build score mapping plot
-      p <- base::List(score_map = ptp::set_groups(p))                                                                    # : : store score mapping plot
-      ptp::process_plots(p, T, F, h = h, w = w, dir = savdir, dev = dev, dpi = dpi, .quiet = .quiet)                     # : : process the plot
-      base::gc()                                                                                                         # : : and do garbage collection
-  }}                                                                                                                     # END FOR : END FOR
+      scale  <- ptp::sim_scale(mod, met, D = D, quiet = quiet, plot = F, ...)                                            # : : create an object to take that name (simulated twin scales)
+      subDir <- ptp::p0(mod, "_", MET)                                                                                   # : : create a partial path to a subdirectory for the combination of model and method
+      saveDir <- ptp::p0(base::c(plotDir, subDir), collapse = sep)                                                       # : : create the full path to that subdirectory
+      if (!base::dir.exists(saveDir)) {base::dir.create(saveDir)}                                                        # : : IF it doesn't already exist: create it
+      ptp::plot_map(scale, quiet = quiet, dir = saveDir, sub.dir = subDir, border = border, cex = cex, h = h, w = w,
+                    dev = dev, dpi = dpi, return = F)
+      ptp::release(p)                                                                                                    # : : and do garbage collection
+    }                                                                                                                    # : END FOR
+  }                                                                                                                      # END FOR
 }

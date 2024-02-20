@@ -6,15 +6,15 @@
 \title{Generate Data for a 1PL, 2PL, or 3PL IRT Model from Supplied, Known Person and Item Paramters}
 \usage{
 sim_xpl_from_pars(
-  test = "Simulated MC Test",
-  prefix = "MC Test",
   t,
   b,
   a = NULL,
   c = NULL,
   D = 1.702,
   no = 4,
-  .quiet = .quiet
+  test = NULL,
+  abbrev = NULL,
+  quiet = quiet
 )
 }
 \arguments{
@@ -28,13 +28,13 @@ sim_xpl_from_pars(
 
 \item{no}{Number of response options per item.}
 
-\item{.quiet}{Logical scalar indicating whether to suppress progress updates.}
+\item{quiet}{Logical scalar indicating whether to suppress progress updates.}
 }
 \value{
 When both \code{a} and \code{c} are supplied, a list with the following elements:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar name of the simulated test
-  $ prefix ... Character scalar plot file name prefix for the simulated test
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar test name
+  $ abbrev ... Character scalar abbreviation of the test name
   $ t      ... Sorted numeric vector of [np] known [theta] values
   $ b      ... Sorted numeric vector of [ni] known [b] values
   $ a      ... Sorted* numeric vector of [ni] known [a] values
@@ -53,8 +53,8 @@ When both \code{a} and \code{c} are supplied, a list with the following elements
 When \code{a} is supplied, but \code{c} is not, a list with the following elements:
 }
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar name of the simulated test
-  $ prefix ... Character scalar plot file name prefix for the simulated test
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar test name
+  $ abbrev ... Character scalar abbreviation of the test name
   $ t      ... Sorted numeric vector of [np] known [theta] values
   $ b      ... Sorted numeric vector of [ni] known [b] values
   $ a      ... Sorted* numeric vector of [ni] known [a] values
@@ -72,8 +72,8 @@ When \code{a} is supplied, but \code{c} is not, a list with the following elemen
 When neither \code{a} nor \code{c} is supplied, a list with the following elements:
 }
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar name of the simulated test
-  $ prefix ... Character scalar plot file name prefix for the simulated test
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar test name
+  $ abbrev ... Character scalar abbreviation of the test name
   $ t      ... Sorted numeric vector of [np] known [theta] values
   $ b      ... Sorted numeric vector of [ni] known [b] values
   $ X      ... Integer vector of [np] x [ni] dichotomous item scores
@@ -128,9 +128,8 @@ Other xpl:
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
 \code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_items}},
 \code{\link{plot_xpl_param_effects}()},
-\code{\link{plot_xpl_test}},
+\code{\link{plot_xpl}()},
 \code{\link{prep_X}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},

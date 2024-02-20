@@ -3,18 +3,15 @@
 #' @family mc
 #' @title Simulate Multiple Choice (MC) Test Data
 #' @description Functions to simulate a test composed of MC items and/or to incorporate problematic items.
-#' @param test Optional character scalar test name
-#' @param prefix Optional character scalar plot file name prefix.
 #' @param x The result of a call to `sim_ctt_mc`, the result of a call to one of the `add_xxxx` functions with the result of a call to `sim_ctt_mc`, or the result of a call to `ctt_mc_problems`.
-#' @param no Integer scalar number of response options per MC item.
 #' @param n.rate Scalar target proportion/rate of all responses to be coded as not reached (item responses is coded as `'n'`).
 #' @param o.rate Scalar target proportion/rate of examinees omitting the selected item's response (item responses is coded as `'o'`).
-#' @param D Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).
-#' @param .quiet Logical scalar indicating whether to suppress user updates.
-#' @inheritParams sim_2pl
+#' @inheritParams sim_3pl
+#' @inheritParams plotting_args
 #' @return A list with the following structure:
 #' ```
-#'   $ name      Character scalar test name (value of argument [name])
+#'   $ test      Character scalar test name (value of argument [name])
+#'   $ abbrev    Character scalar test name (value of argument [name])
 #'   $ t         A numeric vector of [np] known theta parameters
 #'   $ A         An [ni] x [no] matrix of option-specific known item a-parameters
 #'   $ B         An [ni] x [no] matrix of option-specific known item b-parameters
@@ -50,18 +47,16 @@ sim_ctt_mc_test <- function() {utils::help("sim_ctt_mc_test", package = "ptp")}
 #' \cr\cr Probabilities of selecting each foil are then initially calculated as \eqn{ P_{ ijf } = c_{ if } + \frac{ 1 - c_{ if } }{ 1 + e^{ -a_{ if } \left( \theta_j - b_{ if } \right) } } } and are then normalized to sum to the probability of incorrect response for each examinee, or \eqn{ P'_{ ijf } = \left( 1 - P_{ ij } \right) P'_{ ijf } / \sum_{ f = 1 }^{ N_f } P_{ ijf } } where \eqn{ N_f } is the number of foils (incorrect response options) per item.
 #' \cr\cr Finally, the probabilities of selecting the correct response (\eqn{ P_{ ij } }) and each foil (\eqn{ P'_{ ijf } }) are compared to randomly generated uniformly-distributed values in the interval \eqn{ \left[ 0, 1 \right] } to determine which response an examinee selects.
 #' @export
-sim_ctt_mc <- function(test = NULL, prefix = NULL, np = 20000, ni = 50, no = 4, mt = 0, st = 1, gt = 0, rab = 0.85, mb = 0, sb = 1, gb = 0, ma = 0, sa = 0.2, D = 1.702, .quiet = F) {
-  prefix <- ptp::fork(base::is.null(prefix), ptp::.prefix(mc), prefix)
-  test <- ptp::fork(base::is.null(test), ptp::.test(mc), test)
+sim_ctt_mc <- function(np = 20000, ni = 50, no = 4, mt = 0, st = 1, gt = 0, rab = 0.85, mb = 0, sb = 1, gb = 0, ma = 0, sa = 0.2, D = 1.702, quiet = T, plot = T, border = "black", dir = getwd(), sub.dir = "eqp_equate", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+  if (!quiet) {ptp::say("Simulate data for a multiple choice test using a 3PL IRT generating model")}                   # major user update
   D <- ptp:::D_value(D)
-  if (!.quiet) {ptp::say("Simulate data for a multiple choice test using a 3PL IRT generating model")}                   # major user update
   opts <- LETTERS[1:no]                                                                                                  # multiple choice responses options {A, B, C, ...}
   keys <- base::sample(opts, ni, replace = T)                                                                            # randomly select one of the options as the key for each item
   nf   <- no - 1                                                                                                         # the number of foils
-  t    <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt, .quiet = .quiet)                                                # generate theta parameters
+  t    <- ptp::sim_t(np = np, mt = mt, st = st, gt = gt, quiet = quiet)                                                # generate theta parameters
   t    <- base::sort(t$t)                                                                                                # sort thetas
-  ab   <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, .quiet = .quiet)                  # generate [a] and [b] parameters
-  cc   <- ptp::sim_c(ni, no, .quiet = .quiet)                                                                            # generate [c] parameters
+  ab   <- ptp::sim_ab(ni = ni, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, quiet = quiet)                  # generate [a] and [b] parameters
+  cc   <- ptp::sim_c(ni, no, quiet = quiet)                                                                            # generate [c] parameters
   ord  <- base::order(ab$b)                                                                                              # get an indexing vector for ordering item parameters
   A    <- B <- C <- base::matrix(NA, nrow = ni, ncol = no)                                                               # initialize matrices of [a] and [b] parameters for multiple response options
   X    <- R <- base::matrix(NA, nrow = np, ncol = ni)                                                                    # initialize item score and item response matrices
@@ -103,13 +98,19 @@ sim_ctt_mc <- function(test = NULL, prefix = NULL, np = 20000, ni = 50, no = 4, 
       R[U > pPrev & U <= pPrev + pOpt, i] <- foil                                                                        # : : store the foil as the response if the uniform random number is between the already-accounted for probability and that plus the current probability
     }                                                                                                                    # : END FOR
   }                                                                                                                      # END FOR
-  base::list(test = test, prefix = prefix, t = t, A = A, B = B, C = C, D = D, options = opts, keys = keys, R = R, X = X, settings = base::list(np = np, ni = ni, no = no, mt = mt, st = st, gt = gt, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb), problems = base::list(n.rate = 0, o.rate = 0, nones = NULL, miskeys = base::list(item = NULL, key = NULL), doubles = base::list(item = NULL, foil = NULL), tricky = base::list(item = NULL, foil = NULL)))
+  x <- base::list(t = t, A = A, B = B, C = C, D = D, options = opts, keys = keys, R = R, X = X, settings = base::list(np = np, ni = ni, no = no, mt = mt, st = st, gt = gt, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb), problems = base::list(n.rate = 0, o.rate = 0, nones = NULL, miskeys = base::list(item = NULL, key = NULL), doubles = base::list(item = NULL, foil = NULL), tricky = base::list(item = NULL, foil = NULL)))
+  if (plot) {
+    test <- "Simulated MC Test (simulated via 3PL IRT)"
+    abb <- "mc.stest_sim.3pl"
+    ptp::plot_ctt_mc_analysis(x, test, abb, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
+  }
+  x
 }
 
 #' @describeIn sim_ctt_mc_test Randomly selects one item and miskeys that item by swapping the key with a randomly selected foil.
 #' @export
-add_miskey <- function(x, .quiet = F) {
-  if (!.quiet) {ptp::say("Miskey an item")}                                                                              # user update
+add_miskey <- function(x, quiet = F) {
+  if (!quiet) {ptp::say("Miskey an item")}                                                                              # user update
   items <- 1:x$settings$ni                                                                                               # vector of item numbers
   bad   <- base::c(x$miskeys$item, x$nones, x$doubles$item, x$tricky$item, x$omits$item)                                 # vector of item numbers for items with existing problems
   ok    <- items[!(items %in% bad)]                                                                                      # items that do not have a problem
@@ -127,8 +128,8 @@ add_miskey <- function(x, .quiet = F) {
 
 #' @describeIn sim_ctt_mc_test Randomly selects one item and randomly assigns a foil as the item response to all but `100 / no` percent of correct responses
 #' @export
-add_none <- function(x, .quiet = F) {
-  if (!.quiet) {ptp::say("Remove correct response from an item")}                                                        # user update
+add_none <- function(x, quiet = F) {
+  if (!quiet) {ptp::say("Remove correct response from an item")}                                                        # user update
   ni    <- x$settings$ni                                                                                                 # number of items
   items <- 1:ni                                                                                                          # vector of item numbers
   bad   <- base::c(x$miskeys$item, x$nones, x$doubles$item, x$tricky$item, x$omits$item)                                 # vector of item numbers for items with existing problems
@@ -139,8 +140,8 @@ add_none <- function(x, .quiet = F) {
     no   <- x$settings$no                                                                                                # : number of response options per item
     opts <- x$options                                                                                                    # : vector of possible response options
     t    <- x$t                                                                                                          # : get known person thetas
-    ab   <- ptp::sim_ab(ni = no, .quiet = .quiet)                                                                        # : generate option-specific a- and b-params
-    cc   <- ptp::sim_c(ni = no, .quiet = .quiet)                                                                         # : generate option-specific c-params
+    ab   <- ptp::sim_ab(ni = no, quiet = quiet)                                                                        # : generate option-specific a- and b-params
+    cc   <- ptp::sim_c(ni = no, quiet = quiet)                                                                         # : generate option-specific c-params
     pp   <- base::matrix(NA, nrow = np, ncol = no)                                                                       # : initialize a probability matrix with 1 column per option and 1 row per person
     dp   <- 0.5 * stats::runif(no)                                                                                       # : generate a random noise constant for each option
     dp   <- dp / base::sum(dp)                                                                                           # : make the random noise sum to one
@@ -170,8 +171,8 @@ add_none <- function(x, .quiet = F) {
 
 #' @describeIn sim_ctt_mc_test Randomly selects one item, randomly selects a second key (correct response), generates an \eqn{ a }- and \eqn{ b }-parameter for that response, selects `100 * (no - 2) / no` percent of responses not matching the second key, calculates the probability of selecting the second key from known \eqn{ \theta }-parameters and the newly generated \eqn{ a }- and \eqn{ b }-parameters, and based on comparison of that probability to uniformly distributed randomly generated numbers, replaces the selected responses with either the second correct response or a randomly-selected incorrect response.
 #' @export
-add_double <- function(x, .quiet = F) {
-  if (!.quiet) {ptp::say("Double key an item")}                                                                          # user update
+add_double <- function(x, quiet = F) {
+  if (!quiet) {ptp::say("Double key an item")}                                                                          # user update
   ni    <- x$settings$ni                                                                                                 # number of items
   np    <- x$settings$np                                                                                                 # number of persons
   items <- 1:ni                                                                                                          # vector of item numbers
@@ -206,8 +207,8 @@ add_double <- function(x, .quiet = F) {
 
 #' @describeIn sim_ctt_mc_test Randomly selects one item to become a "tricky" item with an incorrect response attractive to top scorers, randomly selects a second key attractive to top scoring examinees, and randomly replaces a percent of correct responses of the top scorers with the attractive foil.
 #' @export
-add_tricky <- function(x, .quiet = F) {
-  if (!.quiet) {ptp::say("Make an item foil attractive to top scorers")}                                                 # user update
+add_tricky <- function(x, quiet = F) {
+  if (!quiet) {ptp::say("Make an item foil attractive to top scorers")}                                                 # user update
   items <- 1:x$settings$ni                                                                                               # vector of item numbers
   opts  <- x$options                                                                                                     # vector of possible response options
   bad   <- base::c(x$miskeys$item, x$nones, x$doubles$item, x$tricky$item, x$omits$item)                                 # vector of item numbers for items with existing problems
@@ -233,9 +234,9 @@ add_tricky <- function(x, .quiet = F) {
 
 #' @describeIn sim_ctt_mc_test Codes `100 * o.rate` percent of item responses as omitted (`'o'`) with greater probability of omit at lower total raw scores and higher item difficulty. If `o.rate` is not supplied, it is randomly drawn from the interval \eqn{ \left[ 0.01, 0.02 \right] }.
 #' @export
-add_omits <- function(x, o.rate = NULL, .quiet = F) {
+add_omits <- function(x, o.rate = NULL, quiet = F) {
   if (x$o.rate > 0) {base::stop("Omit codes were already added.")}                                                       # thrown an error if needed
-  if (!.quiet) {ptp::say("Omit some responses")}                                                                         # user update
+  if (!quiet) {ptp::say("Omit some responses")}                                                                         # user update
   ni <- x$settings$ni                                                                                                    # number of items
   np <- x$settings$np                                                                                                    # number of persons
   pv <- ptp::cmeans0(x$X)                                                                                                # calculate item p-values
@@ -259,9 +260,9 @@ add_omits <- function(x, o.rate = NULL, .quiet = F) {
 
 #' @describeIn sim_ctt_mc_test Codes approximately `100 * n.rate` percent of item responses as not reached ('n') with not-reached strings only at the end of item response strings for an individual student, and higher not-reached rates for lower overall-scoring examinees. If `n.rate` is not supplied, it is randomly drawn from the interval \eqn{ \left[ 0.1, 0.2 \right] }.
 #' @export
-add_nrs <- function(x, n.rate = NULL, .quiet = F) {
+add_nrs <- function(x, n.rate = NULL, quiet = F) {
   if (x$n.rate > 0) {base::stop("Not reached codes were already added.")}                                                # thrown an error if needed
-  if (!.quiet) {ptp::say("Enforce a consequential not-reached rate")}                                                    # user update
+  if (!quiet) {ptp::say("Enforce a consequential not-reached rate")}                                                    # user update
   if (base::is.null(n.rate)) {n.rate <- 0.1 + 0.1 * stats::runif(1)}                                                     # if rate is not supplied, randomly generate
   ni    <- x$settings$ni                                                                                                 # number of items
   np    <- x$settings$np                                                                                                 # number of persons
@@ -302,158 +303,18 @@ add_nrs <- function(x, n.rate = NULL, .quiet = F) {
 #' }
 #' See other functions for how rates `n.rate` and `o.rate` are generated if they are not supplied.
 #' @export
-sim_ctt_mc_problems <- function(test = NULL, prefix = NULL, np = 20000, ni = 50, no = 4, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 1, gb = 0, D = 1.702, n.rate = NULL, o.rate = NULL, .quiet = F) {
-  prefix <- ptp::fork(base::is.null(prefix), ptp::.prefix(mc), prefix)
-  test <- ptp::fork(base::is.null(test), ptp::.test(mc), test)
+sim_ctt_mc_problems <- function(np = 20000, ni = 50, no = 4, mt = 0, st = 1, gt = 0, rab = 0.85, ma = 0, sa = 0.2, mb = 0, sb = 1, gb = 0, D = 1.702, n.rate = NULL, o.rate = NULL, quiet = T, plot = T, border = "black", dir = getwd(), sub.dir = "eqp_equate", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
   D <- ptp:::D_value(D)
-  x <- ptp::sim_ctt_mc(test = test, prefix = prefix, np = np, ni = ni, no = no, mt = mt, st = st, gt = gt, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, D = D, .quiet = .quiet)
-  x <- ptp::add_miskey(x, .quiet = .quiet)
-  x <- ptp::add_none(x, .quiet = .quiet)
-  x <- ptp::add_double(x, .quiet = .quiet)
-  x <- ptp::add_tricky(x, .quiet = .quiet)
-  x <- ptp::add_omits(x, o.rate, .quiet = .quiet)
-  x <- ptp::add_nrs(x, n.rate, .quiet = .quiet)
-  x
-}
-
-#' @encoding UTF-8
-#' @family ctt
-#' @family mc
-#' @title Calculate Classical Test Theory (CTT) Statistics
-#' @description Calculate CTT statistics for an `ni`-item multiple-choice test as simulated via \code{\link{sim_mc}} or \code{\link{}}.
-#' @param x The result of a call to \code{\link{sim_ctt_mc}} or one of its associated `add_xxxx` functions or a call to \code{\link{sim_ctt_problems}}
-#' @param m Integer scalar number of moments to match in calculating frequency distributions.
-#' @param .quiet Logical scalar indicating whether to suppress progress messages updates.
-#' @return A list of the following structure
-#' ```
-#'   $ x              The argument of this function
-#'   $ n              Data frame of total raw score frequencies
-#'     $ x              total raw score
-#'     $ n              total raw score observed frequency
-#'   $ p              Vector of [ni] item p-values (mean item scores)
-#'   $ rpb            Vector of [ni] item-score to corrected total point-biserial (pbis) correlations
-#'   $ rb             Vector of [ni] item-score to corrected total score biserial (bis) correlations
-#'   $ n.opt          An [ni] x [no + 2] matrix of item-response frequencies (see note)
-#'   $ p.opt          An [ni] x [no + 2] matrix of item-response frequencies as proportions
-#'   $ rpb.opt        An [ni] x [no + 2] matrix of item-response to total-score pbis correlations
-#'   $ rb.opt         An [ni] x [no + 2] matrix of item-response to total-score bis correlations
-#'   $ p.top10        An [ni] x [no + 2] matrix of item-response proportion in top 10% of scorers
-#'   $ mn.opt         An [ni] x [no + 2] matrix of means of total raw score per item response
-#'   $ sd.opt         An [ni] x [no + 2] matrix of SDs of total raw score per item response
-#'   $ smooths        List of [ni] matrices with [no + 2] columns of smoothed option-choice proportions
-#'   $ mx             Total raw score mean
-#'   $ sx             Total raw score standard deviation
-#'   $ vx             Total raw score variance
-#'   $ vi             Vector of [ni] item score variances
-#'   $ alpha          Cronbach's alpha internal consistency reliability
-#'   $ SEM            Testwide standard error of measurement calculated from alpha
-#'   $ alpha.without  Vector of [ni] values of Cronbach's alpha without the item
-#' ```
-#' Note: The `+ 2` in `[no + 2]` accounts for omitted and not-reached response codes.
-#' @export
-analyze_ctt_mc <- function(x, m = 4, .quiet = F) {
-  if (!.quiet) {ptp::say("Calculate classical item statistics")}                                                         # major user update
-  arg  <- x                                                                                                              # store the argument so [x] can contain total raw scores
-  opts <- base::c(x$options, "o"  , "n" )                                                                                # item response values
-  labs <- base::c(x$options, "Omt", "NR")                                                                                # item response labels
-  R    <- x$R                                                                                                            # extract the item response matrix
-  X    <- x$X                                                                                                            # extract the item score matrix
-  np   <- base::nrow(X)                                                                                                  # number of persons
-  ni   <- base::ncol(X)                                                                                                  # number of items
-  no   <- ptp::N(opts)                                                                                                   # number of response choices per item
-  raws <- 0:ni                                                                                                           # all possible total raw scores
-  x    <- ptp::rsums0(X)                                                                                                 # total raw score
-  iTop <- x >= stats::quantile(x, 0.9)                                                                                   # index students with total raw scores in the top 10 percent
-  iTop[base::is.na(iTop)] <- F                                                                                           # do not count missing values as matches
-  pv   <- rxx <- rpb <- rb <- base::rep(NA, ni)                                                                          # INIT item vectors of p-values, alpha without, rpbis, and rbis
-  N    <- P <- RPB <- RB <- TOP <- MN <- SD <- base::matrix(NA, nrow = ni, ncol = no, dimnames = base::list(NULL, labs)) # INIT item x response choice matrices of proportional freqs, rpbis, rbis, pTop10, meanX, sdX
-  n    <- tibble::tibble(x = 0:ni)                                                                                       # create a tibble containing all possible total raw scores
-  n0   <- tibble::as_tibble(base::table(x))                                                                              # create a tibble of total raw score frequencies
-  base::colnames(n0) <- base::c("x", "n")                                                                                # give the resulting tibble the right variable names
-  n0$x <- base::as.integer(n0$x)                                                                                         # coerce total raw score to match actual total raw score values
-  n    <- dplyr::left_join(n, n0, by = dplyr::join_by(x))                                                                # join the observed frequencies to the total raw scores tibble
-  n$n[base::is.na(n$n)] <- 0                                                                                             # force any missing value frequencies to zero
-  vi   <- base::rep(NA, ni)                                                                                              # INIT item variance vector
-  vx   <- ptp::var0(x)                                                                                                   # calculate total raw score variance
-  sx   <- base::sqrt(vx)                                                                                                 # calculate total raw score SD
-  mx   <- ptp::mean0(x)                                                                                                  # calculate total raw score mean
-  okX  <- !base::is.na(x) & !base::is.nan(x)                                                                             # : logically index non-NA total raw score values
-  for (i in 1:ni) {                                                                                                      # FOR each item
-    ptp::say(".")                                                                                                        # : minor user update
-    ri     <- R[ , i]                                                                                                    # : extract the item response vector
-    xi     <- X[ , i]                                                                                                    # : extract the item score vector
-    okI    <- !base::is.na(xi   ) & !base::is.nan(xi   )                                                                 # : logically index non-NA item score values
-    okBoth <- okX & okI                                                                                                  # : logically index complete cases
-    vi[ i] <- ptp::var0(xi)                                                                                              # : calculate and store item variance
-    pv[ i] <- ptp::mean0(xi)                                                                                             # : calculate and store the item p-value
-    rb[ i] <- polycor::polyserial(x[okBoth], xi[okBoth])                                                                 # : calculate and store the item biserial correlation
-    rpb[i] <- ptp::cor0(x[okBoth], xi[okBoth])                                                                           # : calculate and store the item point-biserial correlation
-    for (j in 1:no) {                                                                                                    # : FOR each option
-      opt       <- opts[j]                                                                                               # : : get the option value
-      iMatch    <- ri == opt                                                                                             # : : : logically index not reached persons for the item
-      iMatch[base::is.na(iMatch)] <- F                                                                                   # : : : do not count not-reached responses as matched
-      xMatch    <- iMatch / 1                                                                                            # : : score the match as 0/1
-      xTop      <- xMatch[iTop & okX]                                                                                    # : : extract item scores of the top 10 percent
-      N[  i, j] <- ptp::N(base::which(iMatch))                                                                           # : : store the frequency of choosing this option for this item
-      P[  i, j] <- N[i, j] / np                                                                                          # : : store the proportional frequency of choosing this option for this item
-      RB[ i, j] <- polycor::polyserial(x[okX], xMatch[okX])                                                              # : : store the option biserial correlation
-      RPB[i, j] <- stats::cor(x[okX], xMatch[okX])                                                                       # : : store the option point-biserial correlations
-      TOP[i, j] <- base::mean(xTop, na.rm = T)                                                                           # : : store proportional frequency of the top 10 percent choosing this option for this item
-      MN[ i, j] <- base::mean(x[okX & iMatch], na.rm = T)                                                                # : : store the mean corrected total raw score for examinees choosing this option for this item
-      SD[ i, j] <- stats::sd( x[okX & iMatch], na.rm = T)                                                                # : : store the standard deviation of corrected total raw score for examinees choosing this option for this item
-    }                                                                                                                    # : END FOR
-  }                                                                                                                      # END FOR
-  names <- base::c("x", labs)                                                                                            # variable names for smoothed curves tibble
-  tmp   <- base::matrix(NA, nrow = ni + 1, ncol = no + 1, dimnames = base::list(NULL, names))                            # create template matrix with the right dimension and column names for a smoothed curves tibble
-  tmp   <- tibble::as_tibble(tmp)                                                                                        # convert the template to a tibble
-  tmp[ , 1] <- raws                                                                                                      # store vector of attainable total raw scores in first column of the template
-  smooths   <- NULL                                                                                                      # initialize a container for smoothed option proportion curves
-  for (i in 1:ni) {                                                                                                      # FOR each item
-    smooth <- tmp                                                                                                        # : copy the template
-    itemR  <- R[ ,  i]                                                                                                   # : extract the item responses
-    rxx[i] <- ((ni - 1) / (ni - 2)) * (1 - base::sum(vi[-i], na.rm = T) / ptp::var0(x - X[, i]))                         # : calculate and store Cronbach's alpha without this item
-    for (raw in raws) {                                                                                                  # : FOR each possible total raw score value
-      rawMatch  <- x == raw                                                                                              # : : index matching total raw scores
-      rawMatch[base::is.na(rawMatch)] <- F                                                                               # : : do not count missing values as matches
-      responses <- itemR[rawMatch]                                                                                       # : : get item responses for examinees with matching total raw scores
-      for (opt in opts) {                                                                                                # : : FOR each response option
-        num      <- base::which(opts == opt)                                                                             # : : : : get the option number
-        optMatch <- responses == opt                                                                                     # : : : : index matching responses
-        optMatch[base::is.na(optMatch)] <- F                                                                             # : : : : do not count missing values as matches
-        optProp <- base::mean(optMatch)                                                                                  # : : : calculate the proportion of examinees choosing the option
-        smooth[raw + 1, num + 1] <- optProp                                                                              # : : : store the proportion in the cell specific to the item and raw score
-      }                                                                                                                  # : : END FOR
-    }                                                                                                                    # : END FOR
-    for (opt in opts) {                                                                                                  # : FOR each option's proportion curve: smooth the curve and impose 0 as lower bound and 1 as upper bound
-      num    <- base::which(opts == opt)                                                                                 # : : get the option number
-      vals   <- ptp::atoms(smooth[ , num + 1])                                                                           # : : get the proportional values and convert to counts
-      vals[base::is.nan(vals) | base::is.infinite(vals)] <- NA                                                           # : : replace [NaN] and infinite values with [NA]
-      ok     <- base::which(!base::is.na(vals))                                                                          # : : index non-missing values for smoothing
-      okVals <- vals[ok]                                                                                                 # : : subset only non-missing values
-      okVals <- np * okVals                                                                                              # : : multiply the proportions by total number of persons to get counts
-      okSum  <- ptp::sum0(okVals)                                                                                        # : : sum the counts
-      nuv    <- ptp::N(base::unique(okVals))                                                                             # : : get the number of unique non-missing values
-      if (nuv > (2 * m)) {                                                                                               # : : IF there are more more unique values than there are power moments to be matched
-        okVals <- okSum * SNSequate::loglin.smooth(okVals, degree = m, design = "EG")$sp.est                             # : : : smooth the values, multiplying by sum of counts to convert proportions to counts
-        vals[ok] <- okVals                                                                                               # : : : replace the non-missing values with smoothed values
-      }                                                                                                                  # : : END IF
-      smooth[ , num + 1] <- vals                                                                                         # : : : put the smoothed values back
-    }                                                                                                                    # : END FOR
-    nc <- base::ncol(smooth)                                                                                             # : number of columns
-    for (r in 1:base::nrow(smooth)) {                                                                                    # : FOR each row of of the smoothed frequency data frame
-      vals <- ptp::atoms(smooth[r, 2:nc])                                                                                # : : smoothed values from that row and all but the first (total raw score) column
-      ok   <- !base::is.na(vals)                                                                                         # : : index non-missing values
-      if (base::any(ok)) {                                                                                               # : : IF there are any non-missing values
-        rsum     <- base::sum(vals[ok])                                                                                  # : : : get the row sum
-        vals[ok] <- vals[ok] / rsum                                                                                      # : : : divide by the row sum to get proportions
-        smooth[r, 2:nc] <- base::as.list(vals)                                                                           # : : : and substitute the proportions
-      }                                                                                                                  # : : END IF
-    }                                                                                                                    # : END FOR
-    smooth <- ptp::named_scalar_list(smooth, "item.", i)                                                                 # : store the smoothed curves in a list
-    smooths <- base::c(smooths, smooth)                                                                                  # : append to the container for smoothed curves
-  }                                                                                                                      # END FOR
-  alpha <- (ni / (ni - 1)) * (1 - base::sum(vi, na.rm = T) / vx)                                                         # calculate Cronbach's alpha
-  SEM   <- base::sqrt(vx) * base::sqrt(1 - alpha)                                                                        # calculate SEM
-  y     <- base::list(x = arg, n = n, p = pv, rpb = rpb, rb = rb, n.opt = N, p.opt = P, rpb.opt = RPB, rb.opt = RB, p.top10 = TOP, mn.opt = MN, sd.opt = SD, smooths = smooths, mx = mx, sx = sx, vx = vx, vi = vi, alpha = alpha, SEM = SEM, alpha.without = rxx)
-  y
+  x <- ptp::sim_ctt_mc(np = np, ni = ni, no = no, mt = mt, st = st, gt = gt, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, D = D, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, plot = F)
+  x <- ptp::add_miskey(x, quiet = quiet)
+  x <- ptp::add_none(x, quiet = quiet)
+  x <- ptp::add_double(x, quiet = quiet)
+  x <- ptp::add_tricky(x, quiet = quiet)
+  x <- ptp::add_omits(x, o.rate, quiet = quiet)
+  x <- ptp::add_nrs(x, n.rate, quiet = quiet)
+  if (plot) {
+    test <- "Simulated MC Test (simulated via 3PL IRT)"
+    abb <- "mc_test_sim.3pl"
+    ptp::plot_ctt_mc_analysis(x, test, abb, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
+  }
 }

@@ -10,8 +10,6 @@
 sim_gpcms()
 
 sim_gpcm(
-  test = "CR Test Analysized via GPCM",
-  prefix = "GPCM CR Test",
   np = 10000,
   ni = 12,
   mt = 0,
@@ -27,18 +25,12 @@ sim_gpcm(
   lims.max.x = c(2, 7),
   m.db = 0.5,
   s.db = 0.15,
-  .quiet = F
+  test = NULL,
+  abbrev = NULL,
+  quiet = F
 )
 
-sim_gpcm_from_pars(
-  test = "Simulated CR Test Analyzed via GPCM",
-  prefix = "GPCM CR Test",
-  t,
-  b,
-  a,
-  D = 1.702,
-  .quiet = F
-)
+sim_gpcm_from_pars(t, b, a, D = 1.702, test = NULL, abbrev = NULL, quiet = F)
 }
 \arguments{
 \item{np}{Positive whole number scalar count of persons for whom to simulate data.}
@@ -74,26 +66,26 @@ sim_gpcm_from_pars(
 
 \item{s.db}{\eqn{ \sigma_{ \Delta b } }, or the standard deviation of the normal distribution from which to sample deltas from starting item \eqn{ b }-parameters to create the complete set of item score thresholds.}
 
-\item{.quiet}{Logical scalar indicating whether to mute progress updates.}
+\item{quiet}{Logical scalar indicating whether to mute progress updates.}
 }
 \value{
 \code{sim_gpcm()} returns a list with the following structure:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test     ... Character scalar name of the simulated test
-  $ prefix   ... Character scalar plot file name prefix for the simulated test
+  $ abbrev   ... Character scalar test name abbreviation
   $ t        ... A vector of [np] theta parameters.
   $ b        ... A list of [ni] vectors of GPCMM item [b] parameters.
   $ a        ... A numeric scalar item [a] parameter
   $ X        ... An [np] by [ni] matrix of item scores.
   $ x        ... A vector of [np] total raw scores
   $ settings ... A named list containing all arguments of this function
-                 except for [.quiet]
+                 except for [quiet]
 }\if{html}{\out{</div>}}
 
 \code{sim_gpcm_from_pars()} returns a list with the following structure:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar name of the simulated test
-  $ prefix ... Character scalar plot file name prefix for the simulated test
+  $ abbrev ... Character scalar plot file name prefix for the simulated test
   $ t      ... A vector of [np] theta parameters.
   $ b      ... A list of [ni] vectors of GPCMM item [b] parameters.
   $ a      ... A numeric scalar item [a] parameter
@@ -122,9 +114,6 @@ Note that this parameterization of the GPCM model is based on item difficulty th
 \seealso{
 Other sim: 
 \code{\link{.sub_sim}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
-\code{\link{plot_sim_gpcm_all}()},
-\code{\link{plot_sim_pcm_all}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -137,11 +126,12 @@ Other sim:
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_c}()},
 \code{\link{sim_pcms}()},
 \code{\link{sim_theta_vals}()},
-\code{\link{sim_x_vals}()}
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_param_effects}()}
 
 Other gpcm: 
 \code{\link{.sub_gpcm_item}()},

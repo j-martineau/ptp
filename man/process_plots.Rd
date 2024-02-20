@@ -6,39 +6,33 @@
 \title{Save a \code{ggplot} Plot Object to the Working Directory}
 \usage{
 process_plots(
-  plots,
-  save,
-  print,
-  h = NULL,
-  w = NULL,
+  p,
+  quiet = F,
+  abb = NULL,
   dir = getwd(),
   sub.dir = NULL,
-  prefix = NULL,
+  h = 6.5,
+  w = 6.5,
   dev = "png",
-  dpi = 300,
-  .quiet = FALSE
+  dpi = 300
 )
 }
 \arguments{
-\item{plots}{Named list of \code{ggplot} plot objects (names are used as the root of file names for saving plots to PDF format).}
+\item{p}{Named list of \code{ggplot} plot objects (names are used as the root of file names for saving plots to PDF format).}
 
-\item{save}{Logical scalar indicating whether to save each plot in \code{plots} to PDF format.}
+\item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
-\item{print}{Logical scalar indicating whether to print each plot in \code{plots} to the current graphics device.}
+\item{abb}{Character scalar test name abbreviation.}
 
-\item{h, w}{Optional positive numeric scalar plot height and width in inches. Used to override default plot height and width. Ignored when \code{save = FALSE}. Default plot sizes are calculated automatically to fit the canvas configurations described in \code{\link{plot_size}} based on the number of plots per canvas returned from \code{\link{n_plots}}.}
+\item{dir}{Character scalar directory in which to save files.}
 
-\item{dir}{Character vector directory in which to save plots.}
+\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
 
-\item{sub.dir}{Optional character vector subdirectories in \code{dir} in which to save plots.}
+\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
 
-\item{prefix}{Optional character objects flattened and prefixed to file names.}
+\item{dev}{Character scalar plotting device to use for saving plot files.}
 
-\item{dev}{Character scalar graphics device name.}
-
-\item{dpi}{Dots per inch of resolution.}
-
-\item{.quiet}{Logical scalar to suppress user updates}
+\item{dpi}{Integer scalar dots per inch of resolution.}
 }
 \value{
 \code{NULL} (called for the side effect of saving a plot)
@@ -53,13 +47,10 @@ Plot height is calculated as \code{ph * (h - xh)} and plot width is calculated a
 Other plot_utils: 
 \code{\link{add_identity}()},
 \code{\link{axis_breaks}()},
-\code{\link{n_plots}()},
-\code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{ptp_colors}()},
 \code{\link{ptp_linetypes}()},
 \code{\link{ptp_shapes}()},
-\code{\link{scale_reg}()},
-\code{\link{set_groups}()}
+\code{\link{scale_reg}()}
 }
 \concept{plot_utils}

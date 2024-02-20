@@ -5,7 +5,7 @@
 \alias{add_skew}
 \title{Convert Normally-Distributed Values to Approximately Skewnormal}
 \usage{
-add_skew(x, mx, sx, gx, .quiet = F)
+add_skew(x, mx, sx, gx, quiet = F)
 }
 \arguments{
 \item{x}{Numeric vector of values drawn from a normally distributed random variable.}

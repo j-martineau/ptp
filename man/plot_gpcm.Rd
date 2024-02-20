@@ -3,6 +3,10 @@
 \encoding{UTF-8}
 \name{plot_gpcm}
 \alias{plot_gpcm}
+\alias{plot_gpcm_icc}
+\alias{plot_gpcm_iif}
+\alias{plot_gpcm_icccs}
+\alias{plot_gpcm_icifs}
 \alias{plot_gpcm_tcc}
 \alias{plot_gpcm_tif}
 \alias{plot_gpcm_csem}
@@ -11,97 +15,164 @@
 \usage{
 plot_gpcm()
 
+plot_gpcm_icc(
+  test,
+  abb,
+  t,
+  b,
+  a,
+  D = 1.702,
+  item = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = "gpcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300
+)
+
+plot_gpcm_iif(
+  test,
+  abb,
+  t,
+  b,
+  a,
+  D = 1.702,
+  item = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = "gpcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300
+)
+
+plot_gpcm_icccs(
+  test,
+  abb,
+  t,
+  b,
+  a,
+  ...,
+  D = 1.702,
+  item = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = "gpcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300
+)
+
+plot_gpcm_icifs(
+  test,
+  abb,
+  t,
+  b,
+  a,
+  D = 1.702,
+  inc.overall = T,
+  item = NULL,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = "gpcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300
+)
+
 plot_gpcm_tcc(
+  test,
+  abb,
   t,
   b,
   a,
   D = 1.702,
   items = F,
-  test = NULL,
-  prefix = NULL,
-  sub = NULL,
-  cap = NULL,
-  border = "black",
-  cex = 1,
-  save = T,
-  print = F,
-  h = 6.5,
-  w = 6.5,
+  quiet = F,
   dir = getwd(),
   sub.dir = "gpcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
   dev = "png",
-  dpi = 300,
-  .quiet = F
+  dpi = 300
 )
 
 plot_gpcm_tif(
+  test,
+  abb,
   t,
   b,
   a,
   D = 1.702,
   items = F,
-  test = NULL,
-  prefix = NULL,
-  sub = NULL,
-  cap = NULL,
-  border = "black",
-  cex = 1,
-  save = T,
-  print = F,
-  h = 6.5,
-  w = 6.5,
+  quiet = F,
   dir = getwd(),
   sub.dir = "gpcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
   dev = "png",
-  dpi = 300,
-  .quiet = F
+  dpi = 300
 )
 
 plot_gpcm_csem(
+  test,
+  abb,
   t,
   b,
   a,
   D = 1.702,
-  items = F,
-  test = NULL,
-  prefix = NULL,
-  sub = NULL,
-  cap = NULL,
-  border = "black",
-  cex = 1,
-  save = T,
-  print = F,
-  h = 6.5,
-  w = 6.5,
+  quiet = F,
   dir = getwd(),
   sub.dir = "gpcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
   dev = "png",
-  dpi = 300,
-  .quiet = F
+  dpi = 300
 )
 
 plot_gpcm_all(
+  test,
+  abb,
   t,
   b,
   a,
   D = 1.702,
-  test = NULL,
-  prefix = NULL,
-  sub = NULL,
-  border = "black",
-  cex = 1,
-  save = T,
-  print = F,
-  h = 6.5,
-  w = 6.5,
+  inc.overall = T,
+  quiet = F,
   dir = getwd(),
   sub.dir = "gpcm_plots",
+  border = "black",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
   dev = "png",
-  dpi = 300,
-  .quiet = F
+  dpi = 300
 )
 }
 \arguments{
+\item{test}{Character scalar test name (shown in the plot caption).}
+
+\item{abb}{Character scalar test name abbreviation.}
+
 \item{t}{Numeric vector of \eqn{ n_p } values of \eqn{ \theta }.}
 
 \item{b}{For the item-level functions \code{gpcm_probs}, \code{gpcm_icccs}, \code{gpcm_iccc}, \code{gpcm_icc}, \code{gpcm_icifs}, \code{gpcm_icif}, and \code{gpcm_iif}, \code{b} is a vector of \eqn{ m } item score category thresholds.
@@ -114,31 +185,21 @@ plot_gpcm_all(
 
 \item{D}{Scaling constant (default value ensures very close approximate of normal rather than the default logistic IRT).}
 
-\item{prefix}{Optional character objects flattened and prefixed to file names.}
+\item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
-\item{sub}{An optional plot subtitle specification. A named list is used to create paired labels and associated values. A character object is collapsed to a newline-separated character scalar to create a subtitle. Subtitles are rendered in monospaced, italic, dark grey text.}
+\item{dir}{Character scalar directory in which to save files.}
 
-\item{cap}{An optional character scalar plot caption (rendered in italic 50\% black/50\% white text).}
+\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
 
-\item{border}{Valid color representation (including \code{NA} for no border).}
+\item{border}{\code{NA} or a character scalar color specification.}
 
-\item{cex}{Positive numeric scalar character expansion value (how much to shrink default text size if \code{cex < 1} or how much to enlarge text size if \code{cex > 1}).}
+\item{cex}{Numeric scalar multiplier for font size.}
 
-\item{save}{Logical scalar indicating whether to save each plot in \code{plots} to PDF format.}
+\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
 
-\item{print}{Logical scalar indicating whether to print each plot in \code{plots} to the current graphics device.}
+\item{dev}{Character scalar plotting device to use for saving plot files.}
 
-\item{h, w}{Optional positive numeric scalar plot height and width in inches. Used to override default plot height and width. Ignored when \code{save = FALSE}. Default plot sizes are calculated automatically to fit the canvas configurations described in \code{\link{plot_size}} based on the number of plots per canvas returned from \code{\link{n_plots}}.}
-
-\item{dir}{Character vector directory in which to save plots.}
-
-\item{sub.dir}{Optional character vector subdirectories in \code{dir} in which to save plots.}
-
-\item{dev}{Character scalar graphics device name.}
-
-\item{dpi}{Dots per inch of resolution.}
-
-\item{.quiet}{Logical scalar indicating whether to suppress user update messages.}
+\item{dpi}{Integer scalar dots per inch of resolution.}
 }
 \value{
 \code{NULL} (called for side effect of saving/rendering a plot).
@@ -148,6 +209,14 @@ Item- and Test-Level Plots for the Generalized Partial Credit Model (GPCM)
 }
 \section{Functions}{
 \itemize{
+\item \code{plot_gpcm_icc()}: Plot a GPCM item characteristic curve (ICC).
+
+\item \code{plot_gpcm_iif()}: Plot a GPCM item information function (IIF).
+
+\item \code{plot_gpcm_icccs()}: Plot GPCM item category characteristic curves (ICCCs) for an item.
+
+\item \code{plot_gpcm_icifs()}: Plot GPCM item category information functions (ICIFs) for an item.
+
 \item \code{plot_gpcm_tcc()}: Plot a GPCM TCC, optionally with individual item contributions.
 
 \item \code{plot_gpcm_tif()}: Plot a GPCM TIF, optionally with individual item contributions.
@@ -171,7 +240,6 @@ Item- and Test-Level Plots for the Generalized Partial Credit Model (GPCM)
 }}
 \seealso{
 Other gpcm_functions: 
-\code{\link{gpcm}()},
-\code{\link{plot_sim_gpcm_all}()}
+\code{\link{gpcm}()}
 }
 \concept{gpcm_functions}

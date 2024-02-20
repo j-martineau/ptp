@@ -22,13 +22,10 @@ Package-Specific Shape Palette
 Other plot_utils: 
 \code{\link{add_identity}()},
 \code{\link{axis_breaks}()},
-\code{\link{n_plots}()},
-\code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
 \code{\link{ptp_colors}()},
 \code{\link{ptp_linetypes}()},
-\code{\link{scale_reg}()},
-\code{\link{set_groups}()}
+\code{\link{scale_reg}()}
 }
 \concept{plot_utils}

@@ -28,13 +28,10 @@ Scales a vector of values to a plot location given the minimum and maximum possi
 Other plot_utils: 
 \code{\link{add_identity}()},
 \code{\link{axis_breaks}()},
-\code{\link{n_plots}()},
-\code{\link{plot_size}()},
 \code{\link{polish_plot}()},
 \code{\link{process_plots}()},
 \code{\link{ptp_colors}()},
 \code{\link{ptp_linetypes}()},
-\code{\link{ptp_shapes}()},
-\code{\link{set_groups}()}
+\code{\link{ptp_shapes}()}
 }
 \concept{plot_utils}

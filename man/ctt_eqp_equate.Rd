@@ -5,7 +5,21 @@
 \alias{ctt_eqp_equate}
 \title{Conduct an Equipercentile Equating of Total Raw Scores from a Reference Form and a New Form}
 \usage{
-ctt_eqp_equate(x.ref, x.new, m = 3, test = NULL, prefix = NULL)
+ctt_eqp_equate(
+  x.ref,
+  x.new,
+  m = 3,
+  quiet = T,
+  plot = T,
+  border = "black",
+  dir = getwd(),
+  sub.dir = "eqp_equate",
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300
+)
 }
 \arguments{
 \item{x.ref}{A vector of total raw scores scores on the reference form (\eqn{ x_{ ref } }).}
@@ -14,15 +28,28 @@ ctt_eqp_equate(x.ref, x.new, m = 3, test = NULL, prefix = NULL)
 
 \item{m}{Integer scalar maximum number of power moments which should be preserved in loglinear-smoothed frequency distributions of \eqn{ x } scores.}
 
-\item{test}{Character scalar test name.}
+\item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
-\item{prefix}{Character scalar plot name prefix for any plots.}
+\item{plot}{Logical scalar indicating whether to plot the results of analyses.}
+
+\item{border}{\code{NA} or a character scalar color specification.}
+
+\item{dir}{Character scalar directory in which to save files.}
+
+\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
+
+\item{cex}{Numeric scalar multiplier for font size.}
+
+\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
+
+\item{dev}{Character scalar plotting device to use for saving plot files.}
+
+\item{dpi}{Integer scalar dots per inch of resolution.}
 }
 \value{
 A four-element list with structure
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test        Value of the argument [test]
-  $ prefix      Value of the argument [prefix]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test        Character scalar test name
   $ m           Integer scalar value of argument [m]
   $ lookup.R2N  Lookup data frame for equating from ref form to new form
     $ x           all ref form total raw score values
@@ -85,39 +112,36 @@ Conducts an equipercentile equating using the \code{\link[SNSequate:loglin.smoot
 Other ctt: 
 \code{\link{.sub_mc_ctt}()},
 \code{\link{analyze_ctt_mc}()},
-\code{\link{ctt_convert_eqp}()},
+\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_forms}()}
 
 Other equating: 
-\code{\link{ctt_convert_eqp}()},
+\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_lin_reg_vs_lin_eq}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
+\code{\link{plot_reg_vs_eq}()},
 \code{\link{sim_ctt_eq_cr_scoring_change}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_forms}()}
 
 Other equipercentile_equating: 
-\code{\link{ctt_convert_eqp}()},
+\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
 \code{\link{prs_from_ns}()},
-\code{\link{sim_ctt_eqp_equate}()}
+\code{\link{sim_ctt_mc_eqp_equate}()}
 }
 \concept{ctt}
 \concept{equating}

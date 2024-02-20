@@ -6,31 +6,34 @@
 \title{Create a Scatterplot with Thousands of Points}
 \usage{
 plot_busy(
+  test,
+  abb,
   x,
   y,
-  lab,
-  x.lab,
-  y.lab,
+  x.var,
+  y.var,
+  title = NULL,
   sub = NULL,
-  cap = NULL,
+  identity = F,
+  quiet = F,
+  dir = getwd(),
+  sub.dir = NULL,
   border = "black",
   cex = 1,
-  identity = FALSE,
-  shape = ".",
-  .quiet = F
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300,
+  return = T
 )
 }
 \arguments{
 \item{x, y}{Numeric vectors of equal length to be plotted.}
 
-\item{identity}{Logical scalar whether to plot an identity line underneath the points.}
-
-\item{shape}{See the \code{pch} entry in the \emph{details} section of the help page for \code{\link[base]{points}}.}
-
-\item{inheritParams}{polish_plot}
+\item{inheritParams}{plot_clean}
 }
 \value{
-A \code{ggplot} plot object.
+\code{NULL} if \code{return = F}, a ggplot object if \code{return = T}.
 }
 \description{
 Create a Scatterplot with Thousands of Points
@@ -40,7 +43,6 @@ Other generic_plots:
 \code{\link{plot_clean}()},
 \code{\link{plot_column}()},
 \code{\link{plot_density}()},
-\code{\link{plot_envelope}()},
 \code{\link{plot_freq_smooth}()},
 \code{\link{plot_normality}()}
 }

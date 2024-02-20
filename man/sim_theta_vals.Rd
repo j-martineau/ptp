@@ -9,7 +9,7 @@
 \usage{
 sim_theta_vals()
 
-sim_t(np = 1e+05, mt = 0, st = 1, gt = 0, .quiet = F)
+sim_t(np = 1e+05, mt = 0, st = 1, gt = 0, quiet = F)
 
 sim_ts(
   np = 1e+05,
@@ -17,7 +17,7 @@ sim_ts(
   mt = c(-0.1, 0.1),
   st = c(1, 1),
   gt = c(0, 0),
-  .quiet = F
+  quiet = F
 )
 }
 \arguments{
@@ -32,9 +32,9 @@ sim_ts(
 \item{gt}{For \code{sim_t}, a numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when \code{gt = 0}.
 \cr\cr For \code{sim_ts}, a two-element numeric vector of skewness added to known values of \eqn{ \theta }.}
 
-\item{rt}{Numeric scalar correlation (\eqn{ \rho_{ \theta_1 \theta_2 } }) of the two vectors of known \eqn{ \theta }-values to be generated.}
-
 \item{quiet}{Logical scalar indicating whether to mute progress updates.}
+
+\item{rt}{Numeric scalar correlation (\eqn{ \rho_{ \theta_1 \theta_2 } }) of the two vectors of known \eqn{ \theta }-values to be generated.}
 }
 \value{
 \strong{\code{sim_t}} returns a two-element list with the following structure:
@@ -61,9 +61,6 @@ Generate one or two vectors of known \eqn{ \theta }-parameters
 \seealso{
 Other sim: 
 \code{\link{.sub_sim}()},
-\code{\link{plot_sim_ctt_eqp_equate}()},
-\code{\link{plot_sim_gpcm_all}()},
-\code{\link{plot_sim_pcm_all}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -76,11 +73,12 @@ Other sim:
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_eqp_equate}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
-\code{\link{sim_x_vals}()}
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_param_effects}()}
 
 Other xpl: 
 \code{\link{.labs_xpl_items}()},
@@ -94,9 +92,8 @@ Other xpl:
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
 \code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_items}},
 \code{\link{plot_xpl_param_effects}()},
-\code{\link{plot_xpl_test}},
+\code{\link{plot_xpl}()},
 \code{\link{prep_X}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
