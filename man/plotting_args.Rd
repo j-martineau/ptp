@@ -27,7 +27,9 @@ plotting_args(
   w = 6.5,
   dev = "png",
   dpi = 300,
-  return = F
+  return = F,
+  map.w = 12.33,
+  no.labs = F
 )
 }
 \arguments{
@@ -68,6 +70,12 @@ plotting_args(
 \item{dpi}{Integer scalar dots per inch of resolution.}
 
 \item{return}{Logical scalar indicating whether to return the ggplot object instead of saving it.}
+
+\item{map.w}{Width of the total raw score to reportable scaled score mapping plot.}
+
+\item{no.labs}{Logical scalar indicating that all labels (title, subtitle, axis titles) have already been applied.}
+
+\item{max.t}{Numeric scalar maximum value of \eqn{ \theta } for which to produce plots.}
 
 \item{var}{Character scalar name of the variable to be plotted.}
 

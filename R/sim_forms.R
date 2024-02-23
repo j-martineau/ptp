@@ -96,7 +96,7 @@ sim_forms <- function(model, nf, pci = 0.25, D = 1.702, quiet = F, ...) {
       B     <- b$b[fi]
       B0    <- b$b0[fi]
       X     <- ptp::sim_X(model, t$t, B, D = D, quiet = quiet)
-      x     <- ptp::rsums(X)
+      x     <- ptp::rsums0(X)
       temp  <- base::list(base::list(t = t$t, b = B, X = X, x = x, t0 = t$t0, b0 = B0))
     } else {
       A    <- b$a[ fi]

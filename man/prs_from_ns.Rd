@@ -25,7 +25,7 @@ Takes a vector of frequencies ordered from lowest to highest value of the variab
 }
 \seealso{
 Other ctt: 
-\code{\link{.sub_mc_ctt}()},
+\code{\link{.sub_ctt_mc}()},
 \code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_eqp_equate}()},
 \code{\link{ctt_mc_convert_eqp}()},
@@ -33,11 +33,13 @@ Other ctt:
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_ctt_mc_test}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_forms}()}
 
 Other equipercentile_equating: 

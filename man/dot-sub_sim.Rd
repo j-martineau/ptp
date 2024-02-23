@@ -19,9 +19,9 @@ Creates a subtitle describing simulation settings for use in plotting. Formatted
 \seealso{
 Other plot_labeling: 
 \code{\link{.labs_xpl_items}()},
+\code{\link{.sub_ctt_mc}()},
 \code{\link{.sub_gpcm_item}()},
 \code{\link{.sub_gpcm_test}()},
-\code{\link{.sub_mc_ctt}()},
 \code{\link{.sub_pcm_item}()},
 \code{\link{.sub_pcm_test}()},
 \code{\link{.sub_scale}()},
@@ -30,6 +30,7 @@ Other plot_labeling:
 \code{\link{.sub_xpl_test}()}
 
 Other sim: 
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -43,6 +44,7 @@ Other sim:
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},

@@ -18,13 +18,13 @@ plot_pcm()
 plot_pcm_icc(
   test,
   abb,
-  t,
+  max.t,
   b,
   D = 1.702,
   item = NULL,
   quiet = F,
   dir = getwd(),
-  sub.dir = "pcm_plots",
+  sub.dir = "PCM",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -36,13 +36,13 @@ plot_pcm_icc(
 plot_pcm_iif(
   test,
   abb,
-  t,
+  max.t,
   b,
   D = 1.702,
   item = NULL,
   quiet = F,
   dir = getwd(),
-  sub.dir = "pcm_plots",
+  sub.dir = "PCM",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -54,15 +54,14 @@ plot_pcm_iif(
 plot_pcm_icccs(
   test,
   abb,
-  t,
+  max.t,
   b,
-  a,
   ...,
   D = 1.702,
   item = NULL,
   quiet = F,
   dir = getwd(),
-  sub.dir = "pcm_plots",
+  sub.dir = "PCM",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -74,14 +73,14 @@ plot_pcm_icccs(
 plot_pcm_icifs(
   test,
   abb,
-  t,
+  max.t,
   b,
   D = 1.702,
   inc.overall = T,
   item = NULL,
   quiet = F,
   dir = getwd(),
-  sub.dir = "pcm_plots",
+  sub.dir = "PCM",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -93,13 +92,13 @@ plot_pcm_icifs(
 plot_pcm_tcc(
   test,
   abb,
-  t,
+  max.t,
   b,
   D = 1.702,
   items = F,
   quiet = F,
   dir = getwd(),
-  sub.dir = "pcm_plots",
+  sub.dir = "PCM",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -111,13 +110,13 @@ plot_pcm_tcc(
 plot_pcm_tif(
   test,
   abb,
-  t,
+  max.t,
   b,
   D = 1.702,
   items = F,
   quiet = F,
   dir = getwd(),
-  sub.dir = "pcm_plots",
+  sub.dir = "PCM",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -129,12 +128,12 @@ plot_pcm_tif(
 plot_pcm_csem(
   test,
   abb,
-  t,
+  max.t,
   b,
   D = 1.702,
   quiet = F,
   dir = getwd(),
-  sub.dir = "pcm_plots",
+  sub.dir = "PCM",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -146,13 +145,13 @@ plot_pcm_csem(
 plot_pcm_all(
   test,
   abb,
-  t,
+  max.t,
   b,
   D = 1.702,
   inc.overall = T,
   quiet = F,
   dir = getwd(),
-  sub.dir = "pcm_plots",
+  sub.dir = "PCM",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -165,6 +164,14 @@ plot_pcm_all(
 \item{test}{Character scalar test name (shown in the plot caption).}
 
 \item{abb}{Character scalar test name abbreviation.}
+
+\item{max.t}{Maximum \eqn{ \theta } value for which to plot PCM curves}
+
+\item{b}{For the item-level functions \code{pcm_probs}, \code{pcm_icccs}, \code{pcm_iccc}, \code{pcm_icc}, \code{pcm_icifs}, \code{pcm_icif}, and \code{pcm_iif}, \code{b} is a vector of \eqn{ m } item score category thresholds.
+\cr\cr For the test-level functions \code{pcm_tcc}, \code{pcm_tif}, and \code{pcm_csem}, \code{b} is a list of \eqn{ n_i } vectors of item score category thresholds.
+\cr\cr For the functions operating on arbitrary groups of \eqn{ n } items (\code{pcm_iccs} and \code{pcm_iifs}), \code{b} is a list of \eqn{ n } vectors of item score category thresholds.}
+
+\item{D}{Scaling constant (default value ensures very close approximate of normal rather than the default logistic IRT).}
 
 \item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 

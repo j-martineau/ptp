@@ -5,17 +5,7 @@
 \alias{sim_xpl_from_pars}
 \title{Generate Data for a 1PL, 2PL, or 3PL IRT Model from Supplied, Known Person and Item Paramters}
 \usage{
-sim_xpl_from_pars(
-  t,
-  b,
-  a = NULL,
-  c = NULL,
-  D = 1.702,
-  no = 4,
-  test = NULL,
-  abbrev = NULL,
-  quiet = quiet
-)
+sim_xpl_from_pars(t, b, a = NULL, c = NULL, D = 1.702, no = 4, quiet = quiet)
 }
 \arguments{
 \item{t}{Numeric vector of person \eqn{ \theta }-parameters.}
@@ -33,9 +23,7 @@ sim_xpl_from_pars(
 \value{
 When both \code{a} and \code{c} are supplied, a list with the following elements:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar test name
-  $ abbrev ... Character scalar abbreviation of the test name
-  $ t      ... Sorted numeric vector of [np] known [theta] values
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t      ... Sorted numeric vector of [np] known [theta] values
   $ b      ... Sorted numeric vector of [ni] known [b] values
   $ a      ... Sorted* numeric vector of [ni] known [a] values
   $ c      ... Sorted* numeric vector of [ni] known [c] values
@@ -53,9 +41,7 @@ When both \code{a} and \code{c} are supplied, a list with the following elements
 When \code{a} is supplied, but \code{c} is not, a list with the following elements:
 }
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar test name
-  $ abbrev ... Character scalar abbreviation of the test name
-  $ t      ... Sorted numeric vector of [np] known [theta] values
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t      ... Sorted numeric vector of [np] known [theta] values
   $ b      ... Sorted numeric vector of [ni] known [b] values
   $ a      ... Sorted* numeric vector of [ni] known [a] values
   $ X      ... Integer vector of [np] x [ni] dichotomous item scores
@@ -72,9 +58,7 @@ When \code{a} is supplied, but \code{c} is not, a list with the following elemen
 When neither \code{a} nor \code{c} is supplied, a list with the following elements:
 }
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar test name
-  $ abbrev ... Character scalar abbreviation of the test name
-  $ t      ... Sorted numeric vector of [np] known [theta] values
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t      ... Sorted numeric vector of [np] known [theta] values
   $ b      ... Sorted numeric vector of [ni] known [b] values
   $ X      ... Integer vector of [np] x [ni] dichotomous item scores
   $ x      ... Integer vector of [np] total raw scores
@@ -127,6 +111,8 @@ Other xpl:
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
+\code{\link{plot_ctt_vs_2pl}()},
+\code{\link{plot_irt}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_param_effects}()},
 \code{\link{plot_xpl}()},
@@ -138,9 +124,11 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
-\code{\link{sim_x_vals}()}
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_param_effects}()}
 }
 \concept{sim_irt}
 \concept{xpl}

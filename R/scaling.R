@@ -102,7 +102,6 @@ loss_hoss_scaling_method <- function() {utils::help("loss_hoss_scaling_method", 
 #' \cr\cr The slope and intercept scaling constants are calculated as
 #' ```
 #'   A = (hoss-loss) / (tau.hoss - tau.loss)
-#'
 #'   B = loss - A * tau.loss`
 #' ```
 #' where `tau.loss` and `tau.hoss` are calculated as described in the *mapping* `loss` *onto* `tau` and the *mapping* `hoss` *onto* `tau` sections.
@@ -164,23 +163,22 @@ piecewise_scaling_method <- function() {utils::help("piecewise_scaling_method", 
 #' @describeIn piecewise_scaling_method Creates scaling parameters for converting underlying scores to scaled scores resulting in `N+1` joined line segments bounded by `loss`, `hoss`, and `N` anchor points between them.
 #' \cr\cr The starting point of the `i`\eqn{^{th}} segment is the `(x, y)` pair `(tau0[i-1], s0[i-1])` and its ending point is the `(x, y)` pair `(tau0[i], s0[i])`.
 #' \cr\cr Note that for the `1`\eqn{^{st}} segment, the starting point is the `(x, y)` pair `(tau0[0], s0[0])`, which is defined as `(tau.loss, loss)` where `tau.loss` is calculated as described in the section *mapping* `loss` *onto* `tau`.
-#' \cr\cr Note also that for the `(N+1)`\eqn{^{th}} segment, the ending point is the `(x, y)` pair `(tau0[N+1], s0[N+1])` which is defined as `(tau.hoss, hoss)` where `tau.hoss` is calculated as described in the section *mapping* `hoss` *onto* `tau`.
-#' \cr\cr The slope and intercept scaling constants for arbitrary segment [i] are calculated as:
+#' \cr\cr Note also that for the `(N + 1)`\eqn{^{th}} segment, the ending point is the `(x, y)` pair `(tau0[N+1], s0[N+1])` which is defined as `(tau.hoss, hoss)` where `tau.hoss` is calculated as described in the section *mapping* `hoss` *onto* `tau`.
+#' \cr\cr The slope and intercept scaling constants for arbitrary segment `i` are calculated as:
 #' ```
 #'   A = (s0[i] - s0[i-1]) / (tau0[i] - tau0[i-1])
-#'
 #'   B = s0[i-1] - A * tau0[i - 1]
 #' ```
-#' Therefore, for a hypothetical piecewise scaling with `5` anchor points (not including `loss` and `hoss`), the calculation of `A` and `B` scaling constaints for each of the `N+1` resulting segments is as follows:
+#' Therefore, for a hypothetical piecewise scaling with `5` anchor points (not including `loss` and `hoss`), the calculation of `A` and `B` scaling constaints for each of the `N + 1` resulting segments is as follows:
 #' \tabular{cll}{
-#'     SEGMENT   \tab                                               \tab                              \cr
-#'     NUMBER    \tab   SLOPE SCALING CONSTANT                      \tab   INTERCEPT SCALING CONSTANT \cr
-#'     `1`       \tab   `A = (s0[1] - loss) / (tau0[1] - tau.loss)` \tab   `B = loss - A * tau.loss`  \cr
-#'     `2`       \tab   `A = (s0[2] - s0[1]) / (tau0[2] - tau0[1])` \tab   `B = s0[1] - A * tau0[1]`  \cr
-#'     `3`       \tab   `A = (s0[3] - s0[2]) / (tau0[3] - tau0[2])` \tab   `B = s0[2] - A * tau0[2]`  \cr
-#'     `4`       \tab   `A = (s0[4] - s0[3]) / (tau0[4] - tau0[3])` \tab   `B = s0[3] - A * tau0[3]`  \cr
-#'     `5`       \tab   `A = (s0[5] - s0[4]) / (tau0[5] - tau0[4])` \tab   `B = s0[4] - A * tau0[4]`  \cr
-#'     `6`       \tab   `A = (hoss - s0[5]) / (tau.hoss - tau0[5])` \tab   `B = s0[5] - A * tau0[5]`
+#'     SEGMENT   \tab                                                 \tab                              \cr
+#'     NUMBER    \tab   SLOPE SCALING CONSTANT                        \tab   INTERCEPT SCALING CONSTANT \cr
+#'     `1`       \tab   `A = (s0[1] - loss ) / (tau0[1]  - tau.loss)` \tab   `B = loss  - A * tau.loss` \cr
+#'     `2`       \tab   `A = (s0[2] - s0[1]) / (tau0[2]  - tau0[1] )` \tab   `B = s0[1] - A * tau0[1]`  \cr
+#'     `3`       \tab   `A = (s0[3] - s0[2]) / (tau0[3]  - tau0[2] )` \tab   `B = s0[2] - A * tau0[2]`  \cr
+#'     `4`       \tab   `A = (s0[4] - s0[3]) / (tau0[4]  - tau0[3] )` \tab   `B = s0[3] - A * tau0[3]`  \cr
+#'     `5`       \tab   `A = (s0[5] - s0[4]) / (tau0[5]  - tau0[4] )` \tab   `B = s0[4] - A * tau0[4]`  \cr
+#'     `6`       \tab   `A = (hoss  - s0[5]) / (tau.hoss - tau0[5] )` \tab   `B = s0[5] - A * tau0[5]`
 #' }
 #' where, in turn, `tau.loss` and `tau.hoss` are calculated as described in the *mapping* `loss` *onto* `tau` and the *mapping* `hoss` *onto* `tau` sections.
 #' @export
@@ -259,13 +257,11 @@ point_point_scaling_method <- function() {utils::help("point_point_scaling_metho
 #' \cr\cr Slope and intercept scaling constants are calculated as
 #' ```
 #'   A = (s2 - s1) / (tau2 - tau1)
-#'
 #'   B = s1 - A * tau1
 #' ```
 #' where the lowest and highest observable scaled scores (`loss` and `hoss`, respectively) are calculated as
 #' ```
 #'   loss = B + A * tau.loss
-#'
 #'   hoss = B + A * tau.hoss
 #' ```
 #' where, in turn, `tau.loss` and `tau.hoss` are calculated as described in the *mapping* `loss` *onto* `tau` and the *mapping* `hoss` *onto* `tau` sections.
@@ -412,7 +408,6 @@ point_sd_scaling_method <- function() {utils::help("point_sd_scaling_method", pa
 #' \cr\cr Scaling constants are calculated as
 #' ```
 #'   A = s.sd / sd(tau)
-#'
 #'   B = (s0 - s.sd) - A * (tau0 - sd(tau))
 #' ```
 #' @export
@@ -478,7 +473,6 @@ mean_sd_scaling_method <- function() {utils::help("mean_sd_scaling_method", pack
 #' @describeIn mean_sd_scaling_method Calculates scaling parameters for a reporting scale anchored by a specified reporting scale mean and a specified reporting scale standard deviation. Scaling constants are calculated as
 #' ```
 #'   A = s.sd / sd(tau)
-#'
 #'   B = (s.mn - s.sd) - A * (mean(tau) - sd(tau))
 #' ```
 #' @export
@@ -548,7 +542,7 @@ arcin_scaling_method <- function() {utils::help("arcsin_scaling_method", package
 #' @describeIn arcin_scaling_method Calculates parameters used to conduct an arcsin variance equalizing scaling transformation of total raw scores.
 #' \cr\cr The arcsin variance equalizing transformation method  of scaling uses an intermediate step between total raw scores (\eqn{ x }) and unprocessed scaled scores (\eqn{ u }) as \deqn{ g( x ) = \frac{ 1 }{ 2 } \left( \sqrt{ \sin^{ -1 } \frac{ x }{ K + 1 }} + \sqrt{ \sin^{ -1 } \frac{ x + 1 }{ K + 1 }} \right)} where \eqn{ K } is the maximum total raw score.
 #' \cr\cr In this transformation, \eqn{ g( x ) } conditional on true (total raw) score (or \eqn{ x^{ \prime } }) is distributed \deqn{ g( x ) | x^{ \prime } \sim N \left( \sin^{ -1 } x^{ \prime }, \frac{ 1 }{ 4K + 2  } \right) } and the standard error of measurement for \eqn{ g( x ) } is \deqn{ sem_{ g( x ) } = \left( 1 -  \frac{ 1 }{ \sigma_G^2 \left( 4K + 2 \right) } \right) / \sqrt{ 4K + 2 } } where \eqn{ \sigma_G^2 } is the variance of the random variable \eqn{G} instantiated as \eqn{ g( x ) } and can be estimated as the sample variance of \eqn{ g( x ) }.
-#' \cr\cr Finally, \eqn{ g(x) } is transformed to unprocessed scaled scores (\eqn{ u }) as \deqn{ u = A g( x ) + B } with \deqn{ A = sem_s / sem_{ g( x ) } } and \deqn{ B = s_0 - A g( x_0 ) } where
+#' \cr\cr Finally, \eqn{ g(x) } is transformed to unprocessed scaled scores (\eqn{ u }) as \eqn{ u = A g( x ) + B } with \eqn{ A = sem_s / sem_{ g( x ) } } and \eqn{ B = s_0 - A g( x_0 ) } where
 #' \tabular{lrll}{
 #'      \tab \eqn{ sem_s }    \tab    \tab is the desired standard error of measurement on the reporting scale (supplied in the argument `sem.s`), \cr
 #'      \tab                  \tab    \tab                                                                                                         \cr

@@ -98,7 +98,7 @@ prep_X <- function(X) {
 #' @family xpl
 #' @family 1pl
 #' @title Estimate a Dichotomous 1PL/Rasch IRT Model
-#' @description Uses \code{\link[mirt]{mirt}} to estimate the following dichotomous 1PL/Rasch IRT model: \deqn{ P \left( x_{ij} = 1 | \hat{ \theta }_j, \hat{ b }_i \right) = \left( 1 + e^{ - \left( \hat{ \theta }_j - \hat{ b }_i \right) } \right)^{ -1 }}
+#' @description Uses \code{\link[mirt]{mirt}} to estimate the following dichotomous 1PL/Rasch IRT model: \deqn{ P \left( x_{ij} = 1 | \hat{ \theta }_j, \hat{ b }_i \right) = \left( 1 + e^{ -D \left( \hat{ \theta }_j - \hat{ b }_i \right) } \right)^{ -1 }}
 #' @param X An \eqn{ n_p } (number of persons) by \eqn{ n_i } (number of items) matrix of dichotomous item responses.
 #' @param D Numeric scalar scaling constant (default of 1.702 closely approximates a normal ogive).
 #' @param quiet Logical scalar indicating whether to suppress user update messages)
@@ -111,14 +111,14 @@ prep_X <- function(X) {
 #' @export
 est_1pl <- function(X, D = 1.702, quiet = F) {
   D <- ptp:::D_value(D)
-  if (!quiet) {ptp::say("Estimate dichotomous 1PL/Rasch IRT model\n\n")}                                                # update user
+  if (!quiet) {ptp::say("Estimate dichotomous 1PL/Rasch IRT model\n\n")}                                                 # update user
   ptp::prep_X(X)                                                                                                         # prep [X] for analysis
-  model <- mirt::mirt(data = X, model = 1, itemtype = "Rasch", D = D)                                                    # estimate a dichotomous Rasch model
+  model <- mirt::mirt(data = X, model = 1, itemtype = "Rasch")                                                           # estimate a dichotomous Rasch model
   t <- ptp::atoms(mirt::fscores(model))                                                                                  # calculate theta values
   p <- mirt::coef(model, IRTpars = T)                                                                                    # extract item parameters
   b <- NULL                                                                                                              # start a running list of b-parameters
   for (i in 1:base::ncol(X)) {b <- base::c(b, p[[i]][1, "b"])}                                                           # add values to the running list
-  base::list(t = t, b = b)                                                                                               # return the result
+  base::list(t = t / D, b = b / D, D = D)                                                                                        # return the result
 }
 
 #' @encoding UTF-8
@@ -126,7 +126,7 @@ est_1pl <- function(X, D = 1.702, quiet = F) {
 #' @family xpl
 #' @family 2pl
 #' @title Estimate a Dichotomous 2-PL IRT Model
-#' @description Uses \code{\link[mirt]{mirt}} to estimate the following dichotomous 2-parameter logistic IRT model: \deqn{ P \left( x_{ij} = 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right)^{ -1 } }
+#' @description Uses \code{\link[mirt]{mirt}} to estimate the following dichotomous 2-parameter logistic IRT model: \deqn{ P \left( x_{ij} = 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -D a_i \left( \theta_j - b_i \right) } \right)^{ -1 } }
 #' @inheritParams est_1pl
 #' @return A 3-element list with the following structure:
 #' \tabular{llll}{
@@ -139,14 +139,14 @@ est_1pl <- function(X, D = 1.702, quiet = F) {
 #' @export
 est_2pl <- function(X, D = 1.702, quiet = F) {
   D <- ptp:::D_value(D)
-  if (!quiet) {ptp::say("Estimate dichotomous 2-PL IRT model\n\n")}                                                     # update user
+  if (!quiet) {ptp::say("Estimate dichotomous 2-PL IRT model\n\n")}                                                      # update user
   ptp::prep_X(X)                                                                                                         # prep [X] for analysis
-  model <- mirt::mirt(data = X, model = 1, itemtype = "2PL", D = D)                                                      # estimate a 2PL IRT model
+  model <- mirt::mirt(data = X, model = 1, itemtype = "2PL")                                                             # estimate a 2PL IRT model
   t <- ptp::atoms(mirt::fscores(model))                                                                                  # calculate theta values
   p <- mirt::coef(model, IRTpars = T)                                                                                    # extract item parameters
   a <- b <- NULL                                                                                                         # initialize a and b vectors
   for (i in 1:base::ncol(X)) {a <- base::c(a, p[[i]][1, "a"]) ; b <- base::c(b, p[[i]][1, "b"])}                         # FOR each item: extract and store a and b values
-  base::list(t = t, a = a, b = b, D = D)
+  base::list(t = t, a = a / D, b = b, D = D)
 }
 
 #' @encoding UTF-8
@@ -154,7 +154,7 @@ est_2pl <- function(X, D = 1.702, quiet = F) {
 #' @family xpl
 #' @family 3pl
 #' @title Estimate a Dichotomous 2-PL IRT Model
-#' @description Uses \code{\link[mirt]{mirt}} to estimate the following dichotomous 2-parameter logistic IRT model: \deqn{ P \left( x_{ij} = 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right)^{ -1 } }
+#' @description Uses \code{\link[mirt]{mirt}} to estimate the following dichotomous 2-parameter logistic IRT model: \deqn{ P \left( x_{ij} = 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -D a_i \left( \theta_j - b_i \right) } \right)^{ -1 } }
 #' @inheritParams est_1pl
 #' @return A 3-element list with the following structure:
 #' \tabular{llll}{
@@ -169,18 +169,18 @@ est_2pl <- function(X, D = 1.702, quiet = F) {
 #' @export
 est_3pl <- function(X, D = 1.702, quiet = F) {
   D <- ptp:::D_value(D)
-  if (!quiet) {ptp::say("Estimate dichotomous 3-PL IRT model\n\n")}                                                     # update user
+  if (!quiet) {ptp::say("Estimate dichotomous 3-PL IRT model\n\n")}                                                      # update user
   ptp::prep_X(X)                                                                                                         # prep [X] for analysis
-  model <- mirt::mirt(data = X, model = 1, itemtype = "3PL", D = D)                                                      # estimate a 3PL IRT model
+  model <- mirt::mirt(data = X, model = 1, itemtype = "3PL")                                                             # estimate a 3PL IRT model
   t <- ptp::atoms(mirt::fscores(model))                                                                                  # calculate theta values
   p <- mirt::coef(model, IRTpars = T)                                                                                    # extract item parameters
   a <- b <- c <- NULL                                                                                                    # initialize item parameter vectors
   for (i in 1:base::ncol(X)) {                                                                                           # FOR each item
     a <- base::c(a, p[[i]][1, "a"])                                                                                      # : extract and store a-parameters
     b <- base::c(b, p[[i]][1, "b"])                                                                                      # : extract and store b-parameters
-    c <- base::c(c, p[[i]][1, "c"])                                                                                      # : extract and store c-parameters
+    c <- base::c(c, p[[i]][1, "g"])                                                                                      # : extract and store c-parameters
   }                                                                                                                      # END FOR
-  base::list(t = t, a = a, b = b, c = c, D = D)
+  base::list(t = t, a = a / D, b = b, c = c, D = D)
 }
 
 #' @encoding UTF-8
@@ -188,7 +188,7 @@ est_3pl <- function(X, D = 1.702, quiet = F) {
 #' @family xpl
 #' @family etx
 #' @title Estimate a Theta-Hat at Total Raw Score Dichotomous 2-PL IRT Model
-#' @description Uses \code{\link[mirt]{mirt}} to estimate the following dichotomous 2-parameter logistic IRT model: \deqn{ P \left( x_{ ij } = 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right)^{ -1 } } and then reduce \eqn{ \hat{ \theta } } to expected  \eqn{ \hat{ \theta } } given total raw score (\eqn{ x }), or \eqn{ E \left( \hat{ \theta } | x \right) }.
+#' @description Uses \code{\link[mirt]{mirt}} to estimate the following dichotomous 2-parameter logistic IRT model: \deqn{ P \left( x_{ ij } = 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -D a_i \left( \theta_j - b_i \right) } \right)^{ -1 } } and then reduce \eqn{ \hat{ \theta } } to expected  \eqn{ \hat{ \theta } } given total raw score (\eqn{ x }), or \eqn{ E \left( \hat{ \theta } | x \right) }.
 #' @inheritParams est_1pl
 #' @param two Logical scalar indicating whether `X` was generated using a 2PL model (`TRUE`) rather than a 3PL model (`FALSE`).
 #' @return A 4-element list with the following structure:
@@ -207,8 +207,8 @@ est_3pl <- function(X, D = 1.702, quiet = F) {
 est_etx <- function(X, two = TRUE, D = 1.702, quiet = F) {
   mod <- ptp::fork(two, "2PL", "3PL")
   D   <- ptp:::D_value(D)
-  y   <- ptp::fork(two, ptp::est_2PL(X, D = D), ptp::est_3pl(X, D = D))                                                  # estimate a 2PL or a 3PL IRT model
-  if (!quiet) {ptp::say("Approximate dichotomous", mod, "IRT model for expected theta-hat at total raw score")}         # update user
+  y   <- ptp::fork(two, ptp::est_2pl(X, D = D), ptp::est_3pl(X, D = D))                                                  # estimate a 2PL or a 3PL IRT model
+  if (!quiet) {ptp::say("Approximate dichotomous ", mod, " IRT model for E(θ-hat | x)")}                                 # update user
   e   <- ptp::approx_etx(X, y$t, y$a, y$b, c = ptp::fork(two, NULL, y$c), D = D)                                         # approximate expected theta at x
   if (two) {base::list(e = e, t = y$t, a = y$a, b = y$b,          D = D)}                                                # store and return results
   else     {base::list(e = e, t = y$t, a = y$a, b = y$b, c = y$c, D = D)}

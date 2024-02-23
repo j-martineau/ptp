@@ -10,8 +10,8 @@
 #' @inheritParams plotting_args
 #' @return `NULL`. Called for side effects of building and saving/rendering plots.
 #' @export
-plot_ctt_mc_analysis <- function(x, test, abb, m = 4, quiet = F, dir = getwd(), sub.dir = "ctt_mc_analysis", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {ptp::say("Build, render, and/or save analysis plots")}                                                                           # major user update
+plot_ctt_mc_analysis <- function(test, abb, x, m = 4, quiet = F, dir = getwd(), sub.dir = "CTT_MC_Analysis", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+  if (!quiet) {ptp::say("Build, render, and/or save analysis plots")}                                                                             # major user update
   smooths   <- x$smooths                                                                                                                          # list of smoothed option-response frequency curves
   opts      <- x$x$options                                                                                                                        # vector of response options
   alpha     <- ptp::spf("%0.3f", x$alpha)                                                                                                         # Cronbach's alpha formatted to 3 decimals
@@ -19,8 +19,9 @@ plot_ctt_mc_analysis <- function(x, test, abb, m = 4, quiet = F, dir = getwd(), 
   ni        <- x$x$settings$ni                                                                                                                    # number of items
   sub       <- ptp::p0("Alpha = ", alpha, "\n  SEM = ", SEM = SEM)                                                                                # subtitle for the testwide analysis plot
   if (!quiet) {ptp::say("| Build raw and smoothed frequency distribution plot")}                                                                  # major user update
-  ptp::plot_freq_smooth(test, abb, x$n$x, x$n$n, "x", m = m, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, return = F)
-  xlab      <- "percent maximum x (total raw score)"                                                                                              # x-axis title for item-level plots
+  ptp::plot_freq_smooth(test, abb, x$n$x, x$n$n, "x", m = m, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h,      # build and process the raw and smoothed frequency plot
+                        w = w, dev = dev, dpi = dpi, return = F)                                                                                  #   ...
+  xlab      <- "percent of maximum x (total raw score)"                                                                                           # x-axis title for item-level plots
   ylab      <- "percent choosing"                                                                                                                 # y-axis title for item-level plots
   nCase     <- ni + 1                                                                                                                             # the number of cases in the item-level plot data frames
   nOpts     <- ptp::N(opts) + 2                                                                                                                   # add two options (omit and not reached)
@@ -35,8 +36,8 @@ plot_ctt_mc_analysis <- function(x, test, abb, m = 4, quiet = F, dir = getwd(), 
   if (!quiet) {ptp::say("| Build item analysis plots")}                                                                                           # major user update
   for (i in 1:ni) {                                                                                                                               # FOR each item
     if (!quiet) {ptp::say(".")}                                                                                                                   # : minor user update
-    title <- ptp::p0("Item-", i, " CTT Item Analysis")
-    sub <- ptp::ctt_mc_subtitles(x, i)                                                                                                            # : generate the plot subtitle
+    title <- ptp::p0("Item-", i, " CTT Item Analysis")                                                                                            # : build the plot title
+    sub <- ptp::.sub_ctt_mc(x, i)                                                                                                                 # : generate the plot subtitle
     x1  <- smooths[[i]]                                                                                                                           # : extract the item's smoothed response frequency curves
     xs  <- 100 * base::rep(x1$x, nOpts) / ni                                                                                                      # : x-axis values (rescaled to 0 through 100 percent), one section per response option
     ys  <- 100 * ptp::atoms(x1[ , 2:base::ncol(x1)])                                                                                              # : y-axis values
@@ -66,9 +67,9 @@ plot_ctt_mc_analysis <- function(x, test, abb, m = 4, quiet = F, dir = getwd(), 
     p <- p + ggplot2::scale_linetype_manual(values = ptp::ptp_linetypes(nOpts))                                                                   # : set the line type palette
     p <- p + ggplot2::scale_x_continuous(name = xlab, breaks = brks, limits = lims, expand = exps)                                                # : set the properties of the x-axis (0 to 100 by 10s, expanded by 2% on each end)
     p <- p + ggplot2::scale_y_continuous(name = ylab, breaks = brks, limits = lims, expand = exps)                                                # : set the properties of the y-axis (ditto)
-    p <- pptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = xlab, y.lab = ylab, border = border, cex = cex)
-    p <- ptp::named_scalar_list(p, "ia.item.", i)                                                                                                 # : place it in a named scalar list for processing
-    ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
+    p <- ptp::polish_plot(p, quiet = quiet, test = test, title = title, sub = sub, x.lab = xlab, y.lab = ylab, border = border, cex = cex)        # : polish the plot appearahce
+    p <- ptp::named_scalar_list(p, "Item.", i, "_Item_Analysis")                                                                                  # : place it in a named scalar list for processing
+    ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)                             # : process it
     base::rm(p); base::gc()                                                                                                                       # : housekeeping to avoid bogging down with uncollected garbage of large plot objects
   }                                                                                                                                               # END FOR
   if (!quiet) {ptp::say("Done!")}                                                                                                                 # major user update

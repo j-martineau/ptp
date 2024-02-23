@@ -9,16 +9,17 @@ ctt_eqp_equate(
   x.ref,
   x.new,
   m = 3,
-  quiet = T,
+  quiet = F,
   plot = T,
   border = "black",
   dir = getwd(),
-  sub.dir = "eqp_equate",
+  sub.dir = "Equipercentile_Equating",
   cex = 1,
   h = 6.5,
   w = 6.5,
   dev = "png",
-  dpi = 300
+  dpi = 300,
+  ni = NULL
 )
 }
 \arguments{
@@ -45,6 +46,8 @@ ctt_eqp_equate(
 \item{dev}{Character scalar plotting device to use for saving plot files.}
 
 \item{dpi}{Integer scalar dots per inch of resolution.}
+
+\item{ni}{Optional integer scalar number of items.}
 }
 \value{
 A four-element list with structure
@@ -110,25 +113,27 @@ Conducts an equipercentile equating using the \code{\link[SNSequate:loglin.smoot
 }
 \seealso{
 Other ctt: 
-\code{\link{.sub_mc_ctt}()},
+\code{\link{.sub_ctt_mc}()},
 \code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_mc_convert_eqp}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_ctt_mc_test}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_forms}()}
 
 Other equating: 
 \code{\link{ctt_mc_convert_eqp}()},
 \code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_reg_vs_eq}()},
+\code{\link{plot_regression_vs_equating}()},
 \code{\link{sim_ctt_eq_cr_scoring_change}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},

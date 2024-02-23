@@ -8,14 +8,14 @@
 plot_xpl_all(
   test,
   abb,
-  t,
+  max.t,
   b,
   a,
   c,
   D = 1.702,
   quiet = F,
   dir = getwd(),
-  sub.dir = "xpl_irt",
+  sub.dir = "XPL",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -29,9 +29,11 @@ plot_xpl_all(
 
 \item{abb}{Character scalar test name abbreviation.}
 
-\item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
+\item{max.t}{Numeric scalar maximum value of \eqn{ \theta } for which to produce plots.}
 
-\item{quiet}{Logical scalar indicating whether to suppress user update messages.}
+\item{D}{Scaling constant.}
+
+\item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
 \item{dir}{Character scalar directory in which to save files.}
 
@@ -46,6 +48,8 @@ plot_xpl_all(
 \item{dev}{Character scalar plotting device to use for saving plot files.}
 
 \item{dpi}{Integer scalar dots per inch of resolution.}
+
+\item{t}{Vector of item \eqn{ c } values.}
 }
 \value{
 A named list containing all arguments necessary to replicate all plots produced by the call to this function.
@@ -65,6 +69,8 @@ Other xpl:
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
+\code{\link{plot_ctt_vs_2pl}()},
+\code{\link{plot_irt}()},
 \code{\link{plot_xpl_param_effects}()},
 \code{\link{plot_xpl}()},
 \code{\link{prep_X}()},
@@ -75,13 +81,16 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
-\code{\link{sim_xpl_from_pars}()}
+\code{\link{sim_xpl_from_pars}()},
+\code{\link{sim_xpl_param_effects}()}
 
 Other sim: 
 \code{\link{.sub_sim}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
@@ -94,6 +103,7 @@ Other sim:
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},

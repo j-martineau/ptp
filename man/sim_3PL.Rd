@@ -12,11 +12,11 @@ sim_3pl(
   st = 1,
   gt = 0,
   rab = 0.85,
-  ma = 0,
-  sa = 0.2,
   mb = 0,
   sb = 0.7,
   gb = 0,
+  ma = 0,
+  sa = 0.2,
   no = 4,
   D = 1.702,
   quiet = F
@@ -31,11 +31,11 @@ sim_3pl(
 
 \item{rab}{Numeric scalar correlation among \eqn{ a }- and \eqn{ b }-parameters before conversion from normal to lognormal and skewnormal, respectively.}
 
-\item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ a } (before conversion to lognormal and rescaling to the interval \eqn{ \left[ 0.7, 1.9 \right] }).}
-
 \item{mb, sb}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).}
 
 \item{gb}{Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.}
+
+\item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ a } (before conversion to lognormal and rescaling to the interval \eqn{ \left[ 0.7, 1.9 \right] }).}
 
 \item{no}{Number of response options per item.}
 
@@ -46,23 +46,19 @@ sim_3pl(
 \value{
 A list with the following elements:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar test name
-  $ abbrev ... Character scalar abbreviation of the test name
-  $ t      ... Sorted numeric vector of [np] known [theta] values
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t      ... Sorted numeric vector of [np] known [theta] values
   $ b      ... Sorted numeric vector of [ni] known [b] values
-  $ a      ... Sorted* numeric vector of [ni] known [a] values
-  $ c      ... Sorted* numeric vector of [ni] known [c] values
+  $ a      ... Sorted(*) numeric vector of [ni] known [a] values
+  $ c      ... Sorted(*) numeric vector of [ni] known [c] values
   $ X      ... Integer vector of [np] x [ni] dichotomous item scores
   $ x      ... Integer vector of [np] total raw scores
-  $ t0     ... Sorted† numeric vector of [np] known [theta] values before adding any skewness
-  $ b0     ... Sorted* numeric vector of [ni] known [b] values before adding any skewness
-  $ a0     ... Sorted* numeric vector of [ni] known [a] values before conversion to lognormal and rescaling
+  $ t0     ... Sorted(†) numeric vector of [np] known [theta] values before adding any skewness
+  $ b0     ... Sorted(*) numeric vector of [ni] known [b] values before adding any skewness
+  $ a0     ... Sorted(*) numeric vector of [ni] known [a] values before conversion to lognormal and rescaling
 }\if{html}{\out{</div>}}
 
-† Kept alongside associated sorted values of \eqn{ t }.
-\itemize{
-\item Kept alongside associated sorted values of \eqn{ b }.
-}
+(†) Kept alongside associated sorted values of \code{t}.
+\cr (*) Kept alongside associated sorted values of \code{b}.
 }
 \description{
 Simulates all data for a 1-parameter logistic IRT-based test using following these steps:
@@ -77,6 +73,7 @@ Simulates all data for a 1-parameter logistic IRT-based test using following the
 \seealso{
 Other sim: 
 \code{\link{.sub_sim}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -89,6 +86,7 @@ Other sim:
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
@@ -107,6 +105,8 @@ Other xpl:
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
+\code{\link{plot_ctt_vs_2pl}()},
+\code{\link{plot_irt}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_param_effects}()},
 \code{\link{plot_xpl}()},
@@ -117,10 +117,12 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
-\code{\link{sim_xpl_from_pars}()}
+\code{\link{sim_xpl_from_pars}()},
+\code{\link{sim_xpl_param_effects}()}
 
 Other 3pl: 
 \code{\link{est_3pl}()}

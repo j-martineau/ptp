@@ -15,7 +15,7 @@
 \alias{pcm_tcc}
 \alias{pcm_tif}
 \alias{pcm_csem}
-\title{Functions to Calculate ICCCs, ICIFs, ICCs, IIFs, TCCs, TIFs, and CSEMs Under the Partial Credit Model (pcm)}
+\title{Functions to Calculate ICCCs, ICIFs, ICCs, IIFs, TCCs, TIFs, and CSEMs Under the Partial Credit Model (PCM)}
 \usage{
 pcm()
 
@@ -44,10 +44,18 @@ pcm_tif(t, b, D = 1.702)
 pcm_csem(t, b, D = 1.702)
 }
 \arguments{
-\item{inheritParams}{gpcm}
+\item{t}{Numeric vector of \eqn{ n_p } values of \eqn{ \theta }.}
+
+\item{b}{For the item-level functions \code{pcm_probs}, \code{pcm_icccs}, \code{pcm_iccc}, \code{pcm_icc}, \code{pcm_icifs}, \code{pcm_icif}, and \code{pcm_iif}, \code{b} is a vector of \eqn{ m } item score category thresholds.
+\cr\cr For the test-level functions \code{pcm_tcc}, \code{pcm_tif}, and \code{pcm_csem}, \code{b} is a list of \eqn{ n_i } vectors of item score category thresholds.
+\cr\cr For the functions operating on arbitrary groups of \eqn{ n } items (\code{pcm_iccs} and \code{pcm_iifs}), \code{b} is a list of \eqn{ n } vectors of item score category thresholds.}
+
+\item{D}{Scaling constant (default value ensures very close approximate of normal rather than the default logistic IRT).}
+
+\item{s}{Integer scalar item score category (in the interval \eqn{ \left[ 0, m_i \right] }.}
 }
 \value{
-See descriptions of each function in this family,
+See descriptions of each function in this family.
 }
 \description{
 These functions are based on a parameterization of the PCM model with item category thresholds defined as the location at which the item category characteristic curve for item score \eqn{ s } crosses the item category characteristic curve of the next lower item score.
@@ -61,7 +69,7 @@ and the probability of scoring in each item score category \eqn{ s > 0 } of item
 
 \deqn{ P_{ is } \left( \theta \right) = e^{ \sum_{ k = 1 }^{ s } \left( \theta - b_{ ik } \right) } / \left[ 1 + \sum_{ r = 1 }^{ m_i } e^{ \sum_{ k = 1 }^{ r } \left( \theta - b_{ ik } \right) } \right] }
 
-where \eqn{ m } is the maximum item score (assuming a score category of 0, which means that the number of item score categories is \eqn{ m_i + 1 }).
+where \eqn{ m } is the maximum item score (assuming a score category of 0, meaning that the number of item score categories is \eqn{ m_i + 1 }).
 \cr
 \cr The overall item score probability matrix \eqn{ P_i } is an \eqn{ n_{ \theta } } by \eqn{ m + 1 } matrix where column \eqn{ s + 1 } contains the item category characteristic curve (ICCC) for item score category \eqn{ s }.
 }

@@ -64,7 +64,6 @@ Functions for calculating scaling parameters and conducting scaling using the po
 \cr\cr Scaling constants are calculated as
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  A = s.sd / sd(tau)
-
   B = (s0 - s.sd) - A * (tau0 - sd(tau))
 }\if{html}{\out{</div>}}
 

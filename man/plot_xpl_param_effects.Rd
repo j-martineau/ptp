@@ -6,16 +6,14 @@
 \title{Generate IRT Data for \eqn{ n }}
 \usage{
 plot_xpl_param_effects(
-  test,
-  abb,
-  t,
+  max.t,
   b,
   a,
   c,
   D = 1.702,
   quiet = F,
   dir = getwd(),
-  sub.dir = "xpl_param_effects",
+  sub.dir = "XPL_Param_Effects",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -25,11 +23,7 @@ plot_xpl_param_effects(
 )
 }
 \arguments{
-\item{test}{Character scalar test name (shown in the plot caption).}
-
-\item{abb}{Character scalar test name abbreviation.}
-
-\item{t}{Numeric vector of \eqn{ n_p } person \eqn{ \hat{ \theta } } values.}
+\item{max.t}{Numeric scalar maximum value of \eqn{ \theta } for which to produce plots.}
 
 \item{b}{Numeric vector of \eqn{ n_i } item \eqn{ \hat{ b } } values.}
 
@@ -52,6 +46,8 @@ plot_xpl_param_effects(
 \item{dev}{Character scalar plotting device to use for saving plot files.}
 
 \item{dpi}{Integer scalar dots per inch of resolution.}
+
+\item{t}{Numeric vector of \eqn{ n_p } person \eqn{ \hat{ \theta } } values.}
 }
 \value{
 \code{NULL} (called for side effect of building and saving plots).
@@ -61,7 +57,7 @@ Includes an annotated 1PL, 2PL, and 3PL ICC plot for a random item, a TIF, a CSE
 }
 \seealso{
 Other plots: 
-\code{\link{plot_reg_vs_eq}()},
+\code{\link{plot_regression_vs_equating}()},
 \code{\link{sim_xpl_param_effects}()}
 
 Other xpl: 
@@ -75,6 +71,8 @@ Other xpl:
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
+\code{\link{plot_ctt_vs_2pl}()},
+\code{\link{plot_irt}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl}()},
 \code{\link{prep_X}()},
@@ -85,10 +83,12 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
-\code{\link{sim_xpl_from_pars}()}
+\code{\link{sim_xpl_from_pars}()},
+\code{\link{sim_xpl_param_effects}()}
 }
 \concept{plots}
 \concept{xpl}

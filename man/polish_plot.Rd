@@ -16,6 +16,7 @@ polish_plot(
   border = "black",
   identity = F,
   blank = F,
+  no.labs = F,
   panel = T,
   pos = "right",
   hide = F,
@@ -42,6 +43,8 @@ polish_plot(
 \item{identity}{Logical scalar indicating whether an identity line has been added to the plot.}
 
 \item{blank}{Logical scalar indicating whether the plot is drawn on a blank canvas.}
+
+\item{no.labs}{Logical scalar indicating that all labels (title, subtitle, axis titles) have already been applied.}
 
 \item{panel}{Logical scalar indicating whether to draw a boundary around the plot panel.}
 

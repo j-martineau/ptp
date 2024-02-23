@@ -5,14 +5,12 @@
 \alias{.sub_pcm_item}
 \title{Create a Subtitle for a Partial Credit Model (PCM) Item-Specific Plot}
 \usage{
-.sub_pcm_item(b, D = 1.702, sub = NULL, d = 3)
+.sub_pcm_item(b, D = 1.702, d = 3)
 }
 \arguments{
 \item{b}{Numeric vector of item category thresholds.}
 
 \item{D}{Numeric scaling constant.}
-
-\item{sub}{Optional additional line of text for the subtitle.}
 
 \item{d}{Number of decimal places to retain.}
 }
@@ -25,9 +23,9 @@ Creates a subtitle describing item parameters for use in plotting. Formatted to 
 \seealso{
 Other plot_labeling: 
 \code{\link{.labs_xpl_items}()},
+\code{\link{.sub_ctt_mc}()},
 \code{\link{.sub_gpcm_item}()},
 \code{\link{.sub_gpcm_test}()},
-\code{\link{.sub_mc_ctt}()},
 \code{\link{.sub_pcm_test}()},
 \code{\link{.sub_scale}()},
 \code{\link{.sub_sim}()},

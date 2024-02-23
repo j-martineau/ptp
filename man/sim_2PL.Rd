@@ -12,11 +12,11 @@ sim_2pl(
   st = 1,
   gt = 0,
   rab = 0.85,
-  ma = 0,
-  sa = 0.2,
   mb = 0,
   sb = 0.7,
   gb = 0,
+  ma = 0,
+  sa = 0.2,
   D = 1.702,
   quiet = F
 )
@@ -30,11 +30,11 @@ sim_2pl(
 
 \item{rab}{Numeric scalar correlation among \eqn{ a }- and \eqn{ b }-parameters before conversion from normal to lognormal and skewnormal, respectively.}
 
-\item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ a } (before conversion to lognormal and rescaling to the interval \eqn{ \left[ 0.7, 1.9 \right] }).}
-
 \item{mb, sb}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).}
 
 \item{gb}{Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.}
+
+\item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ a } (before conversion to lognormal and rescaling to the interval \eqn{ \left[ 0.7, 1.9 \right] }).}
 
 \item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 
@@ -43,9 +43,7 @@ sim_2pl(
 \value{
 A list with the following elements:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar test name
-  $ abbrev ... Character scalar abbreviation of the test name
-  $ t      ... Sorted numeric vector of [np] known [theta] values
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t      ... Sorted numeric vector of [np] known [theta] values
   $ a      ... Sorted* numeric vector of [ni] known [a] values
   $ b      ... Sorted numeric vector of [ni] known [b] values
   $ D      ... Value of the argument [D]
@@ -75,6 +73,7 @@ Simulates 2-parameter logistic IRT data following these steps:
 \seealso{
 Other sim: 
 \code{\link{.sub_sim}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -87,6 +86,7 @@ Other sim:
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
@@ -105,6 +105,8 @@ Other xpl:
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
+\code{\link{plot_ctt_vs_2pl}()},
+\code{\link{plot_irt}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_param_effects}()},
 \code{\link{plot_xpl}()},
@@ -115,10 +117,12 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
-\code{\link{sim_xpl_from_pars}()}
+\code{\link{sim_xpl_from_pars}()},
+\code{\link{sim_xpl_param_effects}()}
 
 Other 2pl: 
 \code{\link{est_2pl}()}

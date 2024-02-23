@@ -33,7 +33,7 @@
 #' ```
 #' Note: The `+ 2` in `[no + 2]` accounts for omitted and not-reached response codes.
 #' @export
-analyze_ctt_mc <- function(x, m = 4, quiet = F, plot = T, dir = getwd(), sub.dir = "ctt_mc_analysis", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+analyze_ctt_mc <- function(x, m = 4, quiet = F, plot = T, dir = getwd(), sub.dir = "CTT_MC_Analysis", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
   if (!quiet) {ptp::say("Calculate classical item statistics")}                                                          # major user update
   arg  <- x
   opts <- base::c(x$options, "o"  , "n" )                                                                                # item response values
@@ -68,7 +68,7 @@ analyze_ctt_mc <- function(x, m = 4, quiet = F, plot = T, dir = getwd(), sub.dir
     okBoth <- okX & okI                                                                                                  # : logically index complete cases
     vi[ i] <- ptp::var0(xi)                                                                                              # : calculate and store item variance
     pv[ i] <- ptp::mean0(xi)                                                                                             # : calculate and store the item p-value
-    rb[ i] <- polycor::polyserial(x[okBoth], xi[okBoth])                                                                 # : calculate and store the item biserial correlation
+    rb[ i] <- polycor::polyserial(x[okBoth], base::factor(xi[okBoth], levels = 0:1, ordered = T))                        # : calculate and store the item biserial correlation
     rpb[i] <- ptp::cor0(x[okBoth], xi[okBoth])                                                                           # : calculate and store the item point-biserial correlation
     for (j in 1:no) {                                                                                                    # : FOR each option
       opt       <- opts[j]                                                                                               # : : get the option value
@@ -78,7 +78,7 @@ analyze_ctt_mc <- function(x, m = 4, quiet = F, plot = T, dir = getwd(), sub.dir
       xTop      <- xMatch[iTop & okX]                                                                                    # : : extract item scores of the top 10 percent
       N[  i, j] <- ptp::N(base::which(iMatch))                                                                           # : : store the frequency of choosing this option for this item
       P[  i, j] <- N[i, j] / np                                                                                          # : : store the proportional frequency of choosing this option for this item
-      RB[ i, j] <- polycor::polyserial(x[okX], xMatch[okX])                                                              # : : store the option biserial correlation
+      RB[ i, j] <- polycor::polyserial(x[okX], base::factor(xMatch[okX], levels = 0:1, ordered = T))                     # : : store the option biserial correlation
       RPB[i, j] <- stats::cor(x[okX], xMatch[okX])                                                                       # : : store the option point-biserial correlations
       TOP[i, j] <- base::mean(xTop, na.rm = T)                                                                           # : : store proportional frequency of the top 10 percent choosing this option for this item
       MN[ i, j] <- base::mean(x[okX & iMatch], na.rm = T)                                                                # : : store the mean corrected total raw score for examinees choosing this option for this item
@@ -139,8 +139,8 @@ analyze_ctt_mc <- function(x, m = 4, quiet = F, plot = T, dir = getwd(), sub.dir
   y     <- base::list(x = arg, n = n, p = pv, rpb = rpb, rb = rb, n.opt = N, p.opt = P, rpb.opt = RPB, rb.opt = RB, p.top10 = TOP, mn.opt = MN, sd.opt = SD, smooths = smooths, mx = mx, sx = sx, vx = vx, vi = vi, alpha = alpha, SEM = SEM, alpha.without = rxx)
   if (plot) {
     test <- "Simulated MC Test (simulated via 2PL IRT)"
-    abb <- "mc.test_sim.2pl"
-    ptp::plot_ctt_mc_analysis(test, abb, arg, m = m, quiet = quiet, dir = dir, sub.dir = sub.dir, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
+    abb <- "MC test sim via 2PL"
+    ptp::plot_ctt_mc_analysis(test, abb, y, m = m, quiet = quiet, dir = dir, sub.dir = sub.dir, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
   }
   y
 }

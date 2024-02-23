@@ -16,13 +16,15 @@ plot_scale(
   sub = NULL,
   quiet = F,
   dir = getwd(),
-  sub.dir = "scaling",
+  sub.dir = "Scaling",
   border = "black",
   cex = 1,
   h = 6.5,
   w = 6.5,
   dev = "png",
-  dpi = 300
+  dpi = 300,
+  map.w = 12.33,
+  form = NULL
 )
 
 plot_twin_scales(
@@ -31,13 +33,14 @@ plot_twin_scales(
   scales,
   quiet = F,
   dir = getwd(),
-  sub.dir = "ctt_scaling",
+  sub.dir = "Scaling",
   border = "black",
   cex = 1,
   h = 6.5,
   w = 6.5,
   dev = "png",
-  dpi = 300
+  dpi = 300,
+  map.w = 12.33
 )
 }
 \arguments{
@@ -64,6 +67,8 @@ plot_twin_scales(
 \item{dev}{Character scalar plotting device to use for saving plot files.}
 
 \item{dpi}{Integer scalar dots per inch of resolution.}
+
+\item{map.w}{Width of the total raw score to reportable scaled score mapping plot.}
 
 \item{scales}{A list resulting from a call to \code{\link{sim_twin_scales}}.}
 }

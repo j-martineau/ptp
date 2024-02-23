@@ -89,6 +89,7 @@ lin_interp_from_prs <- function(x, from, to) {
 #' @param x.ref A vector of total raw scores scores on the reference form (\eqn{ x_{ ref } }).
 #' @param x.new A vector of underlying scores on the new form (\eqn{ x_{ new } }).
 #' @param m Integer scalar maximum number of power moments which should be preserved in loglinear-smoothed frequency distributions of \eqn{ x } scores.
+#' @param ni Optional integer scalar number of items.
 #' @inheritParams plotting_args
 #' @return A four-element list with structure
 #' ```
@@ -148,7 +149,7 @@ lin_interp_from_prs <- function(x, from, to) {
 #'   +----------------------+-------------+-------------+-------+-----------------+
 #' ```
 #' @export
-ctt_eqp_equate <- function(x.ref, x.new, m = 3, quiet = T, plot = T, border = "black", dir = getwd(), sub.dir = "eqp_equate", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+ctt_eqp_equate <- function(x.ref, x.new, m = 3, quiet = F, plot = T, border = "black", dir = getwd(), sub.dir = "Equipercentile_Equating", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, ni = NULL) {
   ptp::say("Perform an equipercentile equating")                                                                         # user update
   max.m     <- m                                                                                                         # max moments to match
   m         <- 2:m                                                                                                       # all moments to match
@@ -211,30 +212,14 @@ ctt_eqp_equate <- function(x.ref, x.new, m = 3, quiet = T, plot = T, border = "b
   }                                                                                                                      # END FOR
   x <- base::list(m = max.m, lookup.R2N = lookR2N, lookup.N2R = lookN2R, x.R2N = ref, x.N2R = new, ref.pms = rMoms, new.pms = nMoms)
   if (plot) {
-    test <- ptp::p0("Simulated MC Test (simulated via 2PL IRT)")
-    abb <- ptp::p0("mc.test_sim.2pl")
-    ptp::plot_ctt_eqp_equate(x, test, abb, quiet = quiet, border = border, dir = dir, sub.dir = sub.dir, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
+    ni   <- ptp::fork(base::is.null(ni), ptp::max0(x.ref, x.new), ni)
+    sim  <- ptp::caller() == "sim_ctt_mc_eqp_equate"
+    test <- ptp::p0("MC Test with ", ni, " items")
+    abb  <- ptp::p0("MC west with ", ni, " items")
+    test <- ptp::fork(!sim, test, ptp::p0("Simulated ", test, " (simulated via 2PL IRT)"))
+    abb  <- ptp::fork(!sim, abb , ptp::p0(abb, " (sim via 2PL)"))
+    ptp::plot_ctt_eqp_equate(test, abb, x, quiet = quiet, border = border, dir = dir, sub.dir = sub.dir, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
   }
 }
 
-#' @encoding UTF-8
-#' @family ctt
-#' @family sim
-#' @family mc
-#' @family equating
-#' @family equipercentile_equating
-#' @title Conduct Equivalent Groups Equipercentile Equating of Total Raw Scores with Non-presmoothed an Loglinear-Presmoothed Frequency Distributions and Linear Interpolation of Percentile Ranks
-#' @inheritParams sim_xs
-#' @inheritParams ctt_eqp_equate
-#' @return The return value of \code{\link{eqp_equate}}.
-#' @export
-sim_ctt_mc_eqp_equate <- function(ni = 50, np = 10000, rt = 1, mt = c(0, 0), st = c(1, 1), gt = c(0, 0), rb = 0.95, mb = c(-0.1, 0.1), sb = c(1, 1), gb = c(-0.1, 0.1), D = 1.702, m = 3, quiet = T, plot = T, dir = getwd(), sub.dir = "eqp_equate", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  ptp::say("Generate IRT parameters, generate item responses, and perform an equipercentile equating")                                # user update
-  D  <- ptp:::D_value(D)                                                                                                              # validate arg
-  xs <- ptp::sim_xs(ni = ni, np = np, rt = rt, mt = mt, st = st, gt = gt, rb = rb, mb = mb, sb = sb, gb = gb, D = D, quiet = quiet)   # simulate total raw scores
-  xr <- ptp::atoms(xs$x1)                                                                                                             # extract ref-form total raw scores
-  xn <- ptp::atoms(xs$x2)                                                                                                             # extract new-form total raw scores
-  y  <- ptp::ctt_eqp_equate(xr, xn, m = m, quiet = quiet, plot = plot, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
-  base::c(y, base::list(settings = base::list(ni = ni, np = np, rt = rt, mt = mt, st = st, gt = gt, rb = rb, mb = mb, sb = sb, gb = gb, D = D, m = m)))
-  y
-}
+

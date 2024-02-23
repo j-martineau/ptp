@@ -6,157 +6,155 @@
 #' @inheritParams plotting_args
 #' @return A `ggplot` plot object.
 #' @export
-plot_map <- function(scale, quiet = F, sub = NULL, dir = getwd(), sub.dir = "scaling", border = "black", cex = 1, h = 6.5, w = 12.33, dev = "png", dpi = 300, return = T) {
+plot_map <- function(test, scale, quiet = F, sub = NULL, dir = getwd(), sub.dir = "Scaling", border = "black", cex = 1) {
   if (!quiet) {ptp::say("Build raw-to-scaled score mapping plot")}
-  title  <- "Plot of Total Raw Score to Reportable Scaled Score Map"
-  abb    <- "mc.test_sim.irt_score.map"
+  title  <- "Total Raw Score to Reportable Scaled Score Map"
   col.x  <- ptp::ptp_colors(1)[1]
   col.s  <- ptp::ptp_colors(2)[2]
-  K      <- "black"  ;  K10 <- scales::alpha(K, 0.10)    ;  K50  <- scales::alpha(K, 0.50)  ;  G95 <- "grey95"  ;  W   <- "white"                           # color abbreviations for convenience
-  X100   <- col.x    ;  X50 <- scales::alpha(100, 0.50)  ;  S100 <- col.s                   ;  S50 <- scales::alpha(S100, 0.50)                             #   ...
-  pt     <- ggplot2::.pt                                                                                                                                    # divisor for converting ggplot text/label geoms to point size rather than native
-  l      <- ptp:::plot_labs()                                                                                                                               # get the named list of plotting labels
-  lab    <- base::paste0("  ", l$MAP)                                                                                                                       # title for this plot (add non-breaking spaces to move away from right edge)
-  mod    <- scale$settings$model                                                                                                                            # estimated model
-  is2PL  <- mod == "2PL"                                                                                                                                    # whether this is pattern-theta, expected theta, and 1PL theta
-  if (is2PL) {                                                                                                                                              # IF so
-    lookup <- tibble::tibble(x = scale$observeds$x, s = scale$estimates$s)                                                                                  # : build a lookup table from large vectors
-    lookup <- lookup[!base::is.na(lookup$x + lookup$s), ]                                                                                                   # : remove cases with missing values
-    lookup <- dplyr::group_by(lookup, x, s)                                                                                                                 # : group by both variables
-    lookup <- dplyr::summarize(lookup, n = dplyr::n())                                                                                                      # : to get a count of each combination
-  } else {                                                                                                                                                  # ELSE
-    lookup <- base::data.frame(x = scale$lookup$x, s = scale$lookup$s, n = scale$lookup$n)                                                                  # : get only the needed variables from the existing lookup table
-    lookup <- dplyr::group_by(lookup, x, s)                                                                                                                 # : group by total raw score and reportable scaled score
-    lookup <- dplyr::summarize(lookup, n = sum(n, na.rm = T))                                                                                               # : sum the n counts for each group
-  }                                                                                                                                                         # END IF
-  lookup <- dplyr::ungroup(lookup, x, s)                                                                                                                    # ungroup the lookup table
-  nX     <- base::data.frame(x = lookup$x, n = lookup$n)  ;  nS     <- base::data.frame(s = lookup$s, n = lookup$n)                                         # [x] and [s] frequency data frames (may have duplicate [x] or [s] values)
-  nX     <- dplyr::group_by(nX, x)                        ;  nS     <- dplyr::group_by(nS, s)                                                               # group by the variable to be plotted
-  nX     <- dplyr::summarize(nX, n = sum(n))              ;  nS     <- dplyr::summarize(nS, n = sum(n))                                                     # sum their n-counts
-  nX     <- dplyr::ungroup(nX)                            ;  nS     <- dplyr::ungroup(nS)                                                                   # ungroup the frequency data frames
-  for (i in 1:base::nrow(nS)) {                                                                                                                             # FOR EACH reportable scaled score
-    sval <- nS$s[i]                                                                                                                                         # : get the reportable scaled score value
-    nvals <- lookup$n[lookup$s == sval]                                                                                                                     # : get the matching rows of lookup table counts
-    nS$n[i] <- ptp::sum0(nvals)                                                                                                                             # : sum and store the matching counts
-  }                                                                                                                                                         # END FOR
+  K      <- "black"  ;  K10 <- scales::alpha(K, 0.10)    ;  K50  <- scales::alpha(K, 0.50)  ;  G95 <- "grey95"  ;  W   <- "white"                              # color abbreviations for convenience
+  X100   <- col.x    ;  X50 <- scales::alpha(100, 0.50)  ;  S100 <- col.s                   ;  S50 <- scales::alpha(S100, 0.50)                                #   ...
+  pt     <- ggplot2::.pt                                                                                                                                       # divisor for converting ggplot text/label geoms to point size rather than native
+  lab    <- "Total Raw Score to Reportable Scaled Score Map"                                                                                                   # get the named list of plotting labels
+  lab    <- base::paste0("  ", lab)                                                                                                                            # title for this plot (add non-breaking spaces to move away from right edge)
+  mod    <- scale$settings$model                                                                                                                               # estimated model
+  is2PL  <- mod == "2PL"                                                                                                                                       # whether this is pattern-theta, expected theta, and 1PL theta
+  if (is2PL) {                                                                                                                                                 # IF so
+    lookup <- tibble::tibble(x = scale$observeds$x, s = scale$estimates$s)                                                                                     # : build a lookup table from large vectors
+    lookup <- lookup[!base::is.na(lookup$x + lookup$s), ]                                                                                                      # : remove cases with missing values
+    lookup <- dplyr::group_by(lookup, x, s)                                                                                                                    # : group by both variables
+    lookup <- dplyr::summarize(lookup, n = dplyr::n())                                                                                                         # : to get a count of each combination
+  } else {                                                                                                                                                     # ELSE
+    lookup <- base::data.frame(x = scale$lookup$x, s = scale$lookup$s, n = scale$lookup$n)                                                                     # : get only the needed variables from the existing lookup table
+    lookup <- dplyr::group_by(lookup, x, s)                                                                                                                    # : group by total raw score and reportable scaled score
+    lookup <- dplyr::summarize(lookup, n = sum(n, na.rm = T))                                                                                                  # : sum the n counts for each group
+  }                                                                                                                                                            # END IF
+  lookup <- dplyr::ungroup(lookup, x, s)                                                                                                                       # ungroup the lookup table
+  nX     <- base::data.frame(x = lookup$x, n = lookup$n)  ;  nS     <- base::data.frame(s = lookup$s, n = lookup$n)                                            # [x] and [s] frequency data frames (may have duplicate [x] or [s] values)
+  nX     <- dplyr::group_by(nX, x)                        ;  nS     <- dplyr::group_by(nS, s)                                                                  # group by the variable to be plotted
+  nX     <- dplyr::summarize(nX, n = sum(n))              ;  nS     <- dplyr::summarize(nS, n = sum(n))                                                        # sum their n-counts
+  nX     <- dplyr::ungroup(nX)                            ;  nS     <- dplyr::ungroup(nS)                                                                      # ungroup the frequency data frames
+  for (i in 1:base::nrow(nS)) {                                                                                                                                # FOR EACH reportable scaled score
+    sval <- nS$s[i]                                                                                                                                            # : get the reportable scaled score value
+    nvals <- lookup$n[lookup$s == sval]                                                                                                                        # : get the matching rows of lookup table counts
+    nS$n[i] <- ptp::sum0(nvals)                                                                                                                                # : sum and store the matching counts
+  }                                                                                                                                                            # END FOR
   # Plotting values (unscaled) and locations (scaled to plot axis limits)
-  locMinX    <-  0                                 ;  locMaxX    <-  1                                                                                      # the absolute min and max x-axis locations (used to scale all other x-axis values)
-  xbLocMinY  <- -2                                 ;  xbLocMaxY  <- -1.5                                                                                    # absolute locations of bottom and top of raw score boxes (where raw score labels would go if labeled)
-  xbMinValX  <- -0.5                               ;  xbMaxValX  <-  ptp::max0(nX$x) + 0.5                                                                  # subtract 0.5 from raw score = 0 for the left edge of leftmost box, add 0.5 to raw score = max for the right edge of rightmost box
-  xbValsX1   <-  nX$x - 0.5                        ;  xbValsX2   <-  nX$x + 0.5                                                                             # subtract 0.5 from each raw score to get its box's left edge, add 0.5 to each raw score to get its box's right edge
-  sbLocMinY  <-  1.5                               ;  sbLocMaxY  <-  2                                                                                      # absolute locations of bottom and top of scaled score boxes (where scaled score labels would go if labeled)
-  sbMinValX  <-  ptp::min0(nS$s) - 0.5             ;  sbMaxValX  <-  ptp::max0(nS$s) + 0.5                                                                  # subtract 0.5 from scaled score = min for the left edge of leftmost box, add 0.5 to scaled score = max for the right edge of rightmost box
-  sbValsX1   <-  nS$s - 0.5                        ;  sbValsX2   <-  nS$s + 0.5                                                                             # subtract 0.5 from each scaled score to get its box's left edge, add 0.5 to each scaled score to get its box's right edge
-  xfLocMinY  <- -8                                 ;  xfLocMaxY  <- -2.03                                                                                   # minimum and maximum absolute y-axis locations for raw score frequencies columns/bars
-  xfMinValY  <- -ptp::max0(nX$n)                   ;  xfMaxValY  <-  0                                                                                      # minimum value for raw score frequencies is the negative of its max frequency (to invert the column chart), maximum value is zero frequency
-  xfValsX1   <-  nX$x - 0.5                        ;  xfValsX2   <-  nX$x + 0.5                                                                             # subtract 0.5 from each raw score with non-zero frequency for left edge of column; add 0.5 for right edges
-  xfValsY1   <- -nX$n                              ;  xfValsY2   <-  0                                                                                      # take the negative of each raw score frequency to invert column chart as the minimum column y-value; 0 as max column y-value
-  sfLocMinY  <-  2.03                              ;  sfLocMaxY  <-  8                                                                                      # minimum and maximum absolute y-axis locations for scaled score frequencies columns/bars
-  sfMinValY  <-  0                                 ;  sfMaxValY  <-  ptp::max0(nS$n)                                                                        # minimum value for scaled score frequencies is zero; maximum value of scaled score frequency
-  sfValsX1   <-  nS$s - 0.5                        ;  sfValsX2   <-  nS$s + 0.5                                                                             # subtract 0.5 from each scaled score with non-zero frequency for left edge of column; add 0.5 for right edges
-  sfValsY1   <-  0                                 ;  sfValsY2   <-  nS$n                                                                                   # zero is minimum y-value for each scaled score column; its frequency is its maximum y-value for each column
-  lft        <- -0.25                              ;  rgt        <-  1.03                                                                                   # leftmost and rightmost x-axis locations (bounds on x-axis with pad of 3/100 of range on either side)
-  bot        <- -8.48                              ;  top        <-  8.48                                                                                   # bottommost and topmost y-axis locations (bounds on y-axis with pad of 3/100 of range on either side)
-  RngLocX    <-  1                                 ;  RngLocY    <-  sfLocMaxY - xfLocMinY
-  borderX1   <- -0.005                             ;  borderY1   <-  xfLocMinY - 0.05 * RngLocY                                                             # left and bottom edges locations of panel border
-  borderX2   <-  1.005                             ;  borderY2   <-  sfLocMaxY + 0.05 * RngLocY                                                             # right and top edge locations of panel border
-  xTickY1    <-  borderY1 - 0.015 * RngLocY        ;  xTickY2    <-  borderY1
-  sTickY1    <-  borderY2                          ;  sTickY2    <-  borderY2 + 0.015 * RngLocY
-  yTickX1    <-  borderX2                          ;  yTickX2    <-  borderX2 + 0.007 * RngLocX
-  xLabY      <-  borderY1 - 0.025 * RngLocY        ;  sLabY      <-  borderY2 + 0.025 * RngLocY
-  yLabX      <-  borderX2 + 0.015 * RngLocX
+  locMinX    <-  0                                 ;  locMaxX    <-  1                                                                                         # the absolute min and max x-axis locations (used to scale all other x-axis values)
+  xbLocMinY  <- -2                                 ;  xbLocMaxY  <- -1.5                                                                                       # absolute locations of bottom and top of raw score boxes (where raw score labels would go if labeled)
+  xbMinValX  <- -0.5                               ;  xbMaxValX  <-  ptp::max0(nX$x) + 0.5                                                                     # subtract 0.5 from raw score = 0 for the left edge of leftmost box, add 0.5 to raw score = max for the right edge of rightmost box
+  xbValsX1   <-  nX$x - 0.5                        ;  xbValsX2   <-  nX$x + 0.5                                                                                # subtract 0.5 from each raw score to get its box's left edge, add 0.5 to each raw score to get its box's right edge
+  sbLocMinY  <-  1.5                               ;  sbLocMaxY  <-  2                                                                                         # absolute locations of bottom and top of scaled score boxes (where scaled score labels would go if labeled)
+  sbMinValX  <-  ptp::min0(nS$s) - 0.5             ;  sbMaxValX  <-  ptp::max0(nS$s) + 0.5                                                                     # subtract 0.5 from scaled score = min for the left edge of leftmost box, add 0.5 to scaled score = max for the right edge of rightmost box
+  sbValsX1   <-  nS$s - 0.5                        ;  sbValsX2   <-  nS$s + 0.5                                                                                # subtract 0.5 from each scaled score to get its box's left edge, add 0.5 to each scaled score to get its box's right edge
+  xfLocMinY  <- -8                                 ;  xfLocMaxY  <- -2.03                                                                                      # minimum and maximum absolute y-axis locations for raw score frequencies columns/bars
+  xfMinValY  <- -ptp::max0(nX$n)                   ;  xfMaxValY  <-  0                                                                                         # minimum value for raw score frequencies is the negative of its max frequency (to invert the column chart), maximum value is zero frequency
+  xfValsX1   <-  nX$x - 0.5                        ;  xfValsX2   <-  nX$x + 0.5                                                                                # subtract 0.5 from each raw score with non-zero frequency for left edge of column; add 0.5 for right edges
+  xfValsY1   <- -nX$n                              ;  xfValsY2   <-  0                                                                                         # take the negative of each raw score frequency to invert column chart as the minimum column y-value; 0 as max column y-value
+  sfLocMinY  <-  2.03                              ;  sfLocMaxY  <-  8                                                                                         # minimum and maximum absolute y-axis locations for scaled score frequencies columns/bars
+  sfMinValY  <-  0                                 ;  sfMaxValY  <-  ptp::max0(nS$n)                                                                           # minimum value for scaled score frequencies is zero; maximum value of scaled score frequency
+  sfValsX1   <-  nS$s - 0.5                        ;  sfValsX2   <-  nS$s + 0.5                                                                                # subtract 0.5 from each scaled score with non-zero frequency for left edge of column; add 0.5 for right edges
+  sfValsY1   <-  0                                 ;  sfValsY2   <-  nS$n                                                                                      # zero is minimum y-value for each scaled score column; its frequency is its maximum y-value for each column
+  lft        <- -0.25                              ;  rgt        <-  1.03                                                                                      # leftmost and rightmost x-axis locations (bounds on x-axis with pad of 3/100 of range on either side)
+  bot        <- -8.48                              ;  top        <-  8.48                                                                                      # bottommost and topmost y-axis locations (bounds on y-axis with pad of 3/100 of range on either side)
+  RngLocX    <-  1                                 ;  RngLocY    <-  sfLocMaxY - xfLocMinY                                                                     # ranges of x and y locations
+  borderX1   <- -0.005                             ;  borderY1   <-  xfLocMinY - 0.05 * RngLocY                                                                # left and bottom edges locations of panel border
+  borderX2   <-  1.005                             ;  borderY2   <-  sfLocMaxY + 0.05 * RngLocY                                                                # right and top edge locations of panel border
+  xTickY1    <-  borderY1 - 0.015 * RngLocY        ;  xTickY2    <-  borderY1                                                                                  # raw score tick vertical starts and stops
+  sTickY1    <-  borderY2                          ;  sTickY2    <-  borderY2 + 0.015 * RngLocY                                                                # scaled score tick vertical starts and stops
+  yTickX1    <-  borderX2                          ;  yTickX2    <-  borderX2 + 0.007 * RngLocX                                                                # x-axis tick horizontal starts and stops
+  xLabY      <-  borderY1 - 0.025 * RngLocY        ;  sLabY      <-  borderY2 + 0.025 * RngLocY                                                                # x- and s-axis label vertical locations
+  yLabX      <-  borderX2 + 0.015 * RngLocX                                                                                                                    # y-axis label horizontal locations
   # Plotting data frames
-  PB <- tibble::tibble(x1 = borderX1, x2 = borderX2, y1 = borderY1, y2 = borderY2)                                                                          # DF for panel border
-  XB <- tibble::tibble(                                                                                                                                     # DF for raw score boxes
-    x1 = ptp:::scale_reg(xbValsX1, xbMinValX, xbMaxValX, locMinX, locMaxX),                                                                                 #  scale left edges to the [0, 1] interval for all x-axis locations
-    x2 = ptp:::scale_reg(xbValsX2, xbMinValX, xbMaxValX, locMinX, locMaxX),                                                                                 #  scale right edges...
-    y1 = xbLocMinY,                                                                                                                                         #  bottom edges do not need scaling
-    y2 = xbLocMaxY                                                                                                                                          #  top edges do not need scaling
-  )                                                                                                                                                         # END DF
-  SB <- tibble::tibble(                                                                                                                                     # DF for scaled score boxes
-    x1 = ptp:::scale_reg(sbValsX1, sbMinValX, sbMaxValX, locMinX, locMaxX),                                                                                 #  scale left edges to the [0, 1] interval for x-axis locations
-    x2 = ptp:::scale_reg(sbValsX2, sbMinValX, sbMaxValX, locMinX, locMaxX),                                                                                 #  scale right edges...
-    y1 = sbLocMinY,                                                                                                                                         #  bottom edges do not need scaling
-    y2 = sbLocMaxY                                                                                                                                          #  top edges do not need scaling
-  )                                                                                                                                                         # END DF
-  XF <- tibble::tibble(                                                                                                                                     # DF for raw score frequency columns
-    x1 = ptp:::scale_reg(xfValsX1, xbMinValX, xbMaxValX, locMinX  , locMaxX  ),                                                                             #  scale left edges
-    x2 = ptp:::scale_reg(xfValsX2, xbMinValX, xbMaxValX, locMinX  , locMaxX  ),                                                                             #  scale right edges
-    y1 = ptp:::scale_reg(xfValsY1, xfMinValY, xfMaxValY, xfLocMinY, xfLocMaxY),                                                                             #  scale bottom edges
-    y2 = ptp:::scale_reg(xfValsY2, xfMinValY, xfMaxValY, xfLocMinY, xfLocMaxY)                                                                              #  scale top edges
-  )                                                                                                                                                         # END DF
-  SF <- tibble::tibble(                                                                                                                                     # DF for scaled score frequency columns
-    x1 = ptp:::scale_reg(sfValsX1, sbMinValX, sbMaxValX, locMinX  , locMaxX  ),                                                                             #  scale left edges
-    x2 = ptp:::scale_reg(sfValsX2, sbMinValX, sbMaxValX, locMinX  , locMaxX  ),                                                                             #  scale right edges
-    y1 = ptp:::scale_reg(sfValsY1, sfMinValY, sfMaxValY, sfLocMinY, sfLocMaxY),                                                                             #  scale bottom edges
-    y2 = ptp:::scale_reg(sfValsY2, sfMinValY, sfMaxValY, sfLocMinY, sfLocMaxY)                                                                              #  scale top edges
-  )                                                                                                                                                         # END DF
+  PB <- tibble::tibble(x1 = borderX1, x2 = borderX2, y1 = borderY1, y2 = borderY2)                                                                             # DF for panel border
+  XB <- tibble::tibble(                                                                                                                                        # DF for raw score boxes
+    x1 = ptp:::scale_reg(xbValsX1, xbMinValX, xbMaxValX, locMinX, locMaxX),                                                                                    #  scale left edges to the [0, 1] interval for all x-axis locations
+    x2 = ptp:::scale_reg(xbValsX2, xbMinValX, xbMaxValX, locMinX, locMaxX),                                                                                    #  scale right edges...
+    y1 = xbLocMinY,                                                                                                                                            #  bottom edges do not need scaling
+    y2 = xbLocMaxY                                                                                                                                             #  top edges do not need scaling
+  )                                                                                                                                                            # END DF
+  SB <- tibble::tibble(                                                                                                                                        # DF for scaled score boxes
+    x1 = ptp:::scale_reg(sbValsX1, sbMinValX, sbMaxValX, locMinX, locMaxX),                                                                                    #  scale left edges to the [0, 1] interval for x-axis locations
+    x2 = ptp:::scale_reg(sbValsX2, sbMinValX, sbMaxValX, locMinX, locMaxX),                                                                                    #  scale right edges...
+    y1 = sbLocMinY,                                                                                                                                            #  bottom edges do not need scaling
+    y2 = sbLocMaxY                                                                                                                                             #  top edges do not need scaling
+  )                                                                                                                                                            # END DF
+  XF <- tibble::tibble(                                                                                                                                        # DF for raw score frequency columns
+    x1 = ptp:::scale_reg(xfValsX1, xbMinValX, xbMaxValX, locMinX  , locMaxX  ),                                                                                #  scale left edges
+    x2 = ptp:::scale_reg(xfValsX2, xbMinValX, xbMaxValX, locMinX  , locMaxX  ),                                                                                #  scale right edges
+    y1 = ptp:::scale_reg(xfValsY1, xfMinValY, xfMaxValY, xfLocMinY, xfLocMaxY),                                                                                #  scale bottom edges
+    y2 = ptp:::scale_reg(xfValsY2, xfMinValY, xfMaxValY, xfLocMinY, xfLocMaxY)                                                                                 #  scale top edges
+  )                                                                                                                                                            # END DF
+  SF <- tibble::tibble(                                                                                                                                        # DF for scaled score frequency columns
+    x1 = ptp:::scale_reg(sfValsX1, sbMinValX, sbMaxValX, locMinX  , locMaxX  ),                                                                                #  scale left edges
+    x2 = ptp:::scale_reg(sfValsX2, sbMinValX, sbMaxValX, locMinX  , locMaxX  ),                                                                                #  scale right edges
+    y1 = ptp:::scale_reg(sfValsY1, sfMinValY, sfMaxValY, sfLocMinY, sfLocMaxY),                                                                                #  scale bottom edges
+    y2 = ptp:::scale_reg(sfValsY2, sfMinValY, sfMaxValY, sfLocMinY, sfLocMaxY)                                                                                 #  scale top edges
+  )                                                                                                                                                            # END DF
   # axis grid and label data frames
-  xLabs   <- base::pretty(nX$x            , 10)  ;  xLabs  <-  xLabs[xLabs  >= 0         & xLabs  <=  xbMaxValX]                                            # raw score x-axis labels
-  sLabs   <- base::pretty(nS$s            , 10)  ;  sLabs  <-  sLabs[sLabs  >= sbMinValX & sLabs  <=  sbMaxValX]                                            # scaled score x-axis labels
-  xfLabs  <- base::pretty(base::c(0, nX$n),  5)  ;  xfLabs <- xfLabs[xfLabs >= 0         & xfLabs <= -xfMinValY]                                            # raw score frequency y-axis labels
-  sfLabs  <- base::pretty(base::c(0, nS$n),  5)  ;  sfLabs <- sfLabs[sfLabs >= 0         & sfLabs <=  sfMaxValY]                                            # scaled score frequency y-axis labels
-  xLocsX  <- ptp:::scale_reg( xLabs , xbMinValX, xbMaxValX, locMinX  , locMaxX  )                                                                           # x locations for raw score x-axis ticks
-  sLocsX  <- ptp:::scale_reg( sLabs , sbMinValX, sbMaxValX, locMinX  , locMaxX  )                                                                           # x locations for scaled-score x-axis ticks
-  xfLocsY <- ptp:::scale_reg(-xfLabs, xfMinValY, xfMaxValY, xfLocMinY, xfLocMaxY)                                                                           # y locations for raw score frequency y-axis ticks
-  sfLocsY <- ptp:::scale_reg( sfLabs, sfMinValY, sfMaxValY, sfLocMinY, sfLocMaxY)                                                                           # y locations for raw score frequency y-axis ticks
-  XT  <- tibble::tibble(x = xLocsX , xend = x      , y = xTickY1, yend = xTickY2)                                                                           # raw score ticks tibble
-  ST  <- tibble::tibble(x = sLocsX , xend = x      , y = sTickY1, yend = sTickY2)                                                                           # scaled score ticks tibble
-  XFT <- tibble::tibble(x = yTickX1, xend = yTickX2, y = xfLocsY, yend = y      )                                                                           # raw score frequency ticks tibble
-  SFT <- tibble::tibble(x = yTickX1, xend = yTickX2, y = sfLocsY, yend = y      )                                                                           # scaled score frequency ticks tibble
-  TT  <- base::rbind(XT, ST, XFT, SFT)                                                                                                                      # ticks tibble
-  XL  <- tibble::tibble(x = xLocsX, y = xLabY  , label = xLabs , color = X100, hjust = 0.5, vjust = 1.0)                                                    # raw score grid labels tibble
-  SL  <- tibble::tibble(x = sLocsX, y = sLabY  , label = sLabs , color = S100, hjust = 0.5, vjust = 0.0)                                                    # scaled score grid labels tibble
-  XFL <- tibble::tibble(x = yLabX , y = xfLocsY, label = xfLabs, color = X100, hjust = 0.0, vjust = 0.5)                                                    # raw score frequency grid labels tibble
-  SFL <- tibble::tibble(x = yLabX , y = sfLocsY, label = sfLabs, color = S100, hjust = 0.0, vjust = 0.5)                                                    # scaled score frequency grid labels tibble
-  LT  <- base::rbind(XL, SL, XFL, SFL)                                                                                                                      # labels tibble for x axes
+  xLabs   <- base::pretty(nX$x            , 10)  ;  xLabs  <-  xLabs[xLabs  >= 0         & xLabs  <=  xbMaxValX]                                               # raw score x-axis labels
+  sLabs   <- base::pretty(nS$s            , 10)  ;  sLabs  <-  sLabs[sLabs  >= sbMinValX & sLabs  <=  sbMaxValX]                                               # scaled score x-axis labels
+  xfLabs  <- base::pretty(base::c(0, nX$n),  5)  ;  xfLabs <- xfLabs[xfLabs >= 0         & xfLabs <= -xfMinValY]                                               # raw score frequency y-axis labels
+  sfLabs  <- base::pretty(base::c(0, nS$n),  5)  ;  sfLabs <- sfLabs[sfLabs >= 0         & sfLabs <=  sfMaxValY]                                               # scaled score frequency y-axis labels
+  xLocsX  <- ptp:::scale_reg( xLabs , xbMinValX, xbMaxValX, locMinX  , locMaxX  )                                                                              # x locations for raw score x-axis ticks
+  sLocsX  <- ptp:::scale_reg( sLabs , sbMinValX, sbMaxValX, locMinX  , locMaxX  )                                                                              # x locations for scaled-score x-axis ticks
+  xfLocsY <- ptp:::scale_reg(-xfLabs, xfMinValY, xfMaxValY, xfLocMinY, xfLocMaxY)                                                                              # y locations for raw score frequency y-axis ticks
+  sfLocsY <- ptp:::scale_reg( sfLabs, sfMinValY, sfMaxValY, sfLocMinY, sfLocMaxY)                                                                              # y locations for raw score frequency y-axis ticks
+  XT  <- tibble::tibble(x = xLocsX , xend = x      , y = xTickY1, yend = xTickY2)                                                                              # raw score ticks tibble
+  ST  <- tibble::tibble(x = sLocsX , xend = x      , y = sTickY1, yend = sTickY2)                                                                              # scaled score ticks tibble
+  XFT <- tibble::tibble(x = yTickX1, xend = yTickX2, y = xfLocsY, yend = y      )                                                                              # raw score frequency ticks tibble
+  SFT <- tibble::tibble(x = yTickX1, xend = yTickX2, y = sfLocsY, yend = y      )                                                                              # scaled score frequency ticks tibble
+  TT  <- base::rbind(XT, ST, XFT, SFT)                                                                                                                         # ticks tibble
+  XL  <- tibble::tibble(x = xLocsX, y = xLabY  , label = xLabs , color = X100, hjust = 0.5, vjust = 1.0)                                                       # raw score grid labels tibble
+  SL  <- tibble::tibble(x = sLocsX, y = sLabY  , label = sLabs , color = S100, hjust = 0.5, vjust = 0.0)                                                       # scaled score grid labels tibble
+  XFL <- tibble::tibble(x = yLabX , y = xfLocsY, label = xfLabs, color = X100, hjust = 0.0, vjust = 0.5)                                                       # raw score frequency grid labels tibble
+  SFL <- tibble::tibble(x = yLabX , y = sfLocsY, label = sfLabs, color = S100, hjust = 0.0, vjust = 0.5)                                                       # scaled score frequency grid labels tibble
+  LT  <- base::rbind(XL, SL, XFL, SFL)                                                                                                                         # labels tibble for x axes
   # Labels and plotting locations
-  lX <- 0                                                                                                                                                   # x location of plotting labels for raw and scaled scores
-  lY <- base::c(-4.5 , -1.75 , 0    , 1.75 , 4.5 )                                                                                                          # y locations of plotting labels for raw and scaled scores
-  lL <- base::c( l$mf,  l$mrs, l$map, l$mss, l$mf)                                                                                                          # labels to be plotted
-  lC <- base::c( X100,  X100 , K    , S100 , S100)                                                                                                          # colors of plotted labels
-  pC <- ptp::fork(is2PL, NA, K50)                                                                                                                           # polygon colors (none for pattern-scored.)
-  pins <- base::data.frame(x = base::c(lft, rgt), y = base::c(bot, top))                                                                                    # data frame for plotting invisible dots at anchor points
+  lX <- -0.03                                                                                                                                                  # x location of plotting labels for raw and scaled scores
+  lY <- base::c(-4.5 , -1.75 , 0    , 1.75 , 4.5 )                                                                                                             # y locations of plotting labels for raw and scaled scores
+  lL <- base::c("Frequency",  "Total raw score (x)", "Score map", "Reportable scaled score", "Frequency")                                                      # labels to be plotted
+  lC <- base::c( X100,  X100 , K    , S100 , S100)                                                                                                             # colors of plotted labels
+  pC <- ptp::fork(is2PL, NA, K50)                                                                                                                              # polygon colors (none for pattern-scored)
+  pins <- base::data.frame(x = base::c(lft, rgt), y = base::c(bot, top))                                                                                       # data frame for plotting invisible dots at anchor points
   # Plotting data frame for raw to scaled score mapping
-  MP <- NULL                                                                                                                                                # initialize the data frame
-  if (is2PL) {                                                                                                                                              # IF not a one-to-one lookup table
-    xvals <- base::unique(lookup$x[!base::is.na(lookup$x)])                                                                                                 # get all unique, raw score values
-    for (xval in xvals) {                                                                                                                                   # : FOR each raw score value
-      index <- base::which(lookup$x == xval)                                                                                                                # : : index matching values from the lookup table
-      if (ptp::N(index) > 0) {                                                                                                                              # : : IF there are any
-        sMin <- ptp::min0(lookup$s[index])                                                                                                                  # : : : get the minimum associated reportable scaled score
-        sMax <- ptp::max0(lookup$s[index])                                                                                                                  # : : : get the maximum associated reportable scaled score
-        BLx  <- ptp:::scale_reg(xval - 0.35, xbMinValX, xbMaxValX, locMinX, locMaxX)                                                                        # : : : scale the bottom-left corner x- value
-        BRx  <- ptp:::scale_reg(xval + 0.35, xbMinValX, xbMaxValX, locMinX, locMaxX)                                                                        # : : : scale the bottom-right corner x- value
-        TLx  <- ptp:::scale_reg(sMin - 0.35, sbMinValX, sbMaxValX, locMinX, locMaxX)                                                                        # : : : scale the top-left corner x- value
-        TRx  <- ptp:::scale_reg(sMax + 0.35, sbMinValX, sbMaxValX, locMinX, locMaxX)                                                                        # : : : scale the top-right corner x- value
-        BLy  <- BRy <- -1.47                                                                                                                                # : : : bottom corner y-locations
-        TLy  <- TRy <-  1.47                                                                                                                                # : : : top corner y-locations
-        temp <- base::data.frame(x = base::c(BLx, TLx, TRx, BRx), y = base::c(BLy, TLy, TRy, BRy), grp = xval)                                              # : : : data frame for this mapping polygon
-        if (base::is.null(MP)) {MP <- temp} else {MP <- base::rbind(MP, temp)}                                                                              # : : : store as result or append to the result
-      }                                                                                                                                                     # : : END IF
-    }                                                                                                                                                       # : END FOR
-  } else {                                                                                                                                                  # ELSE
-    svals <- lookup$s[!base::is.na(lookup$s)]                                                                                                               # : get non-NA scaled score values
-    ns <- ptp::N(svals)                                                                                                                                     # : the number of reportable scaled score values
-    for (i in 1:ns) {                                                                                                                                       # : FOR each scaled score value
-      sval <- svals[i]                                                                                                                                      # : : get its value
-      xvals <- lookup$x[lookup$s == sval]                                                                                                                   # : : get matching raw score values
-      if (ptp::N(xvals) > 0) {                                                                                                                              # : : IF there are any
-        xmin <- ptp::min0(xvals)                                                                                                                            # : : : get the min raw score value
-        xmax <- ptp::max0(xvals)                                                                                                                            # : : : get the max raw score value
-        BLx  <- ptp:::scale_reg(xmin - 0.35, xbMinValX, xbMaxValX, locMinX, locMaxX)                                                                        # : : : scale the bottom-left corner x- value
-        BRx  <- ptp:::scale_reg(xmax + 0.35, xbMinValX, xbMaxValX, locMinX, locMaxX)                                                                        # : : : scale the bottom-right corner x- value
-        TLx  <- ptp:::scale_reg(sval - 0.35, sbMinValX, sbMaxValX, locMinX, locMaxX)                                                                        # : : : scale the top-left corner x- value
-        TRx  <- ptp:::scale_reg(sval + 0.35, sbMinValX, sbMaxValX, locMinX, locMaxX)                                                                        # : : : scale the top-right corner x- value
-        BLy  <- BRy <- -1.47                                                                                                                                # : : : bottom corner y-locations
-        TLy  <- TRy <-  1.47                                                                                                                                # : : : top corner y-locations
-        temp <- base::data.frame(x = base::c(BLx, TLx, TRx, BRx), y = base::c(BLy, TLy, TRy, BRy), grp = i)                                                 # : : : data frame for this mapping polygon
-        if (base::is.null(MP)) {MP <- temp} else {MP <- base::rbind(MP, temp)}                                                                              # : : : store as result or append to the result
-      }                                                                                                                                                     # : : END IF
-    }                                                                                                                                                       # : END FOR
-  }                                                                                                                                                         # END IF
-  # Build the plot
+  MP <- NULL                                                                                                                                                   # initialize the data frame
+  if (is2PL) {                                                                                                                                                 # IF not a one-to-one lookup table
+    xvals <- base::unique(lookup$x[!base::is.na(lookup$x)])                                                                                                    # get all unique, raw score values
+    for (xval in xvals) {                                                                                                                                      # : FOR each raw score value
+      index <- base::which(lookup$x == xval)                                                                                                                   # : : index matching values from the lookup table
+      if (ptp::N(index) > 0) {                                                                                                                                 # : : IF there are any
+        sMin <- ptp::min0(lookup$s[index])                                                                                                                     # : : : get the minimum associated reportable scaled score
+        sMax <- ptp::max0(lookup$s[index])                                                                                                                     # : : : get the maximum associated reportable scaled score
+        BLx  <- ptp:::scale_reg(xval - 0.35, xbMinValX, xbMaxValX, locMinX, locMaxX)                                                                           # : : : scale the bottom-left corner x- value
+        BRx  <- ptp:::scale_reg(xval + 0.35, xbMinValX, xbMaxValX, locMinX, locMaxX)                                                                           # : : : scale the bottom-right corner x- value
+        TLx  <- ptp:::scale_reg(sMin - 0.35, sbMinValX, sbMaxValX, locMinX, locMaxX)                                                                           # : : : scale the top-left corner x- value
+        TRx  <- ptp:::scale_reg(sMax + 0.35, sbMinValX, sbMaxValX, locMinX, locMaxX)                                                                           # : : : scale the top-right corner x- value
+        BLy  <- BRy <- -1.47                                                                                                                                   # : : : bottom corner y-locations
+        TLy  <- TRy <-  1.47                                                                                                                                   # : : : top corner y-locations
+        temp <- base::data.frame(x = base::c(BLx, TLx, TRx, BRx), y = base::c(BLy, TLy, TRy, BRy), grp = xval)                                                 # : : : data frame for this mapping polygon
+        if (base::is.null(MP)) {MP <- temp} else {MP <- base::rbind(MP, temp)}                                                                                 # : : : store as result or append to the result
+      }                                                                                                                                                        # : : END IF
+    }                                                                                                                                                          # : END FOR
+  } else {                                                                                                                                                     # ELSE
+    svals <- lookup$s[!base::is.na(lookup$s)]                                                                                                                  # : get non-NA scaled score values
+    ns <- ptp::N(svals)                                                                                                                                        # : the number of reportable scaled score values
+    for (i in 1:ns) {                                                                                                                                          # : FOR each scaled score value
+      sval <- svals[i]                                                                                                                                         # : : get its value
+      xvals <- lookup$x[lookup$s == sval]                                                                                                                      # : : get matching raw score values
+      if (ptp::N(xvals) > 0) {                                                                                                                                 # : : IF there are any
+        xmin <- ptp::min0(xvals)                                                                                                                               # : : : get the min raw score value
+        xmax <- ptp::max0(xvals)                                                                                                                               # : : : get the max raw score value
+        BLx  <- ptp:::scale_reg(xmin - 0.35, xbMinValX, xbMaxValX, locMinX, locMaxX)                                                                           # : : : scale the bottom-left corner x- value
+        BRx  <- ptp:::scale_reg(xmax + 0.35, xbMinValX, xbMaxValX, locMinX, locMaxX)                                                                           # : : : scale the bottom-right corner x- value
+        TLx  <- ptp:::scale_reg(sval - 0.35, sbMinValX, sbMaxValX, locMinX, locMaxX)                                                                           # : : : scale the top-left corner x- value
+        TRx  <- ptp:::scale_reg(sval + 0.35, sbMinValX, sbMaxValX, locMinX, locMaxX)                                                                           # : : : scale the top-right corner x- value
+        BLy  <- BRy <- -1.47                                                                                                                                   # : : : bottom corner y-locations
+        TLy  <- TRy <-  1.47                                                                                                                                   # : : : top corner y-locations
+        temp <- base::data.frame(x = base::c(BLx, TLx, TRx, BRx), y = base::c(BLy, TLy, TRy, BRy), grp = i)                                                    # : : : data frame for this mapping polygon
+        if (base::is.null(MP)) {MP <- temp} else {MP <- base::rbind(MP, temp)}                                                                                 # : : : store as result or append to the result
+      }                                                                                                                                                        # : : END IF
+    }                                                                                                                                                          # : END FOR
+  }                                                                                                                                                            # END IF
   p <- ggplot2::ggplot(data = pins, mapping = ggplot2::aes(x = x, y = y))                                                                                      # initialize plot with pins
   p <- p + ggplot2::geom_point(shape = "."   , color = G95, na.rm = T)                                                                                         # plot the pins as grey90 on a grey90 background (see internal function `finish`)
   p <- p + ggplot2::annotate(geom = "text"   , x = lX, y = lY, label = lL, color = lC, hjust = 1, vjust = 0.5, fontface = "bold", size = 14 / pt, na.rm = T)   # add left-side axis labels
@@ -168,9 +166,7 @@ plot_map <- function(scale, quiet = F, sub = NULL, dir = getwd(), sub.dir = "sca
   p <- p + ggplot2::annotate(geom = "rect"   , color = S100, fill = S50 , xmin = SF$x1, xmax = SF$x2, ymin = SF$y1, ymax = SF$y2, linewidth = 0.15, na.rm = T) # add the scaled-score frequency columns
   p <- p + ggplot2::annotate(geom = "polygon", color = pC, fill = K10, x = MP$x, y = MP$y, group = MP$grp, linewidth = 0.1, na.rm = T)                         # add mapping polygons
   p <- p + ggplot2::annotate(geom = "segment", x = TT$x, xend = TT$xend, y = TT$y, yend = TT$yend, color = K, linewidth = 0.25)                                # add ticks
-  p <- ptp:::polish_plot(p, title = title, blank = T, sub = sub, border = border, cex = cex)
-  if (return) {return(p)}
-  ptp::process_plots(p, quiet = quiet, abb = abb, dir = getwd(), sub.dir = NULL, h = 6.5, w = 6.5, dev = "png", dpi = 300)
+  ptp:::polish_plot(p, title = title, blank = T, test = test, sub = sub, border = border, cex = cex)
 }
 
 #' @encoding UTF-8
@@ -181,11 +177,9 @@ plot_map <- function(scale, quiet = F, sub = NULL, dir = getwd(), sub.dir = "sca
 #' @inheritParams plotting_args
 #' @return A `ggplot` plot object.
 #' @export
-plot_X <- function(X, sub = NULL, quiet = F, dir = getwd(), sub.dir = "scaling", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+plot_X <- function(test, X, sub = NULL, quiet = F, border = "black", cex = 1) {
   if (!quiet) {ptp::say("Build item scores plot")}
   title <- "Plot of Item Score Matrix"
-  test <- "Simulated MC Test (simulated as dichotomous IRT)"
-  abb <- "mc.test_sim.irt"
   col <- ptp::ptp_colors(1)
   np <- base::nrow(X)  ;  ni  <- base::ncol(X)                                                                           # person and item counts
   j  <- base::as.vector(base::c(-0.5, base::matrix(base::rep(1:np, ni), ncol = ni           ), np + 0.5))                # index each value of [x] by person + boundary cases
@@ -197,9 +191,7 @@ plot_X <- function(X, sub = NULL, quiet = F, dir = getwd(), sub.dir = "scaling",
   p  <- p + ggplot2::scale_fill_gradient(low = "grey95", high = col)                                                     # set the bin count color scale
   p  <- p + ggplot2::scale_x_continuous(expand = ggplot2::expansion())                                                   # don't pad the plotting panel with whitespace
   p  <- p + ggplot2::scale_y_continuous(expand = ggplot2::expansion())                                                   #   ...
-  p  <- ptp:::polish_plot(p, title = title, sub = sub, x.lab = "θ", y.lab = "frequency", test = test, panel = F, border = border, cex = cex, quiet = quiet)
-  if (return) {return(p)}
-  ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
+  ptp:::polish_plot(p, title = title, sub = sub, x.lab = "θ", y.lab = "frequency", test = test, panel = F, border = border, cex = cex, quiet = quiet)
 }
 
 #' @encoding UTF-8
@@ -224,62 +216,53 @@ plot_scales <- function() {utils::help("plot_test_scales", package = "ptp")}
 #'   \item Mapping of total raw scores to reportable scaled scores.
 #' }
 #' @export
-plot_scale <- function(test, abb, scale, sub = NULL, quiet = F, dir = getwd(), sub.dir = "scaling", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+plot_scale <- function(test, abb, scale, sub = NULL, quiet = F, dir = getwd(), sub.dir = "Scaling", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, map.w = 12.33, form = NULL) {
 
-  if (!quiet) {ptp::say("Build requested plots")}                                                                       # update user
-
-  simSubs <- ptp::.sub_sim(scale)                                                                            # build subtitle for plots of simulated (known, observed, and estimated) values
-  sclSubs <- ptp::.sub_scale(scale)                                                                               # build subtitle for plots involving scaled values
-
-  mod    <- scale$settings$model                                                                                         # estimated model
-  met    <- base::sub("_", ".", scale$params$method, fixed = T)                                                          # scaling method
-  tau    <- scale$params$tau                                                                                             # underlying score scale
-  prefix <- base::paste0(ptp::atoms("scale", mod, met, prefix), collapse = "_")                                          # create the plot file name prefix
-
-  E      <- scale$estimates                                                                                              # list of named estimated values
-  O      <- scale$observeds                                                                                              # list of named observed values
-  K      <- scale$knowns                                                                                                 # list of named known values
-
+  if (!quiet) {ptp::say("Build requested plots")}                                                                        # update user
+  simSubs <- ptp::.sub_sim(scale)                                                                                        # build subtitle for plots of simulated (known, observed, and estimated) values
+  sclSubs <- ptp::.sub_scale(scale)                                                                                      # build subtitle for plots involving scaled values
+  mod  <- scale$settings$model                                                                                           # estimated model
+  met  <- base::sub("_", ".", scale$params$method, fixed = T)                                                            # scaling method
+  pref <- base::c("Scale", mod, met, ptp::fork(base::is.null(form), NULL, base::c("form", form)))                        # elements of the plot file name prefix
+  abb  <- ptp::p0(pref, abb, collapse = "_")                                                                             # create the plot file name prefix
+  E    <- scale$estimates                                                                                                # list of named estimated values
+  O    <- scale$observeds                                                                                                # list of named observed values
+  K    <- scale$knowns                                                                                                   # list of named known values
   if (mod == "2PL") {                                                                                                    # IF this is a 2PL model, there is no 1-to-1 lookup table, so build an approximatino
     L <- tibble::tibble(x = scale$observeds$x, s = scale$estimates$s)                                                    # : create tibble with all observed total raw scores and associated reportable scaled scores
     L <- L[!base::is.na(L$x + L$s), ]                                                                                    # : remove any missing values
     L <- dplyr::summarize(dplyr::group_by(L, x, s), n = dplyr::n())                                                      # : group by values of both and get a count for each combination
   } else {L <- scale$lookup}                                                                                             # ELSE just get the lookup data frame
-
-  l      <- ptp::plot_labs()                                                                                             # list of named plot labels (names are codes for longer strings)
-  t      <- "t" %in% base::names(K)                                                                                      # identify whether this is for a simulated data set (i.e., has known theta)
-  a      <- "a" %in% base::names(K)                                                                                      # identity whether a simulated data set has a-parameters
-  mt     <- scale$settings$mt  ;  ma <- scale$settings$ma  ;  mb <- scale$settings$mb                                    # means of sampling distributions
-  st     <- scale$settings$st  ;  sa <- scale$settings$sa  ;  sb <- scale$settings$sb                                    # standard deviations of sampling distributions
+  t  <- "t" %in% base::names(K)                                                                                          # identify whether this is for a simulated data set (i.e., has known theta)
+  a  <- "a" %in% base::names(K)                                                                                          # identity whether a simulated data set has a-parameters
+  mt <- scale$settings$mt  ;  ma <- scale$settings$ma  ;  mb <- scale$settings$mb                                        # means of sampling distributions
+  st <- scale$settings$st  ;  sa <- scale$settings$sa  ;  sb <- scale$settings$sb                                        # standard deviations of sampling distributions
 
   # INTERNAL FUNCTION TO BUILD A SCORE MAP (DONE FOR ALL SCALES)
-  MAP <- function() {ptp::say("."); base::list(MAP = ptp::plot_map(scale, sub = simSubs, quiet = quiet, border = border, cex = cex))}
+  MAP <- function() {ptp::say("."); base::list(`score.map(x, s)` = ptp::plot_map(test, scale, sub = simSubs, quiet = quiet, border = border, cex = cex))}
 
   # INTERNAL FUNCTION TO BUILD A VISUALIZATION OF THE ENTIRE ITEM SCORE MATRIX
-  XM <- function() {ptp::say("."); base::list(XM = ptp::plot_X(O$X, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex))}
+  XM <- function() {ptp::say("."); base::list(`bin.counts(X)` = ptp::plot_X(test, O$X, sub = simSubs, quiet = quiet, border = border, cex = cex))}
 
   # INTERNAL FUNCTIONS TO BUILD DENSITY PLOTS
   # THD = theta-hat density
   # UD  = unprocessed scaled score density
-  THD <- function() {ptp::say("."); base::list(THD = ptp::plot_density(test, abb, E$t, "θ-hat"                       , title = l$THD, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  UD  <- function() {ptp::say("."); base::list(UD  = ptp::plot_density(test, abb, E$u, "u (unprocessed scaled score)", title = l$UD, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-
-  # INTERNAL FUNCTIONS TO BUILD DENSITY PLOTS OF KNOWN VARIABLES
   # TD = known theta density
   # AD = known a-parameter density
   # BD = known b-parameter density
-  TD <- function() {ptp::say("."); if (t) {base::list(TD = ptp::plot_density(test, abb, K$t, "θ", title = l$TD, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
-  AD <- function() {ptp::say("."); if (t) {base::list(AD = ptp::plot_density(test, abb, K$a, "a", title = l$AD, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
-  BD <- function() {ptp::say("."); if (t) {base::list(BD = ptp::plot_density(test, abb, K$b, "b", title = l$BD, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
+  THD <- function() {ptp::say(".");         base::list(`density(t-hat)` = ptp::plot_density(test, E$t, "θ-hat"                       , title = "Estimated Density of θ-Hat"                   , sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  UD  <- function() {ptp::say(".");         base::list(`density(u)`     = ptp::plot_density(test, E$u, "u (unprocessed scaled score)", title = "Esitmated Density of Unprocessed Scaled Score", sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  TD  <- function() {ptp::say("."); if (t) {base::list(`density(t)`     = ptp::plot_density(test, K$t, "θ"                           , title = "Estimated Density of Known θ-Parameters"      , sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
+  AD  <- function() {ptp::say("."); if (t) {base::list(`density(a)`     = ptp::plot_density(test, K$a, "a"                           , title = "Estimated Density of Known a-Parameters"      , sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
+  BD  <- function() {ptp::say("."); if (t) {base::list(`density(b)`     = ptp::plot_density(test, K$b, "b"                           , title = "Estimated Density of Known b-Parameters"      , sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
 
   # INTERNAL FUNCTIONS TO BUILD NORMALITY PLOTS OF KNOWN VARIABLES
   # TN = PP/QQ plot of known theta normality
   # AN = PP/QQ plot of known a-parameter normality before transformation
   # BN = PP/QQ plot of known b-parameter normality before transformation
-  TN <- function() {ptp::say("."); if (t) {base::list(TN = ptp::plot_normality(test, abb, K$t0, mt, st, "t", sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
-  AN <- function() {ptp::say("."); if (a) {base::list(AN = ptp::plot_normality(test, abb, K$a0, ma, sa, "a", sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
-  BN <- function() {ptp::say("."); if (t) {base::list(BN = ptp::plot_normality(test, abb, K$b0, mb, sb, "b", sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
-
+  TN <- function() {ptp::say("."); if (t) {base::list(`pp_qq_normality(t)` = ptp::plot_normality(test, K$t0, mt, st, "t", title = "PP QQ Plots for Known θ-Parameters", sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
+  AN <- function() {ptp::say("."); if (a) {base::list(`pp_qq_normality(a)` = ptp::plot_normality(test, K$a0, ma, sa, "a", title = "PP QQ Plots for Known a-Parameters", sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
+  BN <- function() {ptp::say("."); if (t) {base::list(`pp_qq_normality(b)` = ptp::plot_normality(test, K$b0, mb, sb, "b", title = "PP QQ Plots for Known b-Parameters", sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
 
   # INTERNAL FUNCTIONS TO BUILD FREQUENCY COLUMN PLOTS OF ESTIMATED VARIABLES
   # XF = frequency bar chart of total raw scores
@@ -287,21 +270,21 @@ plot_scale <- function(test, abb, scale, sub = NULL, quiet = F, dir = getwd(), s
   # UF = frequency bar chart of discrete-valued unprocessed scaled score (1PL, ETX)
   # SF = frequency bar chart of reportable scaled scores
   # EF = frequency bar chart of discrete-valued expected theta hat at x (ETX)
-  XF <- function() {ptp::say("."); base::list(XF = ptp::plot_column(test, abb, L$x, "x (total raw score)"         , title = l$XF, sub = simSubs, n = L$n, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  TF <- function() {ptp::say("."); base::list(TF = ptp::plot_column(test, abb, L$t, "θ-hat"                       , title = l$TF, sub = simSubs, n = L$n, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  UF <- function() {ptp::say("."); base::list(UF = ptp::plot_column(test, abb, L$u, "u (unprocessed scaled score)", title = l$UF, sub = sclSubs, n = L$n, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  SF <- function() {ptp::say("."); base::list(SF = ptp::plot_column(test, abb, L$s, "s (reportable scaled score)" , title = l$SF, sub = sclSubs, n = L$n, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  EF <- function() {ptp::say("."); base::list(EF = ptp::plot_column(test, abb, L$e, "E(θ | x)"                    , title = l$EF, sub = simSubs, n = L$n, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  XF <- function() {ptp::say("."); base::list(`frequency(x)`     = ptp::plot_column(test, L$x, "x (total raw score)"         , title = "Frequency Distribution of Total Raw Scores"             , sub = simSubs, n = L$n, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  TF <- function() {ptp::say("."); base::list(`frequency(t-hat)` = ptp::plot_column(test, L$t, "θ-hat"                       , title = "Frequency Distribution of θ-Hat"                        , sub = simSubs, n = L$n, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  UF <- function() {ptp::say("."); base::list(`frequency(u)`     = ptp::plot_column(test, L$u, "u (unprocessed scaled score)", title = "Frequency Distribution of Unprocess Scaled Scores"      , sub = sclSubs, n = L$n, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  SF <- function() {ptp::say("."); base::list(`frequency(s)`     = ptp::plot_column(test, L$s, "s (reportable scaled score)" , title = "Frequency Distribution of Reportable Scaled Scores"     , sub = sclSubs, n = L$n, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  EF <- function() {ptp::say("."); base::list(`frequency(e)`     = ptp::plot_column(test, L$e, "E(θ | x)"                    , title = "Frequency Distribution of Expected θ at Total Raw Score", sub = simSubs, n = L$n, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
 
   # INTERNAL FUNCTIONS TO BUILD SCATTERPLOTS OF KNOWN VARIABLES VS THEIR ESTIMATED COUNTERPARTS
   # TT = known theta vs. theta-hat busy scatterplot
   # aa = known a versus a-hat clean scatterplot
   # bb = known b versus b-hat clean scatterplot
   # ab = known b versus known a clean scatterplot
-  TT <- function() {ptp::say("."); if (t) {base::list(TT = ptp::plot_busy( test, abb, K$t, E$t, "θ", "θ-hat", title = l$TT, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, identity = T))} else {NULL}}
-  aa <- function() {ptp::say("."); if (t) {base::list(AA = ptp::plot_clean(test, abb, K$a, E$a, "a", "a-hat", title = l$AA, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, identity = T))} else {NULL}}
-  bb <- function() {ptp::say("."); if (t) {base::list(BB = ptp::plot_clean(test, abb, K$b, E$b, "b", "b-hat", title = l$BB, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, identity = T))} else {NULL}}
-  ab <- function() {ptp::say("."); if (t) {base::list(AB = ptp::plot_clean(test, abb, K$b, K$a, "b", "a"    , title = l$AB, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
+  TT <- function() {ptp::say("."); if (t) {base::list(`scatter(t, t-hat)` = ptp::plot_busy( test, K$t, E$t, "θ", "θ-hat", title = "Relationship of Known θ and θ-Hat"        , sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, identity = T))} else {NULL}}
+  aa <- function() {ptp::say("."); if (t) {base::list(`scatter(a, a-hat)` = ptp::plot_clean(test, K$a, E$a, "a", "a-hat", title = "Relationship of Known a and a-Hat"        , sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, identity = T))} else {NULL}}
+  bb <- function() {ptp::say("."); if (t) {base::list(`scatter(b, b-hat)` = ptp::plot_clean(test, K$b, E$b, "b", "b-hat", title = "Relationship of Known b and b-Hat"        , sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, identity = T))} else {NULL}}
+  ab <- function() {ptp::say("."); if (t) {base::list(`scatter(a, b)`     = ptp::plot_clean(test, K$b, K$a, "b", "a"    , title = "Relationship of Known a- and b-Parameters", sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))} else {NULL}}
 
   # INTERNAL FUNCTIONS TO BUILD SCATTERPLOTS OF TWO VARIABLES FROM THE SCORE LOOKUP TABLE
   # es = E(theta-hat|x)           vs. reportable scaled score
@@ -313,15 +296,15 @@ plot_scale <- function(test, abb, scale, sub = NULL, quiet = F, dir = getwd(), s
   # xs = total raw score          vs. reportable scaled score
   # xt = total raw score          vs. theta-hat
   # xu = total raw score          vs. unprocesse scaled score
-  es <- function() {ptp::say("."); base::list(ES = ptp::plot_clean(test, abb, L$e, L$s, "E(θ | x)"                    , "s (reportable scaled score)" , title = l$ES, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  eu <- function() {ptp::say("."); base::list(EU = ptp::plot_clean(test, abb, L$e, L$u, "E(θ | x)"                    , "u (unprocessed scaled score)", title = l$EU, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  ts <- function() {ptp::say("."); base::list(TS = ptp::plot_clean(test, abb, L$t, L$s, "θ-hat"                       , "s (reportable scaled score)" , title = l$TS, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  tu <- function() {ptp::say("."); base::list(TU = ptp::plot_clean(test, abb, L$t, L$u, "θ-hat"                       , "u (unprocessed scaled score)", title = l$TU, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  us <- function() {ptp::say("."); base::list(US = ptp::plot_clean(test, abb, L$u, L$s, "u (unprocessed scaled score)", "s (reportable scaled score)" , title = l$US, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  xe <- function() {ptp::say("."); base::list(XE = ptp::plot_clean(test, abb, L$x, L$e, "x (total raw score)"         , "E(θ | x)"                    , title = l$XE, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  xs <- function() {ptp::say("."); base::list(XS = ptp::plot_clean(test, abb, L$x, L$s, "x (total raw score)"         , "s (reportable scaled score)" , title = l$XS, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  xt <- function() {ptp::say("."); base::list(XT = ptp::plot_clean(test, abb, L$x, L$t, "x (total raw score)"         , "θ-hat"                       , title = l$XT, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  xu <- function() {ptp::say("."); base::list(XU = ptp::plot_clean(test, abb, L$x, L$u, "x (total raw score)"         , "u (unprocessed scaled score)", title = l$XU, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  es <- function() {ptp::say("."); base::list(`scatter(e, x)`     = ptp::plot_clean(test, L$e, L$s, "E(θ | x)"                    , "s (reportable scaled score)" , title = "Relationship of E(θ | x) and Reportable Scaled Score"        , sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  eu <- function() {ptp::say("."); base::list(`scatter(e, x)`     = ptp::plot_clean(test, L$e, L$u, "E(θ | x)"                    , "u (unprocessed scaled score)", title = "Relationship of E(θ | x) and Unprocessed Scaled Score"       , sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  ts <- function() {ptp::say("."); base::list(`scatter(t-hat, s)` = ptp::plot_clean(test, L$t, L$s, "θ-hat"                       , "s (reportable scaled score)" , title = "Relationship of θ-hat and Reportable Scaled Score"           , sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  tu <- function() {ptp::say("."); base::list(`scatter(t-hat, u)` = ptp::plot_clean(test, L$t, L$u, "θ-hat"                       , "u (unprocessed scaled score)", title = "Relationship of θ-hat and Unprocessed Scaled Score"          , sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  us <- function() {ptp::say("."); base::list(`scatter(u, s)`     = ptp::plot_clean(test, L$u, L$s, "u (unprocessed scaled score)", "s (reportable scaled score)" , title = "Relationship of Unprocessed Scaled Score and "               , sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  xe <- function() {ptp::say("."); base::list(`scatter(x, e), x)` = ptp::plot_clean(test, L$x, L$e, "x (total raw score)"         , "E(θ | x)"                    , title = "Relationship of Total Raw Score and E(θ | x)"                , sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  xs <- function() {ptp::say("."); base::list(`scatter(x, s)`     = ptp::plot_clean(test, L$x, L$s, "x (total raw score)"         , "s (reportable scaled score)" , title = "Relationship of Total Raw Score and Reportable Scaled Score" , sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  xt <- function() {ptp::say("."); base::list(`scatter(x, t-hat)` = ptp::plot_clean(test, L$x, L$t, "x (total raw score)"         , "θ-hat"                       , title = "Relationship of Total Raw Score and θ-hat"                   , sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  xu <- function() {ptp::say("."); base::list(`scatter(x, u)`     = ptp::plot_clean(test, L$x, L$u, "x (total raw score)"         , "u (unprocessed scaled score)", title = "Relationship of Total Raw Score and Unprocessed Scaled Score", sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
 
   # INTERNAL FUNCTIONS TO BUILD SCATTERPLOTS OF TWO VARIABLES FROM ALL PERSON ESTIMATES (ONE VARIABLE MUST BE CONTINUOUS)
   # TE = theta-hat                vs. E(theta-hat|x)
@@ -331,27 +314,27 @@ plot_scale <- function(test, abb, scale, sub = NULL, quiet = F, dir = getwd(), s
   # XT = total raw score          vs. theta-hat
   # XU = total raw score          vs. unprocessed scaled score
   # XS = total raw score          vs. reportable scaled score
-  TE <- function() {ptp::say("."); base::list(TE = ptp::plot_busy(test, abb, E$t, E$e, "θ-hat"                       , "E(θ | x)"                    , title = l$TE, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  TS <- function() {ptp::say("."); base::list(TS = ptp::plot_busy(test, abb, E$t, E$s, "θ-hat"                       , "s (reportable scaled score)" , title = l$TS, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  TU <- function() {ptp::say("."); base::list(TU = ptp::plot_busy(test, abb, E$t, E$u, "θ-hat"                       , "u (unprocessed scaled score)", title = l$TU, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  US <- function() {ptp::say("."); base::list(US = ptp::plot_busy(test, abb, E$u, E$s, "u (unprocessed scaled score)", "s (reportable scaled score)" , title = l$US, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  XT <- function() {ptp::say("."); base::list(XT = ptp::plot_busy(test, abb, O$x, E$t, "x (total raw score)"         , "θ-hat"                       , title = l$XT, sub = simSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  XU <- function() {ptp::say("."); base::list(XU = ptp::plot_busy(test, abb, O$x, E$u, "x (total raw score)"         , "u (unprocessed scaled score)", title = l$XU, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
-  XS <- function() {ptp::say("."); base::list(XS = ptp::plot_busy(test, abb, O$x, E$s, "x (total raw score)"         , "s (reportable scaled score)" , title = l$XS, sub = sclSubs, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  TE <- function() {ptp::say("."); base::list(`scatter(t-hat, e)` = ptp::plot_busy(test, E$t, E$e, "θ-hat"                       , "E(θ-hat | x)"                , title = "Relationship of θ-hat and E(θ | x)"                          , sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  TS <- function() {ptp::say("."); base::list(`scatter(t-hat, s)` = ptp::plot_busy(test, E$t, E$s, "θ-hat"                       , "s (reportable scaled score)" , title = "Relationship of θ-hat and Reportable Scaled Score"           , sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  TU <- function() {ptp::say("."); base::list(`scatter(t-hat, u)` = ptp::plot_busy(test, E$t, E$u, "θ-hat"                       , "u (unprocessed scaled score)", title = "Relationship of θ-hat and Unprocessed Scaled Score"          , sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  US <- function() {ptp::say("."); base::list(`scatter(u, s)`     = ptp::plot_busy(test, E$u, E$s, "u (unprocessed scaled score)", "s (reportable scaled score)" , title = "Relationship of Unprocessed and Reportable Scaled Scores"    , sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  XT <- function() {ptp::say("."); base::list(`scatter(x, t-hat)` = ptp::plot_busy(test, O$x, E$t, "x (total raw score)"         , "θ-hat"                       , title = "Relationship of Total Raw Score and θ-hat"                   , sub = simSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  XU <- function() {ptp::say("."); base::list(`scatter(x, u)`     = ptp::plot_busy(test, O$x, E$u, "x (total raw score)"         , "u (unprocessed scaled score)", title = "Relationship of Total Raw Score and Unprocessed Scaled Score", sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
+  XS <- function() {ptp::say("."); base::list(`scatter(x, s)`     = ptp::plot_busy(test, O$x, E$s, "x (total raw score)"         , "s (reportable scaled score)" , title = "Relationship of Total Raw Score and Reportable Scaled Score" , sub = sclSubs, quiet = quiet, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi))}
 
   # BUILD A LIST OF PLOTS APPROPRIATE FOR THE UNDERLYING SCORE SCALE
-  if      (mod == "CTT") {y <- base::c(XM(), XF(), SF(), xu(), xs(), us(), MAP(), UF())}
-  else if (mod == "1PL") {y <- base::c(XM(), XF(), SF(), xu(), xs(), us(), MAP(), UF(), TD(), TN(), TF() , BD(), BN(), TT(), bb(), xt(), tu(), ts())}
-  else if (mod == "ETX") {y <- base::c(XM(), XF(), SF(), xu(), xs(), us(), MAP(), UF(), TD(), TN(), EF() , BD(), BN(), TT(), bb(), xe(), eu(), es(), AD(), AN(), aa(), ab(), TE())}
-  else                   {y <- base::c(XM(), XF(), SF(), XU(), XS(), US(), MAP(), UD(), TD(), TN(), THD(), BD(), BN(), TT(), bb(), XT(), TU(), TS(), AD(), AN(), aa(), ab())}
+  if      (mod == "CTT") {y <- base::c(XM(), XF(), SF(), xu(), xs(), us(), UF())}
+  else if (mod == "1PL") {y <- base::c(XM(), XF(), SF(), xu(), xs(), us(), UF(), TD(), TN(), TF() , BD(), BN(), TT(), bb(), xt(), tu(), ts())}
+  else if (mod == "2PL") {y <- base::c(XM(), XF(), SF(), XU(), XS(), US(), UD(), TD(), TN(), THD(), BD(), BN(), TT(), bb(), XT(), TU(), TS(), AD(), AN(), aa(), ab())}
+  else if (mod == "ETX") {y <- base::c(XM(), XF(), SF(), xu(), xs(), us(), UF(), TD(), TN(), EF() , BD(), BN(), TT(), bb(), xe(), eu(), es(), AD(), AN(), aa(), ab(), TE())}
 
-  # RENAME THE PLOT TO HAVE THE ELEMENT OF [plot_labs()] WITH NAME MATCHING THE FUNCTION NAME
-  labs <- base::names(y)
-  for (i in 1:ptp::p0(y)) {labs[i] <- l[[labs[i]]]}
-  base::names(y) <- labs
+  map <- MAP()
 
-  # PROCESS (PRINT?, SAVE?) AND RETURN THE LIST OF PLOTS
-  ptp::process_plots(y, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi, quiet = quiet)
+  # PROCESS THE LIST OF PLOTS
+  ptp::process_plots(y, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi, quiet = quiet)
+  if (!quiet) {ptp::say(".")}
+
+  ptp::process_plots(map, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = map.w, dev = dev, dpi = dpi, quiet = T)
   if (!quiet) {ptp::say("DONE!\n\n")}
 
 }
@@ -362,7 +345,7 @@ plot_scale <- function(test, abb, scale, sub = NULL, quiet = F, dir = getwd(), s
 #'   \item Calling `plot_scale` for the original scale `scales$twin` (with `"twin"` prefixed to the file name if `save = TRUE`).
 #' }
 #' @export
-plot_twin_scales <- function(test, abb, scales, quiet = F, dir = getwd(), sub.dir = "ctt_scaling", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {ptp::say("ORIGINAL SCALE")};  ptp::plot_scale(ptp::p0(test, " (form A)"), ptp::p0(abb, "_form.a"), scales$original, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
-  if (!quiet) {ptp::say("TWIN SCALE"    )};  ptp::plot_scale(ptp::p0(test, " (form B)"), ptp::p0(abb, "_form.b"), scales$twin    , quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
+plot_twin_scales <- function(test, abb, scales, quiet = F, dir = getwd(), sub.dir = "Scaling", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, map.w = 12.33) {
+  if (!quiet) {ptp::say("ORIGINAL SCALE")};  ptp::plot_scale(ptp::p0(test, " (Form A"), ptp::p0(abb , " (form A"), scales$original, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, map.w = map.w)
+  if (!quiet) {ptp::say("TWIN SCALE"    )};  ptp::plot_scale(ptp::p0(test, " (form B"), ptp::p0(abb , " (form B"), scales$twin    , quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, map.w = map.w)
 }

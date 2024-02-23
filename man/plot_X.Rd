@@ -5,40 +5,20 @@
 \alias{plot_X}
 \title{Visualize an Item Score Matrix}
 \usage{
-plot_X(
-  X,
-  sub = NULL,
-  quiet = F,
-  dir = getwd(),
-  sub.dir = "scaling",
-  border = "black",
-  cex = 1,
-  h = 6.5,
-  w = 6.5,
-  dev = "png",
-  dpi = 300
-)
+plot_X(test, X, sub = NULL, quiet = F, border = "black", cex = 1)
 }
 \arguments{
+\item{test}{Character scalar test name (shown in the plot caption).}
+
 \item{X}{A person by item matrix of dichotomous item scores.}
 
 \item{sub}{Optional character scalar plot subtitle.}
 
 \item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
-\item{dir}{Character scalar directory in which to save files.}
-
-\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
-
 \item{border}{\code{NA} or a character scalar color specification.}
 
 \item{cex}{Numeric scalar multiplier for font size.}
-
-\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
-
-\item{dev}{Character scalar plotting device to use for saving plot files.}
-
-\item{dpi}{Integer scalar dots per inch of resolution.}
 }
 \value{
 A \code{ggplot} plot object.

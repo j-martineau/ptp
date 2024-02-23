@@ -14,6 +14,7 @@ Thin wrapper for \code{\link[base]{as.character}}.
 Other utilities: 
 \code{\link{N}()},
 \code{\link{atoms}()},
+\code{\link{caller2}()},
 \code{\link{caller}()},
 \code{\link{chars}()},
 \code{\link{cleanup}()},

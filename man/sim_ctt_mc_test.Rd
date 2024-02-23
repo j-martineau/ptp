@@ -19,6 +19,7 @@ sim_ctt_mc(
   np = 20000,
   ni = 50,
   no = 4,
+  m = 4,
   mt = 0,
   st = 1,
   gt = 0,
@@ -29,11 +30,12 @@ sim_ctt_mc(
   ma = 0,
   sa = 0.2,
   D = 1.702,
-  quiet = T,
+  quiet = F,
+  analyze = T,
   plot = T,
   border = "black",
   dir = getwd(),
-  sub.dir = "eqp_equate",
+  sub.dir = "CTT_MC_analysis",
   cex = 1,
   h = 6.5,
   w = 6.5,
@@ -56,6 +58,7 @@ add_nrs(x, n.rate = NULL, quiet = F)
 sim_ctt_mc_problems(
   np = 20000,
   ni = 50,
+  m = 4,
   no = 4,
   mt = 0,
   st = 1,
@@ -69,11 +72,12 @@ sim_ctt_mc_problems(
   D = 1.702,
   n.rate = NULL,
   o.rate = NULL,
-  quiet = T,
+  quiet = F,
+  analyze = T,
   plot = T,
   border = "black",
   dir = getwd(),
-  sub.dir = "eqp_equate",
+  sub.dir = "CTT_MC_Analysis_with_Problems",
   cex = 1,
   h = 6.5,
   w = 6.5,
@@ -85,6 +89,8 @@ sim_ctt_mc_problems(
 \item{np, ni}{Positive integer scalar counts of persons and items, respectively.}
 
 \item{no}{Number of response options per item.}
+
+\item{m}{The number of power-moments to match in smoothing percent choosing curves.}
 
 \item{mt, st}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ \theta } (before adding any requested skewness).}
 
@@ -101,6 +107,8 @@ sim_ctt_mc_problems(
 \item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 
 \item{quiet}{Logical scalar indicating whether to suppress user update messages.}
+
+\item{analyze}{Logical scalar indicating whether to conduct an analysis of the resulting multiple choice test.}
 
 \item{plot}{Logical scalar indicating whether to plot the results of analyses.}
 
@@ -127,18 +135,16 @@ sim_ctt_mc_problems(
 \value{
 A list with the following structure:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test      Character scalar test name (value of argument [name])
-  $ abbrev    Character scalar test name (value of argument [name])
-  $ t         A numeric vector of [np] known theta parameters
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t         A numeric vector of [np] known theta parameters
   $ A         An [ni] x [no] matrix of option-specific known item a-parameters
   $ B         An [ni] x [no] matrix of option-specific known item b-parameters
   $ C         An [ni] x [no] matrix of option-specific known item c-parameters
-  $ options   A character vector of [no] response options\eqn{ ^1 }
+  $ options   A character vector of [no] response options (1)
   $ keys      A character vector of [ni] keyed response options
   $ R         An [np] x [ni] character item response matrix (see notes)
   $ X         An [np] x [ni] 0/1 item score matrix (see notes).
   $ settings  A named list containing the arguments to this function
-  $ problems  A list documenting any problem items\eqn{ ^2 }
+  $ problems  A list documenting any problem items (2)
     $ r.rate    either [0] or a target non-reached response rate/proportion
     $ o.rate    either [0] or a target omit response rate/proportion
     $ nones     either [NULL] or a vector of item numbers without correct keys
@@ -154,8 +160,8 @@ A list with the following structure:
 }\if{html}{\out{</div>}}
 
 \cr    NOTES
-\cr\cr \eqn{ ^{ 1. } } Responses options are the first \code{no} uppercase letters. Omt (omitted) responses are coded as \code{'o'} and scored as \code{0}. NR (not reached) responses items are coded as \code{'n'} and scored as \code{0}.
-\cr\cr \eqn{ ^{ 2. } } No problems exist when \code{sim_ctt_mc(.)}. A problem of each type exists when \code{sim_ctt_mc_problems(.)} is called. A problem of the corresponding type is added by calling \code{add_miskey(.)}, \code{add_none(.)}, \code{add_double(.)}, \code{add_tricky(.)}, \code{add_omits(.)}, and \code{add_nrs(.)}.
+\cr\cr \code{1.} Responses options are the first \code{no} uppercase letters. Omt (omitted) responses are coded as \code{'o'} and scored as \code{0}. NR (not reached) responses items are coded as \code{'n'} and scored as \code{0}.
+\cr\cr \code{2.} No problems exist when \code{sim_ctt_mc(.)}. A problem of each type exists when \code{sim_ctt_mc_problems(.)} is called. A problem of the corresponding type is added by calling \code{add_miskey(.)}, \code{add_none(.)}, \code{add_double(.)}, \code{add_tricky(.)}, \code{add_omits(.)}, and \code{add_nrs(.)}.
 }
 \description{
 Functions to simulate a test composed of MC items and/or to incorporate problematic items.
@@ -196,7 +202,7 @@ See other functions for how rates \code{n.rate} and \code{o.rate} are generated 
 }}
 \seealso{
 Other ctt: 
-\code{\link{.sub_mc_ctt}()},
+\code{\link{.sub_ctt_mc}()},
 \code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_eqp_equate}()},
 \code{\link{ctt_mc_convert_eqp}()},
@@ -204,18 +210,22 @@ Other ctt:
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_forms}()}
 
 Other mc: 
-\code{\link{.sub_mc_ctt}()},
+\code{\link{.sub_ctt_mc}()},
 \code{\link{analyze_ctt_mc}()},
 \code{\link{plot_ctt_mc_analysis}()},
-\code{\link{sim_ctt_mc_eqp_equate}()}
+\code{\link{plot_ctt_vs_2pl}()},
+\code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_vs_2pl}()}
 }
 \concept{ctt}
 \concept{mc}

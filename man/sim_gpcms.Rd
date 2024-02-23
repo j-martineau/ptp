@@ -25,12 +25,10 @@ sim_gpcm(
   lims.max.x = c(2, 7),
   m.db = 0.5,
   s.db = 0.15,
-  test = NULL,
-  abbrev = NULL,
   quiet = F
 )
 
-sim_gpcm_from_pars(t, b, a, D = 1.702, test = NULL, abbrev = NULL, quiet = F)
+sim_gpcm_from_pars(t, b, a, D = 1.702, quiet = F)
 }
 \arguments{
 \item{np}{Positive whole number scalar count of persons for whom to simulate data.}
@@ -71,9 +69,7 @@ sim_gpcm_from_pars(t, b, a, D = 1.702, test = NULL, abbrev = NULL, quiet = F)
 \value{
 \code{sim_gpcm()} returns a list with the following structure:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test     ... Character scalar name of the simulated test
-  $ abbrev   ... Character scalar test name abbreviation
-  $ t        ... A vector of [np] theta parameters.
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t        ... A vector of [np] theta parameters.
   $ b        ... A list of [ni] vectors of GPCMM item [b] parameters.
   $ a        ... A numeric scalar item [a] parameter
   $ X        ... An [np] by [ni] matrix of item scores.
@@ -84,9 +80,7 @@ sim_gpcm_from_pars(t, b, a, D = 1.702, test = NULL, abbrev = NULL, quiet = F)
 
 \code{sim_gpcm_from_pars()} returns a list with the following structure:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar name of the simulated test
-  $ abbrev ... Character scalar plot file name prefix for the simulated test
-  $ t      ... A vector of [np] theta parameters.
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t      ... A vector of [np] theta parameters.
   $ b      ... A list of [ni] vectors of GPCMM item [b] parameters.
   $ a      ... A numeric scalar item [a] parameter
   $ X      ... An [np] by [ni] matrix of item scores.
@@ -94,7 +88,7 @@ sim_gpcm_from_pars(t, b, a, D = 1.702, test = NULL, abbrev = NULL, quiet = F)
 }\if{html}{\out{</div>}}
 }
 \description{
-Simulates test data for a constructed response test from known GPCM person and item parameters/
+Simulates test data for a constructed response test from known GPCM person and item parameters.
 }
 \section{Functions}{
 \itemize{
@@ -114,6 +108,7 @@ Note that this parameterization of the GPCM model is based on item difficulty th
 \seealso{
 Other sim: 
 \code{\link{.sub_sim}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -127,6 +122,7 @@ Other sim:
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_pcms}()},
 \code{\link{sim_theta_vals}()},
@@ -136,6 +132,7 @@ Other sim:
 Other gpcm: 
 \code{\link{.sub_gpcm_item}()},
 \code{\link{.sub_gpcm_test}()},
+\code{\link{plot_irt}()},
 \code{\link{sim_X_gpcm}()},
 \code{\link{sim_ab_gpcm}()},
 \code{\link{sim_theta_vals}()}

@@ -36,9 +36,7 @@ sim_1pl(
 \value{
 A list with the following elements:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar test name
-  $ abbrev ... Character scalar abbreviation of the test name
-  $ t      ... Sorted numeric vector of [np] known [theta] values
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t      ... Sorted numeric vector of [np] known [theta] values
   $ b      ... Sorted numeric vector of [ni] known [b] values
   $ D      ... Value of the argument [D]
   $ X      ... Integer vector of [np] x [ni] dichotomous item scores
@@ -64,6 +62,7 @@ Simulates 1-parameter logistic IRT data following these steps:
 \seealso{
 Other sim: 
 \code{\link{.sub_sim}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_2pl}()},
@@ -76,6 +75,7 @@ Other sim:
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
@@ -94,6 +94,8 @@ Other xpl:
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
+\code{\link{plot_ctt_vs_2pl}()},
+\code{\link{plot_irt}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_param_effects}()},
 \code{\link{plot_xpl}()},
@@ -104,10 +106,12 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
-\code{\link{sim_xpl_from_pars}()}
+\code{\link{sim_xpl_from_pars}()},
+\code{\link{sim_xpl_param_effects}()}
 
 Other 1pl: 
 \code{\link{est_1pl}()},

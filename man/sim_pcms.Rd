@@ -22,10 +22,11 @@ sim_pcm(
   lims.max.x = c(2, 7),
   m.db = 0.5,
   s.db = 0.15,
+  test = NULL,
   quiet = F
 )
 
-sim_pcm_from_pars(t, b, D = 1.702, test = NULL, abbrev = NULL, quiet = F)
+sim_pcm_from_pars(t, b, D = 1.702, quiet = F)
 }
 \arguments{
 \item{np}{Positive whole number scalar count of persons for whom to simulate data.}
@@ -60,10 +61,8 @@ sim_pcm_from_pars(t, b, D = 1.702, test = NULL, abbrev = NULL, quiet = F)
 \value{
 \code{sim_pcm()} returns a list with the following structure:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar test name
-  $ abbrev ... Character scalar abbreviation of the test name
-  $ t        ... A vector of [np] theta parameters.
-  $ b        ... A list of [ni] vectors of GPCMM item [b] parameters.
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t        ... A vector of [np] theta parameters.
+  $ b        ... A list of [ni] vectors of PCM item [b] parameters.
   $ X        ... An [np] by [ni] matrix of item scores.
   $ x        ... A vector of [np] total raw scores
   $ settings ... A named list containing all arguments of this function
@@ -72,16 +71,14 @@ sim_pcm_from_pars(t, b, D = 1.702, test = NULL, abbrev = NULL, quiet = F)
 
 \code{sim_pcm_from_pars()} returns a list with the following structure:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ test   ... Character scalar test name
-  $ abbrev ... Character scalar abbreviation of the test name
-  $ t      ... A vector of [np] theta parameters.
-  $ b      ... A list of [ni] vectors of GPCMM item [b] parameters.
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t      ... A vector of [np] theta parameters.
+  $ b      ... A list of [ni] vectors of PCM item [b] parameters.
   $ X      ... An [np] by [ni] matrix of item scores.
   $ x      ... A vector of [np] total raw scores
 }\if{html}{\out{</div>}}
 }
 \description{
-Simulate partial credit model (PCM) test data for a constructed-response test.
+Simulates test data for a constructed response test from known PCM person and item parameters.
 }
 \section{Functions}{
 \itemize{
@@ -93,7 +90,7 @@ Simulate partial credit model (PCM) test data for a constructed-response test.
 \item Calculates \eqn{ n_p } total raw scores as the row sums of \eqn{ X }.
 \item Stores the results along with a list of settings containing arguments of this function.
 }
-\cr\cr Note that this parameterization of the PCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
+Note that this parameterization of the PCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
 
 \item \code{sim_pcm_from_pars()}: Takes supplied, known PCM parameters, simulates an item score matrix, calculates a total raw score vector, and stores and returns the results. \cr\cr Note that this parameterization of the PCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
 
@@ -101,6 +98,7 @@ Simulate partial credit model (PCM) test data for a constructed-response test.
 \seealso{
 Other sim: 
 \code{\link{.sub_sim}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -114,6 +112,7 @@ Other sim:
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_theta_vals}()},
@@ -122,6 +121,7 @@ Other sim:
 
 Other pcm: 
 \code{\link{.sub_pcm_test}()},
+\code{\link{plot_irt}()},
 \code{\link{sim_X_pcm}()},
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_theta_vals}()}

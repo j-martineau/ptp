@@ -118,6 +118,21 @@ caller <- function() {
 
 #' @encoding UTF-8
 #' @family utilities
+#' @title Get the Name of the Calling Function
+#' @description Gets the name of the calling function. When called from the command line, returns `'command.line'`.
+#' @return A character scalar.
+#' @export
+caller2 <- function() {
+  x <- base::rev(ptp::as_chr(base::sys.calls()))                                                                         # get the function call stack
+  if (ptp::N(x) < 3) {return("command.line")}                                                                            # less than three calls: called from command line
+  x <- x[3]                                                                                                              # get the third call (the environment in which this function was called)
+  i <- ptp::max0(0, ptp::atoms(base::gregexpr(":", x, fixed = T)))                                                       # locate the last colon
+  j <- ptp::atoms(base::regexpr("(", x, fixed = T))                                                                      # locate the "("
+  base::substr(x, i + 1, j - 1)                                                                                          # return just the part after any colon and before the "("
+}
+
+#' @encoding UTF-8
+#' @family utilities
 #' @title Remove Objects (if indicated) and Do Garbage Collection
 #' @param ... Objects to be removed from the calling environment.
 #' @return `NULL` (called for side effect of removing objects and calling for garbage collection to free memory).

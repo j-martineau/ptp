@@ -5,7 +5,7 @@
 \alias{.sub_gpcm_item}
 \title{Create a Subtitle for a Generalized Partial Credit Model (GPCM) Item-Specific Plot}
 \usage{
-.sub_gpcm_item(b, a, D = 1.702, sub = NULL, d = 3)
+.sub_gpcm_item(b, a, D = 1.702, d = 3)
 }
 \arguments{
 \item{b}{Numeric vector of item category thresholds.}
@@ -13,8 +13,6 @@
 \item{a}{Numeric scalar item discrimination.}
 
 \item{D}{Numeric scaling constant.}
-
-\item{sub}{Optional additional line of text for the subtitle.}
 
 \item{d}{Number of decimal places to retain.}
 }
@@ -27,8 +25,8 @@ Creates a subtitle describing item parameters for use in plotting. Formatted to 
 \seealso{
 Other plot_labeling: 
 \code{\link{.labs_xpl_items}()},
+\code{\link{.sub_ctt_mc}()},
 \code{\link{.sub_gpcm_test}()},
-\code{\link{.sub_mc_ctt}()},
 \code{\link{.sub_pcm_item}()},
 \code{\link{.sub_pcm_test}()},
 \code{\link{.sub_scale}()},
@@ -39,6 +37,7 @@ Other plot_labeling:
 
 Other gpcm: 
 \code{\link{.sub_gpcm_test}()},
+\code{\link{plot_irt}()},
 \code{\link{sim_X_gpcm}()},
 \code{\link{sim_ab_gpcm}()},
 \code{\link{sim_gpcms}()},

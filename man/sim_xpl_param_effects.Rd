@@ -3,7 +3,7 @@
 \encoding{UTF-8}
 \name{sim_xpl_param_effects}
 \alias{sim_xpl_param_effects}
-\title{Generate IRT Data for \eqn{ n }}
+\title{Generate IRT Data for an Arbitrary Number of Items to Demonstrate the Effects of Item Parameters in Dichotomous IRT Models}
 \usage{
 sim_xpl_param_effects(
   np = 10000,
@@ -18,7 +18,7 @@ sim_xpl_param_effects(
   quiet = F,
   plot = T,
   dir = getwd(),
-  sub.dir = "xpl_param_effects",
+  sub.dir = "XPL_Param_Effects",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -41,6 +41,22 @@ sim_xpl_param_effects(
 \item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 
 \item{quiet}{Logical scalar indicating whether to suppress user update messages.}
+
+\item{plot}{Logical scalar indicating whether to plot the results of analyses.}
+
+\item{dir}{Character scalar directory in which to save files.}
+
+\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
+
+\item{border}{\code{NA} or a character scalar color specification.}
+
+\item{cex}{Numeric scalar multiplier for font size.}
+
+\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
+
+\item{dev}{Character scalar plotting device to use for saving plot files.}
+
+\item{dpi}{Integer scalar dots per inch of resolution.}
 }
 \value{
 A named list containing all arguments necessary to replicate all plots produced by the call to this function.
@@ -50,11 +66,12 @@ Includes an annotated 1PL, 2PL, and 3PL ICC plot for a random item, a TIF, a CSE
 }
 \seealso{
 Other plots: 
-\code{\link{plot_reg_vs_eq}()},
+\code{\link{plot_regression_vs_equating}()},
 \code{\link{plot_xpl_param_effects}()}
 
 Other sim: 
 \code{\link{.sub_sim}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -68,11 +85,43 @@ Other sim:
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()}
+
+Other xpl: 
+\code{\link{.labs_xpl_items}()},
+\code{\link{.sub_xpl_items}()},
+\code{\link{.sub_xpl_item}()},
+\code{\link{.sub_xpl_test}()},
+\code{\link{approx_etx}()},
+\code{\link{est_1pl}()},
+\code{\link{est_2pl}()},
+\code{\link{est_3pl}()},
+\code{\link{est_etx}()},
+\code{\link{even_params}()},
+\code{\link{plot_ctt_vs_2pl}()},
+\code{\link{plot_irt}()},
+\code{\link{plot_xpl_all}()},
+\code{\link{plot_xpl_param_effects}()},
+\code{\link{plot_xpl}()},
+\code{\link{prep_X}()},
+\code{\link{simX}()},
+\code{\link{sim_1pl}()},
+\code{\link{sim_2pl}()},
+\code{\link{sim_3pl}()},
+\code{\link{sim_abs}()},
+\code{\link{sim_ab}()},
+\code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_vs_2pl}()},
+\code{\link{sim_c}()},
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_from_pars}()}
 }
 \concept{plots}
 \concept{sim}
+\concept{xpl}

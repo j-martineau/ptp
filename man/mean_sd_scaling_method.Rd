@@ -57,7 +57,6 @@ Functions for calculating scaling parameters and conducting scaling using the me
 \item \code{params_mean_sd()}: Calculates scaling parameters for a reporting scale anchored by a specified reporting scale mean and a specified reporting scale standard deviation. Scaling constants are calculated as
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  A = s.sd / sd(tau)
-
   B = (s.mn - s.sd) - A * (mean(tau) - sd(tau))
 }\if{html}{\out{</div>}}
 

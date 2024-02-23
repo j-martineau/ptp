@@ -6,21 +6,19 @@
 \title{Visualize the Mapping of Total Raw Scores and Reportable Scaled Scores}
 \usage{
 plot_map(
+  test,
   scale,
   quiet = F,
   sub = NULL,
   dir = getwd(),
-  sub.dir = "scaling",
+  sub.dir = "Scaling",
   border = "black",
-  cex = 1,
-  h = 6.5,
-  w = 12.33,
-  dev = "png",
-  dpi = 300,
-  return = T
+  cex = 1
 )
 }
 \arguments{
+\item{test}{Character scalar test name (shown in the plot caption).}
+
 \item{scale}{List resulting from a call to a \code{\link{sim_ctt}}, \code{\link{sim_one}}, \code{\link{sim_exp}}, or \code{\link{sim_pat}} function.}
 
 \item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
@@ -34,14 +32,6 @@ plot_map(
 \item{border}{\code{NA} or a character scalar color specification.}
 
 \item{cex}{Numeric scalar multiplier for font size.}
-
-\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
-
-\item{dev}{Character scalar plotting device to use for saving plot files.}
-
-\item{dpi}{Integer scalar dots per inch of resolution.}
-
-\item{return}{Logical scalar indicating whether to return the ggplot object instead of saving it.}
 }
 \value{
 A \code{ggplot} plot object.

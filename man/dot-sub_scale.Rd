@@ -19,9 +19,9 @@ Creates a subtitle describing minimal simulation settings and all scaling parame
 \seealso{
 Other plot_labeling: 
 \code{\link{.labs_xpl_items}()},
+\code{\link{.sub_ctt_mc}()},
 \code{\link{.sub_gpcm_item}()},
 \code{\link{.sub_gpcm_test}()},
-\code{\link{.sub_mc_ctt}()},
 \code{\link{.sub_pcm_item}()},
 \code{\link{.sub_pcm_test}()},
 \code{\link{.sub_sim}()},

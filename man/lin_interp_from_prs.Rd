@@ -22,19 +22,21 @@ Linear Interpolation of Equated Total Raw Scores (\eqn{ x }) Using Percentile Ra
 }
 \seealso{
 Other ctt: 
-\code{\link{.sub_mc_ctt}()},
+\code{\link{.sub_ctt_mc}()},
 \code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_eqp_equate}()},
 \code{\link{ctt_mc_convert_eqp}()},
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_ctt_mc_analysis}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_ctt_mc_test}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_forms}()}
 
 Other equipercentile_equating: 

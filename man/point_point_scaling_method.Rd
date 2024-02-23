@@ -114,14 +114,12 @@ Functions for calculating scaling parameters and conducting scaling using the po
 \cr\cr Slope and intercept scaling constants are calculated as
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  A = (s2 - s1) / (tau2 - tau1)
-
   B = s1 - A * tau1
 }\if{html}{\out{</div>}}
 
 where the lowest and highest observable scaled scores (\code{loss} and \code{hoss}, respectively) are calculated as
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  loss = B + A * tau.loss
-
   hoss = B + A * tau.hoss
 }\if{html}{\out{</div>}}
 

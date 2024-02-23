@@ -20,6 +20,7 @@ Reduce all arguments to an atomic vector of component atomic values
 Other utilities: 
 \code{\link{N}()},
 \code{\link{as_chr}()},
+\code{\link{caller2}()},
 \code{\link{caller}()},
 \code{\link{chars}()},
 \code{\link{cleanup}()},

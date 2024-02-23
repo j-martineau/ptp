@@ -3,40 +3,35 @@
 \encoding{UTF-8}
 \name{sim_scaling}
 \alias{sim_scaling}
-\alias{sim_scales}
 \alias{sim_scale}
 \alias{sim_twin_scale}
 \alias{sim_twin_scales}
+\alias{sim_scales}
 \alias{sim_all_scales}
 \alias{sim_all_maps}
-\title{Simulate a Single Psychometric Scale, a Twin Scale, or an Original and Twin Scale}
+\title{Simulate a One or More Psychometric Scales}
 \usage{
 sim_scaling()
-
-sim_scales(
-  models = sim_models(),
-  methods = scaling_methods(),
-  D = 1.702,
-  quiet = F,
-  dir = getwd(),
-  sub.dir = "scaling",
-  border = "black",
-  cex = 1,
-  h = 6.5,
-  w = 6.5,
-  dev = "png",
-  dpi = 300,
-  ...
-)
 
 sim_scale(
   model,
   method,
+  np = 50000,
+  ni = 100,
+  mt = 0,
+  st = 1,
+  gt = 0,
+  rab = 0.7,
+  mb = 0,
+  sb = 1,
+  gb = 0,
+  ma = 0,
+  sa = 0.2,
   D = 1.702,
   quiet = F,
   plot = T,
   dir = getwd(),
-  sub.dir = "scaling",
+  sub.dir = "Scaling",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -46,18 +41,27 @@ sim_scale(
   ...
 )
 
-sim_twin_scale(original, d.mb = 0.05, d.sb = 0.05, D = 1.702, quiet = F)
+sim_twin_scale(original, d.mb = 0.05, d.sb = 0.05, quiet = F)
 
 sim_twin_scales(
   model,
   method,
+  mt = 0,
+  st = 0,
+  gt = 0,
+  rab = 0.7,
+  mb = 0,
+  sb = 0,
+  gb = 0,
+  ma = 0,
+  sa = 0.2,
   d.mb = 0.05,
   d.sb = 0.05,
   D = 1.702,
   quiet = F,
   plot = T,
   dir = getwd(),
-  sub.dir = "scaling",
+  sub.dir = "Scaling",
   border = "black",
   cex = 1,
   w = 6.5,
@@ -67,12 +71,27 @@ sim_twin_scales(
   ...
 )
 
-sim_all_scales(
+sim_scales(
+  models = sim_models(),
+  methods = scaling_methods(),
+  np = 50000,
+  ni = 100,
+  mt = 0,
+  st = 1,
+  gt = 0,
+  rab = 0.7,
+  mb = 0,
+  sb = 0.7,
+  gb = 0,
+  ma = 0,
+  sa = 0.2,
   D = 1.702,
+  d.mb = 0.05,
+  d.sb = 0.05,
   quiet = F,
   dir = getwd(),
-  sub.dir = "scaling",
-  border = NA,
+  sub.dir = "Scaling",
+  border = "black",
   cex = 1,
   h = 6.5,
   w = 6.5,
@@ -81,28 +100,64 @@ sim_all_scales(
   ...
 )
 
-sim_all_maps(
+sim_all_scales(
+  mt = 0,
+  st = 1,
+  gt = 0,
+  rab = 0.7,
+  mb = 0,
+  sb = 1,
+  gb = 0,
+  ma = 0,
+  sa = 0.2,
   D = 1.702,
-  quiet = F,
+  d.mb = 0.05,
+  d.sb = 0.05,
   dir = getwd(),
-  sub.dir = "scaling",
+  sub.dir = "Scaling",
+  border = NA,
+  cex = 1,
+  h = 6.5,
+  w = 6.5,
+  dev = "png",
+  dpi = 300,
+  quiet = F,
+  ...
+)
+
+sim_all_maps(
+  mt = 0,
+  st = 1,
+  gt = 0,
+  rab = 0.7,
+  mb = 0,
+  sb = 1,
+  gb = 0,
+  ma = 0,
+  sa = 0.2,
+  D = 1.702,
+  dir = getwd(),
+  sub.dir = "Scaling",
   border = NA,
   cex = 1,
   h = 6.5,
   w = 12.33,
   dev = "png",
   dpi = 300,
+  quiet = F,
   ...
 )
 }
 \arguments{
-\item{models}{Character vector of psychometric models from \code{c('CTT', '\link[est_1PL]{1PL}', '\link[est_2PL]{2PL}', '\link[=est_ETX]{ETX}')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }. Converted to uppercase to make this argument case insensitive. Also accepts \code{1} and \code{'ONE'} for \code{'1PL'} and accepts \code{2} and \code{'TWO'} for \code{'2PL'}}
+\item{model}{Character scalar psychometric model from \code{c('CTT', '\link[est_1PL]{1PL}', '\link[est_2PL]{2PL}', '\link[=est_ETX]{ETX}')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }. Converted to uppercase to make this argument case insensitive. Also accepts \code{1} and \code{'ONE'} for \code{'1PL'} and accepts \code{2} and \code{'TWO'} for \code{'2PL'}}
 
-\item{methods}{Character vector of scaling methods from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where \code{'lh'} indicates \code{'loss-hoss'}, \code{'pw'} indicates \code{'piecewise'}, \code{'pp'} indicates \code{'point-point'}, \code{'pm'} indicates \code{'point-mean'}, \code{'ps'} indicates \code{'point-sd'}, \code{'ms'} indicates \code{'mean-sd'}, and \code{'arc'} indicates \code{'arcsin'}. Note that method \code{'arcsin'} is implemented only for \code{model = 'CTT'}.}
+\item{method}{Character scalar scaling method from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where \code{'lh'} indicates \code{'loss-hoss'}, \code{'pw'} indicates \code{'piecewise'}, \code{'pp'} indicates \code{'point-point'}, \code{'pm'} indicates \code{'point-mean'}, \code{'ps'} indicates \code{'point-sd'}, \code{'ms'} indicates \code{'mean-sd'}, and \code{'arc'} indicates \code{'arcsin'}. Note that method \code{'arcsin'} is implemented only for \code{model = 'CTT'}.}
 
 \item{D}{Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).}
 
 \item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
+
+\item{plot}{Logical scalar indicating whether to plot the results of analyses.}
 
 \item{dir}{Character scalar directories in which to save simulated datasets and plots. If directories and subdirectories do not exist, creates them to allow for saving data and plot files.}
 
@@ -118,19 +173,19 @@ sim_all_maps(
 
 \item{dpi}{Integer scalar dots per inch of resolution.}
 
-\item{...}{Named arguments giving simulation settings and scaling parameters. See sections entitled \emph{dot arguments — simulation settings} and \emph{dot arguments — scaling parameters} for details.}
-
-\item{model}{Character scalar psychometric model from \code{c('CTT', '\link[est_1PL]{1PL}', '\link[est_2PL]{2PL}', '\link[=est_ETX]{ETX}')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }. Converted to uppercase to make this argument case insensitive. Also accepts \code{1} and \code{'ONE'} for \code{'1PL'} and accepts \code{2} and \code{'TWO'} for \code{'2PL'}}
-
-\item{method}{Character scalar scaling method from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where \code{'lh'} indicates \code{'loss-hoss'}, \code{'pw'} indicates \code{'piecewise'}, \code{'pp'} indicates \code{'point-point'}, \code{'pm'} indicates \code{'point-mean'}, \code{'ps'} indicates \code{'point-sd'}, \code{'ms'} indicates \code{'mean-sd'}, and \code{'arc'} indicates \code{'arcsin'}. Note that method \code{'arcsin'} is implemented only for \code{model = 'CTT'}.}
-
-\item{plot}{Logical scalar indicating whether to plot the results of analyses.}
+\item{...}{Named arguments giving scaling parameters. See the section entitled \emph{dot arguments — scaling parameters} for details.}
 
 \item{original}{A list containing a score scale resulting from a call to \code{sim_scale} or another call to \code{sim_twin}.}
 
 \item{d.mb}{\eqn{ \mu_{ \Delta b} }, or the mean of the distribution from which to draw random normal deviates to add to \code{original$knowns$b}.}
 
 \item{d.sb}{\eqn{ \sigma_{ \Delta b }}, or the standard deviation of the distribution from which to draw random normal deviates to add to \code{original$knowns$b}.}
+
+\item{models}{Character vector of psychometric models from \code{c('CTT', '\link[est_1PL]{1PL}', '\link[est_2PL]{2PL}', '\link[=est_ETX]{ETX}')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }. Converted to uppercase to make this argument case insensitive. Also accepts \code{1} and \code{'ONE'} for \code{'1PL'} and accepts \code{2} and \code{'TWO'} for \code{'2PL'}}
+
+\item{methods}{Character vector of scaling methods from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where \code{'lh'} indicates \code{'loss-hoss'}, \code{'pw'} indicates \code{'piecewise'}, \code{'pp'} indicates \code{'point-point'}, \code{'pm'} indicates \code{'point-mean'}, \code{'ps'} indicates \code{'point-sd'}, \code{'ms'} indicates \code{'mean-sd'}, and \code{'arc'} indicates \code{'arcsin'}. Note that method \code{'arcsin'} is implemented only for \code{model = 'CTT'}.}
+
+\item{inheritParams}{sim_3pl}
 }
 \value{
 \strong{\code{sim_scale}} returns a list as described below where each element is present unless otherwise noted (depending on values of \code{model} and \code{method}):
@@ -175,8 +230,7 @@ sim_all_maps(
    \tab \verb{  $ s0}          \tab    \tab all models                                               \tab    \tab \code{\link{pw}}, \code{\link{pm}}, \code{\link{ps}}, \code{\link{arc}} \tab    \tab Value of named \code{...} argument \code{s0}.                                                               \cr
    \tab \verb{  $ s1}          \tab    \tab all models                                               \tab    \tab \code{\link{pp}}                                                        \tab    \tab Value of named \code{...} argument \code{s1}                                                                \cr
    \tab \verb{  $ s2}          \tab    \tab all models                                               \tab    \tab \code{\link{pp}}                                                        \tab    \tab Value of named \code{...} argument \code{s2}                                                                \cr
-   \tab \verb{  $ x0}          \tab    \tab all models                                               \tab    \tab \code{\link{arc}}                                                       \tab    \tab Value of named \code{...} argument \code{x0}.                                                               \cr
-   \tab \verb{  $ tau0}        \tab    \tab all models                                               \tab    \tab \code{\link{pw}}, \code{\link{pm}}, \code{\link{ps}}                    \tab    \tab Value of named \code{...} argument \code{tau0}.                                                             \cr
+   \tab \verb{  $ tau0}        \tab    \tab all models                                               \tab    \tab \code{\link{pw}}, \code{\link{pm}}, \code{\link{ps}, \code{\link{arc}}} \tab    \tab Value of named \code{...} argument \code{tau0}.                                                             \cr
    \tab \verb{  $ tau1}        \tab    \tab all models                                               \tab    \tab \code{\link{pp}}                                                        \tab    \tab Value of named \code{...} argument \code{tau1}                                                              \cr
    \tab \verb{  $ tau2}        \tab    \tab all models                                               \tab    \tab \code{\link{pp}}                                                        \tab    \tab Value of named \code{...} argument \code{tau2}                                                              \cr
    \tab \verb{  $ s.mn}        \tab    \tab all models                                               \tab    \tab \code{\link{pm}}, \code{\link{ms}}                                      \tab    \tab Value of named \code{...} argument \code{s.mn}.                                                             \cr
@@ -201,10 +255,10 @@ sim_all_maps(
    \tab \verb{  $ np}          \tab    \tab all models                                               \tab    \tab all methods                                                             \tab    \tab Value of named \code{...} argument \code{np}.                                                               \cr
    \tab \verb{  $ ni}          \tab    \tab all models                                               \tab    \tab all methods                                                             \tab    \tab Value of named \code{...} argument \code{ni}.                                                               \cr
    \tab \verb{  $ mt}          \tab    \tab all models                                               \tab    \tab all methods                                                             \tab    \tab Value of named \code{...} argument \code{mt}.                                                               \cr
-   \tab \verb{  $ mb}          \tab    \tab all models                                               \tab    \tab all methods                                                             \tab    \tab Value of named \code{...} argument \code{mb}.                                                               \cr
    \tab \verb{  $ st}          \tab    \tab all models                                               \tab    \tab all methods                                                             \tab    \tab Value of named \code{...} argument \code{st}.                                                               \cr
-   \tab \verb{  $ sb}          \tab    \tab all models                                               \tab    \tab all methods                                                             \tab    \tab Value of named \code{...} argument \code{sb}.                                                               \cr
    \tab \verb{  $ gt}          \tab    \tab all models                                               \tab    \tab all methods                                                             \tab    \tab Value of named \code{...} argument \code{gt}.                                                               \cr
+   \tab \verb{  $ mb}          \tab    \tab all models                                               \tab    \tab all methods                                                             \tab    \tab Value of named \code{...} argument \code{mb}.                                                               \cr
+   \tab \verb{  $ sb}          \tab    \tab all models                                               \tab    \tab all methods                                                             \tab    \tab Value of named \code{...} argument \code{sb}.                                                               \cr
    \tab \verb{  $ gb}          \tab    \tab all models                                               \tab    \tab all methods                                                             \tab    \tab Value of named \code{...} argument \code{gb}.                                                               \cr
    \tab \verb{  $ ma}          \tab    \tab \code{\link[=est_2PL]{2PL}}, \code{\link[=est_ETX]{ETX}} \tab    \tab all except \code{\link{arc}}                                            \tab    \tab Value of named \code{...} argument \code{ma}.                                                               \cr
    \tab \verb{  $ sa}          \tab    \tab \code{\link[=est_2PL]{2PL}}, \code{\link[=est_ETX]{ETX}} \tab    \tab all except \code{\link{arc}}                                            \tab    \tab Value of named \code{...} argument \code{sa}.                                                               \cr
@@ -227,8 +281,6 @@ Functions in this family simulate item and person parameters and observed score 
 }
 \section{Functions}{
 \itemize{
-\item \code{sim_scales()}: Simulates multiple scales (all valid combinations of \code{models} and \code{methods}).
-
 \item \code{sim_scale()}: Generates a set of \eqn{ n_p } known person parameters and \eqn{ n_i } item parameters for a dichotomous 1-parameter logistic item response theory (1PL IRT) model of the form
 \deqn{ P \left( X_{ ij } = 1 | \theta_j, b_i \right) = 1 / \left( 1 + e^{ - \left( \theta_j - b_i \right) } \right) }
 or a dichotomous 2-parameter logistic item response theory (2PL IRT) model of the form
@@ -280,30 +332,13 @@ From the known parameters, simulates an observed item score matrix (\eqn{ X }) a
 \item Storing them in a list with elements \verb{$original}, \verb{$twin}, and \verb{$delta = list(d.mb, d.sb)}.
 }
 
+\item \code{sim_scales()}: Simulates multiple scales (all valid combinations of \code{models} and \code{methods}).
+
 \item \code{sim_all_scales()}: Simulates scales using default simulation settings and default scaling parameters for all combinations of psychometric model from \code{c('CTT', '1PL', '2PL', 'ETX')} and scaling method from \code{c('loss-hoss', 'piecewise', 'point-point', 'point-mean', 'point-sd', 'mean-sd', 'arcsin')} where the \code{'arcsin'} scaling method is only valid for the psychometric model \code{'CTT'}.
 
 \item \code{sim_all_maps()}: Simulate scales for all combinations of psychometric model and scaling method and create and save raw to scaled score mapping plots for each.
 
 }}
-\section{Dot Arguments — Simulation Settings}{
- Possible simulation settings by value of \code{model} are as follows ((\code{...} arguments are ignored if they are not applicable to the specified psychometric model or the specified scaling method):):
-\tabular{lllllllll}{
-   \tab NAME  \tab    \tab VARIABLE                  \tab    \tab DEFAULT VALUE \tab    \tab MODELS                                                    \cr
-   \tab \code{np}  \tab    \tab \eqn{ n_p }               \tab    \tab \code{100000}      \tab    \tab all models.                                               \cr
-   \tab \code{ni}  \tab    \tab \eqn{ n_i }               \tab    \tab \code{100}         \tab    \tab all models.                                               \cr
-   \tab \code{mt}  \tab    \tab \eqn{ \mu_{ \theta} }     \tab    \tab \code{0}           \tab    \tab all models.                                               \cr
-   \tab \code{ma}  \tab    \tab \eqn{ \mu_a }             \tab    \tab \code{0}           \tab    \tab \code{\link[=sim_2PL]{2PL}}, \code{\link[=est_ETX]{ETX}}. \cr
-   \tab \code{mb}  \tab    \tab \eqn{ \mu_b }             \tab    \tab \code{0}           \tab    \tab all models.                                               \cr
-   \tab \code{st}  \tab    \tab \eqn{ \sigma_{ \theta } } \tab    \tab \code{1}           \tab    \tab all models.                                               \cr
-   \tab \code{sa}  \tab    \tab \eqn{ \sigma_a }          \tab    \tab \code{0.7}         \tab    \tab \code{\link[=sim_2PL]{2PL}}, \code{\link[=est_ETX]{ETX}}. \cr
-   \tab \code{sb}  \tab    \tab \eqn{ \sigma_b }          \tab    \tab \code{0.2}         \tab    \tab all models.                                               \cr
-   \tab \code{gt}  \tab    \tab \eqn{ \gamma_{ \theta } } \tab    \tab \code{0}           \tab    \tab all models.                                               \cr
-   \tab \code{gb}  \tab    \tab \eqn{ \gamma_b }          \tab    \tab \code{0}           \tab    \tab all models.                                               \cr
-   \tab \code{rab} \tab    \tab \eqn{ \rho_{ ab } }       \tab    \tab \code{0.85}        \tab    \tab \code{\link[=sim_2PL]{2PL}}, \code{\link[=est_ETX]{ETX}}.
-}
-Dot arguments \code{ma}, \code{sa}, and \code{rab} are ignored if supplied when \code{model = 'CTT'} or \code{model = '1PL'},.
-}
-
 \section{Dot Arguments — Scaling Parameters}{
  Possible scaling parameters are as follows given applicability to scaling method in argument \code{method} (\code{...} arguments are ignored if they are not applicable to the specified scaling method or the specified psychometric model):
 \tabular{llllll}{
@@ -326,12 +361,11 @@ Dot arguments \code{ma}, \code{sa}, and \code{rab} are ignored if supplied when 
    \tab \code{n.sd.hoss}   \tab    \tab Location of \eqn{ hoss } as number of standard deviations above \verb{$s.mn}.           \tab    \tab \code{\link{ms}}.                                     \cr
    \tab \code{K}           \tab    \tab Maximum total raw score.                                                           \tab    \tab \code{\link{arc}}.                                    \cr
    \tab \code{sem.s}       \tab    \tab Desired standard error of measurement on the reporting scale.                      \tab    \tab \code{\link{arc}}.                                    \cr
-   \tab \code{x0}          \tab    \tab Scale anchoring value on the total raw score scale.                                \tab    \tab \code{\link{arc}}.
 }
 \eqn{ ^1 } lh = loss-hoss, pw = piecewise, pp = point-point, pm = point-mean, ps = point-sd, ms = mean-sd, arc = arcsin.
 \cr \eqn{ ^2 } These parameters indicate how much to constrain or expand the reporting score scale above and below the values of the underlying score scale mapped to the \eqn{ loss } and \eqn{ hoss }. The absolute value of negative values indicate the minimum proportion of scores that should be capped at \eqn{ loss } or \eqn{ hoss }. Positive values indicate that the \eqn{ loss } or \eqn{ hoss } should be mapped onto be an underlying score value that is \eqn{ 100 p_{ loss } } or \eqn{ 100 p_{ hoss } } percent of the range of the underlying score scale below or above the minimum or maximum underlying score scale value.
 \cr \eqn{ ^3 } Minimum and maximum possible values of the underlying score scale, which may be more extreme than any observed value of the underlying score scale (or \eqn{ \tau }), particularly when \eqn{ \tau } is total raw score (or \eqn{ x }).
-\cr \eqn{ ^4 } For the \code{\link[=point_mean]{point-mean}} and \code{\link[=point_sd]{point-sd}} methods.
+\cr \eqn{ ^4 } For the \code{\link[=point_mean]{point-mean}}, \code{\link[=point_sd]{point-sd}}, and \code{\link{arcsin}} methods.
 \cr \eqn{ ^5 } For the \code{\link{piecewise}} scaling method.
 \cr \eqn{ ^6 } For the \code{\link[=point_mean]{point-mean}}, \code{\link[=point_sd]{point-sd}}, and \code{\link{arcsin}} methods.
 }

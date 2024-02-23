@@ -91,24 +91,23 @@ Functions for calculating scaling parameters and conducting scaling using the po
 \item \code{params_piecewise()}: Creates scaling parameters for converting underlying scores to scaled scores resulting in \code{N+1} joined line segments bounded by \code{loss}, \code{hoss}, and \code{N} anchor points between them.
 \cr\cr The starting point of the \code{i}\eqn{^{th}} segment is the \verb{(x, y)} pair \verb{(tau0[i-1], s0[i-1])} and its ending point is the \verb{(x, y)} pair \verb{(tau0[i], s0[i])}.
 \cr\cr Note that for the \code{1}\eqn{^{st}} segment, the starting point is the \verb{(x, y)} pair \verb{(tau0[0], s0[0])}, which is defined as \verb{(tau.loss, loss)} where \code{tau.loss} is calculated as described in the section \emph{mapping} \code{loss} \emph{onto} \code{tau}.
-\cr\cr Note also that for the \code{(N+1)}\eqn{^{th}} segment, the ending point is the \verb{(x, y)} pair \verb{(tau0[N+1], s0[N+1])} which is defined as \verb{(tau.hoss, hoss)} where \code{tau.hoss} is calculated as described in the section \emph{mapping} \code{hoss} \emph{onto} \code{tau}.
-\cr\cr The slope and intercept scaling constants for arbitrary segment \link{i} are calculated as:
+\cr\cr Note also that for the \code{(N + 1)}\eqn{^{th}} segment, the ending point is the \verb{(x, y)} pair \verb{(tau0[N+1], s0[N+1])} which is defined as \verb{(tau.hoss, hoss)} where \code{tau.hoss} is calculated as described in the section \emph{mapping} \code{hoss} \emph{onto} \code{tau}.
+\cr\cr The slope and intercept scaling constants for arbitrary segment \code{i} are calculated as:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  A = (s0[i] - s0[i-1]) / (tau0[i] - tau0[i-1])
-
   B = s0[i-1] - A * tau0[i - 1]
 }\if{html}{\out{</div>}}
 
-Therefore, for a hypothetical piecewise scaling with \code{5} anchor points (not including \code{loss} and \code{hoss}), the calculation of \code{A} and \code{B} scaling constaints for each of the \code{N+1} resulting segments is as follows:
+Therefore, for a hypothetical piecewise scaling with \code{5} anchor points (not including \code{loss} and \code{hoss}), the calculation of \code{A} and \code{B} scaling constaints for each of the \code{N + 1} resulting segments is as follows:
 \tabular{cll}{
-  SEGMENT   \tab                                               \tab                              \cr
-  NUMBER    \tab   SLOPE SCALING CONSTANT                      \tab   INTERCEPT SCALING CONSTANT \cr
-  \code{1}       \tab   \verb{A = (s0[1] - loss) / (tau0[1] - tau.loss)} \tab   \verb{B = loss - A * tau.loss}  \cr
-  \code{2}       \tab   \verb{A = (s0[2] - s0[1]) / (tau0[2] - tau0[1])} \tab   \verb{B = s0[1] - A * tau0[1]}  \cr
-  \code{3}       \tab   \verb{A = (s0[3] - s0[2]) / (tau0[3] - tau0[2])} \tab   \verb{B = s0[2] - A * tau0[2]}  \cr
-  \code{4}       \tab   \verb{A = (s0[4] - s0[3]) / (tau0[4] - tau0[3])} \tab   \verb{B = s0[3] - A * tau0[3]}  \cr
-  \code{5}       \tab   \verb{A = (s0[5] - s0[4]) / (tau0[5] - tau0[4])} \tab   \verb{B = s0[4] - A * tau0[4]}  \cr
-  \code{6}       \tab   \verb{A = (hoss - s0[5]) / (tau.hoss - tau0[5])} \tab   \verb{B = s0[5] - A * tau0[5]}
+  SEGMENT   \tab                                                 \tab                              \cr
+  NUMBER    \tab   SLOPE SCALING CONSTANT                        \tab   INTERCEPT SCALING CONSTANT \cr
+  \code{1}       \tab   \verb{A = (s0[1] - loss ) / (tau0[1]  - tau.loss)} \tab   \verb{B = loss  - A * tau.loss} \cr
+  \code{2}       \tab   \verb{A = (s0[2] - s0[1]) / (tau0[2]  - tau0[1] )} \tab   \verb{B = s0[1] - A * tau0[1]}  \cr
+  \code{3}       \tab   \verb{A = (s0[3] - s0[2]) / (tau0[3]  - tau0[2] )} \tab   \verb{B = s0[2] - A * tau0[2]}  \cr
+  \code{4}       \tab   \verb{A = (s0[4] - s0[3]) / (tau0[4]  - tau0[3] )} \tab   \verb{B = s0[3] - A * tau0[3]}  \cr
+  \code{5}       \tab   \verb{A = (s0[5] - s0[4]) / (tau0[5]  - tau0[4] )} \tab   \verb{B = s0[4] - A * tau0[4]}  \cr
+  \code{6}       \tab   \verb{A = (hoss  - s0[5]) / (tau.hoss - tau0[5] )} \tab   \verb{B = s0[5] - A * tau0[5]}
 }
 where, in turn, \code{tau.loss} and \code{tau.hoss} are calculated as described in the \emph{mapping} \code{loss} \emph{onto} \code{tau} and the \emph{mapping} \code{hoss} \emph{onto} \code{tau} sections.
 

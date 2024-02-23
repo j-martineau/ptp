@@ -6,13 +6,13 @@
 \title{Plot and Save/Render Simulated Classical Test Theory Analysis Results}
 \usage{
 plot_ctt_mc_analysis(
-  x,
   test,
   abb,
+  x,
   m = 4,
   quiet = F,
   dir = getwd(),
-  sub.dir = "ctt_mc_analysis",
+  sub.dir = "CTT_MC_Analysis",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -22,13 +22,13 @@ plot_ctt_mc_analysis(
 )
 }
 \arguments{
-\item{x}{The result of calling \code{\link{analyze_ctt_mc}}.}
-
 \item{test}{Character scalar test name (shown in the plot caption).}
 
 \item{abb}{Character scalar test name abbreviation.}
 
-\item{m}{Integer scalar number of moments to match in calculating frequency distributions.}
+\item{x}{The result of calling \code{\link{analyze_ctt_mc}}.}
+
+\item{m}{The number of power-moments to match in smoothing percent choosing curves.}
 
 \item{quiet}{Logical scalar indicating whether to suppress user update messages.}
 
@@ -57,26 +57,30 @@ Default values of the arguments \code{h} and \code{w} assume plots should fit on
 }
 \seealso{
 Other ctt: 
-\code{\link{.sub_mc_ctt}()},
+\code{\link{.sub_ctt_mc}()},
 \code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_eqp_equate}()},
 \code{\link{ctt_mc_convert_eqp}()},
 \code{\link{lin_interp_from_prs}()},
 \code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
 \code{\link{sim_ctt_mc_test}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_forms}()}
 
 Other mc: 
-\code{\link{.sub_mc_ctt}()},
+\code{\link{.sub_ctt_mc}()},
 \code{\link{analyze_ctt_mc}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
-\code{\link{sim_ctt_mc_test}()}
+\code{\link{sim_ctt_mc_test}()},
+\code{\link{sim_ctt_vs_2pl}()}
 }
 \concept{ctt}
 \concept{mc}

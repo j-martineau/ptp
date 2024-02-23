@@ -163,8 +163,8 @@
       1   , "generating model", ptp::p0(  " = "      , scale$settings$gen                  ),
       1   , "estimated model" , ptp::p0(  " = "      , scale$settings$model                ),
       1   , "scaling method"  , ptp::p0(  " = "      , "arcsin"                            ),
+      2   , "(tau0, s0)"      , ptp::spfs(" = (%, %)", scale$params$tau0, scale$params$s0  ),
       2   , "(np, ni)"        , ptp::spfs(" = (%, %)", scale$settings$np, scale$settings$ni),
-      2   , "(x0, s0)"        , ptp::spfs(" = (%, %)", scale$params$x0  , scale$params$s0  ),
       2   , "(s.sem)"         , ptp::spfs(" = (%)"   , scale$params$s.sem                  ),
       2   , "(K)"             , ptp::spfs(" = (%)"   , scale$params$K                      ),
     )
@@ -192,7 +192,7 @@
 #' @param i Integer scalar item number for which to create the plot subtitle.
 #' @return Character scalar.
 #' @export
-.sub_mc_ctt <- function(x, i) {
+.sub_ctt_mc <- function(x, i) {
 
   # internal function to format a data table
   fmt <- function(.x, .extra = "") {
@@ -279,9 +279,9 @@
 #' @param c Optional numeric vector of \eqn{ c }-parameters.
 #' @param D Numeric scaling constant (default ensures close similarity to normal rather than logistic IRT).
 #' @param d Integer scalar number of decimal points to retain.
-#' @param sub Optional character scalar additional line of the subtitle.
 #' @return Character scalar.
-.sub_xpl_item <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 3) {
+#' @export
+.sub_xpl_item <- function(b, a = NULL, c = NULL, D = 1.702, d = 3) {
   mod <- ptp:::infer_mod(a = a, c = c)                                                                                   # infer the model
   sgn <- b < 0                                                                                                           # whether to include the sign in formats
   D  <- ptp:::D_value(D)                                                                                                 # validate arg
@@ -292,7 +292,7 @@
   if      (mod == "1PL") {y <- base::c(ptp::spf(tb, b), ptp::spf(tD, D), " "            , " "            )}              # IF there is no a-parameter, format only b-parameter
   else if (mod == "2PL") {y <- base::c(ptp::spf(tb, b), ptp::spf(ta, a), ptp::spf(tD, D), " "            )}              # ELSE IF there is no c-parameter, format only a- and b-parameters
   else                   {y <- base::c(ptp::spf(tb, b), ptp::spf(ta, a), ptp::spf(tc, c), ptp::spf(tD, D))}              # ELSE format all three
-  ptp::p0(base::c(sub, y), collapse = "\n")                                                                              # separate formatted parameters with newlines
+  ptp::p0(y, collapse = "\n")                                                                                            # separate formatted parameters with newlines
 }
 
 #' @encoding UTF-8
@@ -304,9 +304,9 @@
 #' @param c Optional numeric vector of \eqn{ c }-parameters.
 #' @param D Numeric scaling constant (default ensures close similarity to normal rather than logistic IRT).
 #' @param d Integer scalar number of decimal points to retain.
-#' @param sub Optional character scalar additional line of the subtitle.
 #' @return Character scalar.
-.sub_xpl_items <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 2) {
+#' @export
+.sub_xpl_items <- function(b, a = NULL, c = NULL, D = 1.702, d = 2) {
   mod <- ptp:::infer_mod(a = a, c = c)                                                                                             # infer the model
   D   <- ptp:::D_value(D)                                                                                                          # validate arg
   ni  <- ptp:::ni_xpl(b, a = a, c = c)                                                                                             # the number of items
@@ -335,9 +335,9 @@
   b <- ptp::fork(nb > 1, ptp::p0("b = {", ptp::p0(b, collapse = ", "), "}"), ptp::p0("b = ", b))                                   # final formatting of b-parameters
   a <- ptp::fork(mod == "1PL", a, ptp::fork(na > 1, ptp::p0("a = {", ptp::p0(a, collapse = ", "), "}"), ptp::p0("a = ", a)))       # final formatting of a-parameters
   c <- ptp::fork(mod != "3PL", c, ptp::fork(nc > 1, ptp::p0("c = {", ptp::p0(c, collapse = ", "), "}"), ptp::p0("c = ", c)))       # final formatting of c-parameters
-  if      (mod == "1PL") {ptp::p0(base::c(sub, b, D, a, c), collapse = "\n")}                                                      # collapse the subtitle into a character scalar
-  else if (mod == "2PL") {ptp::p0(base::c(sub, b, a, D, c), collapse = "\n")}
-  else                   {ptp::p0(base::c(sub, b, a, c, D), collapse = "\n")}
+  if      (mod == "1PL") {ptp::p0(base::c(b, D, a, c), collapse = "\n")}                                                      # collapse the subtitle into a character scalar
+  else if (mod == "2PL") {ptp::p0(base::c(b, a, D, c), collapse = "\n")}
+  else                   {ptp::p0(base::c(b, a, c, D), collapse = "\n")}
 }
 
 #' @encoding UTF-8
@@ -346,7 +346,8 @@
 #' @title Build a Subtitle for a 1PL, 2PL, or 3PL Test-Level Plot
 #' @inheritParams .sub_xpl_items
 #' @return Character scalar.
-.sub_xpl_test <- function(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 2) {
+#' @export
+.sub_xpl_test <- function(b, a = NULL, c = NULL, D = 1.702, d = 2) {
   mod <- ptp:::infer_mod(a = a, c = c)
   D   <- ptp:::D_value(D)                                                                                                # validate arg
   ni  <- ptp:::ni_xpl(b, a = a, c = c)                                                                                   # number of items
@@ -368,9 +369,9 @@
   if (mod != "1PL") {a <- ptp::p0("a = {", ptp::p0(a, collapse = ", "), "}")}                                            # final formatting of any a-parameters
   if (mod == "3PL") {c <- ptp::p0("c = {", ptp::p0(c, collapse = ", "), "}")}                                            # final formatting of any c-parameters
   D <- ptp::spfs(tD, D)                                                                                                  # final formatting of the D parameter
-  ptp::fork(mod == "1PL", ptp::p0(base::c(sub, b, D, a, c), collapse = "\n"),                                            # collect all labels and newline separate them
-            ptp::fork(mod == "2PL", ptp::p0(base::c(sub, b, a, D, c), collapse = "\n"),
-                      ptp::p0(base::c(sub, b, a, c, D), collapse = "\n")))
+  ptp::fork(mod == "1PL", ptp::p0(base::c(b, D, a, c), collapse = "\n"),                                            # collect all labels and newline separate them
+  ptp::fork(mod == "2PL", ptp::p0(base::c(b, a, D, c), collapse = "\n"),
+  ptp::p0(base::c(b, a, c, D), collapse = "\n")))
 }
 
 #' @encoding UTF-8
@@ -380,6 +381,7 @@
 #' @inheritParams .sub_xpl_items
 #' @param extra Optional character scalar extra level to include.
 #' @return Character vector of `length(b) + length(extra)` values.
+#' @export
 .labs_xpl_items <- function(b, a = NULL, c = NULL, d = 2, extra = NULL) {
   ni  <- ptp:::ni_xpl(b, a = a, c = c)                                                                                   # number of items
   nb  <- ptp::N(b)  ;  na  <- ptp::N(a)  ;  nc  <- ptp::N(c)                                                             # numbers of item parameters
@@ -398,11 +400,10 @@
 #' @description Creates a subtitle describing item parameters for use in plotting. Formatted to appear correct with monospaced font.
 #' @param b Numeric vector of item category thresholds.
 #' @param D Numeric scaling constant.
-#' @param sub Optional additional line of text for the subtitle.
 #' @param d Number of decimal places to retain.
 #' @return Character scalar.
 #' @export
-.sub_pcm_item <- function(b, D = 1.702, sub = NULL, d = 3) {
+.sub_pcm_item <- function(b, D = 1.702, d = 3) {
   D  <- ptp:::D_value(D)                                                                                                 # validate arg
   nb <- ptp::N(b)                                                                                                        # number of item category [b]-param thresholds
   tb <- ptp::p0("%0.", d, "f")                                                                                           # sprintf template for [b] parameters
@@ -411,7 +412,7 @@
   b  <- ptp::fork(nb > 7, base::c(b[1:4], "...", b[(nb - 2):nb]), b)                                                     # IF there are more then 7, substitute first four, then ellipsis, then last four ELSE keep them all
   b  <- ptp::p0("b = {", ptp::p0(b, collapse = ", "), "}")                                                               # final formatting of [b] parameters
   D  <- ptp::spf(tD, D)                                                                                                  # formatted [D] scaling constant
-  ptp::p0(base::c(sub, b, D), collapse = "\n")                                                                           # separate formatted subtitle elements with newlines
+  ptp::p0(base::c(b, D), collapse = "\n")                                                                           # separate formatted subtitle elements with newlines
 }
 
 #' @encoding UTF-8
@@ -423,12 +424,12 @@
 #' @inheritParams .sub_pcm_item
 #' @return Character scalar.
 #' @export
-.sub_pcm_test <- function(b,  D = 1.702, sub = NULL, d = 3) {
-  D  <- ptp:::D_value(D)                                                                                                 # validate arg
-  b  <- ptp::p0("b = {b(1), ..., b(", ptp::N(b), ")}")                                                                   # formatted b values
+.sub_pcm_test <- function(b, D = 1.702, d = 3) {
+  nb <- ptp::N(b)                                                                                                        # number of items
+  b  <- ptp::p0("b = {b(1), ..., b(", nb, ")}")                                                                          # formatted b values
   tD <- ptp::p0("D = %0.", d, "f")                                                                                       # sprintf template for [D] scaling constant
   D  <- ptp::spf(tD, D)                                                                                                  # formatted [D] scaling constant
-  ptp::p0(base::c(sub, b, D), collapse = "\n")                                                                           # separate formatted subtitle elements with newlines
+  ptp::p0(base::c(b, D), collapse = "\n")                                                                                # separate formatted subtitle elements with newlines
 }
 
 #' @encoding UTF-8
@@ -441,7 +442,7 @@
 #' @param d Number of decimal places to retain.
 #' @return Character scalar.
 #' @export
-.sub_gpcm_item <- function(b, a, D = 1.702, sub = NULL, d = 3) {
+.sub_gpcm_item <- function(b, a, D = 1.702, d = 3) {
   D  <- ptp:::D_value(D)                                                                                                 # validate arg
   nb <- ptp::N(b)                                                                                                        # number of item score [b]-param thresholds
   tb <- ptp::p0("%0.", d, "f")                                                                                           # sprintf template for [b] parameters
@@ -452,7 +453,7 @@
   b  <- ptp::p0("b = {", ptp::p0(b, collapse = ", "), "}")                                                               # final formatting of [b] parameters
   a  <- ptp::spf(ta, a)                                                                                                  # formatted [a] parameter
   D  <- ptp::spf(tD, D)                                                                                                  # formatted [D] scaling constant
-  ptp::p0(base::c(sub, b, a, D), collapse = "\n")                                                                        # separate formatted subtitle elements with newlines
+  ptp::p0(base::c(b, a, D), collapse = "\n")                                                                        # separate formatted subtitle elements with newlines
 }
 
 #' @encoding UTF-8
@@ -464,7 +465,7 @@
 #' @inheritParams .sub_gpcm_test
 #' @return Character scalar.
 #' @export
-.sub_gpcm_test <- function(b, a, D = 1.702, sub = NULL, d = 3) {
+.sub_gpcm_test <- function(b, a, D = 1.702, d = 3) {
   D  <- ptp:::D_value(D)                                                                                                 # validate arg
   na <- ptp::N(a)                                                                                                        # number of items
   b  <- ptp::p0("b = {b(1), ..., b(", na, ")}")                                                                          # formatted b values
@@ -473,7 +474,7 @@
   a  <- ptp::fork(na > 7, base::c(ptp::spf(ta, a[1:4]), "...", ptp::spf(ta, a[(na - 2):na])), ptp::spf(ta, a))           # IF there are more then 7, substitute first four, then ellipsis, then last four
   a  <- ptp::p0("a = {", ptp::p0(a, collapse = ", "), "}")                                                               # final formatting of [b] parameters
   D  <- ptp::spf(tD, D)                                                                                                  # formatted [D] scaling constant
-  ptp::p0(base::c(sub, b, a, D), collapse = "\n")                                                                        # separate formatted subtitle elements with newlines
+  ptp::p0(base::c(b, a, D), collapse = "\n")                                                                        # separate formatted subtitle elements with newlines
 }
 
 # aesthetics ####
@@ -582,6 +583,7 @@ scale_reg <- function(x, min.val, max.val, reg.min, reg.max) {
 #' @param abb Character scalar test name abbreviation.
 #' @param plot Logical scalar indicating whether to plot the results of analyses.
 #' @param quiet Logical scalar indicating whether to suppress progress update messages.
+#' @param max.t Numeric scalar maximum value of \eqn{ \theta } for which to produce plots.
 #' @param dir Character scalar directory in which to save files.
 #' @param sub.dir Optional character scalar sub-directory in which to save files.
 #' @param title Optional character scalar plot title.
@@ -602,7 +604,9 @@ scale_reg <- function(x, min.val, max.val, reg.min, reg.max) {
 #' @param dev Character scalar plotting device to use for saving plot files.
 #' @param dpi Integer scalar dots per inch of resolution.
 #' @param return Logical scalar indicating whether to return the ggplot object instead of saving it.
-plotting_args <- function(test = NULL, abb = NULL, plot = T, quiet = F, dir = getwd(), sub.dir = NULL, title = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, border = "black", identity = F, blank = F, panel = T, leg.pos = "right", hide.leg.lab = F, cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, return = F) {utils::help("plotting_args", package = "ptp")}
+#' @param map.w Width of the total raw score to reportable scaled score mapping plot.
+#' @param no.labs Logical scalar indicating that all labels (title, subtitle, axis titles) have already been applied.
+plotting_args <- function(test = NULL, abb = NULL, plot = T, quiet = F, dir = getwd(), sub.dir = NULL, title = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, border = "black", identity = F, blank = F, panel = T, leg.pos = "right", hide.leg.lab = F, cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, return = F, map.w = 12.33, no.labs = F) {utils::help("plotting_args", package = "ptp")}
 
 #' @encoding UTF-8
 #' @family plot_utils
@@ -622,7 +626,7 @@ process_plots <- function(p, quiet = F, abb = NULL, dir = getwd(), sub.dir = NUL
   for (i in 1:ptp::N(files)) {                                                                                # FOR each plot
     if (!quiet) {ptp::say(".")}                                                                               # : minor user update
     P <- p[[i]]                                                                                               # : extract the plot
-    file <- ptp::p0(base::c(abb, files[i]), collapse = "_")                                                   # : get its name
+    file <- ptp::p0(base::c(abb, files[i]), collapse = " ")                                                   # : get its name
     path <- ptp::p0(dir, sep, file, ".", dev)                                                                 # : build the path for saving the plot
     ggplot2::ggsave(path, plot = P, device = dev, dpi = dpi, width = w, height = h, units = "in")             # : save the plot
   }                                                                                                           # END FOR
@@ -636,7 +640,7 @@ process_plots <- function(p, quiet = F, abb = NULL, dir = getwd(), sub.dir = NUL
 #' @param p A `ggplot` plot object.
 #' @return The argument `p` with any titling annotations attached and common thematic elements applied.
 #' @export
-polish_plot <- function(p, quiet = F, test = NULL, title = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, border = "black", identity = F, blank = F, panel = T, pos = "right", hide = F, cex = 1) {
+polish_plot <- function(p, quiet = F, test = NULL, title = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, border = "black", identity = F, blank = F, no.labs = F, panel = T, pos = "right", hide = F, cex = 1) {
   if (!quiet) {ptp::say(".")}                                                                                             # minor user update
   if (base::is.list(sub)) {                                                                                               # IF a subtitle is specified as a (named) list
     labels <- base::names(sub)                                                                                            # : get the value labels
@@ -646,14 +650,16 @@ polish_plot <- function(p, quiet = F, test = NULL, title = NULL, sub = NULL, x.l
     sub    <- ptp::p0(sub, collapse = "\n")                                                                               # : collapse into a multiline subtitle
   } else if (base::is.character(sub)) {sub <- ptp::p0(ptp::p0(sub, collapse = "\n"), "\n")}                               # ELSE if subtitle is specified as a character object, collapse using newlines and add a blank line
   else {sub <- " "}                                                                                                       # ELSE subtitle is just a non-breaking space (to ensure space between title and plot panel)
-  if (identity) {p <- p + ggplot2::labs(                      title = title, subtitle = sub, caption = test)}             # IF identity line has been added, attach titling annotations without x-axis and y-axis (already attached by [add_identity])
-  else          {p <- p + ggplot2::labs(x = x.lab, y = y.lab, title = title, subtitle = sub, caption = test)}             # ELSE attach titling annotations
+  if (!no.labs) {
+    if (identity) {p <- p + ggplot2::labs(                      title = title, subtitle = sub, caption = test)}           # IF identity line has been added, attach titling annotations without x-axis and y-axis (already attached by [add_identity])
+    else          {p <- p + ggplot2::labs(x = x.lab, y = y.lab, title = title, subtitle = sub, caption = test)}           # ELSE attach titling annotations
+  }
   if (blank) {                                                                                                            # IF the plot should be drawn on a blank canvas
     p <- p + ggplot2::theme_void()                                                                                        # : set the base plot theme to the void theme (no standard annotations)
     p <- p + ggplot2::theme(                                                                                              # : MODIFY the theme to
       plot.background  = ggplot2::element_rect(color =  border , fill = "grey95", linewidth = 2),                         # :     ...format the plot background
       title            = ggplot2::element_text(color = "black" , face = "bold"  , size = cex * 12),                       # :     ...format the plot title
-      plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = cex * 10, family = "mono"),      # :     ...format the plot subtitle
+      plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = cex *  9 , family = "mono"),     # :     ...format the plot subtitle
       plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = cex * 10),                       # :     ...format the plot caption
       legend.title     = ptp::fork(hide, ggplot2::element_blank(), ggplot2::element_text(size = cex * 10)),               # :     ...either suppress the legend title or not
       legend.text      = ggplot2::element_text(size = cex * 9),                                                           # :     ...either suppress the legend title or not
@@ -673,7 +679,7 @@ polish_plot <- function(p, quiet = F, test = NULL, title = NULL, sub = NULL, x.l
         panel.background = ggplot2::element_rect(color = "grey95", fill = "grey95", linewidth = 1),                       # : :    ...format the panel background to be invisible
         plot.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = cex * 12),                     # : :    ...format the plot title
         axis.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = cex * 11),                     # : :    ...format the axis titles
-        plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = cex * 10, family = "mono"),    # : :    ...format the plot subtitle
+        plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = cex *  9 , family = "mono"),   # : :    ...format the plot subtitle
         plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = cex * 10),                     # : :    ...format the plot caption
         panel.border     = ggplot2::element_rect(color =  NA     , fill =  NA),                                           # : :    ...suppress the panel border
         legend.title     = ptp::fork(hide, ggplot2::element_blank(), ggplot2::element_text(size = cex * 10)),             # : :    ...either suppress the legend title or not
@@ -691,7 +697,7 @@ polish_plot <- function(p, quiet = F, test = NULL, title = NULL, sub = NULL, x.l
         panel.border     = ggplot2::element_rect(color = "black" , fill =  NA     , linewidth = 1),                       # : :    ...suppress the panel border
         plot.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = cex * 12),                     # : :    ...format the plot title
         axis.title       = ggplot2::element_text(color = "black" , face = "bold"  , size = cex * 11),                     # : :    ...format the axis titles
-        plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = cex * 10, family = "mono"),    # : :    ...format the plot subtitle
+        plot.subtitle    = ggplot2::element_text(color = "grey25", face = "plain" , size = cex *  9 , family = "mono"),   # : :    ...format the plot subtitle
         plot.caption     = ggplot2::element_text(color = "grey40", face = "italic", size = cex * 10),                     # : :    ...format the plot caption
         panel.grid.major = ggplot2::element_line(color = "grey80", linewidth = 0.1),                                      # : :    ...format the major panel grid lines
         panel.grid.minor = ggplot2::element_line(color = "grey90", linewidth = 0.1),                                      # : :    ...format the minor panel grid lines

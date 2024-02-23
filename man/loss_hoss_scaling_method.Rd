@@ -69,7 +69,6 @@ Functions for calcualting scaling parameters and conducting scaling using the LO
 \cr\cr The slope and intercept scaling constants are calculated as
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  A = (hoss-loss) / (tau.hoss - tau.loss)
-
   B = loss - A * tau.loss`
 }\if{html}{\out{</div>}}
 

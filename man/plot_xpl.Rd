@@ -19,7 +19,7 @@ plot_xpl()
 plot_xpl_icc(
   test,
   abb,
-  t,
+  max.t,
   b,
   a = NULL,
   c = NULL,
@@ -28,7 +28,7 @@ plot_xpl_icc(
   item = NULL,
   quiet = F,
   dir = getwd(),
-  sub.dir = "xpl_irt",
+  sub.dir = "XPL",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -40,7 +40,7 @@ plot_xpl_icc(
 plot_xpl_iif(
   test,
   abb,
-  t,
+  max.t,
   b,
   a = NULL,
   c = NULL,
@@ -48,7 +48,7 @@ plot_xpl_iif(
   item = NULL,
   quiet = F,
   dir = getwd(),
-  sub.dir = "xpl_irt",
+  sub.dir = "XPL",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -60,14 +60,14 @@ plot_xpl_iif(
 plot_xpl_iccs(
   test,
   abb,
-  t,
+  max.t,
   b,
   a = NULL,
   c = NULL,
   D = 1.702,
   quiet = F,
   dir = getwd(),
-  sub.dir = "xpl_irt",
+  sub.dir = "XPL",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -81,7 +81,7 @@ plot_xpl_iccs(
 plot_xpl_iifs(
   test,
   abb,
-  t,
+  max.t,
   b,
   a = NULL,
   c = NULL,
@@ -89,7 +89,7 @@ plot_xpl_iifs(
   across = T,
   quiet = F,
   dir = getwd(),
-  sub.dir = "xpl_irt",
+  sub.dir = "XPL",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -103,14 +103,14 @@ plot_xpl_iifs(
 plot_each_xpl_icc(
   test,
   abb,
-  t,
+  max.t,
   b,
   a = NULL,
   c = NULL,
   D = 1.702,
   quiet = F,
   dir = getwd(),
-  sub.dir = "xpl_irt",
+  sub.dir = "XPL",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -122,14 +122,14 @@ plot_each_xpl_icc(
 plot_each_xpl_iif(
   test,
   abb,
-  t,
+  max.t,
   b,
   a = NULL,
   c = NULL,
   D = 1.702,
   quiet = F,
   dir = getwd(),
-  sub.dir = "xpl_irt",
+  sub.dir = "XPL",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -141,7 +141,7 @@ plot_each_xpl_iif(
 plot_xpl_tcc(
   test,
   abb,
-  t,
+  max.t,
   b,
   a = NULL,
   c = NULL,
@@ -149,7 +149,7 @@ plot_xpl_tcc(
   items = T,
   quiet = F,
   dir = getwd(),
-  sub.dir = "xpl_irt",
+  sub.dir = "XPL",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -161,7 +161,7 @@ plot_xpl_tcc(
 plot_xpl_tif(
   test,
   abb,
-  t,
+  max.t,
   b,
   a = NULL,
   c = NULL,
@@ -169,7 +169,7 @@ plot_xpl_tif(
   items = T,
   quiet = F,
   dir = getwd(),
-  sub.dir = "xpl_irt",
+  sub.dir = "XPL",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -181,14 +181,14 @@ plot_xpl_tif(
 plot_xpl_csem(
   test,
   abb,
-  t,
+  max.t,
   b,
   a = NULL,
   c = NULL,
   D = 1.702,
   quiet = F,
   dir = getwd(),
-  sub.dir = "xpl_irt",
+  sub.dir = "XPL",
   border = "black",
   cex = 1,
   h = 6.5,
@@ -202,13 +202,13 @@ plot_xpl_csem(
 
 \item{abb}{Character scalar test name abbreviation.}
 
-\item{t}{Numeric scalar vector of \eqn{ n_p } \eqn{ \theta }-values.}
+\item{max.t}{Numeric scalar maximum value of \eqn{ \theta } to plot.}
 
-\item{b}{Numeric scalar vector of \eqn{ n_i } \eqn{ b }-values}
+\item{b}{Numeric vector of \eqn{ n_i } \eqn{ b }-values}
 
 \item{a}{Optional numeric vector of \eqn{ n_i } \eqn{ a }-values}
 
-\item{c}{Optional numeric vector of \eqn{ n_i } item guessability values.}
+\item{c}{Optional numeric vector of \eqn{ n_i } \eqn{ c }-values}
 
 \item{D}{Scaling constant (default ensures that logistic item characteristic curves approximate a normal item characteristic curve).}
 
@@ -277,6 +277,8 @@ Other xpl:
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
+\code{\link{plot_ctt_vs_2pl}()},
+\code{\link{plot_irt}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_param_effects}()},
 \code{\link{prep_X}()},
@@ -287,9 +289,11 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
-\code{\link{sim_xpl_from_pars}()}
+\code{\link{sim_xpl_from_pars}()},
+\code{\link{sim_xpl_param_effects}()}
 }
 \concept{xpl}

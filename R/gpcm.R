@@ -110,7 +110,7 @@ gpcm_icif <- function(t, b, a, s, D = 1.702) {ptp::gpcm_icifs(t, b, a, D = D)[ ,
 #' @describeIn gpcm Calculates and returns \eqn{ I_i \left( \theta \right) }.
 #' @export
 gpcm_iif <- function(t, b, a, D = 1.702) {
-  P   <- gpcm_probs(t, b, a, D = D)                                                                                      # item category probability matrix [np x nx]
+  P   <- ptp::gpcm_probs(t, b, a, D = D)                                                                                 # item category probability matrix [np x nx]
   m   <- base::ncol(P) - 1                                                                                               # max item score
   s2P <- sP <- P                                                                                                         # init terms of the equation for item information
   for (s in 0:m) {                                                                                                       # FOR each item score [k]

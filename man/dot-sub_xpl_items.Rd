@@ -5,7 +5,7 @@
 \alias{.sub_xpl_items}
 \title{Build a Subtitle for a 1PL, 2PL, or 3PL Multi-Item, Item-Level Plot}
 \usage{
-.sub_xpl_items(b, a = NULL, c = NULL, D = 1.702, sub = NULL, d = 2)
+.sub_xpl_items(b, a = NULL, c = NULL, D = 1.702, d = 2)
 }
 \arguments{
 \item{b}{Numeric vector of \eqn{ b }-parameters.}
@@ -15,8 +15,6 @@
 \item{c}{Optional numeric vector of \eqn{ c }-parameters.}
 
 \item{D}{Numeric scaling constant (default ensures close similarity to normal rather than logistic IRT).}
-
-\item{sub}{Optional character scalar additional line of the subtitle.}
 
 \item{d}{Integer scalar number of decimal points to retain.}
 }
@@ -29,9 +27,9 @@ Build a Subtitle for a 1PL, 2PL, or 3PL Multi-Item, Item-Level Plot
 \seealso{
 Other plot_labeling: 
 \code{\link{.labs_xpl_items}()},
+\code{\link{.sub_ctt_mc}()},
 \code{\link{.sub_gpcm_item}()},
 \code{\link{.sub_gpcm_test}()},
-\code{\link{.sub_mc_ctt}()},
 \code{\link{.sub_pcm_item}()},
 \code{\link{.sub_pcm_test}()},
 \code{\link{.sub_scale}()},
@@ -49,6 +47,8 @@ Other xpl:
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
 \code{\link{even_params}()},
+\code{\link{plot_ctt_vs_2pl}()},
+\code{\link{plot_irt}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_param_effects}()},
 \code{\link{plot_xpl}()},
@@ -60,10 +60,12 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
-\code{\link{sim_xpl_from_pars}()}
+\code{\link{sim_xpl_from_pars}()},
+\code{\link{sim_xpl_param_effects}()}
 }
 \concept{plot_labeling}
 \concept{xpl}

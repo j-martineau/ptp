@@ -61,6 +61,7 @@ Note that this parameterization of the GPCM model is based on item difficulty th
 \seealso{
 Other sim: 
 \code{\link{.sub_sim}()},
+\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
@@ -73,6 +74,7 @@ Other sim:
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
 \code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
@@ -83,6 +85,7 @@ Other sim:
 Other gpcm: 
 \code{\link{.sub_gpcm_item}()},
 \code{\link{.sub_gpcm_test}()},
+\code{\link{plot_irt}()},
 \code{\link{sim_X_gpcm}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_theta_vals}()}

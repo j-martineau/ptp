@@ -18,6 +18,7 @@ Other utilities:
 \code{\link{N}()},
 \code{\link{as_chr}()},
 \code{\link{atoms}()},
+\code{\link{caller2}()},
 \code{\link{chars}()},
 \code{\link{cleanup}()},
 \code{\link{collapse}()},
