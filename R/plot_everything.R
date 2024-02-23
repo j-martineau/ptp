@@ -1,7 +1,8 @@
 #' @encoding UTF-8
-#' @title Build Every Plot Produced by This Package
+#' @title Run Every Plot-Producing Function in This Package
+#' @inheritParams plotting_args
 #' @export
-plot_everything <- function() {
+plot_everything <- function(dir = getwd()) {
   ptp::plot_regression_vs_equating_b()
   ptp::sim_ctt_mc_eqp_equate()
   ptp::sim_xpl_param_effects()

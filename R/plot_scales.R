@@ -179,7 +179,7 @@ plot_map <- function(test, scale, quiet = F, sub = NULL, dir = getwd(), sub.dir 
 #' @export
 plot_X <- function(test, X, sub = NULL, quiet = F, border = "black", cex = 1) {
   if (!quiet) {ptp::say("Build item scores plot")}
-  title <- "Plot of Item Score Matrix"
+  title <- " Plot of Item Score Matrix"
   col <- ptp::ptp_colors(1)
   np <- base::nrow(X)  ;  ni  <- base::ncol(X)                                                                           # person and item counts
   j  <- base::as.vector(base::c(-0.5, base::matrix(base::rep(1:np, ni), ncol = ni           ), np + 0.5))                # index each value of [x] by person + boundary cases
