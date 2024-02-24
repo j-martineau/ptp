@@ -68,6 +68,10 @@ Other sim_irt:
 \code{\link{sim_x_vals}()},
 \code{\link{sim_xpl_from_pars}()},
 \code{\link{sim_xpl_param_effects}()}
+
+Other xpl_helpers: 
+\code{\link{lookup_1pl}()},
+\code{\link{lookup_etx}()}
 }
 \concept{sim_irt}
 \concept{xpl_helpers}

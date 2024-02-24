@@ -44,9 +44,14 @@ Other scaling_helpers:
 \code{\link{update_method}()},
 \code{\link{update_model}()}
 
+Other xpl_helpers: 
+\code{\link{even_params}()},
+\code{\link{lookup_1pl}()}
+
 Other lookup: 
 \code{\link{lookup_1pl}()},
 \code{\link{lookup_ctt}()}
 }
 \concept{lookup}
 \concept{scaling_helpers}
+\concept{xpl_helpers}

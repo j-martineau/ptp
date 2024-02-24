@@ -45,5 +45,6 @@ Other lookup:
 \code{\link{lookup_1pl}()},
 \code{\link{lookup_etx}()}
 }
+\concept{ctt_helpers}
 \concept{lookup}
 \concept{scaling_helpers}
