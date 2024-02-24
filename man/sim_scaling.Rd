@@ -370,3 +370,19 @@ From the known parameters, simulates an observed item score matrix (\eqn{ X }) a
 \cr \eqn{ ^6 } For the \code{\link[=point_mean]{point-mean}}, \code{\link[=point_sd]{point-sd}}, and \code{\link{arcsin}} methods.
 }
 
+\seealso{
+Other scaling: 
+\code{\link{arcin_scaling_method}()},
+\code{\link{loss_hoss_scaling_method}()},
+\code{\link{mean_sd_scaling_method}()},
+\code{\link{piecewise_scaling_method}()},
+\code{\link{plot_X}()},
+\code{\link{plot_map}()},
+\code{\link{plot_scales}()},
+\code{\link{point_mean_scaling_method}()},
+\code{\link{point_point_scaling_method}()},
+\code{\link{point_sd_scaling_method}()},
+\code{\link{scale_tau}()},
+\code{\link{sim_forms}()}
+}
+\concept{scaling}

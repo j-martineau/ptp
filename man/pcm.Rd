@@ -142,7 +142,11 @@ The CSEM is defined as \eqn{ SE \left( \theta \right) = 1 / \sqrt{ I \left( \the
 }
 
 \seealso{
-Other pcm_functions: 
-\code{\link{plot_pcm}()}
+Other pcm: 
+\code{\link{plot_irt}()},
+\code{\link{plot_pcm}()},
+\code{\link{sim_X_pcm}()},
+\code{\link{sim_b_pcm}()},
+\code{\link{sim_pcms}()}
 }
-\concept{pcm_functions}
+\concept{pcm}

@@ -1,5 +1,5 @@
 #' @encoding UTF-8
-#' @family gpcm_functions
+#' @family gpcm
 #' @title Functions to Calculate ICCCs, ICIFs, ICCs, IIFs, TCCs, TIFs, and CSEMs Under the Generalized Partial Credit Model (GPCM)
 #' @description These functions are based on a parameterization of the GPCM model with item category thresholds defined as the location at which the item category characteristic curve for item score \eqn{ s } crosses the item category characteristic curve of the next lower item score.
 #' ## The GPCM Model

@@ -21,7 +21,7 @@ Character scalar.
 Creates a subtitle describing item parameters for use in plotting. Formatted to appear correct with monospaced font.
 }
 \seealso{
-Other plot_labeling: 
+Other plot_utils: 
 \code{\link{.labs_xpl_items}()},
 \code{\link{.sub_ctt_mc}()},
 \code{\link{.sub_gpcm_item}()},
@@ -31,14 +31,15 @@ Other plot_labeling:
 \code{\link{.sub_sim}()},
 \code{\link{.sub_xpl_items}()},
 \code{\link{.sub_xpl_item}()},
-\code{\link{.sub_xpl_test}()}
-
-Other pcm: 
-\code{\link{plot_irt}()},
-\code{\link{sim_X_pcm}()},
-\code{\link{sim_b_pcm}()},
-\code{\link{sim_pcms}()},
-\code{\link{sim_theta_vals}()}
+\code{\link{.sub_xpl_test}()},
+\code{\link{add_identity}()},
+\code{\link{axis_breaks}()},
+\code{\link{plotting_args}()},
+\code{\link{polish_plot}()},
+\code{\link{process_plots}()},
+\code{\link{ptp_colors}()},
+\code{\link{ptp_linetypes}()},
+\code{\link{ptp_shapes}()},
+\code{\link{scale_reg}()}
 }
-\concept{pcm}
-\concept{plot_labeling}
+\concept{plot_utils}

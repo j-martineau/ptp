@@ -19,7 +19,7 @@ Character scalar.
 Creates a subtitle describing simulation settings for use in plotting. Formatted to appear correctly with monospaced font.
 }
 \seealso{
-Other plot_labeling: 
+Other plot_utils: 
 \code{\link{.labs_xpl_items}()},
 \code{\link{.sub_gpcm_item}()},
 \code{\link{.sub_gpcm_test}()},
@@ -29,34 +29,15 @@ Other plot_labeling:
 \code{\link{.sub_sim}()},
 \code{\link{.sub_xpl_items}()},
 \code{\link{.sub_xpl_item}()},
-\code{\link{.sub_xpl_test}()}
-
-Other ctt: 
-\code{\link{analyze_ctt_mc}()},
-\code{\link{ctt_eqp_equate}()},
-\code{\link{ctt_mc_convert_eqp}()},
-\code{\link{lin_interp_from_prs}()},
-\code{\link{lookup_ctt}()},
-\code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_ctt_mc_analysis}()},
-\code{\link{plot_ctt_vs_2pl}()},
-\code{\link{prs_from_ns}()},
-\code{\link{sim_ctt_eq_eg}()},
-\code{\link{sim_ctt_eq_p2w}()},
-\code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
-\code{\link{sim_ctt_mc_test}()},
-\code{\link{sim_ctt_vs_2pl}()},
-\code{\link{sim_forms}()}
-
-Other mc: 
-\code{\link{analyze_ctt_mc}()},
-\code{\link{plot_ctt_mc_analysis}()},
-\code{\link{plot_ctt_vs_2pl}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
-\code{\link{sim_ctt_mc_test}()},
-\code{\link{sim_ctt_vs_2pl}()}
+\code{\link{.sub_xpl_test}()},
+\code{\link{add_identity}()},
+\code{\link{axis_breaks}()},
+\code{\link{plotting_args}()},
+\code{\link{polish_plot}()},
+\code{\link{process_plots}()},
+\code{\link{ptp_colors}()},
+\code{\link{ptp_linetypes}()},
+\code{\link{ptp_shapes}()},
+\code{\link{scale_reg}()}
 }
-\concept{ctt}
-\concept{mc}
-\concept{plot_labeling}
+\concept{plot_utils}

@@ -1,13 +1,11 @@
 #' @encoding UTF-8
-#' @family plots
 #' @family xpl
-#' @title Generate IRT Data for \eqn{ n }
+#' @title Generate IRT Data for 1PL, 2PL, and 3PL to Demonstrate Effects of IRT Model Parameters
 #' @description Includes an annotated 1PL, 2PL, and 3PL ICC plot for a random item, a TIF, a CSEM curve, plots demonstrating the effects of differences in item parameters, non-annotated ICCs for all items, and IIFs for all items.
-#' @param t Numeric vector of \eqn{ n_p } person \eqn{ \hat{ \theta } } values.
+#' @param max.t Numeric scalar maximum value of \eqn{ \theta } to plot (generates evenly spaced \eqn{ \theta }s in the interval `[-max.t, max.t]`.)
 #' @param b Numeric vector of \eqn{ n_i } item \eqn{ \hat{ b } } values.
 #' @param a Numeric vector of \eqn{ n_i } item \eqn{ \hat{ a } } values.
 #' @param a Numeric vector of \eqn{ n_i } item \eqn{ \hat{ c } } values.
-#' @inheritParams sim_1pl
 #' @inheritParams plotting_args
 #' @return `NULL` (called for side effect of building and saving plots).
 #' @export
@@ -22,10 +20,8 @@ plot_xpl_param_effects <- function(max.t, b, a, c, D = 1.702, quiet = F, dir = g
     BA3   <- multB & multA & oneC        ;  BC3   <- multB & oneA  & multC  ;  AC3   <- oneB  & multA & multC            # # whether only b and a, b and c, or a and c vary for 3PL
     All2  <- multB & multA & zeroC       ;  All3  <- multB & multA & multC                                               # # whether all params vary for 2PL and 3PL
     defB  <- ptp::fork(oneB, b == 0, F)  ;  defA  <- ptp::fork(oneA, a == 1, F)                                          # # whether b and a params are the default values
-    mod   <- ptp::fork(base::is.null(A), "1PL", ptp::fork(base::is.null(C), "2PL", "3PL"))
-
-    # # ICC plot label depends on what params vary and what model
-    tICCs <- ptp::fork(B1, "Effect of b-parameters on 1PL ICCs",
+    mod   <- ptp::fork(base::is.null(A), "1PL", ptp::fork(base::is.null(C), "2PL", "3PL"))                               # # infer the XPL model
+    tICCs <- ptp::fork(B1, "Effect of b-parameters on 1PL ICCs",                                                         # # ICC plot label depends on what params vary and what model
                ptp::fork(B2, "Effect of b-parameters on 2PL ICCs",
                  ptp::fork(B3, "Effect of b-parameters on 3PL ICCs",
                    ptp::fork(A2, "Effect of a-parameters on 2PL ICCs",
@@ -37,9 +33,7 @@ plot_xpl_param_effects <- function(max.t, b, a, c, D = 1.702, quiet = F, dir = g
                                ptp::fork(All2, "Effect of b- and a-parameters on 2PL ICCs",
                                  ptp::fork(All3, "Effect of b-, a-, and c-parameters on 3PL ICCs",
                                    stop("Unrecognized combination of a, b, and c parameters."))))))))))))
-
-    # # ICC test name abbreviation
-    fICCs <- ptp::fork(B1, "Effect of b on 1PL ICCs",
+    fICCs <- ptp::fork(B1, "Effect of b on 1PL ICCs",                                                                    # # ICC test name abbreviation
                ptp::fork(B2, "Effect of b on 2PL ICCs",
                  ptp::fork(B3, "Effect of b on 3PL ICCs",
                    ptp::fork(A2 , "Effect of a on 2PL ICCs",
@@ -51,9 +45,7 @@ plot_xpl_param_effects <- function(max.t, b, a, c, D = 1.702, quiet = F, dir = g
                                ptp::fork(All2, "Effect of b and a on 2PL ICCs",
                                  ptp::fork(All3, "Effect of b and a and c on 3PL iccs",
                                    stop("Unrecognized combination of a, b, and c parameters."))))))))))))
-
-    # # suffix if there is are non-default, single params
-    withT <- ptp::fork(B2 & defA, "",
+    withT <- ptp::fork(B2 & defA, "",                                                                                    # # suffix if there is are non-default, single params
                ptp::fork(A2 & defB, "",
                  ptp::fork(C3 & defA & defB, "",
                    ptp::fork(B2 | BC3, " (with constant a)",
@@ -62,8 +54,7 @@ plot_xpl_param_effects <- function(max.t, b, a, c, D = 1.702, quiet = F, dir = g
                          ptp::fork(B3, " (with constant a and c)",
                            ptp::fork(A3, " (with constant b and c)",
                              ptp::fork(C3, " (with constant a and b)", "")))))))))
-    # # suffix if there is are non-default, single params
-    withF <- ptp::fork(B2 & defA, "",
+    withF <- ptp::fork(B2 & defA, "",                                                                                    # # suffix if there is are non-default, single params
                ptp::fork(A2 & defB, "",
                  ptp::fork(C3 & defA & defB, "",
                    ptp::fork(B2 | BC3, " (constant a)" ,
@@ -84,7 +75,7 @@ plot_xpl_param_effects <- function(max.t, b, a, c, D = 1.702, quiet = F, dir = g
                        border = border, h = h, w = w, dev = dev, dpi = dpi, .title = tICCs, .file = fICCs              ) # #   ...
     ptp::plot_xpl_iifs(test, abb, max.t, B, a = A, c = C, D = D, quiet = quiet, dir = dir, sub.dir = sub.dir, cex = cex, # # build and process an IIF plot
                        border = border, h = h, w = w, dev = dev, dpi = dpi, .title = tIIFs, .file = fIIFs              ) # #   ...
-  }
+  }                                                                                                                      # END SUBFUNCTION
 
   if (!quiet) {ptp::say("DEMONSTRATIONS OF ITEM PARAMETER EFFECTS")}                                                     # user update
   D <- ptp:::D_value(D)                                                                                                  # validate arg

@@ -61,16 +61,16 @@
 #' @return The return value of the inferred scaling method. See \code{\link{scale_loss_hoss}},  \code{\link{scale_piecewise}},  \code{\link{scale_point_point}},  \code{\link{scale_point_mean}},  \code{\link{scale_point_sd}},  \code{\link{scale_mean_sd}},  \code{\link{scale_arcsin}}.
 #' @export
 scale_tau <- function(tau, tau.lab, loss = NULL, hoss = NULL, p.loss = NULL, p.hoss = NULL, tau.min = NULL, tau.max = NULL, tau0 = NULL, tau1 = NULL, tau2 = NULL, s0 = NULL, s1 = NULL, s2 = NULL, s.mn = NULL, s.sd = NULL, s.sem = NULL, n.sd.loss = NULL, n.sd.hoss = n.sd.loss, K = NULL) {
-  mets <- base::list(lh = ptp::lh, pw = ptp::pw, pp = ptp::pp, pm = ptp::pm, ps = ptp::ps, ms = ptp::ms, arc = ptp::arc)
-  met  <- NULL
-  for (i in 1:ptp::N(mets)) {
-    fun   <- mets[[i]]
-    args  <- base::formals()
-    match <- T
-    for (j in 1:ptp::N(args)) {if (base::missingArg(args[[i]])) {match <- F; break}}
-    if (match) {met <- base::names(mets)[i]; break}
-  }
-  ptp::fork(!base::is.null(met), base::do.call(fun, args), stop("Supplied arguments do not match any scaling method."))
+  mets <- base::list(lh = ptp::lh, pw = ptp::pw, pp = ptp::pp, pm = ptp::pm, ps = ptp::ps, ms = ptp::ms, arc = ptp::arc) # list of functions for calculating scaling parameters
+  met  <- NULL                                                                                                           # set the scaling method to NULL to start
+  for (i in 1:ptp::N(mets)) {                                                                                            # FOR each scaling method
+    fun   <- mets[[i]]                                                                                                   # : get its scaling function
+    args  <- base::formals(fun)                                                                                          # : get its arguments
+    match <- T                                                                                                           # : set match to TRUE to start
+    for (j in 1:ptp::N(args)) {if (base::missingArg(args[[i]])) {match <- F; break}}                                     # : FOR each argument: IF it is missing, not a match and break out of loop
+    if (match) {met <- base::names(mets)[i]; break}                                                                      # : IF a matching method has been found, break out of the loop
+  }                                                                                                                      # END FOR
+  ptp::fork(!base::is.null(met), base::do.call(fun, args), stop("Supplied arguments do not match any scaling method."))  # call the scaling function with the arguments that match its argument requirements
 }
 
 #' @encoding UTF-8
@@ -112,7 +112,7 @@ params_loss_hoss <- function(tau, tau.lab, loss, hoss, p.loss, p.hoss, tau.min =
   tau.loss <- ptp::tau_loss(tau, p.loss, tau.min, tau.max)                                                               # calculate value of [tau] to map to [loss]
   tau.hoss <- ptp::tau_hoss(tau, p.hoss, tau.min, tau.max)                                                               # calculate value of [tau] to map to [hoss]
   A <- (hoss - loss) / (tau.hoss - tau.loss)                                                                             # calculate scaling constants
-  B <- loss - A * tau.loss
+  B <- loss - A * tau.loss                                                                                               #   ...
   base::list(method = "loss-hoss", tau = tau.lab, A = A, B = B, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss)
 }
 
@@ -559,7 +559,9 @@ params_arcsin <- function(tau, tau.lab, K, tau0, s0, s.sem) {
   g0     <- ptp::g_of_tau(tau0, K)                                                                                       # intermediate form of the scale anchor point
   A      <- s.sem / g.sem                                                                                                # slope scaling constant is the ratio of desired SEM to observed SEM
   B      <- s0 - A * g0                                                                                                  # intercept scaling constant is the reportable scaled score anchor point
-  params <- base::list(method = "arcsin", tau = tau.lab, A = A, B = B, K = K, tau0 = tau0, s0 = s0, g0 = g0, loss = NULL, hoss = NULL, s.sem = s.sem, g.sem = g.sem, tau.min = 0, tau.max = K, tau.loss = 0, tau.hoss = K)
+  params <- base::list(method = "arcsin", tau = tau.lab, A = A, B = B, K = K, tau0 = tau0, s0 = s0, g0 = g0,             # store scaling parameters
+                       loss = NULL, hoss = NULL, s.sem = s.sem, g.sem = g.sem, tau.min = 0, tau.max = K, tau.loss = 0,   #   ...
+                       tau.hoss = K)                                                                                     #   ...
   params$loss <- base::round(ptp::tau2u(0, params))                                                                      # transform the reportable scaled score loss
   params$hoss <- base::round(ptp::tau2u(K, params))                                                                      # transform the reportable scaled score hoss
   params

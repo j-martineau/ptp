@@ -1,6 +1,5 @@
 #' @encoding UTF-8
-#' @family ctt
-#' @family mc
+#' @family ctt_mc
 #' @title Plot and Save/Render Simulated Classical Test Theory Analysis Results
 #' @description Plot the results of CTT statistical analysis
 #' @param x The result of calling \code{\link{analyze_ctt_mc}}.
@@ -72,6 +71,5 @@ plot_ctt_mc_analysis <- function(test, abb, x, m = 4, quiet = F, dir = getwd(), 
     ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)                             # : process it
     base::rm(p); base::gc()                                                                                                                       # : housekeeping to avoid bogging down with uncollected garbage of large plot objects
   }                                                                                                                                               # END FOR
-  if (!quiet) {ptp::say("Done!")}                                                                                                                 # major user update
 }
 

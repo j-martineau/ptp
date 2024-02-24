@@ -51,26 +51,15 @@ Plot Results of Simple Equipercentile Equating
 }
 \seealso{
 Other ctt: 
-\code{\link{.sub_ctt_mc}()},
-\code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_eqp_equate}()},
-\code{\link{ctt_mc_convert_eqp}()},
-\code{\link{lin_interp_from_prs}()},
-\code{\link{lookup_ctt}()},
-\code{\link{plot_ctt_mc_analysis}()},
 \code{\link{plot_ctt_vs_2pl}()},
-\code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
-\code{\link{sim_ctt_mc_test}()},
-\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_forms}()}
 
 Other equating: 
 \code{\link{ctt_eqp_equate}()},
-\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{plot_regression_vs_equating}()},
 \code{\link{sim_ctt_eq_cr_scoring_change}()},
 \code{\link{sim_ctt_eq_eg}()},
@@ -81,9 +70,6 @@ Other equating:
 
 Other equipercentile_equating: 
 \code{\link{ctt_eqp_equate}()},
-\code{\link{ctt_mc_convert_eqp}()},
-\code{\link{lin_interp_from_prs}()},
-\code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_mc_eqp_equate}()}
 }
 \concept{ctt}

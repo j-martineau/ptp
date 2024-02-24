@@ -29,45 +29,21 @@ Creates a scoring lookup \code{\link[tibble]{tibble}} for CTT psychometrics with
 }
 }
 \seealso{
-Other ctt: 
-\code{\link{.sub_ctt_mc}()},
-\code{\link{analyze_ctt_mc}()},
-\code{\link{ctt_eqp_equate}()},
-\code{\link{ctt_mc_convert_eqp}()},
-\code{\link{lin_interp_from_prs}()},
-\code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_ctt_mc_analysis}()},
-\code{\link{plot_ctt_vs_2pl}()},
-\code{\link{prs_from_ns}()},
-\code{\link{sim_ctt_eq_eg}()},
-\code{\link{sim_ctt_eq_p2w}()},
-\code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
-\code{\link{sim_ctt_mc_test}()},
-\code{\link{sim_ctt_vs_2pl}()},
-\code{\link{sim_forms}()}
+Other scaling_helpers: 
+\code{\link{clip_lookup}()},
+\code{\link{g_of_tau}()},
+\code{\link{lookup_1pl}()},
+\code{\link{lookup_etx}()},
+\code{\link{score_map}()},
+\code{\link{tau2u}()},
+\code{\link{tau_loss}()},
+\code{\link{u2s}()},
+\code{\link{update_method}()},
+\code{\link{update_model}()}
 
 Other lookup: 
 \code{\link{lookup_1pl}()},
 \code{\link{lookup_etx}()}
-
-Other scaling: 
-\code{\link{.sub_scale}()},
-\code{\link{arcin_scaling_method}()},
-\code{\link{lookup_1pl}()},
-\code{\link{lookup_etx}()},
-\code{\link{loss_hoss_scaling_method}()},
-\code{\link{mean_sd_scaling_method}()},
-\code{\link{piecewise_scaling_method}()},
-\code{\link{plot_X}()},
-\code{\link{plot_map}()},
-\code{\link{plot_scales}()},
-\code{\link{point_mean_scaling_method}()},
-\code{\link{point_point_scaling_method}()},
-\code{\link{point_sd_scaling_method}()},
-\code{\link{scale_tau}()},
-\code{\link{sim_forms}()}
 }
-\concept{ctt}
 \concept{lookup}
-\concept{scaling}
+\concept{scaling_helpers}

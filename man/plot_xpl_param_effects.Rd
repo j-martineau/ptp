@@ -3,7 +3,7 @@
 \encoding{UTF-8}
 \name{plot_xpl_param_effects}
 \alias{plot_xpl_param_effects}
-\title{Generate IRT Data for \eqn{ n }}
+\title{Generate IRT Data for 1PL, 2PL, and 3PL to Demonstrate Effects of IRT Model Parameters}
 \usage{
 plot_xpl_param_effects(
   max.t,
@@ -23,15 +23,13 @@ plot_xpl_param_effects(
 )
 }
 \arguments{
-\item{max.t}{Numeric scalar maximum value of \eqn{ \theta } for which to produce plots.}
+\item{max.t}{Numeric scalar maximum value of \eqn{ \theta } to plot (generates evenly spaced \eqn{ \theta }s in the interval \verb{[-max.t, max.t]}.)}
 
 \item{b}{Numeric vector of \eqn{ n_i } item \eqn{ \hat{ b } } values.}
 
 \item{a}{Numeric vector of \eqn{ n_i } item \eqn{ \hat{ c } } values.}
 
-\item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
-
-\item{quiet}{Logical scalar indicating whether to suppress user update messages.}
+\item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
 \item{dir}{Character scalar directory in which to save files.}
 
@@ -46,8 +44,6 @@ plot_xpl_param_effects(
 \item{dev}{Character scalar plotting device to use for saving plot files.}
 
 \item{dpi}{Integer scalar dots per inch of resolution.}
-
-\item{t}{Numeric vector of \eqn{ n_p } person \eqn{ \hat{ \theta } } values.}
 }
 \value{
 \code{NULL} (called for side effect of building and saving plots).
@@ -56,21 +52,12 @@ plot_xpl_param_effects(
 Includes an annotated 1PL, 2PL, and 3PL ICC plot for a random item, a TIF, a CSEM curve, plots demonstrating the effects of differences in item parameters, non-annotated ICCs for all items, and IIFs for all items.
 }
 \seealso{
-Other plots: 
-\code{\link{plot_regression_vs_equating}()},
-\code{\link{sim_xpl_param_effects}()}
-
 Other xpl: 
-\code{\link{.labs_xpl_items}()},
-\code{\link{.sub_xpl_items}()},
-\code{\link{.sub_xpl_item}()},
-\code{\link{.sub_xpl_test}()},
 \code{\link{approx_etx}()},
 \code{\link{est_1pl}()},
 \code{\link{est_2pl}()},
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
-\code{\link{even_params}()},
 \code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_irt}()},
 \code{\link{plot_xpl_all}()},
@@ -83,12 +70,10 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
 \code{\link{sim_xpl_from_pars}()},
 \code{\link{sim_xpl_param_effects}()}
 }
-\concept{plots}
 \concept{xpl}

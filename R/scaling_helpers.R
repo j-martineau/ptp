@@ -1,3 +1,36 @@
+# internals ####
+
+#' @encoding UTF-8
+#' @family scaling_helpers
+#' @title Internal Function to Expand Abbreviations for Scaling Methods
+#' @inheritParams sim_scales
+#' @return Character scalar
+update_method <- function(method) {
+  method <- ptp::replace_chars(base::tolower(method), " _.", "-")
+  if      (method == "lh" ) {method <- "loss-hoss"  }
+  else if (method == "pw" ) {method <- "piecewise"  }
+  else if (method == "pp" ) {method <- "point-point"}
+  else if (method == "pm" ) {method <- "point-mean" }
+  else if (method == "ps" ) {method <- "point-sd"   }
+  else if (method == "ms" ) {method <- "mean-sd"    }
+  else if (method == "arc") {method <- "arcsin"     }
+  method
+}
+
+#' @encoding UTF-8
+#' @family scaling_helpers
+#' @title Internal Function to Translate Aliases for Dichotomous IRT Models
+#' @inheritParams sim_scales
+#' @return Character scalar
+update_model <- function(model) {
+  model <- base::toupper(model)
+  if      (model %in% base::c("1", "ONE")) {model <- "1PL"}
+  else if (model %in% base::c("2", "TWO")) {model <- "2PL"}
+  model
+}
+
+# exported ####
+
 #' @encoding UTF-8
 #' @family scaling_helpers
 #' @title Calculate \eqn{ g \left( \tau \right) } for the Arcsin Variance Equalizing Scaling Method
@@ -109,23 +142,17 @@ u2s <- function(u, params) {base::as.integer(base::round(base::pmax(params$loss,
 #' @param tau.min,tau.max Numeric scalar minimum and maximum underlying score scale values, respectively. `t.max` and `t.max` are ignored when `p.loss < 0` and `p.hoss < 0`, respectively. Default values are the minimum and maximum non-infinite observed scores on the underlying score scale. However, the observed values may not give enough range. For example, it may be desirable to anchor the scale to a score of zero on the bottom end and/or a perfect score on the top end, but it is possible that those scores are not observed.
 #' @export
 tau_loss <- function(tau, p.loss, tau.min = NULL, tau.max = NULL) {
-
   if (base::is.null(tau.min)) {tau.min <- base::min(tau[!base::is.infinite(tau)], na.rm = T)}                            # if no value of tau has been specified as the minimum, make it the minimum observed value
   if (base::is.null(tau.max)) {tau.max <- base::max(tau[!base::is.infinite(tau)], na.rm = T)}                            # if no value of tau has been specified as the maximum, make it the maximum observed value
-
   if (p.loss < 0) {ptp::atoms(stats::quantile(tau, base::abs(p.loss)))} else {tau.min - p.loss * (tau.max - tau.min)}    # if [p.loss] specifies capping at a quantile, do it, otherwise decrease by [p.loss] times the range of tau
-
 }
 
 #' @rdname tau_loss
 #' @export
 tau_hoss <- function(tau, p.hoss, tau.min, tau.max) {
-
   if (base::is.null(tau.min)) {tau.min <- base::min(tau[!base::is.infinite(tau)], na.rm = T)}                             # if no value of tau has been specified as the minimum, make it the minimum observed value
   if (base::is.null(tau.max)) {tau.max <- base::max(tau[!base::is.infinite(tau)], na.rm = T)}                             # if no value of tau has been specified as the maximum, make it the maximum observed value
-
   if (p.hoss < 0) {ptp::atoms(stats::quantile(tau, 1 - base::abs(p.hoss)))} else {tau.max + p.hoss * (tau.max - tau.min)} # if [p.hoss] specifies capping at a quantile, do it, otherwise increase by [p.hoss] times the range of tau
-
 }
 
 #' @encoding UTF-8

@@ -17,7 +17,7 @@ Character scalar.
 Creates a subtitle describing minimal simulation settings and all scaling parameters for use in plotting. Formatted to appear correctly with monospaced font.
 }
 \seealso{
-Other plot_labeling: 
+Other plot_utils: 
 \code{\link{.labs_xpl_items}()},
 \code{\link{.sub_ctt_mc}()},
 \code{\link{.sub_gpcm_item}()},
@@ -27,24 +27,15 @@ Other plot_labeling:
 \code{\link{.sub_sim}()},
 \code{\link{.sub_xpl_items}()},
 \code{\link{.sub_xpl_item}()},
-\code{\link{.sub_xpl_test}()}
-
-Other scaling: 
-\code{\link{arcin_scaling_method}()},
-\code{\link{lookup_1pl}()},
-\code{\link{lookup_ctt}()},
-\code{\link{lookup_etx}()},
-\code{\link{loss_hoss_scaling_method}()},
-\code{\link{mean_sd_scaling_method}()},
-\code{\link{piecewise_scaling_method}()},
-\code{\link{plot_X}()},
-\code{\link{plot_map}()},
-\code{\link{plot_scales}()},
-\code{\link{point_mean_scaling_method}()},
-\code{\link{point_point_scaling_method}()},
-\code{\link{point_sd_scaling_method}()},
-\code{\link{scale_tau}()},
-\code{\link{sim_forms}()}
+\code{\link{.sub_xpl_test}()},
+\code{\link{add_identity}()},
+\code{\link{axis_breaks}()},
+\code{\link{plotting_args}()},
+\code{\link{polish_plot}()},
+\code{\link{process_plots}()},
+\code{\link{ptp_colors}()},
+\code{\link{ptp_linetypes}()},
+\code{\link{ptp_shapes}()},
+\code{\link{scale_reg}()}
 }
-\concept{plot_labeling}
-\concept{scaling}
+\concept{plot_utils}

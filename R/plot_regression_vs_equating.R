@@ -1,5 +1,4 @@
 #' @encoding UTF-8
-#' @family plots
 #' @family equating
 #' @title Build and Save Plots of the Results of Linear Equating vs. Linear Regression with One Predictor
 #' @description Simulates values to be equated and creates six plots all of the same size, all of which plot new-form value (\eqn{ \pi_{ n } }) on the \eqn{ x }-axis versus reference-form value (\eqn{ \pi_{ r } }) on the \eqn{ y }-axis. Values to be plotted are either total raw scores (\eqn{ x }), item difficulty parameter estimates (\eqn{ \hat{ b } }), or person trait estimates (\eqn{ \hat{ \theta } }). The plots also include lines of best fit for regression or equating to address all of the following:
@@ -116,10 +115,10 @@ plot_regression_vs_equating <- function(ref, new, scale, quiet = F, dir = getwd(
   BB.both.reg <- base::c(B.n2r.reg, BB.r2n.reg)  ;  BB.both.eq <- base::c(B.n2r.eq, BB.r2n.eq)
 
   # linetypes and line widths by reference line types
-  type.ref  <- "dashed"                     ;  lwd.ref  <- 0.5
-  type.new  <- "dotted"                     ;  lwd.new  <- 1.0
-  type.both <- base::c(type.new, type.ref)  ;  lwd.both <- base::c(lwd.new, lwd.ref)
-  type.id   <- "solid"                      ;  lwd.id   <- 0.2
+  type.ref  <- "dashed"                          ;  lwd.ref  <- 0.5
+  type.new  <- "dotted"                          ;  lwd.new  <- 1.0
+  type.both <- base::c(type.new, type.ref)       ;  lwd.both <- base::c(lwd.new, lwd.ref)
+  type.id   <- "solid"                           ;  lwd.id   <- 0.2
 
   # top-left and bottom right corner label giving values of A and B (n to r) prediction and equating conversion constants        ;  horizontal justify  ;  vertical justify    ;  x location                           ;  y location
   lab.n2r.reg   <- ptp::spf("atop(paste(A[n %%->%% r], ' = %+0.3f'), paste(B[n %%->%% r], ' = %+0.3f'))", A.n2r.reg, B.n2r.reg)  ;  hj.n2r.reg  <- 0    ;  vj.n2r.reg  <- 1    ;  x.n2r.reg  <- lb.xy                  ;  y.n2r.reg  <- ub.xy
@@ -144,6 +143,7 @@ plot_regression_vs_equating <- function(ref, new, scale, quiet = F, dir = getwd(
   plot.rprm.ref <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = ref.prime, y = ref      , color = col)) + ggplot2::geom_point(shape = shape, size = 1, show.legend = F) + ggplot2::scale_color_manual(values = col.pts) + ggplot2::scale_x_continuous(name = at.ref.prime, expand = ggplot2::expansion(0, 0)) + ggplot2::scale_y_continuous(name = at.ref.obs  , expand = ggplot2::expansion(0, 0)) + ggplot2::geom_abline(slope = 1          , intercept = 0          , color = col.id  , linewidth = lwd.id  , linetype = type.id  ) + ggplot2::labs(title = base::parse(text = pt.rprime.v.r))
   plot.new.nprm <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = new      , y = new.prime, color = col)) + ggplot2::geom_point(shape = shape, size = 1, show.legend = F) + ggplot2::scale_color_manual(values = col.pts) + ggplot2::scale_x_continuous(name = at.new.obs  , expand = ggplot2::expansion(0, 0)) + ggplot2::scale_y_continuous(name = at.new.prime, expand = ggplot2::expansion(0, 0)) + ggplot2::geom_abline(slope = 1          , intercept = 0,           color = col.id  , linewidth = lwd.id  , linetype = type.id  ) + ggplot2::labs(title = base::parse(text = pt.n.v.nprime))
 
+  # polish th plots, suppressing any new title, sub.title, and axis titles since they have already been applied
   plot.n2r.reg  <- ptp::polish_plot(plot.n2r.reg , quiet = quiet, border = border, cex = cex, no.labs = T)
   plot.r2n.reg  <- ptp::polish_plot(plot.r2n.reg , quiet = quiet, border = border, cex = cex, no.labs = T)
   plot.both.reg <- ptp::polish_plot(plot.both.reg, quiet = quiet, border = border, cex = cex, no.labs = T)

@@ -62,8 +62,20 @@ Attach title, subtitle, axis titles, and/or caption and apply common thematic pl
 }
 \seealso{
 Other plot_utils: 
+\code{\link{.labs_xpl_items}()},
+\code{\link{.sub_ctt_mc}()},
+\code{\link{.sub_gpcm_item}()},
+\code{\link{.sub_gpcm_test}()},
+\code{\link{.sub_pcm_item}()},
+\code{\link{.sub_pcm_test}()},
+\code{\link{.sub_scale}()},
+\code{\link{.sub_sim}()},
+\code{\link{.sub_xpl_items}()},
+\code{\link{.sub_xpl_item}()},
+\code{\link{.sub_xpl_test}()},
 \code{\link{add_identity}()},
 \code{\link{axis_breaks}()},
+\code{\link{plotting_args}()},
 \code{\link{process_plots}()},
 \code{\link{ptp_colors}()},
 \code{\link{ptp_linetypes}()},

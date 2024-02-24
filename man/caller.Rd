@@ -11,7 +11,7 @@ caller()
 A character scalar.
 }
 \description{
-Gets the name of the calling function. When called from the command line, returns \code{'command.line'}.
+Gets the name of the calling function. When called from the command line, returns \code{'command.line'}. Caution: this function should be called on its own line of code rather than being embedded in some other function call (e.g., \code{caller()} rather than \code{print(caller())})
 }
 \seealso{
 Other utilities: 

@@ -1,9 +1,8 @@
 #' @encoding UTF-8
-#' @family ctt
-#' @family mc
+#' @family ctt_mc
 #' @title Calculate Classical Test Theory (CTT) Statistics
 #' @description Calculate CTT statistics for an `ni`-item multiple-choice test as simulated via \code{\link{sim_mc}} or \code{\link{}}.
-#' @param x The result of a call to \code{\link{sim_ctt_mc}} or one of its associated `add_xxxx` functions or a call to \code{\link{sim_ctt_problems}}
+#' @param x The result of a call to \code{\link{sim_ctt_mc}}, \code{\link{sim_ctt_problems}}, or one of its associated `add_xxxx` functions.
 #' @param m Integer scalar number of moments to match in calculating frequency distributions.
 #' @inheritDotParams plotting_args
 #' @return A list of the following structure
@@ -35,7 +34,7 @@
 #' @export
 analyze_ctt_mc <- function(x, m = 4, quiet = F, plot = T, dir = getwd(), sub.dir = "CTT_MC_Analysis", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
   if (!quiet) {ptp::say("Calculate classical item statistics")}                                                          # major user update
-  arg  <- x
+  arg  <- x                                                                                                              # store for later so [x] can be used for total raw score
   opts <- base::c(x$options, "o"  , "n" )                                                                                # item response values
   labs <- base::c(x$options, "Omt", "NR")                                                                                # item response labels
   R    <- x$R                                                                                                            # extract the item response matrix
@@ -136,11 +135,14 @@ analyze_ctt_mc <- function(x, m = 4, quiet = F, plot = T, dir = getwd(), sub.dir
   }                                                                                                                      # END FOR
   alpha <- (ni / (ni - 1)) * (1 - base::sum(vi, na.rm = T) / vx)                                                         # calculate Cronbach's alpha
   SEM   <- base::sqrt(vx) * base::sqrt(1 - alpha)                                                                        # calculate SEM
-  y     <- base::list(x = arg, n = n, p = pv, rpb = rpb, rb = rb, n.opt = N, p.opt = P, rpb.opt = RPB, rb.opt = RB, p.top10 = TOP, mn.opt = MN, sd.opt = SD, smooths = smooths, mx = mx, sx = sx, vx = vx, vi = vi, alpha = alpha, SEM = SEM, alpha.without = rxx)
-  if (plot) {
-    test <- "Simulated MC Test (simulated via 2PL IRT)"
-    abb <- "MC test sim via 2PL"
-    ptp::plot_ctt_mc_analysis(test, abb, y, m = m, quiet = quiet, dir = dir, sub.dir = sub.dir, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
-  }
+  y     <- base::list(x = arg, n = n, p = pv, rpb = rpb, rb = rb, n.opt = N, p.opt = P, rpb.opt = RPB, rb.opt = RB,      # store the return value
+                      p.top10 = TOP, mn.opt = MN, sd.opt = SD, smooths = smooths, mx = mx, sx = sx, vx = vx, vi = vi,    #   ...
+                      alpha = alpha, SEM = SEM, alpha.without = rxx)                                                     #   ...
+  if (plot) {                                                                                                            # IF a plot is requested
+    test <- "Simulated MC Test (simulated via 2PL IRT)"                                                                  # : test name
+    abb <- "MC test sim via 2PL"                                                                                         # : test abbreviation
+    ptp::plot_ctt_mc_analysis(test, abb, y, m = m, quiet = quiet, dir = dir, sub.dir = sub.dir, cex = cex, h = h, w = w, # : plot the analysis results
+                              dev = dev, dpi = dpi)                                                                      # :   ...
+  }                                                                                                                      # END IF
   y
 }

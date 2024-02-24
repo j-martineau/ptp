@@ -56,11 +56,11 @@ fork <- function(test, yes, no) {if (base::isTRUE(test)) {yes} else {no}}
 #' @title Get the Value of a `...` Argument Given a Default Value
 #' @description If there is a `...` argument named `lab`, return its value, otherwise return the default value.
 #' @param lab The name of a `...` argument to search for.
-#' @param default The default value for the `...` argument `lab`.
+#' @param def The default value for the `...` argument `lab`.
 #' @param ... Arguments to be searched for a variable named `lab`.
-#' @return Returns `list(...)[[lab]]` if there is a `...` argument named `lab`. Returns `default` if there is not.
+#' @return Returns `list(...)[[lab]]` if there is a `...` argument named `lab`. Returns `def` if there is not.
 #' @export
-fdot <- function(lab, default, ...) {dots <- base::list(...); ptp::fork(lab %in% base::names(dots), dots[[lab]], default)}
+fdot <- function(lab, def, ...) {dots <- base::list(...); ptp::fork(lab %in% base::names(dots), dots[[lab]], def)}
 
 #' @encoding UTF-8
 #' @family utilities
@@ -104,7 +104,7 @@ load_obj <- function(x, dir = getwd(), sub.dir = NULL) {
 #' @encoding UTF-8
 #' @family utilities
 #' @title Get the Name of the Calling Function
-#' @description Gets the name of the calling function. When called from the command line, returns `'command.line'`.
+#' @description Gets the name of the calling function. When called from the command line, returns `'command.line'`. Caution: this function should be called on its own line of code rather than being embedded in some other function call (e.g., `caller()` rather than `print(caller())`)
 #' @return A character scalar.
 #' @export
 caller <- function() {

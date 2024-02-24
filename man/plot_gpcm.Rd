@@ -239,7 +239,11 @@ Item- and Test-Level Plots for the Generalized Partial Credit Model (GPCM)
 
 }}
 \seealso{
-Other gpcm_functions: 
-\code{\link{gpcm}()}
+Other gpcm: 
+\code{\link{gpcm}()},
+\code{\link{plot_irt}()},
+\code{\link{sim_X_gpcm}()},
+\code{\link{sim_ab_gpcm}()},
+\code{\link{sim_gpcms}()}
 }
-\concept{gpcm_functions}
+\concept{gpcm}

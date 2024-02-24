@@ -45,26 +45,11 @@ Calculates expected \eqn{ \hat{ \theta } } at each total raw score value \eqn{ x
 \cr Approximate \eqn{ E \left( \hat{ \theta } | x_k \right) } at a given raw score \eqn{ x_k } as the value of \eqn{ \hat{ \theta }_{ BF } } associated with the value of \eqn{ E \left( x | \theta_{ BF } \right) } closest to \eqn{ x_k }.
 }
 \seealso{
-Other est: 
-\code{\link{est_1pl}()},
-\code{\link{est_2pl}()},
-\code{\link{est_3pl}()},
-\code{\link{prep_X}()}
-
-Other etx: 
-\code{\link{est_etx}()},
-\code{\link{lookup_etx}()}
-
 Other xpl: 
-\code{\link{.labs_xpl_items}()},
-\code{\link{.sub_xpl_items}()},
-\code{\link{.sub_xpl_item}()},
-\code{\link{.sub_xpl_test}()},
 \code{\link{est_1pl}()},
 \code{\link{est_2pl}()},
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
-\code{\link{even_params}()},
 \code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_irt}()},
 \code{\link{plot_xpl_all}()},
@@ -78,13 +63,10 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
 \code{\link{sim_xpl_from_pars}()},
 \code{\link{sim_xpl_param_effects}()}
 }
-\concept{est}
-\concept{etx}
 \concept{xpl}

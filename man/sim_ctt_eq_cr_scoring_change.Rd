@@ -26,7 +26,6 @@ Simulate a Scoring Change to an Essay Essay-Only Test with a Scoring Change and 
 \seealso{
 Other equating: 
 \code{\link{ctt_eqp_equate}()},
-\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{plot_regression_vs_equating}()},
 \code{\link{sim_ctt_eq_eg}()},

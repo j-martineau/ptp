@@ -227,7 +227,11 @@ Item- and Test-Level Plots for the Partial Credit Model (PCM)
 
 }}
 \seealso{
-Other pcm_functions: 
-\code{\link{pcm}()}
+Other pcm: 
+\code{\link{pcm}()},
+\code{\link{plot_irt}()},
+\code{\link{sim_X_pcm}()},
+\code{\link{sim_b_pcm}()},
+\code{\link{sim_pcms}()}
 }
-\concept{pcm_functions}
+\concept{pcm}

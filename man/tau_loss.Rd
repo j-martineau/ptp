@@ -54,8 +54,13 @@ This means the following \emph{on the test form for which} \code{tau.min} \emph{
 Other scaling_helpers: 
 \code{\link{clip_lookup}()},
 \code{\link{g_of_tau}()},
+\code{\link{lookup_1pl}()},
+\code{\link{lookup_ctt}()},
+\code{\link{lookup_etx}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
-\code{\link{u2s}()}
+\code{\link{u2s}()},
+\code{\link{update_method}()},
+\code{\link{update_model}()}
 }
 \concept{scaling_helpers}

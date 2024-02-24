@@ -88,6 +88,50 @@ plot_sim_gpcm_all(
   quiet = F
 )
 }
+\arguments{
+\item{max.t}{Numeric scalar maximum value of \eqn{ \theta } for which to produce plots.}
+
+\item{np}{Positive whole number scalar count of persons for whom to simulate data.}
+
+\item{ni}{Integer scalar number of items for which to simulate parameters.}
+
+\item{mt}{For \code{sim_t}, a numeric scalar mean of the normal distribution from which to draw known \eqn{ \theta } values.
+\cr\cr For \code{sim_ts}, a two-element numeric vector means of the normal distributions from which to draw known \eqn{ \theta } values.}
+
+\item{st}{For \code{sim_t}, a numeric scalar standard deviation of the normal distribution from which to draw known \eqn{ \theta } values.
+\cr\cr For \code{sim_ts}, a two-element numeric vector standard deviations of the normal distributions from which to draw known \eqn{ \theta } values.}
+
+\item{gt}{For \code{sim_t}, a numeric scalar skewness added to known values of \eqn{ \theta }. No skew is added when \code{gt = 0}.
+\cr\cr For \code{sim_ts}, a two-element numeric vector of skewness added to known values of \eqn{ \theta }.}
+
+\item{mb}{\eqn{ \mu_b }, or mean of normal distribution from which to sample starting item \eqn{ b }-parameters.}
+
+\item{sb}{\eqn{ \sigma_b }, or standard deviation of normal distribution from which to sample starting item \eqn{ b }-parameters.}
+
+\item{gb}{\eqn{ \gamma_b }, or skewness to add to starting item \eqn{ b }-parameters.}
+
+\item{D}{Numeric scalar scaling constant (default value closely approximates a normal rather GPCM).}
+
+\item{dir}{Character scalar directory in which to save files.}
+
+\item{border}{\code{NA} or a character scalar color specification.}
+
+\item{cex}{Numeric scalar multiplier for font size.}
+
+\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
+
+\item{dev}{Character scalar plotting device to use for saving plot files.}
+
+\item{dpi}{Integer scalar dots per inch of resolution.}
+
+\item{quiet}{Logical scalar indicating whether to mute progress updates.}
+
+\item{lims.max.x}{Vector of two item score values bounding maximum item score values.}
+
+\item{m.db}{\eqn{ \mu_{ \Delta b } }, or the mean of the normal distribution from which to sample deltas from starting item \eqn{ b }-parameters to create the complete set of item score thresholds.}
+
+\item{s.db}{\eqn{ \sigma_{ \Delta b } }, or the standard deviation of the normal distribution from which to sample deltas from starting item \eqn{ b }-parameters to create the complete set of item score thresholds.}
+}
 \description{
 Simulate IRT Data and Plot Item and Test Curves
 }
@@ -102,16 +146,11 @@ Simulate IRT Data and Plot Item and Test Curves
 }}
 \seealso{
 Other xpl: 
-\code{\link{.labs_xpl_items}()},
-\code{\link{.sub_xpl_items}()},
-\code{\link{.sub_xpl_item}()},
-\code{\link{.sub_xpl_test}()},
 \code{\link{approx_etx}()},
 \code{\link{est_1pl}()},
 \code{\link{est_2pl}()},
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
-\code{\link{even_params}()},
 \code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_param_effects}()},
@@ -124,7 +163,6 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
@@ -132,20 +170,42 @@ Other xpl:
 \code{\link{sim_xpl_param_effects}()}
 
 Other pcm: 
-\code{\link{.sub_pcm_test}()},
+\code{\link{pcm}()},
+\code{\link{plot_pcm}()},
 \code{\link{sim_X_pcm}()},
 \code{\link{sim_b_pcm}()},
-\code{\link{sim_pcms}()},
-\code{\link{sim_theta_vals}()}
+\code{\link{sim_pcms}()}
 
 Other gpcm: 
-\code{\link{.sub_gpcm_item}()},
-\code{\link{.sub_gpcm_test}()},
+\code{\link{gpcm}()},
+\code{\link{plot_gpcm}()},
 \code{\link{sim_X_gpcm}()},
 \code{\link{sim_ab_gpcm}()},
+\code{\link{sim_gpcms}()}
+
+Other sim_irt: 
+\code{\link{add_skew}()},
+\code{\link{even_params}()},
+\code{\link{simX}()},
+\code{\link{sim_1pl}()},
+\code{\link{sim_2pl}()},
+\code{\link{sim_3pl}()},
+\code{\link{sim_X_gpcm}()},
+\code{\link{sim_X_pcm}()},
+\code{\link{sim_ab_gpcm}()},
+\code{\link{sim_abs}()},
+\code{\link{sim_ab}()},
+\code{\link{sim_b_pcm}()},
+\code{\link{sim_b_vals}()},
+\code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
-\code{\link{sim_theta_vals}()}
+\code{\link{sim_pcms}()},
+\code{\link{sim_theta_vals}()},
+\code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_from_pars}()},
+\code{\link{sim_xpl_param_effects}()}
 }
 \concept{gpcm}
 \concept{pcm}
+\concept{sim_irt}
 \concept{xpl}

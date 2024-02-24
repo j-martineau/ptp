@@ -9,29 +9,29 @@
 #' @return `NULL` (called for the side effect of building and saving plots)
 #' @export
 plot_ctt_eqp_equate <- function(test, abb, x, quiet = F, dir = getwd(), sub.dir = "Equipercentile_Equating", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {ptp::say("Build and process equipercentile equating plots")}                                             # user update
-  suffs  <- ptp::p0(".", base::c("raw", ptp::p0("m", 2:x$m)))                                                            # variable suffixes
-  exX    <- ggplot2::expansion(mult = 0.02, add = 0)                                                                     # x-axis expansion for ggplot
-  exY    <- ggplot2::expansion(mult = 0.05, add = 0)                                                                     # y-axis expansion for ggplot
-  xLab   <- "x (total raw score)"                                                                                        # total raw score variable label
-  yLab   <- "frequency"                                                                                                  # frequency label
-  MLab   <- 2:x$m                                                                                                        # power moment labels
-  mLab   <- base::c("None", MLab)                                                                                        #   ...add no smoothing label
-  MLab   <- base::factor(MLab, levels = MLab, ordered = T)                                                               # power moment labels as ordered factor
-  mLab   <- base::factor(mLab, levels = mLab, ordered = T)                                                               #   ...add no smoothing label
-  nm     <- ptp::N(mLab)                                                                                                 # number of power moment labels
-  nvars  <- ptp::p0("n", suffs)                                                                                          # frequency variable names
-  minx   <- 0                                                                                                            # min total raw score value
-  maxx   <- ptp::fork("settings" %in% names(x),                                                                          # IF there are settings
-                      x$settings$ni,                                                                                     # > max total raw score equals the number of items
-                      ptp::max0(ptp::atoms(x$lookup.R2N$x), ptp::atoms(x$lookup.N2R$x)))                                 # > ELSE infer max total raw score as max observed total raw score
-  maxn   <- ptp::max0(ptp::atoms(x$lookup.R2N[ , nvars]), ptp::atoms(x$lookup.N2R[ , nvars]))                            # max frequency value
-  xlims  <- base::c(minx, maxx)                                                                                          # x limits
-  nlims  <- base::c(0   , maxn)                                                                                          # frequency limits
-  plims  <- base::c(0   , 1   )                                                                                          # percentile rank limits limits
-  xbrks  <- ptp::xbrks(maxx)                                                                                             # total raw score breaks
-  nbrks  <- ptp::nbrks(maxn)                                                                                             # frequency breaks
-  pbrks  <- ptp::pbrks()                                                                                                 # probability breaks breaks
+  if (!quiet) {ptp::say("Build and process equipercentile equating plots")}                                                    # user update
+  suffs  <- ptp::p0(".", base::c("raw", ptp::p0("m", 2:x$m)))                                                                   # variable suffixes
+  exX    <- ggplot2::expansion(mult = 0.02, add = 0)                                                                            # x-axis expansion for ggplot
+  exY    <- ggplot2::expansion(mult = 0.05, add = 0)                                                                            # y-axis expansion for ggplot
+  xLab   <- "x (total raw score)"                                                                                               # total raw score variable label
+  yLab   <- "frequency"                                                                                                         # frequency label
+  MLab   <- 2:x$m                                                                                                               # power moment labels
+  mLab   <- base::c("None", MLab)                                                                                               #   ...add no smoothing label
+  MLab   <- base::factor(MLab, levels = MLab, ordered = T)                                                                      # power moment labels as ordered factor
+  mLab   <- base::factor(mLab, levels = mLab, ordered = T)                                                                      #   ...add no smoothing label
+  nm     <- ptp::N(mLab)                                                                                                        # number of power moment labels
+  nvars  <- ptp::p0("n", suffs)                                                                                                 # frequency variable names
+  minx   <- 0                                                                                                                   # min total raw score value
+  maxx   <- ptp::fork("settings" %in% names(x),                                                                                 # IF there are settings
+                      x$settings$ni,                                                                                            # > max total raw score equals the number of items
+                      ptp::max0(ptp::atoms(x$lookup.R2N$x), ptp::atoms(x$lookup.N2R$x)))                                        # > ELSE infer max total raw score as max observed total raw score
+  maxn   <- ptp::max0(ptp::atoms(x$lookup.R2N[ , nvars]), ptp::atoms(x$lookup.N2R[ , nvars]))                                   # max frequency value
+  xlims  <- base::c(minx, maxx)                                                                                                 # x limits
+  nlims  <- base::c(0   , maxn)                                                                                                 # frequency limits
+  plims  <- base::c(0   , 1   )                                                                                                 # percentile rank limits limits
+  xbrks  <- ptp::xbrks(maxx)                                                                                                    # total raw score breaks
+  nbrks  <- ptp::nbrks(maxn)                                                                                                    # frequency breaks
+  pbrks  <- ptp::pbrks()                                                                                                        # probability breaks breaks
 
   raw_ns <- function(form) {                                                                                                    # SUB-FUNCTION to build raw frequency plots
     title <- ptp::p0(form, "-Form Score Frequencies")                                                                           # # build plot title
@@ -137,10 +137,10 @@ plot_ctt_eqp_equate <- function(test, abb, x, quiet = F, dir = getwd(), sub.dir 
     p                                                                                                                           # # return it
   }                                                                                                                             # END FUNCTION
 
-  p <- base::list(`Reference-Form_Raw_Freqs`  = raw_ns("Reference"), `New-Form_Raw_Freqs`  = raw_ns("New"),
+  p <- base::list(`Reference-Form_Raw_Freqs`  = raw_ns("Reference"), `New-Form_Raw_Freqs`  = raw_ns("New"),                     # build a named list of plots
                   `Reference-Form_All_Freqs`  = all_ns("Reference"), `New-Form_All_Freqs`  = all_ns("New"),
                   `Reference-Form_PRs`        = all_ps("Reference"), `New-Form_PRs`        = all_ps("New"),
                   `Reference-Form_Delta(PRs)` = all_ds("Reference"), `New-Form_Delta(PRs)` = all_ds("New"),
                   `Reference-Form_Scores`     = eq_x(  "Reference"), `New-Form_Scores`     = eq_x(  "New"))
-  ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
+  ptp::process_plots(p, quiet = quiet, abb = abb, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)             # and process them
 }

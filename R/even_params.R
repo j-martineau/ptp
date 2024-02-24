@@ -1,10 +1,14 @@
 #' @encoding UTF-8
 #' @family sim_irt
-#' @family xpl
+#' @family xpl_helpers
 #' @title Generate Evenly Spaced Known IRT Parameter Values
 #' @description Simulates even spaced \eqn{ \theta }-, \eqn{ b }-, \eqn{ a }-, or \eqn{ c }-parameters.
 #' @param D IRT scaling constant (default causes an XPL ICC to closely approximates a normal ogive ICC; the other common value is `1`).
 #' @param n Number of evenly spaced values to produce.
+#' @param max.t The maximum value of \eqn{ \theta } to generate (generated values are evenly spaced in the interval `[-max.t, max.t]`).
+#' @param max.b The maximum value of \eqn{ b } to generate (generated values are evenly spaced in the interval `[-max.b, max.b]`).
+#' @param min.a,max.a The minimum and maximum values of \qn{ a } to generate evenly spaced in the interval ``[min.a, max.a].
+#' @param min.c,max.c The minimum and maximum values of \qn{ c } to generate evenly spaced in the interval ``[min.c, max.c].
 even_params <- function() {utils::help("even_pars", package = "ptp")}
 
 #' @describeIn even_params Generates `n` evenly spaced values in the interval `[-max.t, max.t]`. Defaults to `[-4, 4]` when `D = 1.702` vs. `[-6, 6]` when `D = 1`.
@@ -34,4 +38,4 @@ even_as <- function(D = 1.702, n = 7, min.a = NULL, max.a = NULL) {
 
 #' @describeIn even_params Generates `n` evenly spaced values in the interval `[min.c, max.c]`.
 #' @export
-even_cs <- function(n = 7, min.c = 0, max.c = 0.4) {base::seq(from = min.c, to = max.c, length.out = n)}                 # evenly spaced [c]s in the range [min.c, max.c]
+even_cs <- function(n = 7, min.c = 0, max.c = 0.4) {base::seq(from = min.c, to = max.c, length.out = n)}

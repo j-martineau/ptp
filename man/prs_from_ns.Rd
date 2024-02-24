@@ -24,30 +24,8 @@ Data frame with the structure
 Takes a vector of frequencies ordered from lowest to highest value of the variable on which the frequencies were tabulated and calculates percentile ranks as the sum of frequencies of lower values plus half the frequency of the current value all divided by the number of cases (the sum of all frequencies).
 }
 \seealso{
-Other ctt: 
-\code{\link{.sub_ctt_mc}()},
-\code{\link{analyze_ctt_mc}()},
-\code{\link{ctt_eqp_equate}()},
+Other equating_helpers: 
 \code{\link{ctt_mc_convert_eqp}()},
-\code{\link{lin_interp_from_prs}()},
-\code{\link{lookup_ctt}()},
-\code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_ctt_mc_analysis}()},
-\code{\link{plot_ctt_vs_2pl}()},
-\code{\link{sim_ctt_eq_eg}()},
-\code{\link{sim_ctt_eq_p2w}()},
-\code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
-\code{\link{sim_ctt_mc_test}()},
-\code{\link{sim_ctt_vs_2pl}()},
-\code{\link{sim_forms}()}
-
-Other equipercentile_equating: 
-\code{\link{ctt_eqp_equate}()},
-\code{\link{ctt_mc_convert_eqp}()},
-\code{\link{lin_interp_from_prs}()},
-\code{\link{plot_ctt_eqp_equate}()},
-\code{\link{sim_ctt_mc_eqp_equate}()}
+\code{\link{lin_interp_from_prs}()}
 }
-\concept{ctt}
-\concept{equipercentile_equating}
+\concept{equating_helpers}

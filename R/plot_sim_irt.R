@@ -2,7 +2,10 @@
 #' @family xpl
 #' @family pcm
 #' @family gpcm
+#' @family sim_irt
 #' @title Simulate IRT Data and Plot Item and Test Curves
+#' @inheritParams sim_pcm
+#' @inheritParams plotting_args
 #' @export
 plot_irt <- function() {utils::help("plot_irt", package = "ptp")}
 

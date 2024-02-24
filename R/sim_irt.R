@@ -1,6 +1,10 @@
 # internals ####
 
-# validate the D scaling constant to be either 1 or 1.702 with 1.7 being replaced by 1.702
+#' @encoding UTF-8
+#' @family internals
+#' @title Internal Function to Validate the D Scaling Constant
+#' @param D A numeric scalar in the `c(1, 1.7, 1.702)`.
+#' @return Either `1` or `1.702`.
 D_value <- function(D) {
   if (ptp::N(D) == 1) {
     if (D != 1) {
@@ -40,10 +44,8 @@ add_skew <- function(x, mx, sx, gx, quiet = F) {
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family xpl
-#' @family pcm
-#' @family gpcm
 #' @title Generate Known IRT \eqn{ \theta }-Parameters as Approximately Skewnormal
 #' @description Generate one or two vectors of known \eqn{ \theta }-parameters
 #' @param np Positive whole number scalar count of persons for whom to simulate data.
@@ -90,7 +92,7 @@ sim_ts <- function(np = 100000, rt = 0.85, mt = c(-0.1, 0.1), st = c(1, 1), gt =
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family xpl
 #' @title Generate Known 1-PL IRT \eqn{ b }-Parameters as Approximately Skewnormal
 #' @description Simulate one or two vectors of known \eqn{ b }-parameters.
@@ -140,7 +142,7 @@ sim_bs <- function(ni = 100, rb = 0.85, mb = c(-0.1, 0.1), sb = c(0.7, 0.7), gb 
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family xpl
 #' @title Simulate Known Correlated 2-PL IRT Model \eqn{ a } and \eqn{ b } Item Parameters as Lognormal and Approximately Skewnormal, Respectively
 #' @description Conducts simulation using the following steps:
@@ -186,7 +188,7 @@ sim_ab <- function(ni = 100, rab = 0.85, mb = 0, sb = 0.7, gb = 0, ma = 0, sa = 
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family xpl
 #' @title Simulate Known Correlated 2-PL IRT Model \eqn{ a } and \eqn{ b } Item Parameters as Lognormal and Approximately Skewnormal, Respectively
 #' @description Conducts simulation using the following steps:
@@ -235,7 +237,7 @@ sim_abs <- function(ni = 100, rb = 1, ra = 1, rab = 0.85, mb = c(0, 0), sb = c(1
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family xpl
 #' @title Simulate Known Three-Parameter Logistic Item Response Theory Item Guessability (\eqn{ c }) Parameters
 #' @description Conducts simulation using the following steps:
@@ -256,7 +258,7 @@ sim_c <- function(ni = 100, no = 4, quiet = F) {
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family pcm
 #' @title Simulate Partial Credit Model (PCM) \eqn{ b }-Parameter Vectors
 #' @description Simulates parameters in the following steps:
@@ -292,7 +294,7 @@ sim_b_pcm <- function(ni = 12, mb = -1, sb = 0.7, gb = 0, D = 1.702, lims.max.x 
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family gpcm
 #' @title Simulate Generalized Partial Credit Model (GPCM) Item \eqn{ a }-Parameters and \eqn{ b }-Parameter Vectors
 #' @description Simulates parameters in the following steps:
@@ -343,7 +345,7 @@ sim_ab_gpcm <- function(ni = 12, rab = 0.85, mb = -1, sb = 0.7, gb = 0, ma = 0, 
 
 #' @encoding UTF-8
 #' @name simX
-#' @family sim
+#' @family sim_irt
 #' @family xpl
 #' @title Generate Item Score Matrices from 1PL, 2PL, or 3PL Model Parameters
 #' @description Generate one or two dichotomous item score matrices \eqn{ X } from known person and item parameters
@@ -362,8 +364,8 @@ simX <- function() {utils::help("simX", package = "ptp")}
 #' @describeIn simX Simulates a matrix of dichotomous item scores (\eqn{ X }) based on the 1-PL or 2-PL logistic IRT model \deqn{ P \left( x_{ ij } 1 | \theta_j, a_i, b_i \right) = \left( 1 + e^{ -a_i \left( \theta_j - b_i \right) } \right)^{ -1} } where \eqn{ x_{ ij } } is the score of person \eqn{ j } on item \eqn{ i }, \eqn{ \theta_j } is the trait of person \eqn{ j }, \eqn{ a_i } is the discrimination parameter of item \eqn{ i }, and \eqn{ b_i } is the difficulty parameter of item \eqn{ i }. For the 1-PL model, \eqn{ a_i } is fixed at `1`.
 #' @export
 sim_X <- function(t, b, a = NULL, c = NULL, D = 1.702, quiet = F) {
-  D <- ptp:::D_value(D)
   if (!quiet) {ptp::say("Simulate item score matrix")}                                                                   # update user
+  D   <- ptp:::D_value(D)                                                                                                # validate arg
   ni  <- ptp::N(b)                                                                                                       # obtain the number of items
   np  <- ptp::N(t)                                                                                                       # obtain the number of persons
   iid <- ptp::p0("item.", 1:ni)                                                                                          # store item IDs
@@ -392,7 +394,7 @@ sim_Xs <- function(t1, t2, b1, b2, a1 = NULL, a2 = NULL, c1 = NULL, c2 = NULL, D
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family pcm
 #' @title Simulate an Item Score Matrix from Partial Credit Model (PCM) Person and Item Parameters
 #' @description Simulates an item score matrix \eqn{ X } for \eqn{ n_p } persons/test takers and \eqn{ n_i } constructed response (CR) items using the following steps:
@@ -433,7 +435,7 @@ sim_X_pcm <- function(t, b, D = 1.702, quiet = F) {
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family gpcm
 #' @title Simulate an Item Score Matrix from Known Generalized Partial Credit Model (GPCM) Person and Item Parameters
 #' @description Simulates an item score matrix \eqn{ X } for \eqn{ n_p } persons/test takers and \eqn{ n_i } constructed response (CR) items using the following steps:
@@ -477,7 +479,7 @@ sim_X_gpcm <- function(t, b, a, D = 1.702, quiet = F) {
 # total raw scores ####
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family xpl
 #' @title Calculate Total Raw Scores from Dichotomous Item Score Matrices Generated from Known Person and Item Parameters of a 1-PL or 2-PL IRT Model
 #' @description Simulate one or two item score matrices to calculate total raw scores.
@@ -537,9 +539,8 @@ sim_xs <- function(ni = 50, np = 10000, rt = 1, ra = 1, rb = 1, rab = 0.85, mt =
 # Full models ####
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family xpl
-#' @family 1pl
 #' @title Generate Data for a Test Based on a 1-Parameter Logistic Item Response Theory (1PL IRT) Model
 #' @description Simulates 1-parameter logistic IRT data following these steps:
 #' \enumerate{
@@ -579,9 +580,8 @@ sim_1pl <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, mb = 0, sb = 
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family xpl
-#' @family 2pl
 #' @title Generate Data for a 2-Parameter Logistic Item Response Theory (2PL IRT) Model
 #' @description Simulates 2-parameter logistic IRT data following these steps:
 #' \enumerate{
@@ -621,9 +621,8 @@ sim_2pl <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, m
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family xpl
-#' @family 3pl
 #' @title Generate Data for a 2-Parameter Logistic Item Response Theory (2PL IRT) Model
 #' @description Simulates all data for a 1-parameter logistic IRT-based test using following these steps:
 #' \enumerate{
@@ -662,7 +661,7 @@ sim_3pl <- function(np = 100000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.85, m
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family pcm
 #' @title Simulate Data for a Partial Credit Model (PCM) Test Based Solely on Constructed Response Items
 #' @description Simulates test data for a constructed response test from known PCM person and item parameters.
@@ -707,7 +706,7 @@ sim_pcm <- function(np = 10000, ni = 12, mt = 0, st = 1, gt = 0, mb = -1, sb = 0
 }
 
 #' @encoding UTF-8
-#' @family sim
+#' @family sim_irt
 #' @family gpcm
 #' @title Simulate Data for a Generalized Partial Credit Model (GPCM) Test Based Solely on Constructed Response Items
 #' @description Simulates test data for a constructed response test from known GPCM person and item parameters.

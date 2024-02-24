@@ -362,10 +362,10 @@ plot_xpl_csem <- function(test, abb, max.t, b, a = NULL, c = NULL, D = 1.702, qu
 #' @title Generate IRT Data and/or Build All XPL IRT Plots (1PL, 2PL, and 3PL)
 #' @description Includes an annotated 1PL, 2PL, and 3PL ICC plot for a random item, a TCC, a TIF, a CSEM curve, non-annotated ICCs for all items, and IIFs for all items.
 #' @param t Vector of person \eqn{ \theta } values.
-#' @param t Vector of item \eqn{ b } values.
-#' @param t Vector of item \eqn{ a } values.
-#' @param t Vector of item \eqn{ c } values.
-#' @param D Scaling constant.
+#' @param b Vector of item \eqn{ b } values.
+#' @param a Vector of item \eqn{ a } values.
+#' @param c Vector of item \eqn{ c } values.
+#' @param D IRT scaling constant.
 #' @inheritParams plotting_args
 #' @return A named list containing all arguments necessary to replicate all plots produced by the call to this function.
 #' @export

@@ -3,7 +3,7 @@
 \encoding{UTF-8}
 \name{plot_everything}
 \alias{plot_everything}
-\title{Run Every Plot-Producing Function in This Package}
+\title{Run Every Plot-Producing Function in This Package with Simulated Data}
 \usage{
 plot_everything(dir = getwd())
 }
@@ -11,5 +11,5 @@ plot_everything(dir = getwd())
 \item{dir}{Character scalar directory in which to save files.}
 }
 \description{
-Run Every Plot-Producing Function in This Package
+Run Every Plot-Producing Function in This Package with Simulated Data
 }

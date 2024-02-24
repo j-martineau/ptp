@@ -159,13 +159,8 @@ and plots the following:
 
 }}
 \seealso{
-Other plots: 
-\code{\link{plot_xpl_param_effects}()},
-\code{\link{sim_xpl_param_effects}()}
-
 Other equating: 
 \code{\link{ctt_eqp_equate}()},
-\code{\link{ctt_mc_convert_eqp}()},
 \code{\link{plot_ctt_eqp_equate}()},
 \code{\link{sim_ctt_eq_cr_scoring_change}()},
 \code{\link{sim_ctt_eq_eg}()},
@@ -175,4 +170,3 @@ Other equating:
 \code{\link{sim_forms}()}
 }
 \concept{equating}
-\concept{plots}

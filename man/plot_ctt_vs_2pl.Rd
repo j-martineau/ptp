@@ -27,6 +27,8 @@ plot_ctt_vs_2pl(
 
 \item{abb}{Character scalar test name abbreviation.}
 
+\item{x}{The result of calling \code{\link{sim_ctt_vs_2pl}}.}
+
 \item{dir}{Character scalar directory in which to save files.}
 
 \item{sub.dir}{Optional character scalar sub-directory in which to save files.}
@@ -41,7 +43,7 @@ plot_ctt_vs_2pl(
 
 \item{dpi}{Integer scalar dots per inch of resolution.}
 
-\item{quiet}{Logical scalar indicating whether to suppress user update messages.}
+\item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
 \item{return}{Logical scalar indicating whether to return the resulting data.}
 }
@@ -68,34 +70,19 @@ Simulates 2PL model data, estimates a 2PL model, calculates item statistics, bui
 }
 \seealso{
 Other ctt: 
-\code{\link{.sub_ctt_mc}()},
-\code{\link{analyze_ctt_mc}()},
 \code{\link{ctt_eqp_equate}()},
-\code{\link{ctt_mc_convert_eqp}()},
-\code{\link{lin_interp_from_prs}()},
-\code{\link{lookup_ctt}()},
 \code{\link{plot_ctt_eqp_equate}()},
-\code{\link{plot_ctt_mc_analysis}()},
-\code{\link{prs_from_ns}()},
 \code{\link{sim_ctt_eq_eg}()},
 \code{\link{sim_ctt_eq_p2w}()},
 \code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
-\code{\link{sim_ctt_mc_test}()},
-\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_forms}()}
 
 Other xpl: 
-\code{\link{.labs_xpl_items}()},
-\code{\link{.sub_xpl_items}()},
-\code{\link{.sub_xpl_item}()},
-\code{\link{.sub_xpl_test}()},
 \code{\link{approx_etx}()},
 \code{\link{est_1pl}()},
 \code{\link{est_2pl}()},
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
-\code{\link{even_params}()},
 \code{\link{plot_irt}()},
 \code{\link{plot_xpl_all}()},
 \code{\link{plot_xpl_param_effects}()},
@@ -108,42 +95,10 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
 \code{\link{sim_xpl_from_pars}()},
-\code{\link{sim_xpl_param_effects}()}
-
-Other mc: 
-\code{\link{.sub_ctt_mc}()},
-\code{\link{analyze_ctt_mc}()},
-\code{\link{plot_ctt_mc_analysis}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
-\code{\link{sim_ctt_mc_test}()},
-\code{\link{sim_ctt_vs_2pl}()}
-
-Other sim: 
-\code{\link{.sub_sim}()},
-\code{\link{plot_xpl_all}()},
-\code{\link{simX}()},
-\code{\link{sim_1pl}()},
-\code{\link{sim_2pl}()},
-\code{\link{sim_3pl}()},
-\code{\link{sim_X_gpcm}()},
-\code{\link{sim_X_pcm}()},
-\code{\link{sim_ab_gpcm}()},
-\code{\link{sim_abs}()},
-\code{\link{sim_ab}()},
-\code{\link{sim_b_pcm}()},
-\code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
-\code{\link{sim_ctt_vs_2pl}()},
-\code{\link{sim_c}()},
-\code{\link{sim_gpcms}()},
-\code{\link{sim_pcms}()},
-\code{\link{sim_theta_vals}()},
-\code{\link{sim_x_vals}()},
 \code{\link{sim_xpl_param_effects}()}
 
 Other ctt_vs_2pl: 
@@ -151,6 +106,4 @@ Other ctt_vs_2pl:
 }
 \concept{ctt}
 \concept{ctt_vs_2pl}
-\concept{mc}
-\concept{sim}
 \concept{xpl}

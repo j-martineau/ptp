@@ -1,15 +1,15 @@
 #' @encoding UTF-8
-#' @title Run Every Plot-Producing Function in This Package
+#' @title Run Every Plot-Producing Function in This Package with Simulated Data
 #' @inheritParams plotting_args
 #' @export
 plot_everything <- function(dir = getwd()) {
-  ptp::plot_regression_vs_equating_b()
-  ptp::sim_ctt_mc_eqp_equate()
-  ptp::sim_xpl_param_effects()
-  ptp::sim_ctt_mc_problems()
-  ptp::plot_sim_gpcm_all()
-  ptp::plot_sim_pcm_all()
-  ptp::plot_sim_xpl_all()
-  ptp::sim_ctt_vs_2pl()
-  ptp::sim_all_scales()
+  ptp::plot_regression_vs_equating_b(dir = dir)
+  ptp::sim_ctt_mc_eqp_equate(dir = dir)
+  ptp::sim_xpl_param_effects(dir = dir)
+  ptp::sim_ctt_mc_problems(dir = dir)
+  ptp::plot_sim_gpcm_all(dir = dir)
+  ptp::plot_sim_pcm_all(dir = dir)
+  ptp::plot_sim_xpl_all(dir = dir)
+  ptp::sim_ctt_vs_2pl(dir = dir)
+  ptp::sim_all_scales(dir = dir)
 }

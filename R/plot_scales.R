@@ -7,10 +7,10 @@
 #' @return A `ggplot` plot object.
 #' @export
 plot_map <- function(test, scale, quiet = F, sub = NULL, dir = getwd(), sub.dir = "Scaling", border = "black", cex = 1) {
-  if (!quiet) {ptp::say("Build raw-to-scaled score mapping plot")}
-  title  <- "Total Raw Score to Reportable Scaled Score Map"
-  col.x  <- ptp::ptp_colors(1)[1]
-  col.s  <- ptp::ptp_colors(2)[2]
+  if (!quiet) {ptp::say("Build raw-to-scaled score mapping plot")}                                                                                             # user update
+  title  <- "Total Raw Score to Reportable Scaled Score Map"                                                                                                   # plot title
+  col.x  <- ptp::ptp_colors(1)[1]                                                                                                                              # color for total raw scores
+  col.s  <- ptp::ptp_colors(2)[2]                                                                                                                              # color for reportable scaled scores
   K      <- "black"  ;  K10 <- scales::alpha(K, 0.10)    ;  K50  <- scales::alpha(K, 0.50)  ;  G95 <- "grey95"  ;  W   <- "white"                              # color abbreviations for convenience
   X100   <- col.x    ;  X50 <- scales::alpha(100, 0.50)  ;  S100 <- col.s                   ;  S50 <- scales::alpha(S100, 0.50)                                #   ...
   pt     <- ggplot2::.pt                                                                                                                                       # divisor for converting ggplot text/label geoms to point size rather than native
@@ -166,7 +166,7 @@ plot_map <- function(test, scale, quiet = F, sub = NULL, dir = getwd(), sub.dir 
   p <- p + ggplot2::annotate(geom = "rect"   , color = S100, fill = S50 , xmin = SF$x1, xmax = SF$x2, ymin = SF$y1, ymax = SF$y2, linewidth = 0.15, na.rm = T) # add the scaled-score frequency columns
   p <- p + ggplot2::annotate(geom = "polygon", color = pC, fill = K10, x = MP$x, y = MP$y, group = MP$grp, linewidth = 0.1, na.rm = T)                         # add mapping polygons
   p <- p + ggplot2::annotate(geom = "segment", x = TT$x, xend = TT$xend, y = TT$y, yend = TT$yend, color = K, linewidth = 0.25)                                # add ticks
-  ptp:::polish_plot(p, title = title, blank = T, test = test, sub = sub, border = border, cex = cex)
+  ptp:::polish_plot(p, title = title, blank = T, test = test, sub = sub, border = border, cex = cex)                                                           # polish and return the plot
 }
 
 #' @encoding UTF-8
@@ -178,9 +178,9 @@ plot_map <- function(test, scale, quiet = F, sub = NULL, dir = getwd(), sub.dir 
 #' @return A `ggplot` plot object.
 #' @export
 plot_X <- function(test, X, sub = NULL, quiet = F, border = "black", cex = 1) {
-  if (!quiet) {ptp::say("Build item scores plot")}
-  title <- " Plot of Item Score Matrix"
-  col <- ptp::ptp_colors(1)
+  if (!quiet) {ptp::say("Build item scores plot")}                                                                       # user update
+  title <- "  Plot of Item Score Matrix"                                                                                 # plot title
+  col <- ptp::ptp_colors(1)                                                                                              # first plotting color only
   np <- base::nrow(X)  ;  ni  <- base::ncol(X)                                                                           # person and item counts
   j  <- base::as.vector(base::c(-0.5, base::matrix(base::rep(1:np, ni), ncol = ni           ), np + 0.5))                # index each value of [x] by person + boundary cases
   i  <- base::as.vector(base::c(-0.5, base::matrix(base::rep(1:ni, np), ncol = ni, byrow = T), ni + 0.5))                # index each value of [x] by item + boundary cases
@@ -216,15 +216,13 @@ plot_scales <- function() {utils::help("plot_test_scales", package = "ptp")}
 #'   \item Mapping of total raw scores to reportable scaled scores.
 #' }
 #' @export
-plot_scale <- function(test, abb, scale, sub = NULL, quiet = F, dir = getwd(), sub.dir = "Scaling", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, map.w = 12.33, form = NULL) {
-
+plot_scale <- function(test, abb, scale, sub = NULL, quiet = F, dir = getwd(), sub.dir = "Scaling", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, map.w = 12.33) {
   if (!quiet) {ptp::say("Build requested plots")}                                                                        # update user
   simSubs <- ptp::.sub_sim(scale)                                                                                        # build subtitle for plots of simulated (known, observed, and estimated) values
   sclSubs <- ptp::.sub_scale(scale)                                                                                      # build subtitle for plots involving scaled values
   mod  <- scale$settings$model                                                                                           # estimated model
-  met  <- base::sub("_", ".", scale$params$method, fixed = T)                                                            # scaling method
-  pref <- base::c("Scale", mod, met, ptp::fork(base::is.null(form), NULL, base::c("form", form)))                        # elements of the plot file name prefix
-  abb  <- ptp::p0(pref, abb, collapse = "_")                                                                             # create the plot file name prefix
+  met  <- scale$params$method                                                                                            # scaling method
+  abb  <- ptp::collapse(abb, ", model=", mod, ", method=", met)                                                          # create the plot file name prefix
   E    <- scale$estimates                                                                                                # list of named estimated values
   O    <- scale$observeds                                                                                                # list of named observed values
   K    <- scale$knowns                                                                                                   # list of named known values
@@ -346,6 +344,7 @@ plot_scale <- function(test, abb, scale, sub = NULL, quiet = F, dir = getwd(), s
 #' }
 #' @export
 plot_twin_scales <- function(test, abb, scales, quiet = F, dir = getwd(), sub.dir = "Scaling", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, map.w = 12.33) {
-  if (!quiet) {ptp::say("ORIGINAL SCALE")};  ptp::plot_scale(ptp::p0(test, " (Form A"), ptp::p0(abb , " (form A"), scales$original, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, map.w = map.w)
-  if (!quiet) {ptp::say("TWIN SCALE"    )};  ptp::plot_scale(ptp::p0(test, " (form B"), ptp::p0(abb , " (form B"), scales$twin    , quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, map.w = map.w)
+  caller <- caller(); say(caller, ", test = ", test, ", abb = ", abb)
+  if (!quiet) {ptp::say("ORIGINAL SCALE")};  ptp::plot_scale(ptp::p0("Form A of ", test), ptp::p0("Form A of ", abb), scales$original, quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, map.w = map.w)
+  if (!quiet) {ptp::say("TWIN SCALE"    )};  ptp::plot_scale(ptp::p0("Form B of ", test), ptp::p0("Form A of ", abb), scales$twin    , quiet = quiet, dir = dir, sub.dir = sub.dir, border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi, map.w = map.w)
 }

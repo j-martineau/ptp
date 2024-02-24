@@ -1,8 +1,5 @@
 #' @encoding UTF-8
-#' @family ctt
-#' @family mc
-#' @family xpl
-#' @family sim
+#' @family ctt_mc
 #' @family ctt_vs_2pl
 #' @title Comparison of Basic CTT and 2PL Values
 #' @description Simulates 2PL model data, estimates a 2PL model, calculates item statistics, builds parameter recovery and item-statistics scatterplots, and returns the resulting data if requested.
@@ -27,29 +24,29 @@
 #' ```
 #' @export
 sim_ctt_vs_2pl <- function(np = 20000, ni = 200, mt = 0, st = 1, gt = 0, rab = 0.85, mb = 0, sb = 1.25, gb = 0, ma = 0, sa = 0.2, D = 1.702, quiet = F, plot = T, border = "black", cex = 1, dir = getwd(), sub.dir = "CTT vs 2PL", h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {ptp::say("SIMULATE 2PL DATA FOR ", np, " PERSONS AND ", ni, " ITEMS")}
-  pars <- ptp::sim_2pl(np = np, ni = ni, mt = mt, st = st, gt = gt, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, D = D, quiet = quiet)
-  X <- pars$X
-  x <- pars$x
-  e <- ptp::est_2pl(X, D = D, quiet = quiet)
-  y <- base::list(
-    X       = X,
-    persons = tibble::tibble(t = pars$t, t.hat = e$t, x = x),
-    items   = tibble::tibble(b = pars$b, a = pars$a, b.hat = e$b, a.hat = e$a, p = NA, r.pbis = NA, r.bis = NA)
-  )
-  if (!quiet) {ptp::say("Calculate item statistics")}
-  for (i in 1:ni) {
-    if (!quiet & i %% 10 == 1) {ptp::say(".")}
-    ix <- X[ , i]
-    y$items$p[i]      <- base::mean(ix)
-    y$items$r.bis[i]  <- polycor::polyserial(x, ix)
-    y$items$r.pbis[i] <- stats::cor(x, ix)
-  }
-  if (plot) {
-    test <- ptp::p0("MC Test with ", ni, " Items (simulated via 2PL)")
-    abb <- ptp::p0("MC test with ", ni, " items (sim via 2PL)")
-    ptp::plot_ctt_vs_2pl(test, abb, y, border = border, cex = cex, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)
-  }
+  if (!quiet) {ptp::say("SIMULATE 2PL DATA FOR ", np, " PERSONS AND ", ni, " ITEMS")}                                                            # user update
+  dat <- ptp::sim_2pl(np = np, ni = ni, mt = mt, st = st, gt = gt, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb, D = D, quiet = quiet) # simulate known values
+  X   <- dat$X                                                                                                                                   # extract the item score matrix
+  x   <- dat$x                                                                                                                                   # ...and the total raw score vector
+  est <- ptp::est_2pl(X, D = D, quiet = quiet)                                                                                                   # estimate the
+  y <- base::list(                                                                                                                               # store item score matrix,
+    X       = X,                                                                                                                                 #   ...a persons tibble, and
+    persons = tibble::tibble(t = dat$t, t.hat = est$t, x = x),                                                                                   #   ...an items tibble
+    items   = tibble::tibble(b = dat$b, a = dat$a, b.hat = est$b, a.hat = est$a, p = NA, r.pbis = NA, r.bis = NA)                                #   ...
+  )                                                                                                                                              #   ...
+  if (!quiet) {ptp::say("Calculate item statistics")}                                                                                            # user update
+  for (i in 1:ni) {                                                                                                                              # FOR each item
+    if (!quiet & i %% 10 == 1) {ptp::say(".")}                                                                                                   # : user update
+    ix <- X[ , i]                                                                                                                                # : get the i-th item score vector
+    y$items$p[i]      <- base::mean(ix)                                                                                                          # : calculate and store its p-value
+    y$items$r.bis[i]  <- polycor::polyserial(x, ix)                                                                                              # : calculate and store its item-total biserial correlation
+    y$items$r.pbis[i] <- stats::cor(x, ix)                                                                                                       # : calculate and store its item-total point-biserial location
+  }                                                                                                                                              # END FOR
+  if (plot) {                                                                                                                                    # IF a plot is requested
+    test <- ptp::p0("MC Test with ", ni, " Items (simulated via 2PL)")                                                                           # : build the plot title
+    abb <- ptp::p0("MC test with ", ni, " items (sim via 2PL)")                                                                                  # : build the plot file name prefix
+    ptp::plot_ctt_vs_2pl(test, abb, y, border = border, cex = cex, dir = dir, sub.dir = sub.dir, h = h, w = w, dev = dev, dpi = dpi)             # : plot the results
+  }                                                                                                                                              # END IF
   y
 }
 

@@ -30,10 +30,10 @@ Simulates an item score matrix \eqn{ X } for \eqn{ n_p } persons/test takers and
 Note that this parameterization of the GPCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
 }
 \seealso{
-Other sim: 
-\code{\link{.sub_sim}()},
-\code{\link{plot_ctt_vs_2pl}()},
-\code{\link{plot_xpl_all}()},
+Other sim_irt: 
+\code{\link{add_skew}()},
+\code{\link{even_params}()},
+\code{\link{plot_irt}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
@@ -44,22 +44,20 @@ Other sim:
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
-\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_from_pars}()},
 \code{\link{sim_xpl_param_effects}()}
 
 Other gpcm: 
-\code{\link{.sub_gpcm_item}()},
-\code{\link{.sub_gpcm_test}()},
+\code{\link{gpcm}()},
+\code{\link{plot_gpcm}()},
 \code{\link{plot_irt}()},
 \code{\link{sim_ab_gpcm}()},
-\code{\link{sim_gpcms}()},
-\code{\link{sim_theta_vals}()}
+\code{\link{sim_gpcms}()}
 }
 \concept{gpcm}
-\concept{sim}
+\concept{sim_irt}

@@ -1,7 +1,5 @@
 #' @encoding UTF-8
-#' @family ctt
-#' @family equating
-#' @family equipercentile_equating
+#' @family equating_helpers
 #' @title Convert Total Raw Scores (\eqn{ X }) from One Form to Equated Scores to the Scale of Another
 #' @param x Vector of unequated underlying scores.
 #' @param lookup An equating lookup table.
@@ -27,8 +25,7 @@ ctt_mc_convert_eqp <- function(x, lookup, m) {
 }
 
 #' @encoding UTF-8
-#' @family ctt
-#' @family equipercentile_equating
+#' @family equating_helpers
 #' @title Calculate Percentile Rank from Frequencies
 #' @description Takes a vector of frequencies ordered from lowest to highest value of the variable on which the frequencies were tabulated and calculates percentile ranks as the sum of frequencies of lower values plus half the frequency of the current value all divided by the number of cases (the sum of all frequencies).
 #' @param x A vector of total raw scores of of length equal to that of `n`.
@@ -48,8 +45,7 @@ prs_from_ns <- function(x, n) {
 }
 
 #' @encoding UTF-8
-#' @family ctt
-#' @family equipercentile_equating
+#' @family equating_helpers
 #' @title Linear Interpolation of Equated Total Raw Scores (\eqn{ x }) Using Percentile Ranks
 #' @param x A numeric vector of total raw scores (\eqn{ x }) to be equated from the scale of one form to another.
 #' @param from A data frame of total raw scores and associated percentile ranks on the form to be equated from.
@@ -76,7 +72,7 @@ lin_interp_from_prs <- function(x, from, to) {
     pUB <- to$pr[rUB]                                                                                                    # : upper bound on percentile rank of current underlying score in to tibble
     if (pLB != pUB) {xVal <- xLB + (xUB - xLB) * (pVal - pLB) / (pUB - pLB)} else {xVal <- xLB}                          # : IF needed, linearly interpolate current underlying score
     y[x == v] <- xVal                                                                                                    # : replacing matching rows with the interpolated underlying score
-  }                                                                                                                      # END
+  }                                                                                                                      # END FOR
   y
 }
 
@@ -150,76 +146,75 @@ lin_interp_from_prs <- function(x, from, to) {
 #' ```
 #' @export
 ctt_eqp_equate <- function(x.ref, x.new, m = 3, quiet = F, plot = T, border = "black", dir = getwd(), sub.dir = "Equipercentile_Equating", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, ni = NULL) {
-  ptp::say("Perform an equipercentile equating")                                                                         # user update
-  max.m     <- m                                                                                                         # max moments to match
-  m         <- 2:m                                                                                                       # all moments to match
-  xRefs     <- base::sort(base::unique(x.ref))                                                                           # sorted, unique ref-form [x]s
-  xNews     <- base::sort(base::unique(x.new))                                                                           #             ...new-form...
-  xRefs     <- xRefs[!base::is.na(xRefs)]                                                                                # reduce to non-missing
-  xNews     <- xNews[!base::is.na(xNews)]                                                                                # ...
-  lookR2N   <- tibble::as_tibble(base::table(x.ref))                                                                     # get a table of ref-form [x]s
-  lookN2R   <- tibble::as_tibble(base::table(x.new))                                                                     #             ...new-form...
-  base::colnames(lookR2N) <- base::c("x", "n")                                                                           # rename columns
-  base::colnames(lookN2R) <- base::c("x", "n")                                                                           # ...
-  lookR2N$x <- base::as.numeric(lookR2N$x)                                                                               # coerce results for matching
-  lookN2R$x <- base::as.numeric(lookN2R$x)                                                                               # ...
-  nRef      <- ptp::sum0(lookR2N$n)                                                                                      # number of unique ref-form [x]s
-  nNew      <- ptp::sum0(lookN2R$n)                                                                                      #               ...new-form...
-  lookR2N   <- ptp::prs_from_ns(lookR2N$x, lookR2N$n)                                                                    # initialize ref-form percentile rank sub-tibble for overall lookup tibble
-  lookN2R   <- ptp::prs_from_ns(lookN2R$x, lookN2R$n)                                                                    #         ...new-form...
-  lookR2N   <- dplyr::mutate(lookR2N, x.raw = ptp::lin_interp_from_prs(lookR2N$x, lookR2N, lookN2R))                     # initialize equated ref-to-new form [x] sub-tibble for overall lookup tibble
-  lookN2R   <- dplyr::mutate(lookN2R, x.raw = ptp::lin_interp_from_prs(lookN2R$x, lookN2R, lookR2N))                     #                 ...new-to-ref...
-  base::colnames(lookR2N) <- base::c("x", "n.raw", "pr.raw", "x.raw")                                                    # rename the variables
-  base::colnames(lookN2R) <- base::c("x", "n.raw", "pr.raw", "x.raw")                                                    # ...
-  for (mom in m) {                                                                                                       # FOR each max moment of presmoothing
-    llRef <- ptp::atoms(SNSequate::loglin.smooth(scores = lookR2N$n.raw, degree = mom, design = "EG")$sp.est) * nRef     # : calculate ref-form smoothed frequencies
-    llNew <- ptp::atoms(SNSequate::loglin.smooth(scores = lookN2R$n.raw, degree = mom, design = "EG")$sp.est) * nNew     # :        ...new-form...
-    llRef <- ptp::prs_from_ns(lookR2N$x, llRef)                                                                          # : calculate ref-form smoothed percentile ranks
-    llNew <- ptp::prs_from_ns(lookN2R$x, llNew)                                                                          # :        ...new-form...
-    eqRef <- ptp::lin_interp_from_prs(llRef$x, llRef, llNew)                                                             # : linearly interpolate ref to new form equated scores
-    eqNew <- ptp::lin_interp_from_prs(llNew$x, llNew, llRef)                                                             # :                   ...new to ref...
-    refDF <- tibble::tibble(n = llRef$n, pr = llRef$pr, dpr = pr - lookR2N$pr.raw, eq = eqRef)                           # : new sub-tibble of equated ref-form variables
-    newDF <- tibble::tibble(n = llNew$n, pr = llNew$pr, dpr = pr - lookN2R$pr.raw, eq = eqNew)                           # :                        ...new-form...
-    base::colnames(refDF) <- ptp::p0(base::c("n.m", "pr.m", "dpr.m", "x.m"), mom)                                        # : rename ref-form sub-tibble variables to indicate number of power moments to match
-    base::colnames(newDF) <- ptp::p0(base::c("n.m", "pr.m", "dpr.m", "x.m"), mom)                                        # :     ...new-form...
-    lookR2N <- base::cbind(lookR2N, refDF)                                                                               # : bind ref-form sub-tibble to ref-form overall tibble
-    lookN2R <- base::cbind(lookN2R, newDF)                                                                               # :     ...new-form...
-  }                                                                                                                      # END
-  labs  <- base::list(base::c("raw", ptp::p0("delta(m=", 2:max.m, ")")), ptp::p0("pm.", 1:max.m))                        # row and column labels for power-moment matrices
-  rMoms <- nMoms <- base::matrix(NA, nrow = max.m, ncol = max.m, dimnames = labs)                                        # initialize power-moment matrices
-  momsR <- ptp::pwr_moms_from_freqs(lookR2N$x, lookR2N$n, max.m)                                                         # vector of max.m power moments for ref-form [x] distribution
-  momsN <- ptp::pwr_moms_from_freqs(lookN2R$x, lookN2R$n, max.m)                                                         #                                ...new-form...
-  for (row in 1:max.m) {                                                                                                 # FOR each matrix row
-    if (row == 1) {                                                                                                      # : IF for the first row
-      rMoms[1, ] <- momsR                                                                                                # : : store all power-moments
-      nMoms[1, ] <- momsN                                                                                                # : :   ...
-    } else {                                                                                                             # : ELSE
-      rMoms[row, ] <- ptp::pwr_moms_from_freqs(lookR2N$x, lookR2N[[ptp::p0("n.m", row)]], max.m)                         # : : calculate and store up to the row-th power moment
-      nMoms[row, ] <- ptp::pwr_moms_from_freqs(lookN2R$x, lookN2R[[ptp::p0("n.m", row)]], max.m)                         # : :   ...
-      rMoms[row, ] <- rMoms[row, ] - momsR                                                                               # : : convert to the delta from raw
-      nMoms[row, ] <- nMoms[row, ] - momsN                                                                               # : :   ...
-    }                                                                                                                    # : END IF
-  }                                                                                                                      # END FOR
-  ref <- tibble::tibble(x = x.ref, x.raw = ptp::ctt_mc_convert_eqp(x.ref, lookR2N, 0))                                   # create ref-form equated-scores data frame
-  new <- tibble::tibble(x = x.new, x.raw = ptp::ctt_mc_convert_eqp(x.new, lookN2R, 0))                                   # create new-form equated-scores data frame
-  for (mom in m) {                                                                                                       # FOR each degree of power-moments to match
-    currR <- tibble::tibble(x = ptp::ctt_mc_convert_eqp(x.ref, lookR2N, mom))                                            # : create ref-to-new form equated scores tibble with the current power-moment
-    currN <- tibble::tibble(x = ptp::ctt_mc_convert_eqp(x.ref, lookN2R, mom))                                            # : create new-to-ref form equated scores tibble with the current power-moment
-    base::colnames(currR) <- ptp::p0("x.m", mom)                                                                         # : rename ref-to-new form equated x variable
-    base::colnames(currN) <- ptp::p0("x.m", mom)                                                                         # : rename new-to-ref form equated x variable
-    ref <- base::cbind(ref, currR)                                                                                       # : bind ref-to-new form results
-    new <- base::cbind(new, currN)                                                                                       # : bind new-to-ref form results
-  }                                                                                                                      # END FOR
-  x <- base::list(m = max.m, lookup.R2N = lookR2N, lookup.N2R = lookN2R, x.R2N = ref, x.N2R = new, ref.pms = rMoms, new.pms = nMoms)
-  if (plot) {
-    ni   <- ptp::fork(base::is.null(ni), ptp::max0(x.ref, x.new), ni)
-    sim  <- ptp::caller() == "sim_ctt_mc_eqp_equate"
-    test <- ptp::p0("MC Test with ", ni, " items")
-    abb  <- ptp::p0("MC west with ", ni, " items")
-    test <- ptp::fork(!sim, test, ptp::p0("Simulated ", test, " (simulated via 2PL IRT)"))
-    abb  <- ptp::fork(!sim, abb , ptp::p0(abb, " (sim via 2PL)"))
-    ptp::plot_ctt_eqp_equate(test, abb, x, quiet = quiet, border = border, dir = dir, sub.dir = sub.dir, cex = cex, h = h, w = w, dev = dev, dpi = dpi)
-  }
+  ptp::say("Perform an equipercentile equating")                                                                                                        # user update
+  max.m     <- m                                                                                                                                        # max moments to match
+  m         <- 2:m                                                                                                                                      # all moments to match
+  xRefs     <- base::sort(base::unique(x.ref))                                                                                                          # sorted, unique ref-form [x]s
+  xNews     <- base::sort(base::unique(x.new))                                                                                                          #             ...new-form...
+  xRefs     <- xRefs[!base::is.na(xRefs)]                                                                                                               # reduce to non-missing
+  xNews     <- xNews[!base::is.na(xNews)]                                                                                                               # ...
+  lookR2N   <- tibble::as_tibble(base::table(x.ref))                                                                                                    # get a table of ref-form [x]s
+  lookN2R   <- tibble::as_tibble(base::table(x.new))                                                                                                    #             ...new-form...
+  base::colnames(lookR2N) <- base::c("x", "n")                                                                                                          # rename columns
+  base::colnames(lookN2R) <- base::c("x", "n")                                                                                                          # ...
+  lookR2N$x <- base::as.numeric(lookR2N$x)                                                                                                              # coerce results for matching
+  lookN2R$x <- base::as.numeric(lookN2R$x)                                                                                                              # ...
+  nRef      <- ptp::sum0(lookR2N$n)                                                                                                                     # number of unique ref-form [x]s
+  nNew      <- ptp::sum0(lookN2R$n)                                                                                                                     #               ...new-form...
+  lookR2N   <- ptp::prs_from_ns(lookR2N$x, lookR2N$n)                                                                                                   # initialize ref-form percentile rank sub-tibble for overall lookup tibble
+  lookN2R   <- ptp::prs_from_ns(lookN2R$x, lookN2R$n)                                                                                                   #         ...new-form...
+  lookR2N   <- dplyr::mutate(lookR2N, x.raw = ptp::lin_interp_from_prs(lookR2N$x, lookR2N, lookN2R))                                                    # initialize equated ref-to-new form [x] sub-tibble for overall lookup tibble
+  lookN2R   <- dplyr::mutate(lookN2R, x.raw = ptp::lin_interp_from_prs(lookN2R$x, lookN2R, lookR2N))                                                    #                 ...new-to-ref...
+  base::colnames(lookR2N) <- base::c("x", "n.raw", "pr.raw", "x.raw")                                                                                   # rename the variables
+  base::colnames(lookN2R) <- base::c("x", "n.raw", "pr.raw", "x.raw")                                                                                   # ...
+  for (mom in m) {                                                                                                                                      # FOR each max moment of presmoothing
+    llRef <- ptp::atoms(SNSequate::loglin.smooth(scores = lookR2N$n.raw, degree = mom, design = "EG")$sp.est) * nRef                                    # : calculate ref-form smoothed frequencies
+    llNew <- ptp::atoms(SNSequate::loglin.smooth(scores = lookN2R$n.raw, degree = mom, design = "EG")$sp.est) * nNew                                    # :        ...new-form...
+    llRef <- ptp::prs_from_ns(lookR2N$x, llRef)                                                                                                         # : calculate ref-form smoothed percentile ranks
+    llNew <- ptp::prs_from_ns(lookN2R$x, llNew)                                                                                                         # :        ...new-form...
+    eqRef <- ptp::lin_interp_from_prs(llRef$x, llRef, llNew)                                                                                            # : linearly interpolate ref to new form equated scores
+    eqNew <- ptp::lin_interp_from_prs(llNew$x, llNew, llRef)                                                                                            # :                   ...new to ref...
+    refDF <- tibble::tibble(n = llRef$n, pr = llRef$pr, dpr = pr - lookR2N$pr.raw, eq = eqRef)                                                          # : new sub-tibble of equated ref-form variables
+    newDF <- tibble::tibble(n = llNew$n, pr = llNew$pr, dpr = pr - lookN2R$pr.raw, eq = eqNew)                                                          # :                        ...new-form...
+    base::colnames(refDF) <- ptp::p0(base::c("n.m", "pr.m", "dpr.m", "x.m"), mom)                                                                       # : rename ref-form sub-tibble variables to indicate number of power moments to match
+    base::colnames(newDF) <- ptp::p0(base::c("n.m", "pr.m", "dpr.m", "x.m"), mom)                                                                       # :     ...new-form...
+    lookR2N <- base::cbind(lookR2N, refDF)                                                                                                              # : bind ref-form sub-tibble to ref-form overall tibble
+    lookN2R <- base::cbind(lookN2R, newDF)                                                                                                              # :     ...new-form...
+  }                                                                                                                                                     # END
+  labs  <- base::list(base::c("raw", ptp::p0("delta(m=", 2:max.m, ")")), ptp::p0("pm.", 1:max.m))                                                       # row and column labels for power-moment matrices
+  rMoms <- nMoms <- base::matrix(NA, nrow = max.m, ncol = max.m, dimnames = labs)                                                                       # initialize power-moment matrices
+  momsR <- ptp::pwr_moms_from_freqs(lookR2N$x, lookR2N$n, max.m)                                                                                        # vector of max.m power moments for ref-form [x] distribution
+  momsN <- ptp::pwr_moms_from_freqs(lookN2R$x, lookN2R$n, max.m)                                                                                        #                                ...new-form...
+  for (row in 1:max.m) {                                                                                                                                # FOR each matrix row
+    if (row == 1) {                                                                                                                                     # : IF for the first row
+      rMoms[1, ] <- momsR                                                                                                                               # : : store all power-moments
+      nMoms[1, ] <- momsN                                                                                                                               # : :   ...
+    } else {                                                                                                                                            # : ELSE
+      rMoms[row, ] <- ptp::pwr_moms_from_freqs(lookR2N$x, lookR2N[[ptp::p0("n.m", row)]], max.m)                                                        # : : calculate and store up to the row-th power moment
+      nMoms[row, ] <- ptp::pwr_moms_from_freqs(lookN2R$x, lookN2R[[ptp::p0("n.m", row)]], max.m)                                                        # : :   ...
+      rMoms[row, ] <- rMoms[row, ] - momsR                                                                                                              # : : convert to the delta from raw
+      nMoms[row, ] <- nMoms[row, ] - momsN                                                                                                              # : :   ...
+    }                                                                                                                                                   # : END IF
+  }                                                                                                                                                     # END FOR
+  ref <- tibble::tibble(x = x.ref, x.raw = ptp::ctt_mc_convert_eqp(x.ref, lookR2N, 0))                                                                  # create ref-form equated-scores data frame
+  new <- tibble::tibble(x = x.new, x.raw = ptp::ctt_mc_convert_eqp(x.new, lookN2R, 0))                                                                  # create new-form equated-scores data frame
+  for (mom in m) {                                                                                                                                      # FOR each degree of power-moments to match
+    currR <- tibble::tibble(x = ptp::ctt_mc_convert_eqp(x.ref, lookR2N, mom))                                                                           # : create ref-to-new form equated scores tibble with the current power-moment
+    currN <- tibble::tibble(x = ptp::ctt_mc_convert_eqp(x.ref, lookN2R, mom))                                                                           # : create new-to-ref form equated scores tibble with the current power-moment
+    base::colnames(currR) <- ptp::p0("x.m", mom)                                                                                                        # : rename ref-to-new form equated x variable
+    base::colnames(currN) <- ptp::p0("x.m", mom)                                                                                                        # : rename new-to-ref form equated x variable
+    ref <- base::cbind(ref, currR)                                                                                                                      # : bind ref-to-new form results
+    new <- base::cbind(new, currN)                                                                                                                      # : bind new-to-ref form results
+  }                                                                                                                                                     # END FOR
+  x <- base::list(m = max.m, lookup.R2N = lookR2N, lookup.N2R = lookN2R, x.R2N = ref, x.N2R = new, ref.pms = rMoms, new.pms = nMoms)                    # store the return value
+  if (plot) {                                                                                                                                           # IF a plot is requested
+    ni   <- ptp::fork(base::is.null(ni), ptp::max0(x.ref, x.new), ni)                                                                                   # : number of items
+    sim  <- ptp::caller() == "sim_ctt_mc_eqp_equate"                                                                                                    # : whether this is known to be a simulatio
+    test <- ptp::p0("MC Test with ", ni, " items")                                                                                                      # : build test name
+    abb  <- ptp::p0("MC west with ", ni, " items")                                                                                                      # : build test abbreviation
+    test <- ptp::fork(!sim, test, ptp::p0("Simulated ", test, " (simulated via 2PL IRT)"))                                                              # : if simulated, append to test name
+    abb  <- ptp::fork(!sim, abb , ptp::p0(abb, " (sim via 2PL)"))                                                                                       # : if simulated, append to test abbreviation
+    ptp::plot_ctt_eqp_equate(test, abb, x, quiet = quiet, border = border, dir = dir, sub.dir = sub.dir, cex = cex, h = h, w = w, dev = dev, dpi = dpi) # : plot the equating results
+  }                                                                                                                                                     # END IF
+  x
 }
-
-

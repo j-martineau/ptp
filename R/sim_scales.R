@@ -1,28 +1,3 @@
-# internals ####
-
-# internal function to expand abbreviations for scaling methods
-update_method <- function(method) {
-  method <- ptp::replace_chars(base::tolower(method), " _.", "-")
-  if      (method == "lh" ) {method <- "loss-hoss"  }
-  else if (method == "pw" ) {method <- "piecewise"  }
-  else if (method == "pp" ) {method <- "point-point"}
-  else if (method == "pm" ) {method <- "point-mean" }
-  else if (method == "ps" ) {method <- "point-sd"   }
-  else if (method == "ms" ) {method <- "mean-sd"    }
-  else if (method == "arc") {method <- "arcsin"     }
-  method
-}
-
-# internal function to translate aliases for XPL models
-update_model <- function(model) {
-  model <- base::toupper(model)
-  if      (model %in% base::c("1", "ONE")) {model <- "1PL"}
-  else if (model %in% base::c("2", "TWO")) {model <- "2PL"}
-  model
-}
-
-# exported ####
-
 #' @encoding UTF-8
 #' @title Get a Vector of Psychometric Models for Simulation
 #' @return The character vector `c('CTT', '1PL', '2PL', 'ETX')`.
@@ -36,6 +11,7 @@ sim_models <- function() {base::c("CTT", "1PL", "2PL", "ETX")}
 scaling_methods <- function() {base::c("loss-hoss", "piecewise", "point-point", "point-mean", "point-sd", "mean-sd", "arcsin")}
 
 #' @encoding UTF-8
+#' @family scaling
 #' @name sim_scaling
 #' @title Simulate a One or More Psychometric Scales
 #' @description Functions in this family simulate item and person parameters and observed score data, estimate psychometric models, and scale the results either for a single scale, for a twin to an original scale, or both an original scale and a twin scale.
@@ -337,79 +313,43 @@ sim_scale <- function(model, method, np = 50000, ni = 100, mt = 0, st = 1, gt = 
 #' }
 #' @export
 sim_twin_scale <- function(original, d.mb = 0.05, d.sb = 0.05, quiet = F) {
-
-  # for convenience
-  x <- original
-
-  # housekeeping because of large data structures
-  base::rm(original)
-  base::gc()
-
-  # notify user
-  if (!quiet) {ptp::say("\nSIMULATE A MINIMALLY DIFFERENT VERSION OF A SCALE")}
-
-  # extract key lists for convenience
-  sets <- x$settings
-  pars <- x$params
-  D    <- sets$D
-  y    <- x
-
-  # abbrevs for convenience
-  ctt <-  sets$model   == "CTT"          ;  etx <-  sets$model   == "ETX"
-  one <-  sets$model   == "1PL"          ;  two <-  sets$model   == "2PL"
-  lh  <-  pars$method  == "loss-hoss"    ;  pw  <-  pars$method  == "piecewise"
-  pp  <-  pars$method  == "point-point"  ;  pm  <-  pars$method  == "point-mean"
-  ps  <-  pars$method  == "point-sd"     ;  ms  <-  pars$method  == "mean-sd"
-  arc <-  pars$method  == "arcsin"
-
-  # store the modified mean and standard deviation of b-params
-  y$settings$mb <- y$settings$mb + d.mb
-  y$settings$sb <- y$settings$sb + d.sb
-
-  # add a random normal deviate to known b-params
-  y$knowns$b <- y$knowns$b + stats::rnorm(y$settings$ni, d.mb, d.sb)
-
-  # resimulate the item score, store it, and store the new total raw score vector
-  X <- ptp::sim_X(y$knowns$t, y$knowns$b, a = y$knowns$a, D = D, quiet = quiet)
-  y$observeds$X <- X
-  y$observeds$x <- ptp::rsums0(X)
-
-  # re-estimate the psychometric model
-  y$estimates <- ptp::fork(ctt | one, ptp::est_1pl(X, D = D, quiet = quiet),
-                 ptp::fork(etx      , ptp::est_etx(X, D = D, quiet = quiet),
-                                      ptp::est_2pl(X, D = D, quiet = quiet)))
-
-  # re-select the underlying score scale
-  tau <- ptp::fork(ctt, y$observeds$x, ptp::fork(etx, y$estimates$e, y$estimates$t))
-
-  # housekeeping because of large data structures
-  ptp::release(X)
-
-  # recalculate the full set of scaling parameters
-  if      (pw ) {pars <- ptp::pw( tau, pars$tau, pars$tau0, pars$s0  , pars$loss     , pars$hoss     , pars$p.loss , pars$p.hoss , pars$tau.min, pars$tau.max)}
-  else if (pp ) {pars <- ptp::pp( tau, pars$tau, pars$tau1, pars$tau2, pars$s1       , pars$s2       , pars$p.loss , pars$p.hoss , pars$tau.min, pars$tau.max)}
-  else if (lh ) {pars <- ptp::lh( tau, pars$tau, pars$loss, pars$hoss, pars$p.loss   , pars$p.hoss   , pars$tau.min, pars$tau.max)}
-  else if (pm ) {pars <- ptp::pm( tau, pars$tau, pars$s.mn, pars$s0  , pars$tau0     , pars$p.loss   , pars$p.hoss)}
-  else if (ps ) {pars <- ptp::ps( tau, pars$tau, pars$s.sd, pars$tau0, pars$s0       , pars$p.loss   , pars$p.hoss)}
-  else if (ms ) {pars <- ptp::ms( tau, pars$tau, pars$s.mn, pars$s.sd, pars$n.sd.loss, pars$n.sd.hoss)}
-  else if (arc) {pars <- ptp::arc(tau, pars$tau, pars$K   , pars$tau0, pars$s0       , pars$s.sem    )}
-
-  # store the recalculated set of scaling parameters
-  y$params <- pars
-
-  # recalculate unprocessed and reportable scaled score values
-  y$estimates$u <- ptp::tau2u(tau, pars)
-  y$estimates$s <- ptp::u2s(y$estimates$u, pars)
-
-  # recreate and store lookup table
-  if      (ctt) {y$lookup <- ptp::lookup_ctt(y$observeds$x,                sets$ni, pars, quiet = quiet)}
-  else if (one) {y$lookup <- ptp::lookup_1pl(y$observeds$x, y$estimates$t, sets$ni, pars, quiet = quiet)}
-  else if (etx) {y$lookup <- ptp::lookup_etx(y$observeds$x, y$estimates$e, sets$ni, pars, quiet = quiet)}
-  else          {y$lookup <- NULL}
-
-  # recreate and store the score mapping table
-  y$map <- ptp::score_map(y$observeds$x, y$estimates$s)
-
+  if (!quiet) {ptp::say("\nSIMULATE A MINIMALLY DIFFERENT VERSION OF A SCALE")}                                                                                            # user update
+  x <- original                                                                                                                                                            # for convenience
+  ptp::release(original)                                                                                                                                                   # housekeeping
+  sets <- x$settings                                                                                                                                                       # extract simulation settings
+  pars <- x$params                                                                                                                                                         # extract scaling parameters
+  D    <- sets$D                                                                                                                                                           # get the IRT scaling constant
+  y    <- x                                                                                                                                                                # replicate the original to become the twin result
+  ctt <-  sets$model   == "CTT"          ;  etx <-  sets$model   == "ETX"                                                                                                  # abbreviations for convenience
+  one <-  sets$model   == "1PL"          ;  two <-  sets$model   == "2PL"                                                                                                  #   ...
+  lh  <-  pars$method  == "loss-hoss"    ;  pw  <-  pars$method  == "piecewise"                                                                                            #   ...
+  pp  <-  pars$method  == "point-point"  ;  pm  <-  pars$method  == "point-mean"                                                                                           #   ...
+  ps  <-  pars$method  == "point-sd"     ;  ms  <-  pars$method  == "mean-sd"                                                                                              #   ...
+  arc <-  pars$method  == "arcsin"                                                                                                                                         #   ...
+  y$settings$mb <- y$settings$mb + d.mb                                                                                                                                    # store modified mean of simulation distribution
+  y$settings$sb <- y$settings$sb + d.sb                                                                                                                                    # store modified SD of simulation distribution
+  y$knowns$b    <- y$knowns$b + stats::rnorm(y$settings$ni, d.mb, d.sb)                                                                                                    # add random noise to known b-parameters of the magnitude specified
+  X             <- ptp::sim_X(y$knowns$t, y$knowns$b, a = y$knowns$a, D = D, quiet = quiet)                                                                                # resimulate the item score matrix
+  y$observeds$X <- X                                                                                                                                                       # place it into the container for the twin scale
+  y$observeds$x <- ptp::rsums0(X)                                                                                                                                          # calculate and store the total raw score vector
+  y$estimates <- ptp::fork(ctt | one, ptp::est_1pl(X, D = D, quiet = quiet), ptp::fork(etx, ptp::est_etx(X, D = D, quiet = quiet), ptp::est_2pl(X, D = D, quiet = quiet))) # re-estimate the model with the new item score matrix
+  tau <- ptp::fork(ctt, y$observeds$x, ptp::fork(etx, y$estimates$e, y$estimates$t))                                                                                       # store the underlying scores vector
+  ptp::release(X)                                                                                                                                                          # housekeeping
+  if      (pw ) {pars <- ptp::pw( tau, pars$tau, pars$tau0, pars$s0  , pars$loss     , pars$hoss     , pars$p.loss , pars$p.hoss , pars$tau.min, pars$tau.max)}            # recalculate and store the scaling parameters
+  else if (pp ) {pars <- ptp::pp( tau, pars$tau, pars$tau1, pars$tau2, pars$s1       , pars$s2       , pars$p.loss , pars$p.hoss , pars$tau.min, pars$tau.max)}            #   ...
+  else if (lh ) {pars <- ptp::lh( tau, pars$tau, pars$loss, pars$hoss, pars$p.loss   , pars$p.hoss   , pars$tau.min, pars$tau.max)}                                        #   ...
+  else if (pm ) {pars <- ptp::pm( tau, pars$tau, pars$s.mn, pars$s0  , pars$tau0     , pars$p.loss   , pars$p.hoss)}                                                       #   ...
+  else if (ps ) {pars <- ptp::ps( tau, pars$tau, pars$s.sd, pars$tau0, pars$s0       , pars$p.loss   , pars$p.hoss)}                                                       #   ...
+  else if (ms ) {pars <- ptp::ms( tau, pars$tau, pars$s.mn, pars$s.sd, pars$n.sd.loss, pars$n.sd.hoss)}                                                                    #   ...
+  else if (arc) {pars <- ptp::arc(tau, pars$tau, pars$K   , pars$tau0, pars$s0       , pars$s.sem    )}                                                                    #   ...
+  y$params <- pars                                                                                                                                                         # and store them in the container for the twin scale
+  y$estimates$u <- ptp::tau2u(tau, pars)                                                                                                                                   # recalculate and store unprocessed scaled scores
+  y$estimates$s <- ptp::u2s(y$estimates$u, pars)                                                                                                                           # recalculate and store reportable scaled scores
+  if      (ctt) {y$lookup <- ptp::lookup_ctt(y$observeds$x,                sets$ni, pars, quiet = quiet)}                                                                  # create a score lookup table appropriate to the model
+  else if (one) {y$lookup <- ptp::lookup_1pl(y$observeds$x, y$estimates$t, sets$ni, pars, quiet = quiet)}                                                                  #   ...
+  else if (etx) {y$lookup <- ptp::lookup_etx(y$observeds$x, y$estimates$e, sets$ni, pars, quiet = quiet)}                                                                  #   ...
+  else          {y$lookup <- NULL}                                                                                                                                         #   ...
+  y$map <- ptp::score_map(y$observeds$x, y$estimates$s)                                                                                                                    # create and store the score mapping table
   base::list(knowns = y$knowns, observeds = y$observeds, estimates = y$estimates, lookup = ptp::fork(two, NULL, y$lookup), map = y$map, settings = y$settings, params = y$params)
 
 }
@@ -444,7 +384,7 @@ sim_twin_scales <- function(model, method, mt = 0, st = 0, gt = 0, rab = 0.7, mb
 #' @describeIn sim_scaling Simulates multiple scales (all valid combinations of `models` and `methods`).
 #' @export
 sim_scales <- function(models = sim_models(), methods = scaling_methods(), np = 50000, ni = 100, mt = 0, st = 1, gt = 0, rab = 0.7, mb = 0, sb = 0.7, gb = 0, ma = 0, sa = 0.2, D = 1.702, d.mb = 0.05, d.sb = 0.05, quiet = F, dir = getwd(), sub.dir = "Scaling", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, ...) {
-  D       <- ptp:::D_value(D)
+  D       <- ptp:::D_value(D)                                                                                            # validate arg
   dots    <- base::list(...)                                                                                             # get [...] arguments
   both    <- base::all(base::c("p.loss", "p.hoss") %in% base::names(dots))                                               # whether there is both a [...] arg named [p.loss] and one named [p.hoss]
   ideal   <- ptp::fork(!both, F, ptp::fork(dots$p.loss != 0 , F, dots$p.hoss == 0))                                      # whether this is for an idealized scale
@@ -507,7 +447,7 @@ sim_all_maps <- function(mt = 0, st = 1, gt = 0, rab = 0.7, mb = 0, sb = 1, gb =
                               gb = gb, ma = ma, sa = sa, D = D, quiet = quiet, plot = F, ...)                            # : :   ...
       ni    <- scale$settings$ni                                                                                         # : : number of test items
       test  <- ptp::p0("MC Test with ", ni, " Items")                                                                    # : : plot title
-      abb   <- ptp::p0("MC test with ", ni, " items")                                                                    # : : plot file name prefix
+      abb   <- ptp::p0("MC test with ", ni, " items, model=", mod, ", method=", met)                                     # : : plot file name prefix
       sub   <- ptp::p0("model = ", mod, " and method = ", met)                                                           # : : create a partial path to a subdirectory for the combination of model and method
       save  <- ptp::p0(base::c(plot, sub), collapse = sep)                                                               # : : create the full path to that subdirectory
       if (!base::dir.exists(save)) {base::dir.create(save)}                                                              # : : IF it doesn't already exist: create it

@@ -1,6 +1,4 @@
 #' @encoding UTF-8
-#' @family est
-#' @family etx
 #' @family xpl
 #' @title Approximate Expected Theta-Hat Given Total Raw Score Using an Inverse Test Characteristic Curve Approach
 #' @description Calculates expected \eqn{ \hat{ \theta } } at each total raw score value \eqn{ x }, or \eqn{ E \left( \hat{ \theta } | x \right) }, using the following steps:
@@ -31,7 +29,7 @@
 #' @return A vector of \eqn{ n_p } \eqn{ E \left( \hat{ \theta } | x \right) } values.
 #' @export
 approx_etx <- function(X, t, a, b, c = NULL, D = 1.702) {
-  D    <- ptp:::D_value(D)
+  D    <- ptp:::D_value(D)                                                                                               # validate arg
   x    <- ptp::atoms(base::rowSums(X, na.rm = T))                                                                        # atomic total raw scores vector
   nB   <- 100000                                                                                                         # number of brute-force cases
   nP   <- base::nrow(X)                                                                                                  # extract number of estimated thetas
@@ -110,15 +108,15 @@ prep_X <- function(X) {
 #' }
 #' @export
 est_1pl <- function(X, D = 1.702, quiet = F) {
-  D <- ptp:::D_value(D)
   if (!quiet) {ptp::say("Estimate dichotomous 1PL/Rasch IRT model\n\n")}                                                 # update user
+  D <- ptp:::D_value(D)                                                                                                  # validate arg
   ptp::prep_X(X)                                                                                                         # prep [X] for analysis
   model <- mirt::mirt(data = X, model = 1, itemtype = "Rasch")                                                           # estimate a dichotomous Rasch model
   t <- ptp::atoms(mirt::fscores(model))                                                                                  # calculate theta values
   p <- mirt::coef(model, IRTpars = T)                                                                                    # extract item parameters
   b <- NULL                                                                                                              # start a running list of b-parameters
   for (i in 1:base::ncol(X)) {b <- base::c(b, p[[i]][1, "b"])}                                                           # add values to the running list
-  base::list(t = t / D, b = b / D, D = D)                                                                                        # return the result
+  base::list(t = t / D, b = b / D, D = D)                                                                                # return the result
 }
 
 #' @encoding UTF-8
@@ -138,8 +136,8 @@ est_1pl <- function(X, D = 1.702, quiet = F) {
 #' }
 #' @export
 est_2pl <- function(X, D = 1.702, quiet = F) {
-  D <- ptp:::D_value(D)
   if (!quiet) {ptp::say("Estimate dichotomous 2-PL IRT model\n\n")}                                                      # update user
+  D <- ptp:::D_value(D)                                                                                                  # validate arg
   ptp::prep_X(X)                                                                                                         # prep [X] for analysis
   model <- mirt::mirt(data = X, model = 1, itemtype = "2PL")                                                             # estimate a 2PL IRT model
   t <- ptp::atoms(mirt::fscores(model))                                                                                  # calculate theta values
@@ -168,8 +166,8 @@ est_2pl <- function(X, D = 1.702, quiet = F) {
 #' }
 #' @export
 est_3pl <- function(X, D = 1.702, quiet = F) {
-  D <- ptp:::D_value(D)
   if (!quiet) {ptp::say("Estimate dichotomous 3-PL IRT model\n\n")}                                                      # update user
+  D <- ptp:::D_value(D)                                                                                                  # validate arg
   ptp::prep_X(X)                                                                                                         # prep [X] for analysis
   model <- mirt::mirt(data = X, model = 1, itemtype = "3PL")                                                             # estimate a 3PL IRT model
   t <- ptp::atoms(mirt::fscores(model))                                                                                  # calculate theta values
@@ -205,8 +203,8 @@ est_3pl <- function(X, D = 1.702, quiet = F) {
 #' }
 #' @export
 est_etx <- function(X, two = TRUE, D = 1.702, quiet = F) {
-  mod <- ptp::fork(two, "2PL", "3PL")
-  D   <- ptp:::D_value(D)
+  mod <- ptp::fork(two, "2PL", "3PL")                                                                                    # identity the specified model
+  D   <- ptp:::D_value(D)                                                                                                # validate arg
   y   <- ptp::fork(two, ptp::est_2pl(X, D = D), ptp::est_3pl(X, D = D))                                                  # estimate a 2PL or a 3PL IRT model
   if (!quiet) {ptp::say("Approximate dichotomous ", mod, " IRT model for E(θ-hat | x)")}                                 # update user
   e   <- ptp::approx_etx(X, y$t, y$a, y$b, c = ptp::fork(two, NULL, y$c), D = D)                                         # approximate expected theta at x

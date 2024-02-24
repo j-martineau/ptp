@@ -32,7 +32,7 @@ plot_column <- function(test, x, var, n = NULL, title = NULL, sub = NULL, quiet 
   col <- ptp::ptp_colors(1)                                                                                              # first color in the ptp palette
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a plot
   p <- p + ggplot2::geom_col(color = col, fill = scales::alpha(col, 0.25), linewidth = 0.15, na.rm = T)                  # add a column geom to the plot
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = var, y.lab = ylab, border = border, cex = cex)
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = var, y.lab = ylab, border = border, cex = cex)  # polish and return the plot
 }
 
 #' @encoding UTF-8
@@ -67,7 +67,7 @@ plot_clean <- function(test, x, y, x.var, y.var, n = NULL, title = NULL, sub = N
   }                                                                                                                             # END IF
   if (!base::is.null(x.lims)) {p <- p + ggplot2::xlim(x.lims)}                                                                  # add x-axis limits, if requested
   if (!base::is.null(y.lims)) {p <- p + ggplot2::ylim(y.lims)}                                                                  # add y-axis limits, if requested
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = x.var, y.lab = y.var, border = border, cex = cex) # polish the plot appearance
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = x.var, y.lab = y.var, border = border, cex = cex)      # polish the plot appearance
 }
 
 #' @encoding UTF-8
@@ -78,17 +78,17 @@ plot_clean <- function(test, x, y, x.var, y.var, n = NULL, title = NULL, sub = N
 #' @return `NULL` if `return = F`, a ggplot object if `return = T`.
 #' @export
 plot_busy <- function(test, x, y, x.var, y.var, title = NULL, sub = NULL, identity = F, quiet = F, dir = getwd(), sub.dir = NULL, border = "black", cex = 1, x.lims = NULL, y.lims = NULL, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {ptp::say("Build scatterplot of ", base::tolower(x.var), " vs. ", base::tolower(y.var))}                          # user update
-  title <- ptp::fork(base::is.null(title), ptp::p0("Relationship of ", x.var, " and ", y.var), title)
+  if (!quiet) {ptp::say("Build scatterplot of ", base::tolower(x.var), " vs. ", base::tolower(y.var))}                     # user update
+  title <- ptp::fork(base::is.null(title), ptp::p0("Relationship of ", x.var, " and ", y.var), title)                      # build plot title, conditionally
   data <- base::unique(base::data.frame(x = x, y = y))                                                                     # store x and y as a data frame
   col <- ptp::ptp_colors(1)                                                                                                # first color in the ptp palette
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                  # initialize a plot
   if (identity) {p <- ptp::add_identity(p, x, y, x.var, y.var)}                                                            # plot an identity line if requested
   p <- p + ggplot2::geom_point(shape = ".", color = col, alpha = 0.3, na.rm = T)                                           # add a point geom to the plot
   p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                             # set the minimum transparency 65%
-  if (!base::is.null(x.lims)) {p <- p + ggplot2::xlim(x.lims)}
-  if (!base::is.null(y.lims)) {p <- p + ggplot2::ylim(y.lims)}
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = x.var, y.lab = y.var, border = border, cex = cex)
+  if (!base::is.null(x.lims)) {p <- p + ggplot2::xlim(x.lims)}                                                             # set the x-axis scale
+  if (!base::is.null(y.lims)) {p <- p + ggplot2::ylim(y.lims)}                                                             # set the y-axis scale
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = x.var, y.lab = y.var, border = border, cex = cex) # polish and return the plot
 }
 
 #' @encoding UTF-8
@@ -101,7 +101,7 @@ plot_busy <- function(test, x, y, x.var, y.var, title = NULL, sub = NULL, identi
 #' @return A `ggplot` plot object.
 #' @export
 plot_normality <- function(test, x, mn, sd, var, title = NULL, sub = NULL, quiet = F, dir = getwd(), sub.dir = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {ptp::say("Build PP and QQ normality QC plots for ", base::tolower(var))}                                 # user update
+  if (!quiet) {ptp::say("Build PP and QQ normality QC plots for ", base::tolower(var))}                                  # user update
   colors   <- ptp::ptp_colors(2)                                                                                         # first two colors in the ptp palette
   x        <- base::sort(x)                                                                                              # sort low to high
   nVals    <- ptp::N(x)                                                                                                  # number of generated values
@@ -119,9 +119,9 @@ plot_normality <- function(test, x, mn, sd, var, title = NULL, sub = NULL, quiet
   type     <- base::c(base::rep("Q-Q Plot", 4), base::rep("P-P Plot", 4))                                                # facet identifiers for which facet each pin applies to
   pins     <- base::data.frame(x = pinsX, y = pinsY, type = type)                                                        # data frame for the pins.
   clear    <- "#FFFFFF01"                                                                                                # white, but 99.6% transparent (alpha = 255/256)
-  xLab     <- "reference (normal) distribution value"
-  yLab     <- "sample distribution value\n(before any requested transformation)"                                         # x axis title
-  title    <- ptp::fork(base::is.null(title), ptp::p0("Normal P-P and Q-Q Plot for ", var), title)
+  xLab     <- "reference (normal) distribution value"                                                                    # x-axis title
+  yLab     <- "sample distribution value\n(before any requested transformation)"                                         # y-axis title
+  title    <- ptp::fork(base::is.null(title), ptp::p0("Normal P-P and Q-Q Plot for ", var), title)                       # build the plot title, conditionally
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a ggplot object
   p <- p + ggplot2::geom_point(shape = 16, color = colors[1], alpha = 0.5, na.rm = T)                                    # draw the PP and QQ points on the plot with a dark orange x shape
   p <- p + ggplot2::geom_line(color = colors[1], linewidth = 0.25, na.rm = T)                                            # draw the PP and QQ points on the plot with a dark orange x shape
@@ -129,7 +129,7 @@ plot_normality <- function(test, x, mn, sd, var, title = NULL, sub = NULL, quiet
   p <- p + ggplot2::geom_abline(slope = 1, intercept = 0, color = "white", linewidth = 0.75)                             # draw an identity reference line in dark blue
   p <- p + ggplot2::geom_abline(slope = 1, intercept = 0, color = colors[2], linewidth = 0.25)                           # draw an identity reference line in dark blue
   p <- p + ggplot2::facet_wrap(facets = ggplot2::vars(type), ncol = 2, scales = "free")                                  # facet the plot with two columns, allowing axis limits to vary by facet
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = xLab, y.lab = yLab, border = border, cex = cex)
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = xLab, y.lab = yLab, border = border, cex = cex) # polish and return the plot
 }
 
 #' @encoding UTF-8
@@ -148,7 +148,7 @@ plot_density <- function(test, x, var, title = NULL, sub = NULL, quiet = F, dir 
   title <- ptp::fork(base::is.null(title), ptp::p0("Estimated Density of ", var), title)                                 # build plot title
   p     <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                            # initialize a plot
   p     <- p + ggplot2::geom_area(color = col, fill = scales::alpha(col, 0.25), na.rm = T)                               # add a point geom to the plot
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = var, y.lab = yLab, border = border, cex = cex)
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = var, y.lab = yLab, border = border, cex = cex)  # polish and return the plot
 }
 
 #' @encoding UTF-8
@@ -174,5 +174,5 @@ plot_freq_smooth <- function(test, x, n, var, m = 4, n.smooth = NULL, title = NU
   p <- p + ggplot2::geom_col(color = colors[1], fill = scales::alpha(colors[1], 0.25), linewidth = 0.15, na.rm = T)       # add a column geom to the plot
   p <- p + ggplot2::annotate(geom = "line", x = x$x, y = x$n.smooth, color = "white"  , linewidth = 1.5)                  # add a wide white background smoothed curve
   p <- p + ggplot2::annotate(geom = "line", x = x$x, y = x$n.smooth, color = colors[2], linewidth = 0.5)                  # add a narrow, non-white foreground smoothed curve
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = var, y.lab = ylab, border = border, cex = cex)
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = var, y.lab = ylab, border = border, cex = cex)   # polish and return the plot
 }

@@ -1,6 +1,5 @@
 #' @encoding UTF-8
-#' @family ctt
-#' @family mc
+#' @family ctt_mc
 #' @title Simulate Multiple Choice (MC) Test Data
 #' @description Functions to simulate a test composed of MC items and/or to incorporate problematic items.
 #' @param x The result of a call to `sim_ctt_mc`, the result of a call to one of the `add_xxxx` functions with the result of a call to `sim_ctt_mc`, or the result of a call to `ctt_mc_problems`.
@@ -48,8 +47,8 @@ sim_ctt_mc_test <- function() {utils::help("sim_ctt_mc_test", package = "ptp")}
 #' \cr\cr Finally, the probabilities of selecting the correct response (\eqn{ P_{ ij } }) and each foil (\eqn{ P'_{ ijf } }) are compared to randomly generated uniformly-distributed values in the interval \eqn{ \left[ 0, 1 \right] } to determine which response an examinee selects.
 #' @export
 sim_ctt_mc <- function(np = 20000, ni = 50, no = 4, m = 4, mt = 0, st = 1, gt = 0, rab = 0.85, mb = 0, sb = 1, gb = 0, ma = 0, sa = 0.2, D = 1.702, quiet = F, analyze = T, plot = T, border = "black", dir = getwd(), sub.dir = "CTT_MC_analysis", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {ptp::say("Simulate data for a multiple choice test using a 3PL IRT generating model")}                   # major user update
-  D <- ptp:::D_value(D)
+  if (!quiet) {ptp::say("Simulate data for a multiple choice test using a 3PL IRT generating model")}                    # major user update
+  D <- ptp:::D_value(D)                                                                                                  # validate arg
   opts <- LETTERS[1:no]                                                                                                  # multiple choice responses options {A, B, C, ...}
   keys <- base::sample(opts, ni, replace = T)                                                                            # randomly select one of the options as the key for each item
   nf   <- no - 1                                                                                                         # the number of foils
@@ -196,8 +195,8 @@ add_double <- function(x, quiet = F) {
       }                                                                                                                  # : : END IF
     }                                                                                                                    # : END FOR
     x$X[ , item]   <- (x$R[ , item] == key) / 1                                                                          # : rescore the item using the original key
-    x$problems$doubles$item <- base::c(x$problems$doubles$item, item)                                                                      # : append the item number to the vector of items with double keys
-    x$problems$doubles$foil <- base::c(x$problems$doubles$foil, foil)                                                                      # : append the second key to the vector of double keys
+    x$problems$doubles$item <- base::c(x$problems$doubles$item, item)                                                    # : append the item number to the vector of items with double keys
+    x$problems$doubles$foil <- base::c(x$problems$doubles$foil, foil)                                                    # : append the second key to the vector of double keys
   } else {base::stop("There are no remaining items without problems.")}                                                  # ELSE: stop
   x
 }
@@ -205,7 +204,7 @@ add_double <- function(x, quiet = F) {
 #' @describeIn sim_ctt_mc_test Randomly selects one item to become a "tricky" item with an incorrect response attractive to top scorers, randomly selects a second key attractive to top scoring examinees, and randomly replaces a percent of correct responses of the top scorers with the attractive foil.
 #' @export
 add_tricky <- function(x, quiet = F) {
-  if (!quiet) {ptp::say("Make an item foil attractive to top scorers")}                                                 # user update
+  if (!quiet) {ptp::say("Make an item foil attractive to top scorers")}                                                  # user update
   items <- 1:x$settings$ni                                                                                               # vector of item numbers
   opts  <- x$options                                                                                                     # vector of possible response options
   bad   <- base::c(x$miskeys$item, x$nones, x$doubles$item, x$tricky$item, x$omits$item)                                 # vector of item numbers for items with existing problems
@@ -223,8 +222,8 @@ add_tricky <- function(x, quiet = F) {
     iMatch <- base::sample(iMatch, base::max(1, base::round(pct * nMatch)))                                              # : sample the specified percentage of matching cases
     x$R[iMatch, item] <- foil                                                                                            # : store the tricky foil as the response for the sampled top scorers
     x$X[      , item] <- ptp::atoms(x$R[ , item]) == key                                                                 # : rescore the item with the original key
-    x$problems$tricky$item <- base::c(x$problems$tricky$item, item   )                                                                     # : append the item number to the vector of item numbers for tricky items
-    x$problems$tricky$foil <- base::c(x$problems$tricky$foil, foil   )                                                                     # : append the attractive foil to the vector of attractive foils
+    x$problems$tricky$item <- base::c(x$problems$tricky$item, item   )                                                   # : append the item number to the vector of item numbers for tricky items
+    x$problems$tricky$foil <- base::c(x$problems$tricky$foil, foil   )                                                   # : append the attractive foil to the vector of attractive foils
   } else {base::stop("There are no remaining items without problems.")}                                                  # ELSE: stop
   x
 }
@@ -232,7 +231,7 @@ add_tricky <- function(x, quiet = F) {
 #' @describeIn sim_ctt_mc_test Codes `100 * o.rate` percent of item responses as omitted (`'o'`) with greater probability of omit at lower total raw scores and higher item difficulty. If `o.rate` is not supplied, it is randomly drawn from the interval \eqn{ \left[ 0.01, 0.02 \right] }.
 #' @export
 add_omits <- function(x, o.rate = NULL, quiet = F) {
-  if (x$problems$o.rate > 0) {base::stop("Omit codes were already added.")}                                                         # thrown an error if needed
+  if (x$problems$o.rate > 0) {base::stop("Omit codes were already added.")}
   if (!quiet) {ptp::say("Omit some responses")}                                                                          # user update
   ni <- x$settings$ni                                                                                                    # number of items
   np <- x$settings$np                                                                                                    # number of persons
@@ -251,14 +250,14 @@ add_omits <- function(x, o.rate = NULL, quiet = F) {
     x$R[j, i] <- "o"                                                                                                     # : recode those responses as omitted
     x$X[ , i] <- ptp::atoms(x$R[ , i]) == key                                                                            # : rescore the item with the original key
   }                                                                                                                      # END FOR
-  x$problems$o.rate <- o.rate                                                                                                     # store the omitted-response rate to the vector of rates
+  x$problems$o.rate <- o.rate                                                                                            # store the omitted-response rate
   x
 }
 
 #' @describeIn sim_ctt_mc_test Codes approximately `100 * n.rate` percent of item responses as not reached ('n') with not-reached strings only at the end of item response strings for an individual student, and higher not-reached rates for lower overall-scoring examinees. If `n.rate` is not supplied, it is randomly drawn from the interval \eqn{ \left[ 0.1, 0.2 \right] }.
 #' @export
 add_nrs <- function(x, n.rate = NULL, quiet = F) {
-  if (x$problems$n.rate > 0) {base::stop("Not reached codes were already added.")}                                                  # thrown an error if needed
+  if (x$problems$n.rate > 0) {base::stop("Not reached codes were already added.")}                                       # thrown an error if needed
   if (!quiet) {ptp::say("Enforce a consequential not-reached rate")}                                                     # user update
   if (base::is.null(n.rate)) {n.rate <- 0.1 + 0.1 * stats::runif(1)}                                                     # if rate is not supplied, randomly generate
   ni    <- x$settings$ni                                                                                                 # number of items
@@ -285,7 +284,7 @@ add_nrs <- function(x, n.rate = NULL, quiet = F) {
       }                                                                                                                  # : : END IF
     }                                                                                                                    # : END IF
   }                                                                                                                      # END FOR
-  x$problems$n.rate <- n.rate                                                                                                     # store the not-reached rate
+  x$problems$n.rate <- n.rate                                                                                            # store the not-reached rate
   x
 }
 

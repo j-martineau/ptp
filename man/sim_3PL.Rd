@@ -71,10 +71,10 @@ Simulates all data for a 1-parameter logistic IRT-based test using following the
 }
 }
 \seealso{
-Other sim: 
-\code{\link{.sub_sim}()},
-\code{\link{plot_ctt_vs_2pl}()},
-\code{\link{plot_xpl_all}()},
+Other sim_irt: 
+\code{\link{add_skew}()},
+\code{\link{even_params}()},
+\code{\link{plot_irt}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
@@ -85,26 +85,20 @@ Other sim:
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
-\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_gpcms}()},
 \code{\link{sim_pcms}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
+\code{\link{sim_xpl_from_pars}()},
 \code{\link{sim_xpl_param_effects}()}
 
 Other xpl: 
-\code{\link{.labs_xpl_items}()},
-\code{\link{.sub_xpl_items}()},
-\code{\link{.sub_xpl_item}()},
-\code{\link{.sub_xpl_test}()},
 \code{\link{approx_etx}()},
 \code{\link{est_1pl}()},
 \code{\link{est_2pl}()},
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
-\code{\link{even_params}()},
 \code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_irt}()},
 \code{\link{plot_xpl_all}()},
@@ -117,16 +111,11 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
 \code{\link{sim_xpl_from_pars}()},
 \code{\link{sim_xpl_param_effects}()}
-
-Other 3pl: 
-\code{\link{est_3pl}()}
 }
-\concept{3pl}
-\concept{sim}
+\concept{sim_irt}
 \concept{xpl}

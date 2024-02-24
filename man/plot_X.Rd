@@ -28,11 +28,7 @@ Divides the item score matrix \eqn{ X } (given in the argument \code{X}) into \c
 }
 \seealso{
 Other scaling: 
-\code{\link{.sub_scale}()},
 \code{\link{arcin_scaling_method}()},
-\code{\link{lookup_1pl}()},
-\code{\link{lookup_ctt}()},
-\code{\link{lookup_etx}()},
 \code{\link{loss_hoss_scaling_method}()},
 \code{\link{mean_sd_scaling_method}()},
 \code{\link{piecewise_scaling_method}()},
@@ -42,6 +38,7 @@ Other scaling:
 \code{\link{point_point_scaling_method}()},
 \code{\link{point_sd_scaling_method}()},
 \code{\link{scale_tau}()},
-\code{\link{sim_forms}()}
+\code{\link{sim_forms}()},
+\code{\link{sim_scaling}()}
 }
 \concept{scaling}

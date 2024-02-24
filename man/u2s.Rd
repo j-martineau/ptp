@@ -22,8 +22,13 @@ Transforms unprocessed scaled scores (\eqn{ u }) to reportable scaled scores (\e
 Other scaling_helpers: 
 \code{\link{clip_lookup}()},
 \code{\link{g_of_tau}()},
+\code{\link{lookup_1pl}()},
+\code{\link{lookup_ctt}()},
+\code{\link{lookup_etx}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
-\code{\link{tau_loss}()}
+\code{\link{tau_loss}()},
+\code{\link{update_method}()},
+\code{\link{update_model}()}
 }
 \concept{scaling_helpers}

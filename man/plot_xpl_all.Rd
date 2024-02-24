@@ -31,7 +31,13 @@ plot_xpl_all(
 
 \item{max.t}{Numeric scalar maximum value of \eqn{ \theta } for which to produce plots.}
 
-\item{D}{Scaling constant.}
+\item{b}{Vector of item \eqn{ b } values.}
+
+\item{a}{Vector of item \eqn{ a } values.}
+
+\item{c}{Vector of item \eqn{ c } values.}
+
+\item{D}{IRT scaling constant.}
 
 \item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
@@ -49,7 +55,7 @@ plot_xpl_all(
 
 \item{dpi}{Integer scalar dots per inch of resolution.}
 
-\item{t}{Vector of item \eqn{ c } values.}
+\item{t}{Vector of person \eqn{ \theta } values.}
 }
 \value{
 A named list containing all arguments necessary to replicate all plots produced by the call to this function.
@@ -59,16 +65,11 @@ Includes an annotated 1PL, 2PL, and 3PL ICC plot for a random item, a TCC, a TIF
 }
 \seealso{
 Other xpl: 
-\code{\link{.labs_xpl_items}()},
-\code{\link{.sub_xpl_items}()},
-\code{\link{.sub_xpl_item}()},
-\code{\link{.sub_xpl_test}()},
 \code{\link{approx_etx}()},
 \code{\link{est_1pl}()},
 \code{\link{est_2pl}()},
 \code{\link{est_3pl}()},
 \code{\link{est_etx}()},
-\code{\link{even_params}()},
 \code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_irt}()},
 \code{\link{plot_xpl_param_effects}()},
@@ -81,34 +82,10 @@ Other xpl:
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
 \code{\link{sim_xpl_from_pars}()},
-\code{\link{sim_xpl_param_effects}()}
-
-Other sim: 
-\code{\link{.sub_sim}()},
-\code{\link{plot_ctt_vs_2pl}()},
-\code{\link{simX}()},
-\code{\link{sim_1pl}()},
-\code{\link{sim_2pl}()},
-\code{\link{sim_3pl}()},
-\code{\link{sim_X_gpcm}()},
-\code{\link{sim_X_pcm}()},
-\code{\link{sim_ab_gpcm}()},
-\code{\link{sim_abs}()},
-\code{\link{sim_ab}()},
-\code{\link{sim_b_pcm}()},
-\code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
-\code{\link{sim_ctt_vs_2pl}()},
-\code{\link{sim_c}()},
-\code{\link{sim_gpcms}()},
-\code{\link{sim_pcms}()},
-\code{\link{sim_theta_vals}()},
-\code{\link{sim_x_vals}()},
 \code{\link{sim_xpl_param_effects}()}
 }
 \concept{sim}

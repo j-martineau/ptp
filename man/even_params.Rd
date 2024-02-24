@@ -23,6 +23,14 @@ even_cs(n = 7, min.c = 0, max.c = 0.4)
 \item{D}{IRT scaling constant (default causes an XPL ICC to closely approximates a normal ogive ICC; the other common value is \code{1}).}
 
 \item{n}{Number of evenly spaced values to produce.}
+
+\item{max.t}{The maximum value of \eqn{ \theta } to generate (generated values are evenly spaced in the interval \verb{[-max.t, max.t]}).}
+
+\item{max.b}{The maximum value of \eqn{ b } to generate (generated values are evenly spaced in the interval \verb{[-max.b, max.b]}).}
+
+\item{min.a, max.a}{The minimum and maximum values of \qn{ a } to generate evenly spaced in the interval ``\link{min.a, max.a}.}
+
+\item{min.c, max.c}{The minimum and maximum values of \qn{ c } to generate evenly spaced in the interval ``\link{min.c, max.c}.}
 }
 \description{
 Simulates even spaced \eqn{ \theta }-, \eqn{ b }-, \eqn{ a }-, or \eqn{ c }-parameters.
@@ -41,37 +49,25 @@ Simulates even spaced \eqn{ \theta }-, \eqn{ b }-, \eqn{ a }-, or \eqn{ c }-para
 \seealso{
 Other sim_irt: 
 \code{\link{add_skew}()},
-\code{\link{sim_xpl_from_pars}()}
-
-Other xpl: 
-\code{\link{.labs_xpl_items}()},
-\code{\link{.sub_xpl_items}()},
-\code{\link{.sub_xpl_item}()},
-\code{\link{.sub_xpl_test}()},
-\code{\link{approx_etx}()},
-\code{\link{est_1pl}()},
-\code{\link{est_2pl}()},
-\code{\link{est_3pl}()},
-\code{\link{est_etx}()},
-\code{\link{plot_ctt_vs_2pl}()},
 \code{\link{plot_irt}()},
-\code{\link{plot_xpl_all}()},
-\code{\link{plot_xpl_param_effects}()},
-\code{\link{plot_xpl}()},
-\code{\link{prep_X}()},
 \code{\link{simX}()},
 \code{\link{sim_1pl}()},
 \code{\link{sim_2pl}()},
 \code{\link{sim_3pl}()},
+\code{\link{sim_X_gpcm}()},
+\code{\link{sim_X_pcm}()},
+\code{\link{sim_ab_gpcm}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
+\code{\link{sim_b_pcm}()},
 \code{\link{sim_b_vals}()},
-\code{\link{sim_ctt_vs_2pl}()},
 \code{\link{sim_c}()},
+\code{\link{sim_gpcms}()},
+\code{\link{sim_pcms}()},
 \code{\link{sim_theta_vals}()},
 \code{\link{sim_x_vals}()},
 \code{\link{sim_xpl_from_pars}()},
 \code{\link{sim_xpl_param_effects}()}
 }
 \concept{sim_irt}
-\concept{xpl}
+\concept{xpl_helpers}

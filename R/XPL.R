@@ -1,5 +1,6 @@
 #' @encoding UTF-8
-#' @family IRT
+#' @family IRT_curves
+#' @family IRT_functions
 #' @name xpl
 #' @title Calculate Basic Values for an XPL IRT model (1PL, 2PL, or 3PL)
 #' @description This family of functions calculates basic 1PL, 2PL, or 3PL quantities for \eqn{ n_p } persons and \eqn{ n_i } items from a vector of \eqn{ n_p } person train (\eqn{ \theta }) values, a vector of \eqn{n_i} item difficulty (\eqn{ b }) values, an optional vector of \eqn{n_i} item discrimination (\eqn{ a }) values, and an optional vector of \eqn{n_i} pseudo-guessin (\eqn{ c }) values.
@@ -24,7 +25,7 @@
 #' When \eqn{ c_i = 0 }, the 3PL IRT model resolves to the 2PL IRT model.
 #'
 #' ## Item Characteristic Curve (ICC)
-#' Item \eqn{ i }' 1PL ICC is simply \eqn{ P_i \left( \theta \right) = P \left( X_i = 1 | \theta, b_i \right) }.
+#' Item \eqn{ i }'s 1PL ICC is simply \eqn{ P_i \left( \theta \right) = P \left( X_i = 1 | \theta, b_i \right) }.
 #' \cr
 #' \cr Its 2PL ICC is simply \eqn{ P_i \left( \theta \right) = P \left( X_i = 1 | \theta, b_i, a_i \right) }.
 #' \cr

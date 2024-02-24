@@ -32,31 +32,21 @@ Creates a scoring lookup \code{\link[tibble]{tibble}} for 1PL IRT psychometrics 
 }
 }
 \seealso{
-Other 1pl: 
-\code{\link{est_1pl}()},
-\code{\link{sim_1pl}()}
+Other scaling_helpers: 
+\code{\link{clip_lookup}()},
+\code{\link{g_of_tau}()},
+\code{\link{lookup_ctt}()},
+\code{\link{lookup_etx}()},
+\code{\link{score_map}()},
+\code{\link{tau2u}()},
+\code{\link{tau_loss}()},
+\code{\link{u2s}()},
+\code{\link{update_method}()},
+\code{\link{update_model}()}
 
 Other lookup: 
 \code{\link{lookup_ctt}()},
 \code{\link{lookup_etx}()}
-
-Other scaling: 
-\code{\link{.sub_scale}()},
-\code{\link{arcin_scaling_method}()},
-\code{\link{lookup_ctt}()},
-\code{\link{lookup_etx}()},
-\code{\link{loss_hoss_scaling_method}()},
-\code{\link{mean_sd_scaling_method}()},
-\code{\link{piecewise_scaling_method}()},
-\code{\link{plot_X}()},
-\code{\link{plot_map}()},
-\code{\link{plot_scales}()},
-\code{\link{point_mean_scaling_method}()},
-\code{\link{point_point_scaling_method}()},
-\code{\link{point_sd_scaling_method}()},
-\code{\link{scale_tau}()},
-\code{\link{sim_forms}()}
 }
-\concept{1pl}
 \concept{lookup}
-\concept{scaling}
+\concept{scaling_helpers}

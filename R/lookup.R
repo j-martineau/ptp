@@ -1,7 +1,7 @@
 #' @encoding UTF-8
-#' @family ctt
+#' @family scaling_helpers
+#' @family ctt_helpers
 #' @family lookup
-#' @family scaling
 #' @title Create a Classical Test Theory (CTT) Scoring Lookup Table
 #' @description Creates a scoring lookup \code{\link[tibble]{tibble}} for CTT psychometrics with the following variables:
 #' \tabular{ll}{
@@ -17,7 +17,7 @@
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
 lookup_ctt <- function(x, ni, params, quiet = F) {
-  if (!quiet) {ptp::say("Generate a CTT scoring lookup table")}                                                         # update user
+  if (!quiet) {ptp::say("Generate a CTT scoring lookup table")}                                                          # update user
   ux  <- 0:ni                                                                                                            # sorted vector of unique possible total raw score values
   nux <- ptp::N(ux)                                                                                                      # number of unique total raw score values
   y <- tibble::tibble(x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)                                             # allocate result tibble
@@ -28,9 +28,9 @@ lookup_ctt <- function(x, ni, params, quiet = F) {
 }
 
 #' @encoding UTF-8
-#' @family 1pl
+#' @family scaling_helpers
+#' @family xpl_helpers
 #' @family lookup
-#' @family scaling
 #' @title Create a 1-Parameter Logistic Item Response Theory (1PL IRT) Scoring Lookup Table
 #' @description Creates a scoring lookup \code{\link[tibble]{tibble}} for 1PL IRT psychometrics with the following variables:
 #' \tabular{ll}{
@@ -48,7 +48,7 @@ lookup_ctt <- function(x, ni, params, quiet = F) {
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
 lookup_1pl <- function(x, t, ni, params, quiet = F) {
-  if (!quiet) {ptp::say("Generate a 1-PL IRT scoring lookup table")}                                                    # update user
+  if (!quiet) {ptp::say("Generate a 1-PL IRT scoring lookup table")}                                                     # update user
   ux  <- 0:ni                                                                                                            # sorted vector of all possible unique total raw scores
   nux <- ptp::N(ux)                                                                                                      # number of unique possible total raw scores
   y <- tibble::tibble(t = NA_real_, x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)                               # allocate the result tibble
@@ -63,9 +63,9 @@ lookup_1pl <- function(x, t, ni, params, quiet = F) {
 }
 
 #' @encoding UTF-8
-#' @family etx
+#' @family scaling_helpers
+#' @family xpl_helpers
 #' @family lookup
-#' @family scaling
 #' @title Create an 2-Parameter Logistic Item Response Theory (2PL IRT) Scoring Lookup Table Based on Expected Theta-Hat at Total Raw Score
 #' @description Creates a scoring lookup \code{\link[tibble]{tibble}} for 2PL IRT psychometrics based on \eqn{ E \left( \hat{ \theta } | x \right) } with the following variables:
 #' \tabular{ll}{
@@ -83,7 +83,7 @@ lookup_1pl <- function(x, t, ni, params, quiet = F) {
 #' @return A \code{\link[tibble]{tibble}}.
 #' @export
 lookup_etx <- function(x, e, ni, params, quiet = F) {
-  if (!quiet) {ptp::say("Generate a 2-PL IRT E(theta|x) scoring lookup table")}                                         # update user
+  if (!quiet) {ptp::say("Generate a 2-PL IRT E(theta|x) scoring lookup table")}                                          # update user
   ux  <- 0:ni                                                                                                            # all possible unique total raw scores
   nux <- ptp::N(ux)                                                                                                      # number of unique total raw scores
   y <- tibble::tibble(e = NA_real_, x = 0:ni, u = NA_real_, s = NA_real_, n = NA_integer_)                               # allocate result

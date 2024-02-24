@@ -1,8 +1,7 @@
 # subtitles ####
 
 #' @encoding UTF-8
-#' @family plot_labeling
-#' @family sim
+#' @family plot_utils
 #' @title Create Plot Subtitles Based on Simulation Settings
 #' @description Creates a subtitle describing simulation settings for use in plotting. Formatted to appear correctly with monospaced font.
 #' @param scale A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.
@@ -68,8 +67,7 @@
 }
 
 #' @encoding UTF-8
-#' @family plot_labeling
-#' @family scaling
+#' @family plot_utils
 #' @title Create Plot Subtitles Based on Simulation Settings and Scaling Parameters
 #' @description Creates a subtitle describing minimal simulation settings and all scaling parameters for use in plotting. Formatted to appear correctly with monospaced font.
 #' @param scale A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.
@@ -183,9 +181,7 @@
 }
 
 #' @encoding UTF-8
-#' @family plot_labeling
-#' @family ctt
-#' @family mc
+#' @family plot_utils
 #' @title Create Item-Level Plot Subtitles for CTT Analysis of a Simulated Multiple Choice Test
 #' @description Creates a subtitle describing simulation settings for use in plotting. Formatted to appear correctly with monospaced font.
 #' @param x A list resulting from a call to a \code{\link{sim_ctt_mc}} function or a call to \code{\link{ctt_mc_problems}}.
@@ -271,8 +267,7 @@
 }
 
 #' @encoding UTF-8
-#' @family plot_labeling
-#' @family xpl
+#' @family plot_utils
 #' @title Build a Subtitle for a 1PL, 2PL, or 3PL Item-Level Plot
 #' @param b Numeric vector of \eqn{ b }-parameters.
 #' @param a Optional numeric vector of \eqn{ a }-parameters.
@@ -296,8 +291,7 @@
 }
 
 #' @encoding UTF-8
-#' @family plot_labeling
-#' @family xpl
+#' @family plot_utils
 #' @title Build a Subtitle for a 1PL, 2PL, or 3PL Multi-Item, Item-Level Plot
 #' @param b Numeric vector of \eqn{ b }-parameters.
 #' @param a Optional numeric vector of \eqn{ a }-parameters.
@@ -341,8 +335,7 @@
 }
 
 #' @encoding UTF-8
-#' @family plot_labeling
-#' @family xpl
+#' @family plot_utils
 #' @title Build a Subtitle for a 1PL, 2PL, or 3PL Test-Level Plot
 #' @inheritParams .sub_xpl_items
 #' @return Character scalar.
@@ -375,8 +368,7 @@
 }
 
 #' @encoding UTF-8
-#' @family plot_labeling
-#' @family xpl
+#' @family plot_utils
 #' @title Build 1PL, 2PL, and 3PL Item Labels Using Variable Item Parameter Values
 #' @inheritParams .sub_xpl_items
 #' @param extra Optional character scalar extra level to include.
@@ -394,8 +386,7 @@
 }
 
 #' @encoding UTF-8
-#' @family plot_labeling
-#' @family pm
+#' @family plot_utils
 #' @title Create a Subtitle for a Partial Credit Model (PCM) Item-Specific Plot
 #' @description Creates a subtitle describing item parameters for use in plotting. Formatted to appear correct with monospaced font.
 #' @param b Numeric vector of item category thresholds.
@@ -416,8 +407,7 @@
 }
 
 #' @encoding UTF-8
-#' @family plot_labeling
-#' @family pcm
+#' @family plot_utils
 #' @title Create a Subtitle for a Partial Credit Model (PCM) Testwide Plot
 #' @description Creates a subtitle describing item parameters for use in plotting. Formatted to appear correct with monospaced font.
 #' @param b List of numeric vectors of item category thresholds.
@@ -433,8 +423,7 @@
 }
 
 #' @encoding UTF-8
-#' @family plot_labeling
-#' @family gpcm
+#' @family plot_utils
 #' @title Create a Subtitle for a Generalized Partial Credit Model (GPCM) Item-Specific Plot
 #' @description Creates a subtitle describing item parameters for use in plotting. Formatted to appear correct with monospaced font.
 #' @inheritParams .sub_pcm_item
@@ -457,8 +446,7 @@
 }
 
 #' @encoding UTF-8
-#' @family plot_labeling
-#' @family gpcm
+#' @family plot_utils
 #' @title Create a Subtitle for a Generalized Partial Credit Model (GPCM) Testwide Plot
 #' @description Creates a subtitle describing item parameters for use in plotting. Formatted to appear correct with monospaced font.
 #' @param a Numeric vector item discrimination.
@@ -578,6 +566,7 @@ scale_reg <- function(x, min.val, max.val, reg.min, reg.max) {
 # final processing ####
 
 #' @encoding UTF-8
+#' @family plot_utils
 #' @title Plot Processing Arguments
 #' @param test Character scalar test name (shown in the plot caption).
 #' @param abb Character scalar test name abbreviation.
@@ -617,19 +606,19 @@ plotting_args <- function(test = NULL, abb = NULL, plot = T, quiet = F, dir = ge
 #' @return `NULL` (called for the side effect of saving a plot)
 #' @export
 process_plots <- function(p, quiet = F, abb = NULL, dir = getwd(), sub.dir = NULL, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!base::dir.exists(dir)) {stop(ptp::p0("The specified directory [dir = '", dir, "'] does not exist."))}  # IF the base directory does not exist, thrown an error
-  sep <- base::.Platform$file.sep                                                                             # the platform-specific file/directory separator
-  dir <- ptp::p0(ptp::atoms(dir, sub.dir), collapse = sep)                                                    # create the complete directory in which to save plots
-  if (!base::dir.exists(dir)) {base::dir.create(dir, recursive = T)}                                          # IF the sub directories don't exist, create them
-  if (!quiet & ptp::N(p) > 1) {ptp::say("Render and/or save requested plots")}                                # major user update
-  files <- base::names(p)                                                                                     # plot file names
-  for (i in 1:ptp::N(files)) {                                                                                # FOR each plot
-    if (!quiet) {ptp::say(".")}                                                                               # : minor user update
-    P <- p[[i]]                                                                                               # : extract the plot
-    file <- ptp::p0(base::c(abb, files[i]), collapse = " ")                                                   # : get its name
-    path <- ptp::p0(dir, sep, file, ".", dev)                                                                 # : build the path for saving the plot
-    ggplot2::ggsave(path, plot = P, device = dev, dpi = dpi, width = w, height = h, units = "in")             # : save the plot
-  }                                                                                                           # END FOR
+  if (!base::dir.exists(dir)) {stop(ptp::p0("The specified directory [dir = '", dir, "'] does not exist."))}             # IF the base directory does not exist, thrown an error
+  sep <- base::.Platform$file.sep                                                                                        # the platform-specific file/directory separator
+  dir <- ptp::p0(ptp::atoms(dir, sub.dir), collapse = sep)                                                               # create the complete directory in which to save plots
+  if (!base::dir.exists(dir)) {base::dir.create(dir, recursive = T)}                                                     # IF the sub directories don't exist, create them
+  if (!quiet & ptp::N(p) > 1) {ptp::say("Render and/or save requested plots")}                                           # major user update
+  files <- base::names(p)                                                                                                # plot file names
+  for (i in 1:ptp::N(files)) {                                                                                           # FOR each plot
+    if (!quiet) {ptp::say(".")}                                                                                          # : minor user update
+    P <- p[[i]]                                                                                                          # : extract the plot
+    file <- ptp::p0(base::c(abb, files[i]), collapse = " ")                                                              # : get its name
+    path <- ptp::p0(dir, sep, file, ".", dev)                                                                            # : build the path for saving the plot
+    ggplot2::ggsave(path, plot = P, device = dev, dpi = dpi, width = w, height = h, units = "in")                        # : save the plot
+  }                                                                                                                      # END FOR
 }
 
 #' @encoding UTF-8
@@ -650,10 +639,10 @@ polish_plot <- function(p, quiet = F, test = NULL, title = NULL, sub = NULL, x.l
     sub    <- ptp::p0(sub, collapse = "\n")                                                                               # : collapse into a multiline subtitle
   } else if (base::is.character(sub)) {sub <- ptp::p0(ptp::p0(sub, collapse = "\n"), "\n")}                               # ELSE if subtitle is specified as a character object, collapse using newlines and add a blank line
   else {sub <- " "}                                                                                                       # ELSE subtitle is just a non-breaking space (to ensure space between title and plot panel)
-  if (!no.labs) {
-    if (identity) {p <- p + ggplot2::labs(                      title = title, subtitle = sub, caption = test)}           # IF identity line has been added, attach titling annotations without x-axis and y-axis (already attached by [add_identity])
-    else          {p <- p + ggplot2::labs(x = x.lab, y = y.lab, title = title, subtitle = sub, caption = test)}           # ELSE attach titling annotations
-  }
+  if (!no.labs) {                                                                                                         # IF high-level labels have not yet been attached
+    if (identity) {p <- p + ggplot2::labs(                      title = title, subtitle = sub, caption = test)}           # : IF identity line has been added, attach titling annotations without x-axis and y-axis (already attached by [add_identity])
+    else          {p <- p + ggplot2::labs(x = x.lab, y = y.lab, title = title, subtitle = sub, caption = test)}           # : ELSE attach titling annotations
+  }                                                                                                                       # END IF
   if (blank) {                                                                                                            # IF the plot should be drawn on a blank canvas
     p <- p + ggplot2::theme_void()                                                                                        # : set the base plot theme to the void theme (no standard annotations)
     p <- p + ggplot2::theme(                                                                                              # : MODIFY the theme to
@@ -709,7 +698,6 @@ polish_plot <- function(p, quiet = F, test = NULL, title = NULL, sub = NULL, x.l
   }                                                                                                                       # END IF
   p
 }
-
 
 #' @encoding UTF-8
 #' @family plot_utils

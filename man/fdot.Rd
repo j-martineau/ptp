@@ -5,17 +5,17 @@
 \alias{fdot}
 \title{Get the Value of a \code{...} Argument Given a Default Value}
 \usage{
-fdot(lab, default, ...)
+fdot(lab, def, ...)
 }
 \arguments{
 \item{lab}{The name of a \code{...} argument to search for.}
 
-\item{default}{The default value for the \code{...} argument \code{lab}.}
+\item{def}{The default value for the \code{...} argument \code{lab}.}
 
 \item{...}{Arguments to be searched for a variable named \code{lab}.}
 }
 \value{
-Returns \code{list(...)[[lab]]} if there is a \code{...} argument named \code{lab}. Returns \code{default} if there is not.
+Returns \code{list(...)[[lab]]} if there is a \code{...} argument named \code{lab}. Returns \code{def} if there is not.
 }
 \description{
 If there is a \code{...} argument named \code{lab}, return its value, otherwise return the default value.

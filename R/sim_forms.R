@@ -1,5 +1,6 @@
-# internals ####
-
+#' @encoding UTF-8
+#' @title Internal Function to Build a Frequency Table
+#' @param x The result of a call to
 tib <- function(x) {
   y <- tibble::tibble(x = 0:x$settings$ni)                                                                               # initialize return value with just total raw score
   for (f in 1:x$settings$nf) {                                                                                           # FOR each form

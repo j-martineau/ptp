@@ -1,5 +1,5 @@
 #' @encoding UTF-8
-#' @family pcm_functions
+#' @family pcm
 #' @title Functions to Calculate ICCCs, ICIFs, ICCs, IIFs, TCCs, TIFs, and CSEMs Under the Partial Credit Model (PCM)
 #' @description These functions are based on a parameterization of the PCM model with item category thresholds defined as the location at which the item category characteristic curve for item score \eqn{ s } crosses the item category characteristic curve of the next lower item score.
 #' ## The PCM Model
