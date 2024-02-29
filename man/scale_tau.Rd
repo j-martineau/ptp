@@ -3,74 +3,37 @@
 \encoding{UTF-8}
 \name{scale_tau}
 \alias{scale_tau}
-\title{Infer Scaling Method from Supplied Arguments and Scale \eqn{ \tau } Using that Method}
+\title{Scale \eqn{ \tau } Using a Specific Method and a List of Scaling Parameters}
 \usage{
-scale_tau(
-  tau,
-  tau.lab,
-  loss = NULL,
-  hoss = NULL,
-  p.loss = NULL,
-  p.hoss = NULL,
-  tau.min = NULL,
-  tau.max = NULL,
-  tau0 = NULL,
-  tau1 = NULL,
-  tau2 = NULL,
-  s0 = NULL,
-  s1 = NULL,
-  s2 = NULL,
-  s.mn = NULL,
-  s.sd = NULL,
-  s.sem = NULL,
-  n.sd.loss = NULL,
-  n.sd.hoss = n.sd.loss,
-  K = NULL
-)
+scale_tau(method, tau, tau.lab, params)
 }
 \arguments{
+\item{method}{Character scalar scaling method from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where \code{'lh'} indicates \code{'loss-hoss'}, \code{'pw'} indicates \code{'piecewise'}, \code{'pp'} indicates \code{'point-point'}, \code{'pm'} indicates \code{'point-mean'}, \code{'ps'} indicates \code{'point-sd'}, \code{'ms'} indicates \code{'mean-sd'}, and \code{'arc'} indicates \code{'arcsin'}. Note that method \code{'arcsin'} is implemented only for \code{model = 'CTT'}.}
+
 \item{tau}{Numeric vector of values on the underlying score scale, or \eqn{ \tau }. Must be on the total raw score scale for the \code{'arcsine'} scaling method.}
 
 \item{tau.lab}{Character scalar name of the variable used as \eqn{ \tau }. Must be a value from from \code{c('x', 't', 'e')} for \eqn{ x } (total raw score), theta-hat \eqn{ \hat{ \theta } }, or \eqn{ E \left( \hat{ \theta } | x \right) }, respectively. Must be \code{'x'} for the \code{'arcsine'} scaling method.}
 
-\item{loss, hoss}{For the \code{'loss-hoss'} and \code{'piecewise'} scaling methods, the lowest and highest observable scaled score values on the reporting scale, respectively. Must be \code{NULL} for all other methods.}
-
-\item{p.loss, p.hoss}{For the \code{'loss-hoss'}, \code{'piecewise'}, \code{'point-point'}, \code{'point-mean'}, and, \code{'point-sd'} scaling methods, proportional degree for capping and/or expanding reportable scaled score values on the low and top end, respectively. Must be \code{NULL} for all other methods. See the sections \emph{mapping \code{loss} onto \eqn{ \tau }} and \emph{mapping \code{hoss} onto \eqn{ \tau }} for details.}
-
-\item{tau.min, tau.max}{For the \code{'loss-hoss'}, \code{'piecewise'}, and \code{'point-point'} scaling methods, may be \code{NULL} or may be supplied to specify the theoretical minimum and maximum values of underlying scores. Must be \code{NULL} for all other methods.}
-
-\item{tau0, s0}{For the \code{'piecewise'} scaling method, numeric vector of scale anchoring points on the underlying score scale and the reporting scale, respectively (must be of the same length). For the \code{'point-mean'} and \code{'point-sd'} scaling methods, numeric scalar anchoring point on the underlying score scale and the reporting score scale, respectively. Must be \code{NULL} for all other methods.}
-
-\item{tau1, tau2}{For the \code{'point-point'} scaling method, numeric scalar anchoring points on the underlying score scale (\code{tau1} and \code{tau2}) or the reporting scale (\code{s1} and \code{s2}). Must be \code{NULL} for all other methods.}
-
-\item{s.mn}{For the \code{'point-mean'} and \code{'mean-sd'} scaling methods, the target mean of the reporting scale. Must be \code{NULL} for all other methods.}
-
-\item{s.sd}{For the \code{'point-sd'} and \code{'mean-sd'} scaling methods, the target standard deviation of the reporting scale. Must be \code{NULL} for all other methods.}
-
-\item{s.sem}{For the \code{'arcsine'} scaling method, the target standard error of measurement on the reporting scale. Must be \code{NULL} for all other methods.}
-
-\item{n.sd.loss, n.sd.hoss}{For the \code{'mean-sd'} scaling method, the numbers of standard deviations below and above the mean where the LOSS and HOSS should be located. Must be \code{NULL} for all other methods.}
-
-\item{K}{For the \code{'arcsine'} scaling method, the maximum total raw score. Must be \code{NULL} for all other methods.}
+\item{params}{A name list of scaling parameters.}
 }
 \value{
 The return value of the inferred scaling method. See \code{\link{scale_loss_hoss}},  \code{\link{scale_piecewise}},  \code{\link{scale_point_point}},  \code{\link{scale_point_mean}},  \code{\link{scale_point_sd}},  \code{\link{scale_mean_sd}},  \code{\link{scale_arcsin}}.
 }
 \description{
-Infers scaling method from supplied arguments, which must have the required values for each method shown in the following table where
+The following table gives abbreviations necessary to understand the contents of the next table:
 \tabular{lrll}{
-   \tab \code{lh}  \tab    \tab indicates the loss-hoss method,          \cr
-   \tab \code{pw}  \tab    \tab indicates the piecewise method,          \cr
-   \tab \code{pp}  \tab    \tab indicates the point-point method,        \cr
-   \tab \code{pm}  \tab    \tab indicates the point-mean method,         \cr
-   \tab \code{ps}  \tab    \tab indicates the point-sd method,           \cr
-   \tab \code{ms}  \tab    \tab indicates the mean-sd method,            \cr
-   \tab \code{arc} \tab    \tab indicates the arcsine method,            \cr
-   \tab req   \tab    \tab indicates that the argument is required, \cr
-   \tab opt   \tab    \tab indicates the argument is optional, and  \cr
-   \tab .     \tab    \tab indicates the argument must be \code{NULL}.
+   \tab \code{lh}  \tab    \tab is the loss-hoss scaling function,       \cr
+   \tab \code{pw}  \tab    \tab is the piecewise scaling function,       \cr
+   \tab \code{pp}  \tab    \tab is the point-point scaling function,     \cr
+   \tab \code{pm}  \tab    \tab is the point-mean scaling function,      \cr
+   \tab \code{ps}  \tab    \tab is the point-sd scaling function,        \cr
+   \tab \code{ms}  \tab    \tab is the mean-sd scaling function,         \cr
+   \tab \code{arc} \tab    \tab is the arcsine scaling function,         \cr
+   \tab req   \tab    \tab indicates the parameter is required, and \cr
+   \tab .     \tab    \tab indicates the parameter is not used.
 }
-\strong{TABLE OF ARGUMENTS BY SCALING FUNCTION}
+This next table shows which scaling parameters are expected in the list argument \code{params} for each scaling function
+\strong{TABLE OF SCALING PARAMETERS BY SCALING FUNCTION}
 \tabular{llllllllllllllll}{
    \tab \strong{Argument} \tab    \tab \strong{\code{lh}}      \tab    \tab \strong{\code{pw}}      \tab    \tab \strong{\code{pp}}      \tab    \tab \strong{\code{pm}}      \tab    \tab \strong{\code{ps}}      \tab    \tab \strong{\code{ms}}      \tab    \tab \strong{\code{arc}}     \cr
    \tab \code{tau}        \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^3 } \cr
@@ -79,8 +42,8 @@ Infers scaling method from supplied arguments, which must have the required valu
    \tab \code{hoss}       \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
    \tab \code{p.loss}     \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \cr
    \tab \code{p.loss}     \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \cr
-   \tab \code{tau.min}    \tab    \tab opt           \tab    \tab opt           \tab    \tab opt           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
-   \tab \code{tau.max}    \tab    \tab opt           \tab    \tab opt           \tab    \tab opt           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
+   \tab \code{tau.min}    \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
+   \tab \code{tau.max}    \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
    \tab \code{tau0}       \tab    \tab .             \tab    \tab req\eqn{ ^5 } \tab    \tab .             \tab    \tab req\eqn{ ^6 } \tab    \tab req\eqn{ ^6 } \tab    \tab .             \tab    \tab req\eqn{ ^6 } \cr
    \tab \code{s0}         \tab    \tab .             \tab    \tab req\eqn{ ^5 } \tab    \tab .             \tab    \tab req\eqn{ ^6 } \tab    \tab req\eqn{ ^6 } \tab    \tab .             \tab    \tab req\eqn{ ^6 } \cr
    \tab \code{tau1}       \tab    \tab .             \tab    \tab .             \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr

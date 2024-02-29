@@ -70,11 +70,9 @@ Simulates 2PL model data, estimates a 2PL model, calculates item statistics, bui
 }
 \seealso{
 Other ctt: 
-\code{\link{ctt_eqp_equate}()},
-\code{\link{plot_ctt_eqp_equate}()},
-\code{\link{sim_ctt_eq_eg}()},
-\code{\link{sim_ctt_eq_p2w}()},
-\code{\link{sim_ctt_eq_w2p}()},
+\code{\link{ctt_equipercentile_equate}()},
+\code{\link{ctt_linear_equating}()},
+\code{\link{plot_ctt_equate_equipercentile}()},
 \code{\link{sim_forms}()}
 
 Other xpl: 

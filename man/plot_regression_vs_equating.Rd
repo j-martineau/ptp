@@ -160,13 +160,10 @@ and plots the following:
 }}
 \seealso{
 Other equating: 
-\code{\link{ctt_eqp_equate}()},
-\code{\link{plot_ctt_eqp_equate}()},
-\code{\link{sim_ctt_eq_cr_scoring_change}()},
-\code{\link{sim_ctt_eq_eg}()},
-\code{\link{sim_ctt_eq_p2w}()},
-\code{\link{sim_ctt_eq_w2p}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{ctt_equipercentile_equate}()},
+\code{\link{ctt_linear_equating}()},
+\code{\link{plot_ctt_equate_equipercentile}()},
+\code{\link{sim_ctt_mc_equipercentile_equate}()},
 \code{\link{sim_forms}()}
 }
 \concept{equating}

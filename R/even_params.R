@@ -7,8 +7,8 @@
 #' @param n Number of evenly spaced values to produce.
 #' @param max.t The maximum value of \eqn{ \theta } to generate (generated values are evenly spaced in the interval `[-max.t, max.t]`).
 #' @param max.b The maximum value of \eqn{ b } to generate (generated values are evenly spaced in the interval `[-max.b, max.b]`).
-#' @param min.a,max.a The minimum and maximum values of \qn{ a } to generate evenly spaced in the interval ``[min.a, max.a].
-#' @param min.c,max.c The minimum and maximum values of \qn{ c } to generate evenly spaced in the interval ``[min.c, max.c].
+#' @param min.a,max.a The minimum and maximum values of \eqn{ a } to generate evenly spaced in the interval `[min.a, max.a]`.
+#' @param min.c,max.c The minimum and maximum values of \eqn{ c } to generate evenly spaced in the interval `[min.c, max.c]`.
 even_params <- function() {utils::help("even_pars", package = "ptp")}
 
 #' @describeIn even_params Generates `n` evenly spaced values in the interval `[-max.t, max.t]`. Defaults to `[-4, 4]` when `D = 1.702` vs. `[-6, 6]` when `D = 1`.

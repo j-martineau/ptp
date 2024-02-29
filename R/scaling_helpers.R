@@ -2,9 +2,10 @@
 
 #' @encoding UTF-8
 #' @family scaling_helpers
-#' @title Internal Function to Expand Abbreviations for Scaling Methods
+#' @title Expand Abbreviations for Scaling Methods
 #' @inheritParams sim_scales
 #' @return Character scalar
+#' @export
 update_method <- function(method) {
   method <- ptp::replace_chars(base::tolower(method), " _.", "-")
   if      (method == "lh" ) {method <- "loss-hoss"  }
@@ -19,14 +20,116 @@ update_method <- function(method) {
 
 #' @encoding UTF-8
 #' @family scaling_helpers
-#' @title Internal Function to Translate Aliases for Dichotomous IRT Models
+#' @title Translate Aliases for Dichotomous IRT Models
 #' @inheritParams sim_scales
 #' @return Character scalar
+#' @export
 update_model <- function(model) {
   model <- base::toupper(model)
-  if      (model %in% base::c("1", "ONE")) {model <- "1PL"}
-  else if (model %in% base::c("2", "TWO")) {model <- "2PL"}
+  if      (model %in% base::c("1", "ONE"  )) {model <- "1PL"}
+  else if (model %in% base::c("2", "TWO"  )) {model <- "2PL"}
+  else if (model %in% base::c("3", "THREE")) {model <- "3PL"}
   model
+}
+
+#' @encoding UTF-8
+#' @family scaling_helpers
+#' @title Calculate Default Scaling Parameters from Data Generating Model, Scaling Method, Simulation Settings, and `...` Arguments
+#' @param model Character scalar psychometric model from \code{c('CTT', '\link[est_1PL]{1PL}', '\link[est_2PL]{2PL}', '\link[=est_ETX]{ETX}')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }. Converted to uppercase to make this argument case insensitive. Also accepts `1` and `'ONE'` for `'1PL'` and accepts `2` and `'TWO'` for `'2PL'`
+#' @param method Character scalar scaling method from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where `'lh'` indicates `'loss-hoss'`, `'pw'` indicates `'piecewise'`, `'pp'` indicates `'point-point'`, `'pm'` indicates `'point-mean'`, `'ps'` indicates `'point-sd'`, `'ms'` indicates `'mean-sd'`, and `'arc'` indicates `'arcsin'`. Note that method `'arcsin'` is implemented only for `model = 'CTT'`.
+#' @param tau Numeric vector of values on the underlying score scale, or \eqn{ \tau }. Must be on the total raw score scale for the `'arcsine'` scaling method.
+#' @param tau.lab Character scalar name of the variable used as \eqn{ \tau }. Must be a value from from `c('x', 't', 'e')` for \eqn{ x } (total raw score), theta-hat \eqn{ \hat{ \theta } }, or \eqn{ E \left( \hat{ \theta } | x \right) }, respectively. Must be `'x'` for the `'arcsin'` scaling method.
+#' @inheritParams sim_2pl
+#' @inheritDotParams sim_scale
+#' @return A named list of scaling parameters
+#' @export
+default_scaling_params <- function(model, method, np = 10000, ni = 45, mt = 0, st = 1, gt = 0, rab = 0.85, mb = 0, sb = 1, gb = 0, ma = 0, sa = 0.2, D = 1.702, ...) {
+  D      <- ptp:::D_value(D)                                                                                             # validate [D]
+  model  <- ptp::update_model(model)                                                                                    # finalize the model
+  method <- ptp::update_method(method)                                                                                  # finalize the method
+  dots   <- base::list(...)                                                                                              # simulation settings and scaling params
+  labs   <- base::names(dots)                                                                                            # names of sim scaling params
+  ctt <- model  == "CTT"      ;  etx <- model  == "ETX"        ;  one <- model  == "1PL"                                 # abbrevs for convenience
+  two <- model  == "2PL"      ;  lh  <- method == "loss-hoss"  ;  arc <- method == "arcsin"                              #   ...
+  pw  <- method == "piecewise";  pp  <- method == "point-point";  pm  <- method == "point-mean"                          #   ...
+  ps  <- method == "point-sd" ;  ms  <- method == "mean-sd"                                                              #   ...
+  if (!(ctt | one | two | etx              )) {stop("Unrecognized psychometric model '", model , '".')}                  # validate [model]
+  if (!(lh  | pw  | arc | pp | pm | ps | ms)) {stop("Unrecognized scaling method '"    , method, "'.")}                  # validate [method]
+  dots <- base::list(...)                                                                                                # get a list of the [...] args
+  labs <- base::names(dots)                                                                                              # get names of [...] args
+  gen  <- ptp::fork(ctt | one, "1PL", "2PL")                                                                             # get the data generating IRT model
+  sets <- base::list(model = model, gen = gen, np = np, ni = ni, mt = mt, st = st,                                       # store the simulation settings for a 1PL simulation
+                     gt = gt, rab = rab, mb = mb, sb = sb, gb = gb, D = D)                                               #   ...
+  if (two | etx) {sets <- base::c(sets, base::list(ma  = ma, sa = sa, rab = rab))}                                       # and if appropriate append a-paramter settings and a-b correlation
+  K   <-  sets$ni                                                                                                        # max total raw score for arcsine scaling method
+  st  <-  sets$st                                                                                                        # standard deviation of theta (sim setting)
+  mt  <-  sets$mt                                                                                                        # mean of theta (sim setting)
+  px  <-  0.02                                                                                                           # setting to expand range of scale by 2% at each end
+  PX  <- -0.01                                                                                                           # setting to cap scale range to truncate for ~1% of scores
+  L   <-  100                                                                                                            # LOSS for scaling methods that do not auto-calculate LOSS
+  H   <-  200                                                                                                            # HOSS...
+  NL  <-  NULL                                                                                                           # abbrev for convenience
+  s03 <-  base::c(125, 150, 175)                                                                                         # fixed CTT reporting scale anchoring points for piecewise scaling method
+  st3 <-  base::c(-2 * st, st, 2 * st)                                                                                   # fixed IRT underlying...
+  t03 <-  base::round(base::c(0.2 * K, 0.6 * K, 0.75 * K))                                                               # fixed CTT underlying...
+  pst0 <- base::round(0.40 * K)                                                                                          # fixed CTT underlying scale anchoring point for point-sd method
+  pmt0 <- base::round(0.25 * K)                                                                                          # fixed CTT underlying scale anchoring point for point-mean method
+  ppt1 <- base::round(0.45 * K)                                                                                          # fixed CTT underlying scale first  anchoring point for point-point method
+  ppt2 <- base::round(0.75 * K)                                                                                          # fixed CTT underlying scale second anchoring point for point-point method
+  defs <- base::list(                                                                                                    # default values for scaling parameters by psychometric model and scaling method
+    `CTT` = base::list(`arcsin`      = base::list(                                                                    K       = K , tau0 = 0       ,                 s0   = 100, s.sem = 2  ),
+                       `mean-sd`     = base::list(                    n.sd.loss = 3.5, n.sd.hoss = 3.5,                                                              s.mn = 150, s.sd  = 15 ),
+                       `point-sd`    = base::list(                    p.loss    = PX , p.hoss    = PX ,                             tau0 = pst0    ,                 s0   = 150, s.sd  = 15 ),
+                       `loss-hoss`   = base::list(loss = L, hoss = H, p.loss    = PX , p.hoss    = PX , tau.min = 0 , tau.max = K                                                           ),
+                       `piecewise`   = base::list(loss = L, hoss = H, p.loss    = PX , p.hoss    = PX , tau.min = 0 , tau.max = K , tau0 = t03     ,                 s0   = s03             ),
+                       `point-mean`  = base::list(                    p.loss    = PX , p.hoss    = PX ,                             tau0 = pmt0    ,                 s0   = 125, s.mn  = 150),
+                       `point-point` = base::list(                    p.loss    = PX , p.hoss    = PX , tau.min = 0 , tau.max = K , tau1 = ppt1    , tau2 = ppt2   , s1   = 145, s2    = 175)),
+    `1PL` = base::list(`mean-sd`     = base::list(                    n.sd.loss = 3.5, n.sd.hoss = 3.5,                                                              s.mn = 150, s.sd  = 15 ),
+                       `point-sd`    = base::list(                    p.loss    = px , p.hoss    = px ,                             tau0 = mt + st ,                 s0   = 150, s.sd  = 15 ),
+                       `loss-hoss`   = base::list(loss = L, hoss = H, p.loss    = px , p.hoss    = px , tau.min = NL, tau.max = NL                                                          ),
+                       `piecewise`   = base::list(loss = L, hoss = H, p.loss    = px , p.hoss    = px , tau.min = NL, tau.max = NL, tau0 = mt + st3,                 s0   = s03             ),
+                       `point-mean`  = base::list(                    p.loss    = px , p.hoss    = px ,                             tau0 = mt - st ,                 s0   = 125, s.mn  = 150),
+                       `point-point` = base::list(                    p.loss    = px , p.hoss    = px , tau.min = NL, tau.max = NL, tau1 = mt - st , tau2 = mt + st, s1   = 145, s2    = 175)),
+    `2PL` = base::list(`mean-sd`     = base::list(                    n.sd.loss = 3.5, n.sd.hoss = 3.5,                                                              s.mn = 150, s.sd  = 15 ),
+                       `point-sd`    = base::list(                    p.loss    = px , p.hoss    = px ,                             tau0 = mt + st ,                 s0   = 150, s.sd  = 15 ),
+                       `loss-hoss`   = base::list(loss = L, hoss = H, p.loss    = px , p.hoss    = px , tau.min = NL, tau.max = NL                                                          ),
+                       `piecewise`   = base::list(loss = L, hoss = H, p.loss    = px , p.hoss    = px , tau.min = NL, tau.max = NL, tau0 = mt + st3,                 s0   = s03             ),
+                       `point-mean`  = base::list(                    p.loss    = px , p.hoss    = px ,                             tau0 = mt - st ,                 s0   = 125, s.mn  = 150),
+                       `point-point` = base::list(                    p.loss    = px , p.hoss    = px , tau.min = NL, tau.max = NL, tau1 = mt - st , tau2 = mt + st, s1   = 145, s2    = 175)),
+    `ETX` = base::list(`mean-sd`     = base::list(                    n.sd.loss = 3.5, n.sd.hoss = 3.5,                                                              s.mn = 150, s.sd  = 15 ),
+                       `point-sd`    = base::list(                    p.loss    = px , p.hoss    = px ,                             tau0 = mt + st ,                 s0   = 150, s.sd  = 15 ),
+                       `loss-hoss`   = base::list(loss = L, hoss = H, p.loss    = px , p.hoss    = px , tau.min = NL, tau.max = NL                                                          ),
+                       `piecewise`   = base::list(loss = L, hoss = H, p.loss    = px , p.hoss    = px , tau.min = NL, tau.max = NL, tau0 = mt + st3,                 s0   = s03             ),
+                       `point-mean`  = base::list(                    p.loss    = px , p.hoss    = px ,                             tau0 = mt - st ,                 s0   = 125, s.mn  = 150),
+                       `point-point` = base::list(                    p.loss    = px , p.hoss    = px , tau.min = NL, tau.max = NL, tau1 = mt - st , tau2 = mt + st, s1   = 145, s2    = 175))
+  )
+  defs[[model]][[method]]                                                                                                # defaults for the specified psychometric model and scaling method
+}
+
+#' @encoding UTF-8
+#' @family scaling_helpers
+#' @title Gather and Calculate Scaling Parameters from Scaling Method, Underlying Scores, Simulation Settings, and `...` Arguments
+#' @param model Character scalar psychometric model from \code{c('CTT', '\link[est_1PL]{1PL}', '\link[est_2PL]{2PL}', '\link[=est_ETX]{ETX}')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }. Converted to uppercase to make this argument case insensitive. Also accepts `1` and `'ONE'` for `'1PL'` and accepts `2` and `'TWO'` for `'2PL'`
+#' @param method Character scalar scaling method from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where `'lh'` indicates `'loss-hoss'`, `'pw'` indicates `'piecewise'`, `'pp'` indicates `'point-point'`, `'pm'` indicates `'point-mean'`, `'ps'` indicates `'point-sd'`, `'ms'` indicates `'mean-sd'`, and `'arc'` indicates `'arcsin'`. Note that method `'arcsin'` is implemented only for `model = 'CTT'`.
+#' @param tau Numeric vector of values on the underlying score scale, or \eqn{ \tau }. Must be on the total raw score scale for the `'arcsine'` scaling method.
+#' @param tau.lab Character scalar name of the variable used as \eqn{ \tau }. Must be a value from from `c('x', 't', 'e')` for \eqn{ x } (total raw score), theta-hat \eqn{ \hat{ \theta } }, or \eqn{ E \left( \hat{ \theta } | x \right) }, respectively. Must be `'x'` for the `'arcsin'` scaling method.
+#' @inheritParams sim_2pl
+#' @inheritDotParams sim_scale
+#' @return A named list of scaling parameters
+#' @export
+scaling_params <- function(model, method, tau, tau.lab, np = 10000, ni = 45, mt = 0, st = 1, gt = 0, rab = 0.85, mb = 0, sb = 1, gb = 0, ma = 0, sa = 0.2, D = 1.702, ...) {
+  method <- ptp::update_method(method)
+  dots   <- base::list(...)
+  pars   <- ptp:::default_scaling_params(model, method, np = np, ni = ni, mt = mt, st = st, gt = gt, rab = rab, mb = mb, sb = sb, gb = gb, ma = ma, sa = sa, D = D, ...)
+  labs   <- base::names(pars)
+  for (i in 1:ptp::N(labs)) {if (!base::is.null(dots[[labs[i]]])) {pars[i] <- dots[[labs[i]]]}}
+  if      (method == "loss-hoss"  ) {ptp::params_loss_hoss(  tau, tau.lab,                       pars$loss     , pars$hoss,  pars$p.loss, pars$p.hoss, tau.min = pars$tau.min, tau.max = pars$tau.max)}
+  else if (method == "piecewise"  ) {ptp::params_piecewise(  tau, tau.lab, pars$tau0, pars$s0  , pars$loss     , pars$hoss,  pars$p.loss, pars$p.hoss, tau.min = pars$tau.min, tau.max = pars$tau.max)}
+  else if (method == "point-point") {ptp::params_point_point(tau, tau.lab, pars$tau1, pars$tau2, pars$s1       , pars$s2  ,  pars$p.loss, pars$p.hoss, tau.min = pars$tau.min, tau.max = pars$tau.mas)}
+  else if (method == "point-mean" ) {ptp::params_point_mean( tau, tau.lab, pars$s.mn, pars$s0  , pars$tau0     ,             pars$p.loss, pars$p.hoss                                                )}
+  else if (method == "point-sd"   ) {ptp::params_point_sd(   tau, tau.lab, pars$s.sd, pars$tau0, pars$s0       ,             pars$p.loss, pars$p.hoss                                                )}
+  else if (method == "mean-sd"    ) {ptp::params_mean_sd(    tau, tau.lab, pars$s.mn, pars$s.sd, pars$n.sd.loss, n.sd.hoss = pars$n.sd.hoss                                                          )}
+  else if (method == "arcsin"     ) {ptp::params_arcsin(     tau, tau.lab, pars$K   , pars$tau0, pars$s0       , pars$s.sem                                                                          )}
 }
 
 # exported ####

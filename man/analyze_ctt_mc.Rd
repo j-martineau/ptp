@@ -85,7 +85,7 @@ Calculate CTT statistics for an \code{ni}-item multiple-choice test as simulated
 \seealso{
 Other ctt_mc: 
 \code{\link{plot_ctt_mc_analysis}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_mc_equipercentile_equate}()},
 \code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_ctt_vs_2pl}()}
 }

@@ -3,7 +3,7 @@
 \encoding{UTF-8}
 \name{update_method}
 \alias{update_method}
-\title{Internal Function to Expand Abbreviations for Scaling Methods}
+\title{Expand Abbreviations for Scaling Methods}
 \usage{
 update_method(method)
 }
@@ -14,15 +14,17 @@ update_method(method)
 Character scalar
 }
 \description{
-Internal Function to Expand Abbreviations for Scaling Methods
+Expand Abbreviations for Scaling Methods
 }
 \seealso{
 Other scaling_helpers: 
 \code{\link{clip_lookup}()},
+\code{\link{default_scaling_params}()},
 \code{\link{g_of_tau}()},
 \code{\link{lookup_1pl}()},
 \code{\link{lookup_ctt}()},
 \code{\link{lookup_etx}()},
+\code{\link{scaling_params}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{tau_loss}()},

@@ -1,20 +1,20 @@
 #' @encoding UTF-8
 #' @family scaling
-#' @title Infer Scaling Method from Supplied Arguments and Scale \eqn{ \tau } Using that Method
-#' @description Infers scaling method from supplied arguments, which must have the required values for each method shown in the following table where
+#' @title Scale \eqn{ \tau } Using a Specific Method and a List of Scaling Parameters
+#' @description The following table gives abbreviations necessary to understand the contents of the next table:
 #' \tabular{lrll}{
-#'      \tab `lh`  \tab    \tab indicates the loss-hoss method,          \cr
-#'      \tab `pw`  \tab    \tab indicates the piecewise method,          \cr
-#'      \tab `pp`  \tab    \tab indicates the point-point method,        \cr
-#'      \tab `pm`  \tab    \tab indicates the point-mean method,         \cr
-#'      \tab `ps`  \tab    \tab indicates the point-sd method,           \cr
-#'      \tab `ms`  \tab    \tab indicates the mean-sd method,            \cr
-#'      \tab `arc` \tab    \tab indicates the arcsine method,            \cr
-#'      \tab req   \tab    \tab indicates that the argument is required, \cr
-#'      \tab opt   \tab    \tab indicates the argument is optional, and  \cr
-#'      \tab .     \tab    \tab indicates the argument must be `NULL`.
+#'      \tab `lh`  \tab    \tab is the loss-hoss scaling function,       \cr
+#'      \tab `pw`  \tab    \tab is the piecewise scaling function,       \cr
+#'      \tab `pp`  \tab    \tab is the point-point scaling function,     \cr
+#'      \tab `pm`  \tab    \tab is the point-mean scaling function,      \cr
+#'      \tab `ps`  \tab    \tab is the point-sd scaling function,        \cr
+#'      \tab `ms`  \tab    \tab is the mean-sd scaling function,         \cr
+#'      \tab `arc` \tab    \tab is the arcsine scaling function,         \cr
+#'      \tab req   \tab    \tab indicates the parameter is required, and \cr
+#'      \tab .     \tab    \tab indicates the parameter is not used.
 #' }
-#' **TABLE OF ARGUMENTS BY SCALING FUNCTION**
+#' This next table shows which scaling parameters are expected in the list argument `params` for each scaling function
+#' **TABLE OF SCALING PARAMETERS BY SCALING FUNCTION**
 #' \tabular{llllllllllllllll}{
 #'      \tab **Argument** \tab    \tab **`lh`**      \tab    \tab **`pw`**      \tab    \tab **`pp`**      \tab    \tab **`pm`**      \tab    \tab **`ps`**      \tab    \tab **`ms`**      \tab    \tab **`arc`**     \cr
 #'      \tab `tau`        \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^1 } \tab    \tab req\eqn{ ^3 } \cr
@@ -23,8 +23,8 @@
 #'      \tab `hoss`       \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
 #'      \tab `p.loss`     \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \cr
 #'      \tab `p.loss`     \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \cr
-#'      \tab `tau.min`    \tab    \tab opt           \tab    \tab opt           \tab    \tab opt           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
-#'      \tab `tau.max`    \tab    \tab opt           \tab    \tab opt           \tab    \tab opt           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
+#'      \tab `tau.min`    \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
+#'      \tab `tau.max`    \tab    \tab req           \tab    \tab req           \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
 #'      \tab `tau0`       \tab    \tab .             \tab    \tab req\eqn{ ^5 } \tab    \tab .             \tab    \tab req\eqn{ ^6 } \tab    \tab req\eqn{ ^6 } \tab    \tab .             \tab    \tab req\eqn{ ^6 } \cr
 #'      \tab `s0`         \tab    \tab .             \tab    \tab req\eqn{ ^5 } \tab    \tab .             \tab    \tab req\eqn{ ^6 } \tab    \tab req\eqn{ ^6 } \tab    \tab .             \tab    \tab req\eqn{ ^6 } \cr
 #'      \tab `tau1`       \tab    \tab .             \tab    \tab .             \tab    \tab req           \tab    \tab .             \tab    \tab .             \tab    \tab .             \tab    \tab .             \cr
@@ -44,34 +44,31 @@
 #' \cr\eqn{ ^{ 4. } } Must be the value `'x'`.
 #' \cr\eqn{ ^{ 5. } } Must be numeric vectors of the same length.
 #' \cr\eqn{ ^{ 6. } } Must be numeric scalars.
+#' @param method Character scalar scaling method from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where `'lh'` indicates `'loss-hoss'`, `'pw'` indicates `'piecewise'`, `'pp'` indicates `'point-point'`, `'pm'` indicates `'point-mean'`, `'ps'` indicates `'point-sd'`, `'ms'` indicates `'mean-sd'`, and `'arc'` indicates `'arcsin'`. Note that method `'arcsin'` is implemented only for `model = 'CTT'`.
 #' @param tau Numeric vector of values on the underlying score scale, or \eqn{ \tau }. Must be on the total raw score scale for the `'arcsine'` scaling method.
 #' @param tau.lab Character scalar name of the variable used as \eqn{ \tau }. Must be a value from from `c('x', 't', 'e')` for \eqn{ x } (total raw score), theta-hat \eqn{ \hat{ \theta } }, or \eqn{ E \left( \hat{ \theta } | x \right) }, respectively. Must be `'x'` for the `'arcsine'` scaling method.
-#' @param loss,hoss For the `'loss-hoss'` and `'piecewise'` scaling methods, the lowest and highest observable scaled score values on the reporting scale, respectively. Must be `NULL` for all other methods.
-#' @param p.loss,p.hoss For the `'loss-hoss'`, `'piecewise'`, `'point-point'`, `'point-mean'`, and, `'point-sd'` scaling methods, proportional degree for capping and/or expanding reportable scaled score values on the low and top end, respectively. Must be `NULL` for all other methods. See the sections *mapping `loss` onto \eqn{ \tau }* and *mapping `hoss` onto \eqn{ \tau }* for details.
-#' @param tau.min,tau.max For the `'loss-hoss'`, `'piecewise'`, and `'point-point'` scaling methods, may be `NULL` or may be supplied to specify the theoretical minimum and maximum values of underlying scores. Must be `NULL` for all other methods.
-#' @param tau0,s0 For the `'piecewise'` scaling method, numeric vector of scale anchoring points on the underlying score scale and the reporting scale, respectively (must be of the same length). For the `'point-mean'` and `'point-sd'` scaling methods, numeric scalar anchoring point on the underlying score scale and the reporting score scale, respectively. Must be `NULL` for all other methods.
-#' @param tau1,tau2 For the `'point-point'` scaling method, numeric scalar anchoring points on the underlying score scale (`tau1` and `tau2`) or the reporting scale (`s1` and `s2`). Must be `NULL` for all other methods.
-#' @param s.mn For the `'point-mean'` and `'mean-sd'` scaling methods, the target mean of the reporting scale. Must be `NULL` for all other methods.
-#' @param s.sd For the `'point-sd'` and `'mean-sd'` scaling methods, the target standard deviation of the reporting scale. Must be `NULL` for all other methods.
-#' @param n.sd.loss,n.sd.hoss For the `'mean-sd'` scaling method, the numbers of standard deviations below and above the mean where the LOSS and HOSS should be located. Must be `NULL` for all other methods.
-#' @param s.sem For the `'arcsine'` scaling method, the target standard error of measurement on the reporting scale. Must be `NULL` for all other methods.
-#' @param K For the `'arcsine'` scaling method, the maximum total raw score. Must be `NULL` for all other methods.
+#' @param params A name list of scaling parameters.
 #' @inheritSection tau_loss Mapping `loss` onto `tau`
 #' @inheritSection tau_loss Mapping `hoss` onto `tau`
 #' @return The return value of the inferred scaling method. See \code{\link{scale_loss_hoss}},  \code{\link{scale_piecewise}},  \code{\link{scale_point_point}},  \code{\link{scale_point_mean}},  \code{\link{scale_point_sd}},  \code{\link{scale_mean_sd}},  \code{\link{scale_arcsin}}.
 #' @export
-scale_tau <- function(tau, tau.lab, loss = NULL, hoss = NULL, p.loss = NULL, p.hoss = NULL, tau.min = NULL, tau.max = NULL, tau0 = NULL, tau1 = NULL, tau2 = NULL, s0 = NULL, s1 = NULL, s2 = NULL, s.mn = NULL, s.sd = NULL, s.sem = NULL, n.sd.loss = NULL, n.sd.hoss = n.sd.loss, K = NULL) {
-  mets <- base::list(lh = ptp::lh, pw = ptp::pw, pp = ptp::pp, pm = ptp::pm, ps = ptp::ps, ms = ptp::ms, arc = ptp::arc) # list of functions for calculating scaling parameters
-  met  <- NULL                                                                                                           # set the scaling method to NULL to start
-  for (i in 1:ptp::N(mets)) {                                                                                            # FOR each scaling method
-    fun   <- mets[[i]]                                                                                                   # : get its scaling function
-    args  <- base::formals(fun)                                                                                          # : get its arguments
-    match <- T                                                                                                           # : set match to TRUE to start
-    for (j in 1:ptp::N(args)) {if (base::missingArg(args[[i]])) {match <- F; break}}                                     # : FOR each argument: IF it is missing, not a match and break out of loop
-    if (match) {met <- base::names(mets)[i]; break}                                                                      # : IF a matching method has been found, break out of the loop
-  }                                                                                                                      # END FOR
-  ptp::fork(!base::is.null(met), base::do.call(fun, args), stop("Supplied arguments do not match any scaling method."))  # call the scaling function with the arguments that match its argument requirements
+scale_tau <- function(method, tau, tau.lab, params) {
+  method <- ptp:::update_method(method)
+  if      (method == "loss-hoss"  ) {ptp::scale_loss_hoss(  tau, tau.lab, params$loss, params$hoss,                                     params$p.loss, params$p.hoss, tau.min = params$tau.min, tau.max = params$tau.max)}
+  else if (method == "piecewise"  ) {ptp::scale_piecewise(  tau, tau.lab, params$tau0, params$s0  , params$loss     , params$hoss     , params$p.loss, params$p.hoss, tau.min = params$tau.min, tau.max = params$tau.max)}
+  else if (method == "point-point") {ptp::scale_point_point(tau, tau.lab, params$tau1, params$tau2, params$s1       , params$s2       , params$p.loss, params$p.hoss, tau.min = params$tau.min, tau.max = params$tau.max)}
+  else if (method == "point-mean" ) {ptp::scale_point_mean( tau, tau.lab, params$s.mn, params$s0  , params$tau0     ,                   params$p.loss, params$p.hoss                                                    )}
+  else if (method == "point-sd"   ) {ptp::scale_point_sd(   tau, tau.lab, params$s.sd, params$tau0, params$s0       ,                   params$p.loss, params$p.hoss                                                    )}
+  else if (method == "mean-sd"    ) {ptp::scale_mean_sd(    tau, tau.lab, params$s.mn, params$s.sd, params$n.sd.loss, params$n.sd.hoss                                                                                  )}
+  else if (method == "arcsin"     ) {ptp::scale_arcsin(     tau, tau.lab, params$K   , params$tau0, params$s0       , params$s.sem                                                                                      )}
 }
+# loss, hoss, p.loss, p.hoss
+# tau0, s0, loss, hoss, p.loss, p.hoss
+# tau1, tau2, s1, s2, p.loss, p.hoss
+# s.mn, s0, tau0, p.loss, p.hoss
+# s.sd, tau0, s0, p.loss, p.hoss
+# s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss
+# K, tau0, s0, s.sem
 
 #' @encoding UTF-8
 #' @family scaling
@@ -85,7 +82,7 @@ scale_tau <- function(tau, tau.lab, loss = NULL, hoss = NULL, p.loss = NULL, p.h
 #'   $ method    'loss-hoss'
 #'   $ tau       underlying score scale
 #'   $ A         slope scaling constant
-#'   $ B         intercept scaling constant.
+#'   $ B         intercept scaling constant
 #'   $ loss      value of argument [loss]
 #'   $ hoss      value of argument [hoss]
 #'   $ p.loss    value of argument [p.loss]
@@ -142,8 +139,6 @@ lh <- params_loss_hoss
 #' ```
 #'   $ method      'piecewise'
 #'   $ tau         underlying score scale
-#'   $ L           vector of [N+1] left-edge values of tau (by segment)
-#'   $ R           vector of [N+1] right-edge values of tau (by segment)
 #'   $ A           vector of [N+1] slope scaling constants
 #'   $ B           vector of [N+1] intercept scaling constants
 #'   $ s0          value of argument [s0]
@@ -156,6 +151,8 @@ lh <- params_loss_hoss
 #'   $ tau.max     value of argument [tau.max]
 #'   $ tau.loss    calculated value of [tau.loss]
 #'   $ tau.hoss    calculated value of [tau.hoss]
+#'   $ L           vector of [N+1] left-edge values of tau (by segment)
+#'   $ R           vector of [N+1] right-edge values of tau (by segment)
 #' ```
 #' @export
 piecewise_scaling_method <- function() {utils::help("piecewise_scaling_method", package = "ptp")}

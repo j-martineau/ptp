@@ -20,10 +20,12 @@ Copy the Complete Lookup Table or an Extract of the Lookup Table to the System C
 }
 \seealso{
 Other scaling_helpers: 
+\code{\link{default_scaling_params}()},
 \code{\link{g_of_tau}()},
 \code{\link{lookup_1pl}()},
 \code{\link{lookup_ctt}()},
 \code{\link{lookup_etx}()},
+\code{\link{scaling_params}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{tau_loss}()},

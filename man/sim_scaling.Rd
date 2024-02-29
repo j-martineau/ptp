@@ -177,9 +177,9 @@ sim_all_maps(
 
 \item{original}{A list containing a score scale resulting from a call to \code{sim_scale} or another call to \code{sim_twin}.}
 
-\item{d.mb}{\eqn{ \mu_{ \Delta b} }, or the mean of the distribution from which to draw random normal deviates to add to \code{original$knowns$b}.}
+\item{d.mb}{\eqn{ \mu_{ \Delta b} }, or the mean of the distribution from which to draw random normal deviates to add to item \eqn{ b }-parameters to construct a twin scale.}
 
-\item{d.sb}{\eqn{ \sigma_{ \Delta b }}, or the standard deviation of the distribution from which to draw random normal deviates to add to \code{original$knowns$b}.}
+\item{d.sb}{\eqn{ \sigma_{ \Delta b }}, or the standard deviation of the distribution from which to draw random normal deviates to add to item \eqn{ b }-parameters to construct a twin scale.}
 
 \item{models}{Character vector of psychometric models from \code{c('CTT', '\link[est_1PL]{1PL}', '\link[est_2PL]{2PL}', '\link[=est_ETX]{ETX}')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }. Converted to uppercase to make this argument case insensitive. Also accepts \code{1} and \code{'ONE'} for \code{'1PL'} and accepts \code{2} and \code{'TWO'} for \code{'2PL'}}
 

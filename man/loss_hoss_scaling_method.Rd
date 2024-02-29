@@ -49,7 +49,7 @@ A list of the following values
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method    'loss-hoss'
   $ tau       underlying score scale
   $ A         slope scaling constant
-  $ B         intercept scaling constant.
+  $ B         intercept scaling constant
   $ loss      value of argument [loss]
   $ hoss      value of argument [hoss]
   $ p.loss    value of argument [p.loss]

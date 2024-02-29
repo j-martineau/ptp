@@ -62,7 +62,7 @@ cmeans0 <- function(x) {base::colMeans(x, na.rm = T)}
 #' @param m Integer scalar indicating the highest power-moment to be calculated (and the length of the return value).
 #' @return A numeric vector of length `m`
 #' @export
-pwr_moms0 <- function(x, m) {
+power_moments0 <- function(x, m) {
   x <- x[!base::is.na(x)]
   n <- base::length(x)
   y <- NULL
@@ -72,7 +72,7 @@ pwr_moms0 <- function(x, m) {
 
 #' @rdname power_moms
 #' @export
-pwr_moms_from_freqs <- function(x, n, m) {
+power_moments_from_freqs <- function(x, n, m) {
   N <- base::sum(n)
   y <- NULL
   for (m in 1:m) {y <- base::c(y, base::sum(n * x ^ m) / N)}

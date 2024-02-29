@@ -1,11 +1,10 @@
 Package: ptp
 Type: Package
-Title: What the Package Does (Title Case)
+Title: Conduct Simulations, Analyses, and Build Graphics for the ETS Psychometric Training Program
 Version: 0.1.0
-Author: Who wrote it
-Maintainer: The package maintainer <yourself@somewhere.net>
-Description: More about what it does (maybe more than one line)
-    Use four spaces when indenting paragraphs within the Description.
+Author: person("Martineau", "Joseph", , "jmartineau@ets.org", role = c("aut", "cre))
+Maintainer: Joseph Martineau <jmartineau@ets.org>
+Description: Simulations and analyses for the CTT, IRT, and the scaling and equating courses.
 License: What license is it under?
 Encoding: UTF-8
 LazyData: true

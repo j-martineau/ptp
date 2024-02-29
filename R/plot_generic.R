@@ -42,6 +42,7 @@ plot_column <- function(test, x, var, n = NULL, title = NULL, sub = NULL, quiet 
 #' @param n Optional integer vector of length `length(x)` giving frequency observations (mapped to alpha opacity level if provided).
 #' @param shape Shape to use in plotting points.
 #' @param size Size to use in plotting points.
+#' @param alpha Numeric scalar alpha opacity level in the interval `(0, 1]`.
 #' @param x.lims Optional 2-element numeric vector of x-axis limits.
 #' @param y.lims Optional 2-element numeric vector of y-axis limits.
 #' @param show.leg Logical scalar indicating whether to draw a legend interpreting alpha transparency level according to values of `n` (ignored when `n = NULL`).
@@ -49,25 +50,25 @@ plot_column <- function(test, x, var, n = NULL, title = NULL, sub = NULL, quiet 
 #' @inheritParams plotting_args
 #' @return `NULL` if `return = F`, a ggplot object if `return = T`.
 #' @export
-plot_clean <- function(test, x, y, x.var, y.var, n = NULL, title = NULL, sub = NULL, show.leg = T, identity = F, quiet = F, dir = getwd(), sub.dir = NULL, shape = 1, size = 0.4, border = "black", cex = 1, x.lims = NULL, y.lims = NULL, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {ptp::say("Build scatterplot of ", base::tolower(x.var), " vs. ", base::tolower(y.var))}                          # user update
-  title <- ptp::fork(base::is.null(title), ptp::p0("Relationship of ", x.var, " and ", y.var), title)                           # build plot title
-  col <- ptp::ptp_colors(1)                                                                                                     # first color in the ptp palette
-  if (base::is.null(n)) {                                                                                                       # IF frequencies are not provided
-    data <- base::data.frame(x = x, y = y)                                                                                      # : store x and y
-    p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                     # : initialize a plot
-    if (identity) {p <- ptp::add_identity(p, x, y, x.var, y.var)}                                                               # : plot an identity line if requested
-    p <- p + ggplot2::geom_point(shape = shape, size = size, color = col, alpha = 0.5, na.rm = T)                               # : add a point geom to the plot
-  } else {                                                                                                                      # ELSE
-    data <- base::data.frame(x = x, y = y)                                                                                      # : store x, y, and frequencies as a data.frame
-    p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y, alpha = n))                                          # : initialize a plot
-    if (identity) {p <- ptp::add_identity(p, x, y, x.var, y.var)}                                                               # : plot an identity line if requested
-    p <- p + ggplot2::geom_point(shape = shape, size = size, color = col, show.legend = base::c(n = show.leg), na.rm = T)       # : add a point geom to the plot
-    p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                                # : set the minimum transparency 65%
-  }                                                                                                                             # END IF
-  if (!base::is.null(x.lims)) {p <- p + ggplot2::xlim(x.lims)}                                                                  # add x-axis limits, if requested
-  if (!base::is.null(y.lims)) {p <- p + ggplot2::ylim(y.lims)}                                                                  # add y-axis limits, if requested
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = x.var, y.lab = y.var, border = border, cex = cex)      # polish the plot appearance
+plot_clean <- function(test, x, y, x.var, y.var, n = NULL, title = NULL, sub = NULL, show.leg = T, identity = F, quiet = F, shape = 1, size = 0.4, alpha = 1, border = "black", cex = 1, x.lims = NULL, y.lims = NULL) {
+  if (!quiet) {ptp::say("Build scatterplot of ", base::tolower(x.var), " vs. ", base::tolower(y.var))}                                   # user update
+  title <- ptp::fork(base::is.null(title), ptp::p0("Relationship of ", x.var, " and ", y.var), title)                                    # build plot title
+  col <- ptp::ptp_colors(1)                                                                                                              # first color in the ptp palette
+  if (base::is.null(n)) {                                                                                                                # IF frequencies are not provided
+    data <- base::data.frame(x = x, y = y)                                                                                               # : store x and y
+    p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                              # : initialize a plot
+    if (identity) {p <- ptp::add_identity(p, x, y, x.var, y.var)}                                                                        # : plot an identity line if requested
+    p <- p + ggplot2::geom_point(shape = shape, size = size, color = col, alpha = 0.5, na.rm = T)                                        # : add a point geom to the plot
+  } else {                                                                                                                               # ELSE
+    data <- base::data.frame(x = x, y = y)                                                                                               # : store x, y, and frequencies as a data.frame
+    p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y, alpha = n))                                                   # : initialize a plot
+    if (identity) {p <- ptp::add_identity(p, x, y, x.var, y.var)}                                                                        # : plot an identity line if requested
+    p <- p + ggplot2::geom_point(shape = shape, size = size, color = col, alpha = alpha, show.legend = base::c(n = show.leg), na.rm = T) # : add a point geom to the plot
+    p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                                         # : set the minimum transparency 65%
+  }                                                                                                                                      # END IF
+  if (!base::is.null(x.lims)) {p <- p + ggplot2::xlim(x.lims)}                                                                           # add x-axis limits, if requested
+  if (!base::is.null(y.lims)) {p <- p + ggplot2::ylim(y.lims)}                                                                           # add y-axis limits, if requested
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = x.var, y.lab = y.var, border = border, cex = cex)               # polish the plot appearance
 }
 
 #' @encoding UTF-8
@@ -77,14 +78,14 @@ plot_clean <- function(test, x, y, x.var, y.var, n = NULL, title = NULL, sub = N
 #' @inheritParams plot_clean
 #' @return `NULL` if `return = F`, a ggplot object if `return = T`.
 #' @export
-plot_busy <- function(test, x, y, x.var, y.var, title = NULL, sub = NULL, identity = F, quiet = F, dir = getwd(), sub.dir = NULL, border = "black", cex = 1, x.lims = NULL, y.lims = NULL, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+plot_busy <- function(test, x, y, x.var, y.var, title = NULL, sub = NULL, identity = F, quiet = F, alpha = 0.3, border = "black", cex = 1, x.lims = NULL, y.lims = NULL) {
   if (!quiet) {ptp::say("Build scatterplot of ", base::tolower(x.var), " vs. ", base::tolower(y.var))}                     # user update
   title <- ptp::fork(base::is.null(title), ptp::p0("Relationship of ", x.var, " and ", y.var), title)                      # build plot title, conditionally
   data <- base::unique(base::data.frame(x = x, y = y))                                                                     # store x and y as a data frame
   col <- ptp::ptp_colors(1)                                                                                                # first color in the ptp palette
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                  # initialize a plot
   if (identity) {p <- ptp::add_identity(p, x, y, x.var, y.var)}                                                            # plot an identity line if requested
-  p <- p + ggplot2::geom_point(shape = ".", color = col, alpha = 0.3, na.rm = T)                                           # add a point geom to the plot
+  p <- p + ggplot2::geom_point(shape = ".", color = col, alpha = alpha, na.rm = T)                                           # add a point geom to the plot
   p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                             # set the minimum transparency 65%
   if (!base::is.null(x.lims)) {p <- p + ggplot2::xlim(x.lims)}                                                             # set the x-axis scale
   if (!base::is.null(y.lims)) {p <- p + ggplot2::ylim(y.lims)}                                                             # set the y-axis scale
@@ -100,7 +101,7 @@ plot_busy <- function(test, x, y, x.var, y.var, title = NULL, sub = NULL, identi
 #' @inheritParams plotting_args
 #' @return A `ggplot` plot object.
 #' @export
-plot_normality <- function(test, x, mn, sd, var, title = NULL, sub = NULL, quiet = F, dir = getwd(), sub.dir = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+plot_normality <- function(test, x, mn, sd, var, title = NULL, sub = NULL, quiet = F, border = "black", cex = 1) {
   if (!quiet) {ptp::say("Build PP and QQ normality QC plots for ", base::tolower(var))}                                  # user update
   colors   <- ptp::ptp_colors(2)                                                                                         # first two colors in the ptp palette
   x        <- base::sort(x)                                                                                              # sort low to high
@@ -139,7 +140,7 @@ plot_normality <- function(test, x, mn, sd, var, title = NULL, sub = NULL, quiet
 #' @inheritParams plotting_args
 #' @return A `ggplot` plot object.
 #' @export
-plot_density <- function(test, x, var, title = NULL, sub = NULL, quiet = F, dir = getwd(), sub.dir = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, return = T) {
+plot_density <- function(test, x, var, title = NULL, sub = NULL, quiet = F, border = "black", cex = 1) {
   if (!quiet) {ptp::say("Build estimated density plot for ", base::tolower(var))}                                        # user update
   col   <- ptp::ptp_colors(1)                                                                                            # first color in the ptp palette
   data  <- stats::density(ptp::atoms(x), na.rm = T)                                                                      # estimate the density
@@ -161,7 +162,7 @@ plot_density <- function(test, x, var, title = NULL, sub = NULL, quiet = F, dir 
 #' @inheritParams plotting_args
 #' @return `NULL` (called for side effect of printing and/or saving a plot).
 #' @export
-plot_freq_smooth <- function(test, x, n, var, m = 4, n.smooth = NULL, title = NULL, sub = NULL, quiet = F, dir = getwd(), sub.dir = NULL, border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, return = T) {
+plot_freq_smooth <- function(test, x, n, var, m = 4, n.smooth = NULL, title = NULL, sub = NULL, quiet = F, border = "black", cex = 1) {
   if (!quiet) {ptp::say("Build raw and smoothed frequency plot for ", base::tolower(var))}                                # user update
   colors <- ptp::ptp_colors(2)                                                                                            # first two colors in ptp palette
   title <- ptp::fork(base::is.null(title), ptp::p0("Raw and Smoothed Frequency Distribution of ", var), title)            # build plot title

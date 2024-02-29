@@ -46,23 +46,28 @@ xpl_tcc(t, b, a = NULL, c = NULL, D = 1.702)
 \description{
 This family of functions calculates basic 1PL, 2PL, or 3PL quantities for \eqn{ n_p } persons and \eqn{ n_i } items from a vector of \eqn{ n_p } person train (\eqn{ \theta }) values, a vector of \eqn{n_i} item difficulty (\eqn{ b }) values, an optional vector of \eqn{n_i} item discrimination (\eqn{ a }) values, and an optional vector of \eqn{n_i} pseudo-guessin (\eqn{ c }) values.
 \cr\cr The 1-parameter logistic (1PL) IRT model is parameterized as \eqn{ P \left( X_{ ij } = 1 | \theta_j, b_i \right) = 1 / \left( 1 + e^{ -D \left( \theta_j - b_i \right) } \right) } where
+
 \tabular{lrll}{
    \tab \eqn{ X_{ ij } } \tab    \tab is person \eqn{ j }'s score on item \eqn{ i }, \cr
    \tab \eqn{ \theta_j } \tab    \tab is person \eqn{ j }'s latent trait parameter,  \cr
    \tab \eqn{ b_i      } \tab    \tab is item \eqn{ i }'s difficulty parameter, and  \cr
-   \tab \eqn{ D        } \tab    \tab is a scaling parameter (either \eqn{ 1 } or \eqn{ 1.702 } where a value of
-\eqn{ 1.702 } ensures that a logistic IRT model closely approximates an IRT
-model based on the normal ogive).
+   \tab \eqn{ D        } \tab    \tab is a scaling parameter (either \eqn{ 1 } or \eqn{ 1.702 } where a value of \eqn{ 1.702 } ensures that a logistic IRT model closely approximates an IRT model based on the normal ogive).
 }
+
 The 2-parameter logistic (2PL) IRT model is parameterized as \eqn{ P \left( X_{ ij } = 1 | \theta_j, b_i, a_i \right) = 1 / \left( 1 + e^{ -D a_i \left( \theta_j - b_i \right) } \right) } where
+
 \tabular{lrll}{
    \tab \eqn{ a_i } \tab    \tab is item \eqn{ i }'s discrimination parameter
 }
+
 When \eqn{ a_i = 1 }, the 2PL IRT model resolves to the 1PL IRT model.
+
 \cr\cr The 3-parameter logistic (2PL) IRT model is parameterized as \eqn{ P \left( X_{ ij } = 1 | \theta_j, b_i, a_i, c_i \right) = c_i + \left( 1 - c_i \right) / \left( 1 + e^{ -D a_i \left( \theta_j - b_i \right) } \right) } where
+
 \tabular{lrll}{
    \tab \eqn{ c_i } \tab    \tab is item \eqn{ i }'s pseudo-guessing parameter (which might rather be thought of as some combination of item guessability and the sample mean examinee propensity to guess).
 }
+
 When \eqn{ c_i = 0 }, the 3PL IRT model resolves to the 2PL IRT model.
 \subsection{Item Characteristic Curve (ICC)}{
 
@@ -75,7 +80,7 @@ Item \eqn{ i }'s 1PL ICC is simply \eqn{ P_i \left( \theta \right) = P \left( X_
 
 \subsection{Item Information Function (IIF)}{
 
-Item \eqn{ i }' 1PL IIF is \eqn{ I_i \left( \theta \right) = P_i \left( \theta, \right) Q_i \left( \theta, \right) } where \eqn{ Q_i \left( \theta \right) = 1 - P_i \left( \theta \right)}
+Item \eqn{ i }'s 1PL IIF is \eqn{ I_i \left( \theta \right) = P_i \left( \theta \right) Q_i \left( \theta \right) } where \eqn{ Q_i \left( \theta \right) = 1 - P_i \left( \theta \right)}
 \cr
 \cr Its 2PL IIF is \eqn{ I_i \left( \theta \right) = D^2 a_i^2 P_i \left( \theta \right) Q_i \left( \theta \right) }.
 \cr
@@ -94,7 +99,7 @@ A TIF is calculated for a collection of items as \eqn{ I \left( \theta \right) =
 
 \subsection{Conditional Standard Error of Measurement (CSEM) Curve}{
 
-A test's CSEM curve is calculated as \eqn{ CSEM \left( \theta \right) = 1 / \sqrt{ I \left( \theta \right) } }.
+A test's CSEM curve is calculated as \eqn{ SE \left( \theta \right) = 1 / \sqrt{ I \left( \theta \right) } }.
 }
 }
 \section{Functions}{

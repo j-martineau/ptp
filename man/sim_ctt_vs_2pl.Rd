@@ -92,7 +92,7 @@ Simulates 2PL model data, estimates a 2PL model, calculates item statistics, bui
 Other ctt_mc: 
 \code{\link{analyze_ctt_mc}()},
 \code{\link{plot_ctt_mc_analysis}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_mc_equipercentile_equate}()},
 \code{\link{sim_ctt_mc_test}()}
 
 Other ctt_vs_2pl: 

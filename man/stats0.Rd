@@ -49,6 +49,6 @@ Calculate min, max, mean, variance, standard deviation, sum, correlation, row su
 }
 \seealso{
 Other stats: 
-\code{\link{pwr_moms0}()}
+\code{\link{power_moments0}()}
 }
 \concept{stats}

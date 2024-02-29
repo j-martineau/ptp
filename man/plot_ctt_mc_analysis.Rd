@@ -58,7 +58,7 @@ Default values of the arguments \code{h} and \code{w} assume plots should fit on
 \seealso{
 Other ctt_mc: 
 \code{\link{analyze_ctt_mc}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_mc_equipercentile_equate}()},
 \code{\link{sim_ctt_mc_test}()},
 \code{\link{sim_ctt_vs_2pl}()}
 }

@@ -28,9 +28,11 @@ where \eqn{ K } is the maximum total raw score.
 \seealso{
 Other scaling_helpers: 
 \code{\link{clip_lookup}()},
+\code{\link{default_scaling_params}()},
 \code{\link{lookup_1pl}()},
 \code{\link{lookup_ctt}()},
 \code{\link{lookup_etx}()},
+\code{\link{scaling_params}()},
 \code{\link{score_map}()},
 \code{\link{tau2u}()},
 \code{\link{tau_loss}()},

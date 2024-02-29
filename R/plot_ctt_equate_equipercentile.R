@@ -8,7 +8,7 @@
 #' @inheritParams plotting_args
 #' @return `NULL` (called for the side effect of building and saving plots)
 #' @export
-plot_ctt_eqp_equate <- function(test, abb, x, quiet = F, dir = getwd(), sub.dir = "Equipercentile_Equating", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
+plot_ctt_equate_equipercentile <- function(test, abb, x, quiet = F, dir = getwd(), sub.dir = "Equipercentile_Equating", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
   if (!quiet) {ptp::say("Build and process equipercentile equating plots")}                                                    # user update
   suffs  <- ptp::p0(".", base::c("raw", ptp::p0("m", 2:x$m)))                                                                   # variable suffixes
   exX    <- ggplot2::expansion(mult = 0.02, add = 0)                                                                            # x-axis expansion for ggplot
@@ -51,14 +51,14 @@ plot_ctt_eqp_equate <- function(test, abb, x, quiet = F, dir = getwd(), sub.dir 
     nr  <- base::nrow(d)                                                                                                        # # number of data rows
     d   <- tibble::tibble(x = base::rep(d$x, times = nm), y = ptp::atoms(d[ , nvars]),                                          # # x = [x]s, y = frequencies,
                           `Degree of\nLoglinear\nPresmoothing` = base::rep(mLab, each = nr))                                    # #   ...other aes = degree of smoothing
-    p   <- ggplot2::ggplot(d , ggplot2::aes(x = x, y = y, color    = `Degree of\nLoglinear\nPresmoothing`,                      # # init the plot, set color aesthetic
+    p   <- ggplot2::ggplot(d , ggplot2::aes(x = x, y = y, color = `Degree of\nLoglinear\nPresmoothing`,                         # # init the plot, set color aesthetic
                                             shape    = `Degree of\nLoglinear\nPresmoothing`,                                    # #   ...and shape aesthetic
                                             linetype = `Degree of\nLoglinear\nPresmoothing`))                                   # #   ...and linetype aesthetic
     p <- p + ggplot2::geom_point(size = 1.25, stroke = 0.3, na.rm = T)                                                          # # add a point geometry
     p <- p + ggplot2::geom_line(linewidth = 0.4, na.rm = T)                                                                     # # add a line geometry
     p <- p + ggplot2::scale_x_continuous(name = xLab, breaks = xbrks, limits = xlims, expand = exX)                             # # set the x-axis scale
     p <- p + ggplot2::scale_y_continuous(name = yLab, breaks = nbrks, limits = nlims, expand = exY)                             # # set the y-axis scale
-    p <- p + ggplot2::scale_color_manual(values = ptp::ptp_colors(nm))                                                          # # set the color scale
+    p <- p + ggplot2::scale_color_manual(values = base::c("black", ptp::ptp_colors(nm - 1)))                                    # # set the color scale
     p <- p + ggplot2::scale_linetype_manual(values = base::c(0, ptp::ptp_linetypes(nm - 1)))                                    # # set the linetype scale
     p <- p + ggplot2::scale_shape_manual(values = base::c(ptp::ptp_shapes(1), base::rep(NA, nm - 1)),                           # # set the shape scale
                                          guide  = ggplot2::guide_legend(override.aes = base::list(size = 1)))                   # #   ...and override the size in the legend
@@ -81,7 +81,7 @@ plot_ctt_eqp_equate <- function(test, abb, x, quiet = F, dir = getwd(), sub.dir 
     p <- p + ggplot2::geom_line(linewidth = 0.4, na.rm = T)                                                                     # # add a line geometry
     p <- p + ggplot2::scale_x_continuous(name = xLab, breaks = xbrks, limits = xlims, expand = exX)                             # # set the x-axis scale
     p <- p + ggplot2::scale_y_continuous(name = yLab, breaks = pbrks, limits = plims, expand = exY)                             # # set the y-axis scale
-    p <- p + ggplot2::scale_color_manual(values = ptp::ptp_colors(nm))                                                          # # set the color scale
+    p <- p + ggplot2::scale_color_manual(values = base::c("black", ptp::ptp_colors(nm - 1)))                                    # # set the color scale
     p <- p + ggplot2::scale_linetype_manual(values = base::c(0, ptp::ptp_linetypes(nm - 1)))                                    # # set the linetype scale
     p <- p + ggplot2::scale_shape_manual(values = base::c(ptp::ptp_shapes(1), base::rep(NA, nm - 1)),                           # # set the shape scale
                                          guide  = ggplot2::guide_legend(override.aes = base::list(size = 1)))                   # #   ...and override the size in the legend
@@ -129,7 +129,7 @@ plot_ctt_eqp_equate <- function(test, abb, x, quiet = F, dir = getwd(), sub.dir 
     p <- p + ggplot2::geom_line(linewidth = 0.4, na.rm = T)                                                                     # # add a point geometry
     p <- p + ggplot2::scale_x_continuous(name = xLab, breaks = xbrks, limits = xlims, expand = exX)                             # # set the x-axis scale
     p <- p + ggplot2::scale_y_continuous(name = yLab, breaks = xbrks, limits = xlims, expand = exX)                             # # set the y-axis scale
-    p <- p + ggplot2::scale_color_manual(values = ptp::ptp_colors(nm))                                                          # # set the color scale
+    p <- p + ggplot2::scale_color_manual(values = base::c("black", ptp::ptp_colors(nm - 1)))                                    # # set the color scale
     p <- p + ggplot2::scale_linetype_manual(values = base::c(0, ptp::ptp_linetypes(nm - 1)))                                    # # set the linetype scale
     p <- p + ggplot2::scale_shape_manual(values = base::c(ptp::ptp_shapes(1), base::rep(NA, nm - 1)),                           # # set the shape scale
                                          guide  = ggplot2::guide_legend(override.aes = base::list(size = 1)))                   # #   ...and override the size in the legend

@@ -204,7 +204,7 @@ See other functions for how rates \code{n.rate} and \code{o.rate} are generated 
 Other ctt_mc: 
 \code{\link{analyze_ctt_mc}()},
 \code{\link{plot_ctt_mc_analysis}()},
-\code{\link{sim_ctt_mc_eqp_equate}()},
+\code{\link{sim_ctt_mc_equipercentile_equate}()},
 \code{\link{sim_ctt_vs_2pl}()}
 }
 \concept{ctt_mc}

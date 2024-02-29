@@ -28,9 +28,9 @@ even_cs(n = 7, min.c = 0, max.c = 0.4)
 
 \item{max.b}{The maximum value of \eqn{ b } to generate (generated values are evenly spaced in the interval \verb{[-max.b, max.b]}).}
 
-\item{min.a, max.a}{The minimum and maximum values of \qn{ a } to generate evenly spaced in the interval ``\link{min.a, max.a}.}
+\item{min.a, max.a}{The minimum and maximum values of \eqn{ a } to generate evenly spaced in the interval \verb{[min.a, max.a]}.}
 
-\item{min.c, max.c}{The minimum and maximum values of \qn{ c } to generate evenly spaced in the interval ``\link{min.c, max.c}.}
+\item{min.c, max.c}{The minimum and maximum values of \eqn{ c } to generate evenly spaced in the interval \verb{[min.c, max.c]}.}
 }
 \description{
 Simulates even spaced \eqn{ \theta }-, \eqn{ b }-, \eqn{ a }-, or \eqn{ c }-parameters.
