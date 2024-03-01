@@ -32,7 +32,7 @@ plot_column <- function(test, x, var, n = NULL, title = NULL, sub = NULL, quiet 
   col <- ptp::ptp_colors(1)                                                                                              # first color in the ptp palette
   p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                                # initialize a plot
   p <- p + ggplot2::geom_col(color = col, fill = scales::alpha(col, 0.25), linewidth = 0.15, na.rm = T)                  # add a column geom to the plot
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = var, y.lab = ylab, border = border, cex = cex)  # polish and return the plot
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, sub = sub, x.lab = var, y.lab = ylab, border = border, cex = cex)  # polish and return the plot
 }
 
 #' @encoding UTF-8
@@ -68,7 +68,7 @@ plot_clean <- function(test, x, y, x.var, y.var, n = NULL, title = NULL, sub = N
   }                                                                                                                                      # END IF
   if (!base::is.null(x.lims)) {p <- p + ggplot2::xlim(x.lims)}                                                                           # add x-axis limits, if requested
   if (!base::is.null(y.lims)) {p <- p + ggplot2::ylim(y.lims)}                                                                           # add y-axis limits, if requested
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = x.var, y.lab = y.var, border = border, cex = cex)               # polish the plot appearance
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, sub = sub, x.lab = x.var, y.lab = y.var, border = border, cex = cex)               # polish the plot appearance
 }
 
 #' @encoding UTF-8
@@ -89,7 +89,7 @@ plot_busy <- function(test, x, y, x.var, y.var, title = NULL, sub = NULL, identi
   p <- p + ggplot2::scale_alpha_continuous(range = c(0.35, 1))                                                             # set the minimum transparency 65%
   if (!base::is.null(x.lims)) {p <- p + ggplot2::xlim(x.lims)}                                                             # set the x-axis scale
   if (!base::is.null(y.lims)) {p <- p + ggplot2::ylim(y.lims)}                                                             # set the y-axis scale
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = x.var, y.lab = y.var, border = border, cex = cex) # polish and return the plot
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, sub = sub, x.lab = x.var, y.lab = y.var, border = border, cex = cex) # polish and return the plot
 }
 
 #' @encoding UTF-8
@@ -130,7 +130,7 @@ plot_normality <- function(test, x, mn, sd, var, title = NULL, sub = NULL, quiet
   p <- p + ggplot2::geom_abline(slope = 1, intercept = 0, color = "white", linewidth = 0.75)                             # draw an identity reference line in dark blue
   p <- p + ggplot2::geom_abline(slope = 1, intercept = 0, color = colors[2], linewidth = 0.25)                           # draw an identity reference line in dark blue
   p <- p + ggplot2::facet_wrap(facets = ggplot2::vars(type), ncol = 2, scales = "free")                                  # facet the plot with two columns, allowing axis limits to vary by facet
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = xLab, y.lab = yLab, border = border, cex = cex) # polish and return the plot
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, sub = sub, x.lab = xLab, y.lab = yLab, border = border, cex = cex) # polish and return the plot
 }
 
 #' @encoding UTF-8
@@ -149,7 +149,7 @@ plot_density <- function(test, x, var, title = NULL, sub = NULL, quiet = F, bord
   title <- ptp::fork(base::is.null(title), ptp::p0("Estimated Density of ", var), title)                                 # build plot title
   p     <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(x = x, y = y))                                            # initialize a plot
   p     <- p + ggplot2::geom_area(color = col, fill = scales::alpha(col, 0.25), na.rm = T)                               # add a point geom to the plot
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = var, y.lab = yLab, border = border, cex = cex)  # polish and return the plot
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, sub = sub, x.lab = var, y.lab = yLab, border = border, cex = cex)  # polish and return the plot
 }
 
 #' @encoding UTF-8
@@ -175,5 +175,5 @@ plot_freq_smooth <- function(test, x, n, var, m = 4, n.smooth = NULL, title = NU
   p <- p + ggplot2::geom_col(color = colors[1], fill = scales::alpha(colors[1], 0.25), linewidth = 0.15, na.rm = T)       # add a column geom to the plot
   p <- p + ggplot2::annotate(geom = "line", x = x$x, y = x$n.smooth, color = "white"  , linewidth = 1.5)                  # add a wide white background smoothed curve
   p <- p + ggplot2::annotate(geom = "line", x = x$x, y = x$n.smooth, color = colors[2], linewidth = 0.5)                  # add a narrow, non-white foreground smoothed curve
-  ptp::polish_plot(p, quiet = quiet, test = test, title = title, x.lab = var, y.lab = ylab, border = border, cex = cex)   # polish and return the plot
+  ptp::polish_plot(p, quiet = quiet, test = test, title = title, sub = sub, x.lab = var, y.lab = ylab, border = border, cex = cex)   # polish and return the plot
 }

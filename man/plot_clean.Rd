@@ -17,18 +17,13 @@ plot_clean(
   show.leg = T,
   identity = F,
   quiet = F,
-  dir = getwd(),
-  sub.dir = NULL,
   shape = 1,
   size = 0.4,
+  alpha = 1,
   border = "black",
   cex = 1,
   x.lims = NULL,
-  y.lims = NULL,
-  h = 6.5,
-  w = 6.5,
-  dev = "png",
-  dpi = 300
+  y.lims = NULL
 )
 }
 \arguments{
@@ -52,13 +47,11 @@ plot_clean(
 
 \item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
-\item{dir}{Character scalar directory in which to save files.}
-
-\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
-
 \item{shape}{Shape to use in plotting points.}
 
 \item{size}{Size to use in plotting points.}
+
+\item{alpha}{Numeric scalar alpha opacity level in the interval \verb{(0, 1]}.}
 
 \item{border}{\code{NA} or a character scalar color specification.}
 
@@ -67,12 +60,6 @@ plot_clean(
 \item{x.lims}{Optional 2-element numeric vector of x-axis limits.}
 
 \item{y.lims}{Optional 2-element numeric vector of y-axis limits.}
-
-\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
-
-\item{dev}{Character scalar plotting device to use for saving plot files.}
-
-\item{dpi}{Integer scalar dots per inch of resolution.}
 }
 \value{
 \code{NULL} if \code{return = F}, a ggplot object if \code{return = T}.

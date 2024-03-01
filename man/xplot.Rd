@@ -5,7 +5,10 @@
 \alias{xplot}
 \title{Remove All Plots from the Current Graphics Device}
 \usage{
-xplot()
+xplot(...)
+}
+\arguments{
+\item{...}{Optional plots to be rendered to the active graphical device.}
 }
 \value{
 \code{NULL} (called for the effect of clearing plots).

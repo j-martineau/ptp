@@ -11,6 +11,7 @@ plot_ctt_lin_equate_and_scale(
   abb,
   x,
   quiet = F,
+  alpha = 0.05,
   border = "black",
   cex = 1,
   dir = getwd(),
@@ -52,6 +53,7 @@ Plot the Results of a Classical Test Theory Linear Equating and Scaling Analysis
 }
 \seealso{
 Other equating_and_scaling: 
+\code{\link{plot_equating_map}()},
 \code{\link{sim_ctt_linear_equating_and_scaling}()}
 }
 \concept{equating_and_scaling}

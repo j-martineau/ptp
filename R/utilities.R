@@ -65,9 +65,16 @@ fdot <- function(lab, def, ...) {dots <- base::list(...); ptp::fork(lab %in% bas
 #' @encoding UTF-8
 #' @family utilities
 #' @title Remove All Plots from the Current Graphics Device
+#' @param ... Optional plots to be rendered to the active graphical device.
 #' @return `NULL` (called for the effect of clearing plots).
 #' @export
-xplot <- function() {grDevices::graphics.off()}
+xplot <- function(...) {
+  dots <- base::list(...)
+  grDevices::graphics.off()
+  if (!base::is.null(dots)) {base::print(dots)}
+  base::rm(x)
+  base::gc()
+}
 
 #' @encoding UTF-8
 #' @family utilities

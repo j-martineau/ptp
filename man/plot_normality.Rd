@@ -14,14 +14,8 @@ plot_normality(
   title = NULL,
   sub = NULL,
   quiet = F,
-  dir = getwd(),
-  sub.dir = NULL,
   border = "black",
-  cex = 1,
-  h = 6.5,
-  w = 6.5,
-  dev = "png",
-  dpi = 300
+  cex = 1
 )
 }
 \arguments{
@@ -41,19 +35,9 @@ plot_normality(
 
 \item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
 
-\item{dir}{Character scalar directory in which to save files.}
-
-\item{sub.dir}{Optional character scalar sub-directory in which to save files.}
-
 \item{border}{\code{NA} or a character scalar color specification.}
 
 \item{cex}{Numeric scalar multiplier for font size.}
-
-\item{h, w}{Numeric scalar plot height and width, respectively, in inches.}
-
-\item{dev}{Character scalar plotting device to use for saving plot files.}
-
-\item{dpi}{Integer scalar dots per inch of resolution.}
 }
 \value{
 A \code{ggplot} plot object.

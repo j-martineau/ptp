@@ -47,12 +47,12 @@ sim_ctt_lin_equate_and_scale_sg(
   mt = 0,
   st = 1,
   gt = 0,
-  rab = 0.7,
   mb = 0,
   sb = 1,
   gb = 0,
-  ma = 0,
-  sa = 0.2,
+  rab = NULL,
+  ma = NULL,
+  sa = NULL,
   D = 1.702,
   quiet = F,
   plot = T,
@@ -240,6 +240,7 @@ Simulate Data and Conduct a Linear, Total-Raw-Score Equating and Produce Scaled 
 }}
 \seealso{
 Other equating_and_scaling: 
-\code{\link{plot_ctt_linear_equating_and_scaling}}
+\code{\link{plot_ctt_linear_equating_and_scaling}},
+\code{\link{plot_equating_map}()}
 }
 \concept{equating_and_scaling}
