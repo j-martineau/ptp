@@ -27,9 +27,7 @@ plot_busy(
 
 \item{x, y}{Numeric vectors of equal length to be plotted.}
 
-\item{x.var}{Character scalar name of the variable to be plotted on the x-axis.}
-
-\item{y.var}{Character scalar name of the variable to be plotted on the y-axis.}
+\item{x.var, y.var}{Either a character scalar variable name or an expression for the variable name for use in the x-axis title and y-axis title, respectively. If either is an expression, \code{title} should not be \code{NULL} to avoid nonsensical variable names in the title.}
 
 \item{title}{Optional character scalar plot title.}
 

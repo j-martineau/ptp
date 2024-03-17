@@ -6,7 +6,7 @@
 #' @param c Optional numeric vector of \eqn{c}-parameters.
 #' @return Integer scalar.
 ni_xpl <- function(b, a = NULL, c = NULL) {
-  uni <- base::unique(base::c(ptp::N(b), ptp::N(a), ptp::N(c)))                                                          # unique numbers of item params
+  uni <- base::unique(base::c(ptp::N(b), ptp::N(a), ptp::N(c)))                                                          # unique numbers of item parameters
   nu  <- ptp::N(uni)                                                                                                     # length of the vector
   if (nu > 1) {                                                                                                          # IF there is more than one
     uni <- uni[uni != 0]                                                                                                 # : remove any zero lengths

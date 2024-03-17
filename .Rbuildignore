@@ -1,4 +1,5 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
-^\results$
-
+^scaling$
+^ctt_lin_equate_and_scale$
+^resources$

@@ -11,28 +11,28 @@
 #' @inheritParams plotting_args
 #' @return A list with the following structure:
 #' ```
-#'   $ t         A numeric vector of [np] known theta parameters
-#'   $ A         An [ni] x [no] matrix of option-specific known item a-parameters
-#'   $ B         An [ni] x [no] matrix of option-specific known item b-parameters
-#'   $ C         An [ni] x [no] matrix of option-specific known item c-parameters
-#'   $ options   A character vector of [no] response options (1)
-#'   $ keys      A character vector of [ni] keyed response options
-#'   $ R         An [np] x [ni] character item response matrix (see notes)
-#'   $ X         An [np] x [ni] 0/1 item score matrix (see notes).
-#'   $ settings  A named list containing the arguments to this function
-#'   $ problems  A list documenting any problem items (2)
-#'     $ r.rate    either [0] or a target non-reached response rate/proportion
-#'     $ o.rate    either [0] or a target omit response rate/proportion
-#'     $ nones     either [NULL] or a vector of item numbers without correct keys
-#'     $ miskeys   either [NULL] or a list with the following elements
-#'       $ item      a vector of miskeyed item numbers
-#'       $ key       a character vector of actual correct keys
-#'     $ doubles   either [NULL] or a list with the following elements
-#'       $ item      a vector of item numbers with two correct responses
-#'       $ foil      a character vector of second correct responses
-#'     $ tricky    either [NULL] or a list with the following elements
-#'       $ item      a vector of item numbers with some of top 20% choosing tricky foil
-#'       $ foil      a character vector of tricky/attractive foils
+#'   $ t              A numeric vector of [np] known theta parameters
+#'   $ A              An [ni] x [no] matrix of option-specific known item a-parameters
+#'   $ B              An [ni] x [no] matrix of option-specific known item b-parameters
+#'   $ C              An [ni] x [no] matrix of option-specific known item c-parameters
+#'   $ options        A character vector of [no] response options (1)
+#'   $ keys           A character vector of [ni] keyed response options
+#'   $ R              An [np] x [ni] character item response matrix (see notes)
+#'   $ X              An [np] x [ni] 0/1 item score matrix (see notes).
+#'   $ sim.settings   A named list containing simulation setting arguments
+#'   $ problems       A list documenting any problem items (2)
+#'     $ r.rate         either [0] or a target non-reached response rate/proportion
+#'     $ o.rate         either [0] or a target omit response rate/proportion
+#'     $ nones          either [NULL] or a vector of item numbers without correct keys
+#'     $ miskeys        either [NULL] or a list with the following elements
+#'       $ item           a vector of miskeyed item numbers
+#'       $ key            a character vector of actual correct keys
+#'     $ doubles        either [NULL] or a list with the following elements
+#'       $ item           a vector of item numbers with two correct responses
+#'       $ foil           a character vector of second correct responses
+#'     $ tricky         either [NULL] or a list with the following elements
+#'       $ item           a vector of item numbers with some of top 20% choosing tricky foil
+#'       $ foil           a character vector of tricky/attractive foils
 #' ```
 #' \cr    NOTES
 #' \cr\cr `1.` Responses options are the first `no` uppercase letters. Omt (omitted) responses are coded as `'o'` and scored as `0`. NR (not reached) responses items are coded as `'n'` and scored as `0`.
@@ -98,7 +98,7 @@ sim_ctt_mc <- function(np = 20000, ni = 50, no = 4, m = 4, mt = 0, st = 1, gt = 
     }                                                                                                                    # : END FOR
   }                                                                                                                      # END FOR
   x <- ptp::rsums0(X)
-  y <- base::list(t = t, A = A, B = B, C = C, D = D, options = opts, keys = keys, R = R, X = X, x = x, settings = base::list(np = np, ni = ni, no = no, mt = mt, st = st, gt = gt, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb), problems = base::list(n.rate = 0, o.rate = 0, nones = NULL, miskeys = base::list(item = NULL, key = NULL), doubles = base::list(item = NULL, foil = NULL), tricky = base::list(item = NULL, foil = NULL)))
+  y <- base::list(t = t, A = A, B = B, C = C, D = D, options = opts, keys = keys, R = R, X = X, x = x, sim.settings = base::list(np = np, ni = ni, no = no, mt = mt, st = st, gt = gt, rab = rab, ma = ma, sa = sa, mb = mb, sb = sb, gb = gb), problems = base::list(n.rate = 0, o.rate = 0, nones = NULL, miskeys = base::list(item = NULL, key = NULL), doubles = base::list(item = NULL, foil = NULL), tricky = base::list(item = NULL, foil = NULL)))
   if (analyze) {ptp::analyze_ctt_mc(y, m = m, quiet = quiet, plot = plot, dir = dir, sub.dir = sub.dir, cex = cex, h = h, w = w, dev = dev, dpi = dpi)}
   y
 }
@@ -107,7 +107,7 @@ sim_ctt_mc <- function(np = 20000, ni = 50, no = 4, m = 4, mt = 0, st = 1, gt = 
 #' @export
 add_miskey <- function(x, quiet = F) {
   if (!quiet) {ptp::say("Miskey an item")}                                                                               # user update
-  items <- 1:x$settings$ni                                                                                               # vector of item numbers
+  items <- 1:x$sim.settings$ni                                                                                           # vector of item numbers
   bad   <- base::c(x$miskeys$item, x$nones, x$doubles$item, x$tricky$item, x$omits$item)                                 # vector of item numbers for items with existing problems
   ok    <- items[!(items %in% bad)]                                                                                      # items that do not have a problem
   if (ptp::N(ok) > 0) {                                                                                                  # IF there are any items without problems
@@ -126,14 +126,14 @@ add_miskey <- function(x, quiet = F) {
 #' @export
 add_none <- function(x, quiet = F) {
   if (!quiet) {ptp::say("Remove correct response from an item")}                                                         # user update
-  ni    <- x$settings$ni                                                                                                 # number of items
+  ni    <- x$sim.settings$ni                                                                                             # number of items
   items <- 1:ni                                                                                                          # vector of item numbers
   bad   <- base::c(x$miskeys$item, x$nones, x$doubles$item, x$tricky$item, x$omits$item)                                 # vector of item numbers for items with existing problems
   ok    <- items[!(items %in% bad)]                                                                                      # vector of item numbers for items without existing problems
   if (ptp::N(ok) > 0) {                                                                                                  # IF there are any items without problems
     i    <- base::sample(ok, 1)                                                                                          # : randomly select an OK item to add a problem to
-    np   <- x$settings$np                                                                                                # : number of items
-    no   <- x$settings$no                                                                                                # : number of response options per item
+    np   <- x$sim.settings$np                                                                                            # : number of items
+    no   <- x$sim.settings$no                                                                                            # : number of response options per item
     opts <- x$options                                                                                                    # : vector of possible response options
     t    <- x$t                                                                                                          # : get known person thetas
     ab   <- ptp::sim_ab(ni = no, quiet = quiet)                                                                          # : generate option-specific a- and b-params
@@ -169,8 +169,8 @@ add_none <- function(x, quiet = F) {
 #' @export
 add_double <- function(x, quiet = F) {
   if (!quiet) {ptp::say("Double key an item")}                                                                           # user update
-  ni    <- x$settings$ni                                                                                                 # number of items
-  np    <- x$settings$np                                                                                                 # number of persons
+  ni    <- x$sim.settings$ni                                                                                             # number of items
+  np    <- x$sim.settings$np                                                                                             # number of persons
   items <- 1:ni                                                                                                          # vector of item numbers
   opts  <- x$options                                                                                                     # vector of possible response options
   bad   <- base::c(x$miskeys$item, x$nones, x$doubles$item, x$tricky$item, x$omits$item)                                 # vector of item numbers for items with existing problems
@@ -205,7 +205,7 @@ add_double <- function(x, quiet = F) {
 #' @export
 add_tricky <- function(x, quiet = F) {
   if (!quiet) {ptp::say("Make an item foil attractive to top scorers")}                                                  # user update
-  items <- 1:x$settings$ni                                                                                               # vector of item numbers
+  items <- 1:x$sim.settings$ni                                                                                           # vector of item numbers
   opts  <- x$options                                                                                                     # vector of possible response options
   bad   <- base::c(x$miskeys$item, x$nones, x$doubles$item, x$tricky$item, x$omits$item)                                 # vector of item numbers for items with existing problems
   ok    <- items[!(items %in% bad)]                                                                                      # vector of item numbers for items without existing problems
@@ -233,8 +233,8 @@ add_tricky <- function(x, quiet = F) {
 add_omits <- function(x, o.rate = NULL, quiet = F) {
   if (x$problems$o.rate > 0) {base::stop("Omit codes were already added.")}
   if (!quiet) {ptp::say("Omit some responses")}                                                                          # user update
-  ni <- x$settings$ni                                                                                                    # number of items
-  np <- x$settings$np                                                                                                    # number of persons
+  ni <- x$sim.settings$ni                                                                                                # number of items
+  np <- x$sim.settings$np                                                                                                # number of persons
   pv <- ptp::cmeans0(x$X)                                                                                                # calculate item p-values
   if (base::is.null(o.rate)) {o.rate <- 0.01 + 0.01 * stats::runif(1)}                                                   # IF rate is not supplied, randomly generate a mean omit.rate
   o.rates <- ((1 - pv) ^ 2) * o.rate * (stats::runif(ni) ^ 6)                                                            # create a highly right skewed distribution of item-specific omit rates with stochastically higher omit rates for harder items
@@ -260,8 +260,8 @@ add_nrs <- function(x, n.rate = NULL, quiet = F) {
   if (x$problems$n.rate > 0) {base::stop("Not reached codes were already added.")}                                       # thrown an error if needed
   if (!quiet) {ptp::say("Enforce a consequential not-reached rate")}                                                     # user update
   if (base::is.null(n.rate)) {n.rate <- 0.1 + 0.1 * stats::runif(1)}                                                     # if rate is not supplied, randomly generate
-  ni    <- x$settings$ni                                                                                                 # number of items
-  np    <- x$settings$np                                                                                                 # number of persons
+  ni    <- x$sim.settings$ni                                                                                             # number of items
+  np    <- x$sim.settings$np                                                                                             # number of persons
   Y     <- 1 - x$X                                                                                                       # matrix of incorrect item score indicators
   y     <- ptp::rsums0(Y)                                                                                                # total of incorrect item scores by person
   ppNR  <- y / ni                                                                                                        # probability of having not-reached items per person
@@ -273,7 +273,7 @@ add_nrs <- function(x, n.rate = NULL, quiet = F) {
   niNR  <- base::pmax(0, base::pmin(ni, base::round(ppNR * ni)))                                                         # final integer numbers of not-reached items per person
   unNR  <- base::sort(base::unique(niNR[niNR != 0]))                                                                     # vector of unique numbers of not-reached items across persons
   for (nNR in unNR) {                                                                                                    # FOR each unique number of responses to mark as not reached for any given examinee
-    ptp::say(".")                                                                                                        # : minor user update
+    ptp::say()                                                                                                           # : minor user update
     rows <- base::which(niNR == nNR)                                                                                     # : index persons to be recoded
     if (ptp::N(rows) > 0) {                                                                                              # : IF there are any person records to be recoded
       keep <- ni - nNR                                                                                                   # : : number of item values to keep for those persons

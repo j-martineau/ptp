@@ -17,8 +17,8 @@ plot_clean(
   show.leg = T,
   identity = F,
   quiet = F,
-  shape = 1,
-  size = 0.4,
+  shape = 21,
+  size = 0.5,
   alpha = 1,
   border = "black",
   cex = 1,
@@ -31,11 +31,9 @@ plot_clean(
 
 \item{x, y}{Numeric vectors of equal length to be plotted.}
 
-\item{x.var}{Character scalar name of the variable to be plotted on the x-axis.}
+\item{x.var, y.var}{Either a character scalar variable name or an expression for the variable name for use in the x-axis title and y-axis title, respectively. If either is an expression, \code{title} should not be \code{NULL} to avoid nonsensical variable names in the title.}
 
-\item{y.var}{Character scalar name of the variable to be plotted on the y-axis.}
-
-\item{n}{Optional integer vector of length \code{length(x)} giving frequency observations (mapped to alpha opacity level if provided).}
+\item{n}{Optional integer vector of length \code{length(x)} giving frequency observations (mapped to point size if provided).}
 
 \item{title}{Optional character scalar plot title.}
 

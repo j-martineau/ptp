@@ -28,7 +28,7 @@ plot_column(
 
 \item{x}{Numeric vector whose frequencies are to be plotted.}
 
-\item{var}{Character scalar name of the variable to be plotted.}
+\item{var}{Either a character scalar variable name or an expression for the variable name for use in the x-axis title. If this is an expression, \code{title} should not be \code{NULL} to avoid nonsensical variable names in the plot title.}
 
 \item{n}{An optional vector of observation frequencies.}
 
@@ -51,6 +51,8 @@ plot_column(
 \item{dev}{Character scalar plotting device to use for saving plot files.}
 
 \item{dpi}{Integer scalar dots per inch of resolution.}
+
+\item{var.plain}{An optional character vector variable name to use in the plot title if \code{var} contains an expression.}
 }
 \value{
 \code{NULL} if \code{return = F}, a ggplot object if \code{return = T}.

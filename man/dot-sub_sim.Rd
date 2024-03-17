@@ -5,10 +5,10 @@
 \alias{.sub_sim}
 \title{Create Plot Subtitles Based on Simulation Settings}
 \usage{
-.sub_sim(scale)
+.sub_sim(x)
 }
 \arguments{
-\item{scale}{A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.}
+\item{x}{A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.}
 }
 \value{
 Character scalar.
@@ -25,6 +25,7 @@ Other plot_utils:
 \code{\link{.sub_pcm_item}()},
 \code{\link{.sub_pcm_test}()},
 \code{\link{.sub_scale}()},
+\code{\link{.sub_sim_equate_scale}()},
 \code{\link{.sub_xpl_items}()},
 \code{\link{.sub_xpl_item}()},
 \code{\link{.sub_xpl_test}()},

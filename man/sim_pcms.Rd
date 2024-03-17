@@ -15,12 +15,12 @@ sim_pcm(
   mt = 0,
   st = 1,
   gt = 0,
-  mb = -1,
+  mb = 0,
   sb = 0.7,
   gb = 0,
   D = 1.702,
   lims.max.x = c(2, 7),
-  m.db = 0.5,
+  m.db = 0.3,
   s.db = 0.15,
   test = NULL,
   quiet = F
@@ -61,24 +61,24 @@ sim_pcm_from_pars(t, b, D = 1.702, quiet = F)
 \value{
 \code{sim_pcm()} returns a list with the following structure:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t        ... A vector of [np] theta parameters.
-  $ b        ... A list of [ni] vectors of PCM item [b] parameters.
-  $ X        ... An [np] by [ni] matrix of item scores.
-  $ x        ... A vector of [np] total raw scores
-  $ settings ... A named list containing all arguments of this function
-                 except for [quiet]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t             A vector of [np] theta parameters.
+  $ b             A list of [ni] vectors of PCM item [b] parameters.
+  $ X             An [np] by [ni] matrix of item scores.
+  $ x             A vector of [np] total raw scores
+  $ sim.settings  A named list containing all numeric arguments to this function.
 }\if{html}{\out{</div>}}
 
 \code{sim_pcm_from_pars()} returns a list with the following structure:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t      ... A vector of [np] theta parameters.
-  $ b      ... A list of [ni] vectors of PCM item [b] parameters.
-  $ X      ... An [np] by [ni] matrix of item scores.
-  $ x      ... A vector of [np] total raw scores
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t  A vector of [np] theta parameters.
+  $ b  A list of [ni] vectors of PCM item [b] parameters.
+  $ X  An [np] by [ni] matrix of item scores.
+  $ x  A vector of [np] total raw scores
 }\if{html}{\out{</div>}}
 }
 \description{
 Simulates test data for a constructed response test from known PCM person and item parameters.
+\cr\cr Note that this parameterization of the PCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
 }
 \section{Functions}{
 \itemize{
@@ -90,7 +90,6 @@ Simulates test data for a constructed response test from known PCM person and it
 \item Calculates \eqn{ n_p } total raw scores as the row sums of \eqn{ X }.
 \item Stores the results along with a list of settings containing arguments of this function.
 }
-Note that this parameterization of the PCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
 
 \item \code{sim_pcm_from_pars()}: Takes supplied, known PCM parameters, simulates an item score matrix, calculates a total raw score vector, and stores and returns the results. \cr\cr Note that this parameterization of the PCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
 
@@ -106,6 +105,8 @@ Other sim_irt:
 \code{\link{sim_3pl}()},
 \code{\link{sim_X_gpcm}()},
 \code{\link{sim_X_pcm}()},
+\code{\link{sim_X_score_change_gpcm}()},
+\code{\link{sim_X_score_change_pcm}()},
 \code{\link{sim_ab_gpcm}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
@@ -123,6 +124,8 @@ Other pcm:
 \code{\link{plot_irt}()},
 \code{\link{plot_pcm}()},
 \code{\link{sim_X_pcm}()},
+\code{\link{sim_X_score_change_gpcm}()},
+\code{\link{sim_X_score_change_pcm}()},
 \code{\link{sim_b_pcm}()}
 }
 \concept{pcm}

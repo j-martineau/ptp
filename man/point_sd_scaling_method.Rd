@@ -30,22 +30,22 @@ ps(tau, tau.lab, s.sd, tau0, s0, p.loss, p.hoss)
 \value{
 A list of the following values:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method      'point-sd'
-  $ tau         underlying score scale
-  $ A           calculated slope scaling constant
-  $ B           calculated intercept scaling constant
-  $ s0          value of argument [s0]
-  $ tau0        value of argument [tau0]
-  $ s.sd        value of argument [s.sd]
-  $ loss        calculated value [B + A * tau.loss]
-  $ hoss        calculated value [B + A * tau.hoss]
-  $ p.loss      value of argument [p.loss]
-  $ p.hoss      value of argument [p.hoss]
-  $ tau.sd      observed standard deviation of [tau]
-  $ tau.min     calculated value of [tau.min]
-  $ tau.max     calculated value of [tau.max]
-  $ tau.loss    calculated value of [tau.loss]
-  $ tau.hoss    calculated value of [tau.hoss]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ scaling.method  'point-sd'
+  $ tau           underlying score scale
+  $ A             calculated slope scaling constant
+  $ B             calculated intercept scaling constant
+  $ s0            value of argument [s0]
+  $ tau0          value of argument [tau0]
+  $ s.sd          value of argument [s.sd]
+  $ loss          calculated value [B + A * tau.loss]
+  $ hoss          calculated value [B + A * tau.hoss]
+  $ p.loss        value of argument [p.loss]
+  $ p.hoss        value of argument [p.hoss]
+  $ tau.sd        observed standard deviation of [tau]
+  $ tau.min       calculated value of [tau.min]
+  $ tau.max       calculated value of [tau.max]
+  $ tau.loss      calculated value of [tau.loss]
+  $ tau.hoss      calculated value of [tau.hoss]
 }\if{html}{\out{</div>}}
 
 \cr \code{scale_point_sd(.)} returns a list of the following values:

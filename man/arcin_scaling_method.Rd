@@ -28,29 +28,29 @@ arc(tau, tau.lab, K, tau0, s0, s.sem)
 \value{
 \code{params_arcsin(.)} and \code{arc(.)} return a list of the following values:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method    'arcsin'
-  $ tau       'x' (total raw score)
-  $ A         slope scaling constant
-  $ B         slope scaling constant
-  $ K         number of items
-  $ tau0      value of argument [tau0]
-  $ s0        value of argument [s0]
-  $ g0        anchor point on the intermediate scale [g(tau0)]
-  $ loss      reporting scale value mapped onto by total raw score of 0
-  $ hoss      reporting scale value mapped onto by total raw score of K
-  $ s.sem     desired SEM of reported scores [s]
-  $ g.sem     estimated SEM of intermediate scale [g(tau)]
-  $ tau.min   0
-  $ tau.max   K
-  $ tau.loss  0
-  $ tau.hoss  K
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ scaling.method  'arcsin'
+  $ tau           'x' (total raw score)
+  $ A             slope scaling constant
+  $ B             slope scaling constant
+  $ K             number of items
+  $ tau0          value of argument [tau0]
+  $ s0            value of argument [s0]
+  $ g0            anchor point on the intermediate scale [g(tau0)]
+  $ loss          reporting scale value mapped onto by total raw score of 0
+  $ hoss          reporting scale value mapped onto by total raw score of K
+  $ s.sem         desired SEM of reported scores [s]
+  $ g.sem         estimated SEM of intermediate scale [g(tau)]
+  $ tau.min       0
+  $ tau.max       K
+  $ tau.loss      0
+  $ tau.hoss      K
 }\if{html}{\out{</div>}}
 
 \cr \code{scale_arcsin(.)} returns a list of the following values:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ s       Numeric vector of reportable scaled values of [tau]
-  $ u       Numeric vector of unprocessed scaled values of [tau]
-  $ params  The list of scaling parameters returned by params_arcsin(.)
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ s             Numeric vector of reportable scaled values of [tau]
+  $ u             Numeric vector of unprocessed scaled values of [tau]
+  $ scaling.params  The list of scaling parameters returned by params_arcsin(.)
 }\if{html}{\out{</div>}}
 }
 \description{
@@ -59,7 +59,7 @@ Functions for calculating scaling parameters and conducting scaling using the ar
 \section{Functions}{
 \itemize{
 \item \code{params_arcsin()}: Calculates parameters used to conduct an arcsin variance equalizing scaling transformation of total raw scores.
-\cr\cr The arcsin variance equalizing transformation method  of scaling uses an intermediate step between total raw scores (\eqn{ x }) and unprocessed scaled scores (\eqn{ u }) as \deqn{ g( x ) = \frac{ 1 }{ 2 } \left( \sqrt{ \sin^{ -1 } \frac{ x }{ K + 1 }} + \sqrt{ \sin^{ -1 } \frac{ x + 1 }{ K + 1 }} \right)} where \eqn{ K } is the maximum total raw score.
+\cr\cr The arcsin variance equalizing transformation method of scaling uses an intermediate step between total raw scores (\eqn{ x }) and unprocessed scaled scores (\eqn{ u }) as \deqn{ g( x ) = \frac{ 1 }{ 2 } \left( \sqrt{ \sin^{ -1 } \frac{ x }{ K + 1 }} + \sqrt{ \sin^{ -1 } \frac{ x + 1 }{ K + 1 }} \right)} where \eqn{ K } is the maximum total raw score.
 \cr\cr In this transformation, \eqn{ g( x ) } conditional on true (total raw) score (or \eqn{ x^{ \prime } }) is distributed \deqn{ g( x ) | x^{ \prime } \sim N \left( \sin^{ -1 } x^{ \prime }, \frac{ 1 }{ 4K + 2  } \right) } and the standard error of measurement for \eqn{ g( x ) } is \deqn{ sem_{ g( x ) } = \left( 1 -  \frac{ 1 }{ \sigma_G^2 \left( 4K + 2 \right) } \right) / \sqrt{ 4K + 2 } } where \eqn{ \sigma_G^2 } is the variance of the random variable \eqn{G} instantiated as \eqn{ g( x ) } and can be estimated as the sample variance of \eqn{ g( x ) }.
 \cr\cr Finally, \eqn{ g(x) } is transformed to unprocessed scaled scores (\eqn{ u }) as \eqn{ u = A g( x ) + B } with \eqn{ A = sem_s / sem_{ g( x ) } } and \eqn{ B = s_0 - A g( x_0 ) } where
 \tabular{lrll}{

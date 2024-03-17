@@ -5,12 +5,12 @@
 \alias{u2s}
 \title{Transform Unprocessed Scaled Scores to Reportable Scaled Scores}
 \usage{
-u2s(u, params)
+u2s(u, scaling.params)
 }
 \arguments{
 \item{u}{Numeric vector of unprocessed scaled scores \eqn{ u }.}
 
-\item{params}{List resulting from a call to \code{\link{params_loss_hoss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, \code{\link{params_mean_sd}}.}
+\item{scaling.params}{List resulting from a call to \code{\link{params_loss_hoss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, \code{\link{params_mean_sd}}.}
 }
 \value{
 An integer vector of length \code{length(u)}.
@@ -28,9 +28,11 @@ Other scaling_helpers:
 \code{\link{lookup_etx}()},
 \code{\link{scaling_params}()},
 \code{\link{score_map}()},
+\code{\link{see_x2s}()},
 \code{\link{tau2u}()},
 \code{\link{tau_loss}()},
-\code{\link{update_method}()},
-\code{\link{update_model}()}
+\code{\link{update_fit_model}()},
+\code{\link{update_gen_model}()},
+\code{\link{update_scale_method}()}
 }
 \concept{scaling_helpers}

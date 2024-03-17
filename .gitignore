@@ -2,10 +2,5 @@
 .Rhistory
 .RData
 .Ruserdata
-results
-ctt_mc_stats
-eqp_equate
-irt_plots
-gpcm_plots
-pcm_plots
-lin_reg_vs_lin_eq
+scaling
+ctt_lin_equate_and_scale

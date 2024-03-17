@@ -21,7 +21,7 @@ plot_density(
 
 \item{x}{Numeric vector to be plotted.}
 
-\item{var}{Character scalar name of the variable to be plotted.}
+\item{var}{Either a character scalar variable name or an expression for the variable name for the x-axis title. If this is an expression, \code{title} should not be \code{NULL} to avoid nonsensical variable names in the title.}
 
 \item{title}{Optional character scalar plot title.}
 

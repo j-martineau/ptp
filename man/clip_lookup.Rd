@@ -5,12 +5,12 @@
 \alias{clip_lookup}
 \title{Copy the Complete Lookup Table or an Extract of the Lookup Table to the System Clipboard}
 \usage{
-clip_lookup(scale, excerpt = TRUE)
+clip_lookup(x, excerpt = TRUE)
 }
 \arguments{
-\item{excerpt}{Logical scalar indicating whether to copy the entire lookup table (\code{FALSE}) vs. the first nine lines of the lookup table, a row consisting of vertical ellipsis characters, and the last nine rows of the lookup table (\code{TRUE}).}
-
 \item{x}{The result of call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.}
+
+\item{excerpt}{Logical scalar indicating whether to copy the entire lookup table (\code{FALSE}) vs. the first nine lines of the lookup table, a row consisting of vertical ellipsis characters, and the last nine rows of the lookup table (\code{TRUE}).}
 }
 \value{
 \code{NULL} (called for side effect of copying a value to the clipboard).
@@ -27,11 +27,13 @@ Other scaling_helpers:
 \code{\link{lookup_etx}()},
 \code{\link{scaling_params}()},
 \code{\link{score_map}()},
+\code{\link{see_x2s}()},
 \code{\link{tau2u}()},
 \code{\link{tau_loss}()},
 \code{\link{u2s}()},
-\code{\link{update_method}()},
-\code{\link{update_model}()}
+\code{\link{update_fit_model}()},
+\code{\link{update_gen_model}()},
+\code{\link{update_scale_method}()}
 }
 \concept{clip}
 \concept{scaling_helpers}

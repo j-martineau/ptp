@@ -5,11 +5,26 @@
 \alias{sim_forms}
 \title{Simulate Test Data with Common Items}
 \usage{
-sim_forms(model, nf, pci = 0.25, D = 1.702, quiet = F, ...)
+sim_forms(
+  gen.model,
+  nf,
+  pci = 0.25,
+  D = 1.702,
+  quiet = F,
+  np = 10000,
+  ni = 50,
+  mt = 0,
+  st = 1,
+  gt = 1,
+  mb = 0,
+  sb = 1,
+  gb = 0,
+  ma = 0,
+  sa = 0.2,
+  rab = 0.85
+)
 }
 \arguments{
-\item{model}{Character scalar from \code{c('CTT', '1PL', '2PL', 'ETX')} for classical test theory, 1PL IRT, 2PL IRT, and 2PL IRT with underlying score being \eqn{ E \left( \hat{ \theta} | x \right) }.}
-
 \item{nf}{Integer scalar number of test forms to simulate data for.}
 
 \item{pci}{Numeric scalar proportion of items common across forms.}
@@ -17,22 +32,38 @@ sim_forms(model, nf, pci = 0.25, D = 1.702, quiet = F, ...)
 \item{D}{Numeric scalar IRT scaling constant (default value of 1.702 ensures that logistic ICCs closely approximate normal ogive ICCs).}
 
 \item{quiet}{Logical scalar indicating whether to suppress user update message.}
+
+\item{np, ni}{Positive integer scalar counts of persons and items, respectively.}
+
+\item{mt, st}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ \theta } (before adding any requested skewness).}
+
+\item{gt}{Numeric scalar skewness to add to values of \eqn{ \theta } after sampling from a normal distribution.}
+
+\item{mb, sb}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ b } (before adding any requested skewness).}
+
+\item{gb}{Numeric scalar skewness to add to values of \eqn{ b } after sampling from a normal distribution.}
+
+\item{ma, sa}{Numeric scalar mean and standard deviation of the normal distribution from which to draw known values of \eqn{ a } (before conversion to lognormal and rescaling to the interval \eqn{ \left[ 0.7, 1.9 \right] }).}
+
+\item{rab}{Numeric scalar correlation among \eqn{ a }- and \eqn{ b }-parameters before conversion from normal to lognormal and skewnormal, respectively.}
+
+\item{model}{Character scalar from \code{c('CTT', '1PL', '2PL', 'ETX')} for classical test theory, 1PL IRT, 2PL IRT, and 2PL IRT with underlying score being \eqn{ E \left( \hat{ \theta} | x \right) }.}
 }
 \value{
 A list with \code{nf + 1} elements of the form
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ form1     list of simulated form-1 data
-    $ t         vector of known person theta parameters
-    $ a         vector of known item discrimination parameters (only for model = '2PL' or model = 'ETX)
-    $ b         vector of known item difficulty parameters
-    $ X         matrix of observed item scores
-    $ t0        [$ t] before adding any requested skewness
-    $ a0        [$ a] before conversion to lognormal and rescaling (only for model = '2PL' or model = 'ETX)
-    $ b0        [$ b] before adding any requested skewness
-  $ form2     ...
-  $ form3     ...
-  $ ...       ...
-  $ settings  list of data simulation settings including arguments [model], [nf], [pci], and [...]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ form1         list of simulated form-1 data
+    $ t             vector of known person theta parameters
+    $ a             vector of known item discrimination parameters (only for model = '2PL' or model = 'ETX')
+    $ b             vector of known item difficulty parameters
+    $ X             matrix of observed item scores
+    $ t0            [$ t] before adding any requested skewness
+    $ a0            [$ a] before conversion to lognormal and rescaling (only for model = '2PL' or model = 'ETX')
+    $ b0            [$ b] before adding any requested skewness
+  $ form2         ...
+  $ form3         ...
+  $ ...           ...
+  $ sim.settings  list of data simulation settings including arguments ['], [nf], [pci], and [...]
 }\if{html}{\out{</div>}}
 }
 \description{
@@ -41,7 +72,7 @@ Simulate Test Data with Common Items
 \seealso{
 Other ctt: 
 \code{\link{ctt_equipercentile_equate}()},
-\code{\link{ctt_linear_equating}()},
+\code{\link{ctt_linear_equating_single_pop}()},
 \code{\link{plot_ctt_equate_equipercentile}()},
 \code{\link{plot_ctt_vs_2pl}()}
 
@@ -61,10 +92,11 @@ Other scaling:
 
 Other equating: 
 \code{\link{ctt_equipercentile_equate}()},
-\code{\link{ctt_linear_equating}()},
+\code{\link{ctt_linear_equating_single_pop}()},
 \code{\link{plot_ctt_equate_equipercentile}()},
-\code{\link{plot_regression_vs_equating}()},
-\code{\link{sim_ctt_mc_equipercentile_equate}()}
+\code{\link{plot_lin_reg_vs_lin_equate}()},
+\code{\link{sim_ctt_mc_equipercentile_equate}()},
+\code{\link{sim_lin_reg_vs_lin_equate}()}
 }
 \concept{ctt}
 \concept{equating}

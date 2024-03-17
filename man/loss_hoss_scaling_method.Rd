@@ -46,18 +46,18 @@ lh(tau, tau.lab, loss, hoss, p.loss, p.hoss, tau.min = NULL, tau.max = NULL)
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method    'loss-hoss'
-  $ tau       underlying score scale
-  $ A         slope scaling constant
-  $ B         intercept scaling constant
-  $ loss      value of argument [loss]
-  $ hoss      value of argument [hoss]
-  $ p.loss    value of argument [p.loss]
-  $ p.hoss    value of argument [p.hoss]
-  $ tau.min   value of argument [tau.min]
-  $ tau.max   value of argument [tau.max]
-  $ tau.loss  calculated value of [tau.loss]
-  $ tau.hoss  calculated value of [tau.hoss]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ scaling.method  'loss-hoss'
+  $ tau            underlying score scale
+  $ A              slope scaling constant
+  $ B              intercept scaling constant
+  $ loss           value of argument [loss]
+  $ hoss           value of argument [hoss]
+  $ p.loss         value of argument [p.loss]
+  $ p.hoss         value of argument [p.hoss]
+  $ tau.min        value of argument [tau.min]
+  $ tau.max        value of argument [tau.max]
+  $ tau.loss       calculated value of [tau.loss]
+  $ tau.hoss       calculated value of [tau.hoss]
 }\if{html}{\out{</div>}}
 }
 \description{

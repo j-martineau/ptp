@@ -5,32 +5,7 @@
 \alias{plotting_args}
 \title{Plot Processing Arguments}
 \usage{
-plotting_args(
-  test = NULL,
-  abb = NULL,
-  plot = T,
-  quiet = F,
-  dir = getwd(),
-  sub.dir = NULL,
-  title = NULL,
-  sub = NULL,
-  x.lab = NULL,
-  y.lab = NULL,
-  border = "black",
-  identity = F,
-  blank = F,
-  panel = T,
-  leg.pos = "right",
-  hide.leg.lab = F,
-  cex = 1,
-  h = 6.5,
-  w = 6.5,
-  dev = "png",
-  dpi = 300,
-  return = F,
-  map.w = 12.33,
-  no.labs = F
-)
+plotting_args()
 }
 \arguments{
 \item{test}{Character scalar test name (shown in the plot caption).}
@@ -40,6 +15,8 @@ plotting_args(
 \item{plot}{Logical scalar indicating whether to plot the results of analyses.}
 
 \item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
+
+\item{max.t}{Numeric scalar maximum value of \eqn{ \theta } for which to produce plots.}
 
 \item{dir}{Character scalar directory in which to save files.}
 
@@ -53,6 +30,12 @@ plotting_args(
 
 \item{y.lab}{Optional character scalar y-axis title.}
 
+\item{var}{Character scalar name of the variable to be plotted.}
+
+\item{x.var}{Character scalar name of the variable to be plotted on the x-axis.}
+
+\item{y.var}{Character scalar name of the variable to be plotted on the y-axis.}
+
 \item{border}{\code{NA} or a character scalar color specification.}
 
 \item{identity}{Logical scalar indicating whether an identity line has been added to the plot.}
@@ -60,6 +43,10 @@ plotting_args(
 \item{blank}{Logical scalar indicating whether the plot is drawn on a blank canvas.}
 
 \item{panel}{Logical scalar indicating whether to draw a boundary around the plot panel.}
+
+\item{pos}{Logical scalar indicating where to display the legend.}
+
+\item{hide}{Logical scalar indicating whether to hide the legend label.}
 
 \item{cex}{Numeric scalar multiplier for font size.}
 
@@ -74,18 +61,6 @@ plotting_args(
 \item{map.w}{Width of the total raw score to reportable scaled score mapping plot.}
 
 \item{no.labs}{Logical scalar indicating that all labels (title, subtitle, axis titles) have already been applied.}
-
-\item{max.t}{Numeric scalar maximum value of \eqn{ \theta } for which to produce plots.}
-
-\item{var}{Character scalar name of the variable to be plotted.}
-
-\item{x.var}{Character scalar name of the variable to be plotted on the x-axis.}
-
-\item{y.var}{Character scalar name of the variable to be plotted on the y-axis.}
-
-\item{pos}{Logical scalar indicating where to display the legend.}
-
-\item{hide}{Logical scalar indicating whether to hide the legend label.}
 }
 \description{
 Plot Processing Arguments
@@ -99,6 +74,7 @@ Other plot_utils:
 \code{\link{.sub_pcm_item}()},
 \code{\link{.sub_pcm_test}()},
 \code{\link{.sub_scale}()},
+\code{\link{.sub_sim_equate_scale}()},
 \code{\link{.sub_sim}()},
 \code{\link{.sub_xpl_items}()},
 \code{\link{.sub_xpl_item}()},

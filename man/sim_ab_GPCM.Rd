@@ -8,7 +8,7 @@
 sim_ab_gpcm(
   ni = 12,
   rab = 0.85,
-  mb = -1,
+  mb = 0,
   sb = 0.7,
   gb = 0,
   ma = 0,
@@ -16,7 +16,7 @@ sim_ab_gpcm(
   D = 1.702,
   lims.max.x = c(2, 7),
   m.db = 0.5,
-  s.db = 0.15,
+  s.db = 0.25,
   quiet = F
 )
 }
@@ -69,6 +69,8 @@ Other sim_irt:
 \code{\link{sim_3pl}()},
 \code{\link{sim_X_gpcm}()},
 \code{\link{sim_X_pcm}()},
+\code{\link{sim_X_score_change_gpcm}()},
+\code{\link{sim_X_score_change_pcm}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},

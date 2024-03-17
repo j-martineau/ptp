@@ -27,7 +27,7 @@ plot_normality(
 
 \item{sd}{Positive numeric scalar standard deviation of the normal distribution from which values of \code{x} were drawn.}
 
-\item{var}{Character scalar name of the variable to be plotted.}
+\item{var}{A character scalar variable name for use in the plot title.}
 
 \item{title}{Optional character scalar plot title.}
 

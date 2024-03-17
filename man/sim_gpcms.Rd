@@ -5,7 +5,8 @@
 \alias{sim_gpcms}
 \alias{sim_gpcm}
 \alias{sim_gpcm_from_pars}
-\title{Simulate Data for a Generalized Partial Credit Model (GPCM) Test Based Solely on Constructed Response Items}
+\title{Simulate Data for a Generalized Partial Credit Model (GPCM) Test Based Solely on Constructed Response Items
+\cr\cr Note that this parameterization of the GPCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.}
 \usage{
 sim_gpcms()
 
@@ -16,14 +17,14 @@ sim_gpcm(
   st = 1,
   gt = 0,
   rab = 0.85,
-  mb = -1,
+  mb = 0,
   sb = 0.7,
   gb = 0,
   ma = 0,
   sa = 0.2,
   D = 1.702,
   lims.max.x = c(2, 7),
-  m.db = 0.5,
+  m.db = 0.3,
   s.db = 0.15,
   quiet = F
 )
@@ -69,22 +70,21 @@ sim_gpcm_from_pars(t, b, a, D = 1.702, quiet = F)
 \value{
 \code{sim_gpcm()} returns a list with the following structure:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t        ... A vector of [np] theta parameters.
-  $ b        ... A list of [ni] vectors of GPCMM item [b] parameters.
-  $ a        ... A numeric scalar item [a] parameter
-  $ X        ... An [np] by [ni] matrix of item scores.
-  $ x        ... A vector of [np] total raw scores
-  $ settings ... A named list containing all arguments of this function
-                 except for [quiet]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t             A vector of [np] theta parameters.
+  $ b             A list of [ni] vectors of GPCMM item [b] parameters.
+  $ a             A numeric scalar item [a] parameter
+  $ X             An [np] by [ni] matrix of item scores.
+  $ x             A vector of [np] total raw scores
+  $ sim.settings  A named list containing numeric arguments of this function
 }\if{html}{\out{</div>}}
 
 \code{sim_gpcm_from_pars()} returns a list with the following structure:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t      ... A vector of [np] theta parameters.
-  $ b      ... A list of [ni] vectors of GPCMM item [b] parameters.
-  $ a      ... A numeric scalar item [a] parameter
-  $ X      ... An [np] by [ni] matrix of item scores.
-  $ x      ... A vector of [np] total raw scores
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t  A vector of [np] theta parameters.
+  $ b  A list of [ni] vectors of GPCMM item [b] parameters.
+  $ a  A numeric scalar item [a] parameter
+  $ X  An [np] by [ni] matrix of item scores.
+  $ x  A vector of [np] total raw scores
 }\if{html}{\out{</div>}}
 }
 \description{
@@ -100,7 +100,6 @@ Simulates test data for a constructed response test from known GPCM person and i
 \item Calculates \eqn{ n_p } total raw scores as the row sums of \eqn{ X }.
 \item Stores the results along with a list of settings containing arguments of this function.
 }
-Note that this parameterization of the GPCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
 
 \item \code{sim_gpcm_from_pars()}: Takes supplied, known GPCM parameters, simulates an item score matrix, calculates a total raw score vector, and stores and returns the results. \cr\cr Note that this parameterization of the GPCM model is based on item difficulty thresholds defined as the location at which the threshold for non-zero item score { s } is equal to the value of \eqn{ \theta } at which the characteristic curve for item score \eqn{ s } crosses the characteristic curve of the next lower item score.
 
@@ -116,6 +115,8 @@ Other sim_irt:
 \code{\link{sim_3pl}()},
 \code{\link{sim_X_gpcm}()},
 \code{\link{sim_X_pcm}()},
+\code{\link{sim_X_score_change_gpcm}()},
+\code{\link{sim_X_score_change_pcm}()},
 \code{\link{sim_ab_gpcm}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},

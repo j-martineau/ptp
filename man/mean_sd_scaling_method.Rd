@@ -26,27 +26,27 @@ ms(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)
 \value{
 `params_mean_sd(.) and ms(.) return a list of the following values:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method     'mean_sd'
-  $ tau        underlying score scale
-  $ A          slope scaling constant (s.sd / sd(tau))
-  $ B          intercept scaling constant (s.mn - s.sd) - A * (tau.mn - tau.sd)
-  $ loss       calculated value [s.mn - n.sd.loss * s.sd]
-  $ hoss       calculated value [s.mn + n.sd.hoss * s.sd]
-  $ s.mn       value of argument [s.mn]
-  $ s.sd       value of argument [s.sd]
-  $ tau.sd     observed sd of [tau]
-  $ tau.mn     observed mean of [tau]
-  $ tau.loss   calculated value [tau.mn - n.sd.loss * tau.sd]
-  $ tau.hoss   calculated value [tau.mn + n.sd.hoss * tau.sd]
-  $ n.sd.loss  value of argument [n.sd.loss]
-  $ n.sd.hoss  value of argument [n.sd.hoss]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ scaling.method  'mean_sd'
+  $ tau           underlying score scale
+  $ A             slope scaling constant (s.sd / sd(tau))
+  $ B             intercept scaling constant (s.mn - s.sd) - A * (tau.mn - tau.sd)
+  $ loss          calculated value [s.mn - n.sd.loss * s.sd]
+  $ hoss          calculated value [s.mn + n.sd.hoss * s.sd]
+  $ s.mn          value of argument [s.mn]
+  $ s.sd          value of argument [s.sd]
+  $ tau.sd        observed sd of [tau]
+  $ tau.mn        observed mean of [tau]
+  $ tau.loss      calculated value [tau.mn - n.sd.loss * tau.sd]
+  $ tau.hoss      calculated value [tau.mn + n.sd.hoss * tau.sd]
+  $ n.sd.loss     value of argument [n.sd.loss]
+  $ n.sd.hoss     value of argument [n.sd.hoss]
 }\if{html}{\out{</div>}}
 
 \cr \code{scale_mean_sd(.)} returns a list of the following values:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ s       Numeric vector of reportable scaled values of [tau]
-  $ u       Numeric vector of unprocessed scaled values of [tau]
-  $ params  The list of scaling parameters returned by params_mean_sd(.)
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ s             Numeric vector of reportable scaled values of [tau]
+  $ u             Numeric vector of unprocessed scaled values of [tau]
+  $ scaling.params  The list of scaling parameters returned by params_mean_sd(.)
 }\if{html}{\out{</div>}}
 }
 \description{

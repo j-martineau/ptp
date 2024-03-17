@@ -63,29 +63,29 @@ pp(
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method    'point-point'
-  $ tau       underlying score scale
-  $ A         scalar slope scaling constant
-  $ B         scalar intercept scaling constant
-  $ s1        value of argument [s1]
-  $ s2        value of argument [s2]
-  $ tau1      value of argument [tau1]
-  $ tau2      value of argument [tau2]
-  $ loss      calculated value of [loss]
-  $ hoss      calculated value of [hoss]
-  $ p.loss    value of argument [p.loss]
-  $ p.hoss    value of argument [p.hoss]
-  $ tau.min   value of argument [tau.min]
-  $ tau.max   value of argument [tau.max]
-  $ tau.loss  calculated value of [tau.loss]
-  $ tau.hoss  calculated value of [tau.hoss]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ scaling.method  'point-point'
+  $ tau           underlying score scale
+  $ A             scalar slope scaling constant
+  $ B             scalar intercept scaling constant
+  $ s1            value of argument [s1]
+  $ s2            value of argument [s2]
+  $ tau1          value of argument [tau1]
+  $ tau2          value of argument [tau2]
+  $ loss          calculated value of [loss]
+  $ hoss          calculated value of [hoss]
+  $ p.loss        value of argument [p.loss]
+  $ p.hoss        value of argument [p.hoss]
+  $ tau.min       value of argument [tau.min]
+  $ tau.max       value of argument [tau.max]
+  $ tau.loss      calculated value of [tau.loss]
+  $ tau.hoss      calculated value of [tau.hoss]
 }\if{html}{\out{</div>}}
 
 \cr \code{scale_point_mean(.)} returns a list of the following values:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ s       Numeric vector of reportable scaled values of [tau]
-  $ u       Numeric vector of unprocessed scaled values of [tau]
-  $ params  The list of scaling parameters returned by params_point_point(.)
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ s             Numeric vector of reportable scaled values of [tau]
+  $ u             Numeric vector of unprocessed scaled values of [tau]
+  $ scaling.params  The list of scaling parameters returned by params_point_point(.)
 }\if{html}{\out{</div>}}
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{

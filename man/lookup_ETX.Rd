@@ -5,7 +5,7 @@
 \alias{lookup_etx}
 \title{Create an 2-Parameter Logistic Item Response Theory (2PL IRT) Scoring Lookup Table Based on Expected Theta-Hat at Total Raw Score}
 \usage{
-lookup_etx(x, e, ni, params, quiet = F)
+lookup_etx(x, e, ni, scaling.params, quiet = F)
 }
 \arguments{
 \item{x}{Numeric vector of \eqn{ n_i + 1 } values of total raw score.}
@@ -14,7 +14,7 @@ lookup_etx(x, e, ni, params, quiet = F)
 
 \item{ni}{Integer scalar count of items \eqn{ n_i }.}
 
-\item{params}{The result of a call to \code{\link{params_loss_loss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, or \code{\link{params_mean_sd}} with 1PL IRT \eqn{\hat{\theta}} as the argument \code{tau}.}
+\item{scaling.params}{The result of a call to \code{\link{params_loss_loss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, or \code{\link{params_mean_sd}} with 1PL IRT \eqn{\hat{\theta}} as the argument \code{tau}.}
 
 \item{quiet}{Logical scalar indicating whether to suppress user update message.}
 }
@@ -40,11 +40,13 @@ Other scaling_helpers:
 \code{\link{lookup_ctt}()},
 \code{\link{scaling_params}()},
 \code{\link{score_map}()},
+\code{\link{see_x2s}()},
 \code{\link{tau2u}()},
 \code{\link{tau_loss}()},
 \code{\link{u2s}()},
-\code{\link{update_method}()},
-\code{\link{update_model}()}
+\code{\link{update_fit_model}()},
+\code{\link{update_gen_model}()},
+\code{\link{update_scale_method}()}
 
 Other xpl_helpers: 
 \code{\link{even_params}()},

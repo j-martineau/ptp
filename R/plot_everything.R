@@ -3,8 +3,9 @@
 #' @inheritParams plotting_args
 #' @export
 plot_everything <- function(dir = getwd()) {
-  ptp::plot_regression_vs_equating_b(dir = dir)
-  ptp::sim_ctt_mc_eqp_equate(dir = dir)
+  ptp::sim_ctt_mc_equipercentile_equate(dir = dir)
+  ptp::sim_ctt_lin_equate_and_scale_all(dir = dir)
+  ptp::sim_lin_reg_vs_equate_all(dir = dir)
   ptp::sim_xpl_param_effects(dir = dir)
   ptp::sim_ctt_mc_problems(dir = dir)
   ptp::plot_sim_gpcm_all(dir = dir)

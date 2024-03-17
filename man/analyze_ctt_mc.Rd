@@ -27,27 +27,7 @@ analyze_ctt_mc(
 \item{...}{
   Arguments passed on to \code{\link[=plotting_args]{plotting_args}}
   \describe{
-    \item{\code{test}}{Character scalar test name (shown in the plot caption).}
-    \item{\code{abb}}{Character scalar test name abbreviation.}
-    \item{\code{plot}}{Logical scalar indicating whether to plot the results of analyses.}
-    \item{\code{quiet}}{Logical scalar indicating whether to suppress progress update messages.}
-    \item{\code{dir}}{Character scalar directory in which to save files.}
-    \item{\code{sub.dir}}{Optional character scalar sub-directory in which to save files.}
-    \item{\code{title}}{Optional character scalar plot title.}
-    \item{\code{sub}}{Optional character scalar plot subtitle.}
-    \item{\code{x.lab}}{Optional character scalar x-axis title.}
-    \item{\code{y.lab}}{Optional character scalar y-axis title.}
-    \item{\code{border}}{\code{NA} or a character scalar color specification.}
-    \item{\code{identity}}{Logical scalar indicating whether an identity line has been added to the plot.}
-    \item{\code{blank}}{Logical scalar indicating whether the plot is drawn on a blank canvas.}
-    \item{\code{panel}}{Logical scalar indicating whether to draw a boundary around the plot panel.}
-    \item{\code{cex}}{Numeric scalar multiplier for font size.}
-    \item{\code{h,w}}{Numeric scalar plot height and width, respectively, in inches.}
-    \item{\code{dev}}{Character scalar plotting device to use for saving plot files.}
-    \item{\code{dpi}}{Integer scalar dots per inch of resolution.}
-    \item{\code{return}}{Logical scalar indicating whether to return the ggplot object instead of saving it.}
-    \item{\code{map.w}}{Width of the total raw score to reportable scaled score mapping plot.}
-    \item{\code{no.labs}}{Logical scalar indicating that all labels (title, subtitle, axis titles) have already been applied.}
+    \item{\code{}}{}
   }}
 }
 \value{

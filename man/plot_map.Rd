@@ -11,7 +11,7 @@ plot_map(
   quiet = F,
   sub = NULL,
   dir = getwd(),
-  sub.dir = "Scaling",
+  sub.dir = "scaling",
   border = "black",
   cex = 1
 )

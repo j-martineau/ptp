@@ -6,10 +6,10 @@
 \title{Calculate Default Scaling Parameters from Data Generating Model, Scaling Method, Simulation Settings, and \code{...} Arguments}
 \usage{
 default_scaling_params(
-  model,
-  method,
+  fit.model,
+  scaling.method,
   np = 10000,
-  ni = 45,
+  ni = 50,
   mt = 0,
   st = 1,
   gt = 0,
@@ -20,13 +20,14 @@ default_scaling_params(
   ma = 0,
   sa = 0.2,
   D = 1.702,
+  K = NULL,
   ...
 )
 }
 \arguments{
-\item{model}{Character scalar psychometric model from \code{c('CTT', '\link[est_1PL]{1PL}', '\link[est_2PL]{2PL}', '\link[=est_ETX]{ETX}')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }. Converted to uppercase to make this argument case insensitive. Also accepts \code{1} and \code{'ONE'} for \code{'1PL'} and accepts \code{2} and \code{'TWO'} for \code{'2PL'}}
+\item{fit.model}{Character scalar fitted psychometric model from \code{c('CTT', '\link[est_1PL]{1PL}', '\link[est_2PL]{2PL}', '\link[=est_ETX]{ETX}')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }. Converted to uppercase to make this argument case insensitive. Also accepts \code{1} and \code{'ONE'} for \code{'1PL'} and accepts \code{2} and \code{'TWO'} for \code{'2PL'}}
 
-\item{method}{Character scalar scaling method from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where \code{'lh'} indicates \code{'loss-hoss'}, \code{'pw'} indicates \code{'piecewise'}, \code{'pp'} indicates \code{'point-point'}, \code{'pm'} indicates \code{'point-mean'}, \code{'ps'} indicates \code{'point-sd'}, \code{'ms'} indicates \code{'mean-sd'}, and \code{'arc'} indicates \code{'arcsin'}. Note that method \code{'arcsin'} is implemented only for \code{model = 'CTT'}.}
+\item{scaling.method}{Character scalar scaling method from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where \code{'lh'} indicates \code{'loss-hoss'}, \code{'pw'} indicates \code{'piecewise'}, \code{'pp'} indicates \code{'point-point'}, \code{'pm'} indicates \code{'point-mean'}, \code{'ps'} indicates \code{'point-sd'}, \code{'ms'} indicates \code{'mean-sd'}, and \code{'arc'} indicates \code{'arcsin'}. Note that method \code{'arcsin'} is implemented only for \code{fit.model = 'CTT'}.}
 
 \item{np, ni}{Positive integer scalar counts of persons and items, respectively.}
 
@@ -44,6 +45,8 @@ default_scaling_params(
 
 \item{D}{Numeric scalar scaling constant (default value closely approximates a normal ogive).}
 
+\item{K}{Maximum total raw score.}
+
 \item{...}{
   Arguments passed on to \code{\link[=sim_scale]{sim_scale}}
   \describe{
@@ -57,6 +60,8 @@ default_scaling_params(
     \item{\code{dev}}{Character scalar plotting device to use for saving plot files.}
     \item{\code{dpi}}{Integer scalar dots per inch of resolution.}
   }}
+
+\item{gen.model}{Character scalar data generating psychometric model from \code{c('CTT', '\link[est_1PL]{1PL}', '\link[est_2PL]{2PL}', '\link[=est_ETX]{ETX}')} for, respectively, classical test theory, 1-parameter logistic item response theory (1PL IRT), 2-parameter logistic item response theory (2PL IRT), and expected \eqn{ \hat { \theta } } given total raw score, or \eqn{ E \left( \hat{ \theta } | x \right) }. Converted to uppercase to make this argument case insensitive. Also accepts \code{1} and \code{'ONE'} for \code{'1PL'} and accepts \code{2} and \code{'TWO'} for \code{'2PL'}}
 
 \item{tau}{Numeric vector of values on the underlying score scale, or \eqn{ \tau }. Must be on the total raw score scale for the \code{'arcsine'} scaling method.}
 
@@ -77,10 +82,12 @@ Other scaling_helpers:
 \code{\link{lookup_etx}()},
 \code{\link{scaling_params}()},
 \code{\link{score_map}()},
+\code{\link{see_x2s}()},
 \code{\link{tau2u}()},
 \code{\link{tau_loss}()},
 \code{\link{u2s}()},
-\code{\link{update_method}()},
-\code{\link{update_model}()}
+\code{\link{update_fit_model}()},
+\code{\link{update_gen_model}()},
+\code{\link{update_scale_method}()}
 }
 \concept{scaling_helpers}

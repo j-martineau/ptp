@@ -43,15 +43,16 @@ sim_2pl(
 \value{
 A list with the following elements:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t      ... Sorted numeric vector of [np] known [theta] values
-  $ a      ... Sorted* numeric vector of [ni] known [a] values
-  $ b      ... Sorted numeric vector of [ni] known [b] values
-  $ D      ... Value of the argument [D]
-  $ X      ... Integer vector of [np] x [ni] dichotomous item scores
-  $ x      ... Integer vector of [np] total raw scores
-  $ t0     ... Sorted† numeric vector of [np] known [theta] values before adding any skewness
-  $ b0     ... Sorted* numeric vector of [ni] known [b] values before adding any skewness
-  $ a0     ... Sorted* numeric vector of [ni] known [a] values before conversion to lognormal and rescaling
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t             Sorted numeric vector of [np] known [theta] values
+  $ a             Sorted* numeric vector of [ni] known [a] values
+  $ b             Sorted numeric vector of [ni] known [b] values
+  $ D             Value of the argument [D]
+  $ X             Integer vector of [np] x [ni] dichotomous item scores
+  $ x             Integer vector of [np] total raw scores
+  $ t0            Sorted† numeric vector of [np] known [theta] values before adding any skewness
+  $ b0            Sorted* numeric vector of [ni] known [b] values before adding any skewness
+  $ a0            Sorted* numeric vector of [ni] known [a] values before conversion to lognormal and rescaling
+  $ sim.settings  A named list containing the numeric arguments to this function
 }\if{html}{\out{</div>}}
 
 † Kept alongside associated sorted values of \eqn{ t }.
@@ -80,6 +81,8 @@ Other sim_irt:
 \code{\link{sim_3pl}()},
 \code{\link{sim_X_gpcm}()},
 \code{\link{sim_X_pcm}()},
+\code{\link{sim_X_score_change_gpcm}()},
+\code{\link{sim_X_score_change_pcm}()},
 \code{\link{sim_ab_gpcm}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},

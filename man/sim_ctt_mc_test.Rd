@@ -135,28 +135,28 @@ sim_ctt_mc_problems(
 \value{
 A list with the following structure:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t         A numeric vector of [np] known theta parameters
-  $ A         An [ni] x [no] matrix of option-specific known item a-parameters
-  $ B         An [ni] x [no] matrix of option-specific known item b-parameters
-  $ C         An [ni] x [no] matrix of option-specific known item c-parameters
-  $ options   A character vector of [no] response options (1)
-  $ keys      A character vector of [ni] keyed response options
-  $ R         An [np] x [ni] character item response matrix (see notes)
-  $ X         An [np] x [ni] 0/1 item score matrix (see notes).
-  $ settings  A named list containing the arguments to this function
-  $ problems  A list documenting any problem items (2)
-    $ r.rate    either [0] or a target non-reached response rate/proportion
-    $ o.rate    either [0] or a target omit response rate/proportion
-    $ nones     either [NULL] or a vector of item numbers without correct keys
-    $ miskeys   either [NULL] or a list with the following elements
-      $ item      a vector of miskeyed item numbers
-      $ key       a character vector of actual correct keys
-    $ doubles   either [NULL] or a list with the following elements
-      $ item      a vector of item numbers with two correct responses
-      $ foil      a character vector of second correct responses
-    $ tricky    either [NULL] or a list with the following elements
-      $ item      a vector of item numbers with some of top 20\% choosing tricky foil
-      $ foil      a character vector of tricky/attractive foils
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t              A numeric vector of [np] known theta parameters
+  $ A              An [ni] x [no] matrix of option-specific known item a-parameters
+  $ B              An [ni] x [no] matrix of option-specific known item b-parameters
+  $ C              An [ni] x [no] matrix of option-specific known item c-parameters
+  $ options        A character vector of [no] response options (1)
+  $ keys           A character vector of [ni] keyed response options
+  $ R              An [np] x [ni] character item response matrix (see notes)
+  $ X              An [np] x [ni] 0/1 item score matrix (see notes).
+  $ sim.settings   A named list containing simulation setting arguments
+  $ problems       A list documenting any problem items (2)
+    $ r.rate         either [0] or a target non-reached response rate/proportion
+    $ o.rate         either [0] or a target omit response rate/proportion
+    $ nones          either [NULL] or a vector of item numbers without correct keys
+    $ miskeys        either [NULL] or a list with the following elements
+      $ item           a vector of miskeyed item numbers
+      $ key            a character vector of actual correct keys
+    $ doubles        either [NULL] or a list with the following elements
+      $ item           a vector of item numbers with two correct responses
+      $ foil           a character vector of second correct responses
+    $ tricky         either [NULL] or a list with the following elements
+      $ item           a vector of item numbers with some of top 20\% choosing tricky foil
+      $ foil           a character vector of tricky/attractive foils
 }\if{html}{\out{</div>}}
 
 \cr    NOTES

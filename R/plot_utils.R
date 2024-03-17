@@ -2,55 +2,206 @@
 
 #' @encoding UTF-8
 #' @family plot_utils
+#' @title Create Subtitles for Simulated Equating and Scaling Plots
+#' @param x A list resulting form a call to a \code{\link{sim_ctt_linear_equating_and_scaling}} function.
+#' @param eq.params A named list of equating parameters.
+#' @param sc.params A named list of scaling parameters.
+#' @return Character scalar subtitle.
+#' @export
+.sub_sim_equate_scale <- function(x) {
+  ni.ref <- x$sim.settings$ni.refresh
+  ni.ref <- ptp::fork(base::is.null(ni.ref), 0, ni.ref)
+  scaling.method <- x$scaling.method
+  np.ni <- ptp::spfs(" = (%, %)", x$sim.settings$np, x$sim.settings$ni)
+  blank <- ""
+  scp <- x$scaling.params
+  eqp <- x$equating.params
+  tau <- " = x"
+  fit <- " = CTT"
+  gen <- ptp::p0(" = ", x$gen.model)
+  met <- ptp::p0(" = ", scaling.method)
+  A <- ptp::spf( " = %0.3f" , eqp$A)
+  B <- ptp::spf( " = %0.3f" , eqp$B)
+  if (ptp::N(ni.ref) > 0) {ni.ref <- ptp::p0(" = (", ni.ref, ")")}
+  if ("tau.min" %in% base::names(scp)) {taus <- ptp::spfs(" = (%, %)", scp$tau.min, scp$tau.max)}
+  if ("p.loss" %in% base::names(scp)) {p.xoss <- ptp::spfs(" = (%, %)", scp$p.loss , scp$p.hoss)}
+  if ("loss" %in% base::names(scp)) {xoss <- ptp::spfs(" = (%, %)", scp$loss , scp$hoss )}
+  if (scaling.method == "piecewise") {
+    tau0 <- ptp::p0(" = (", ptp::p0(ptp::spfv("%", scp$tau0), collapse = ", "), ")")
+    s0 <- ptp::p0(" = (", ptp::p0(ptp::spfv("%", scp$s0  ), collapse = ", "), ")")
+  } else if ("tau0" %in% base::names(scp)) {tau.s.0 <- ptp::spfs(" = (%, %)", scp$tau0, scp$s0)}
+  if (scaling.method == "point-point") {
+    tau.s.1 <- ptp::spfs(" = (%, %)", scp$tau1, scp$s1)
+    tau.s.2 <- ptp::spfs(" = (%, %)", scp$tau2, scp$s2)
+  } else if (scaling.method == "mean-sd") {
+    s.mn.sd <- ptp::spfs(" = (%, %)", scp$s.mn, scp$s.sd)
+    n.sd.l <- ptp::spfs(" = (%)", scp$n.sd.loss)
+    n.sd.h <- ptp::spfs(" = (%)", scp$n.sd.hoss)
+  } else if (scaling.method == "arcsin") {
+    s.sem <- ptp::spfs(" = (%)", scp$s.sem)
+    K <- ptp::spfs(" = (%)", scp$K    )
+  } else if (scaling.method == "point-mean") {s.mn <- ptp::spfs(" = (%)", scp$s.mn)}
+  else if (scaling.method == "point-sd") {s.sd <- ptp::spfs(" = (%)", scp$s.sd)}
+  if (scaling.method == "loss-hoss") {
+    y <- tibble::tribble(~col, ~lab                , ~val   ,
+                         1   , "underlying scale"  , tau    ,
+                         1   , "generating model"  , gen    ,
+                         1   , "fitted model"      , fit    ,
+                         1   , "scaling method"    , met    ,
+                         1   , "(A.equate)"        , A      ,
+                         2   , "(tau.min, tau.max)", taus   ,
+                         2   , "(p.loss, p.hoss)"  , p.xoss ,
+                         2   , "(loss, hoss)"      , xoss   ,
+                         2   , "(np, ni)"          , np.ni  ,
+                         2   , "(B.equate)"        , B      )
+  } else if (scaling.method == "piecewise") {
+    y <- tibble::tribble(~col, ~lab                , ~val   ,
+                         1   , "underlying scale"  , tau    ,
+                         1   , "generating model"  , gen    ,
+                         1   , "fitted model"      , fit    ,
+                         1   , "scaling method"    , met    ,
+                         1   , "(A.equate)"        , A      ,
+                         1   , "(B.equate)"        , B      ,
+                         2   , "(tau.min, tau.max)", taus   ,
+                         2   , "(p.loss, p.hoss)"  , p.xoss ,
+                         2   , "(loss, hoss)"      , xoss   ,
+                         2   , "(tau0)"            , tau0   ,
+                         2   , "(s0)"              , s0     ,
+                         2   , "(np, ni)"          , np.ni  )
+  } else if (scaling.method == "point-point") {
+    y <- tibble::tribble(~col, ~lab                , ~val   ,
+                         1   , "underlying scale"  , tau    ,
+                         1   , "generating model"  , gen    ,
+                         1   , "fitted model"      , fit    ,
+                         1   , "scaling method"    , met    ,
+                         1   , "(A.equate)"        , A      ,
+                         1   , "(B.equate)"        , B      ,
+                         2   , "(tau.min, tau.max)", taus   ,
+                         2   , "(p.loss, p.hoss)"  , p.xoss ,
+                         2   , "(tau1, s1)"        , tau.s.1,
+                         2   , "(tau2, s2)"        , tau.s.2,
+                         2   , "(np, ni)"          , np.ni  ,
+                         2   , blank               , blank  )
+  } else if (scaling.method == "point-mean") {
+    y <- tibble::tribble(~col, ~lab                , ~val   ,
+                         1   , "underlying scale"  , tau    ,
+                         1   , "generating model"  , gen    ,
+                         1   , "fitted model"      , fit    ,
+                         1   , "scaling method"    , met    ,
+                         1   , "(A.equate)"        , A      ,
+                         2   , "(p.loss, p.hoss)"  , p.xoss ,
+                         2   , "(tau0, s0)"        , tau.s.0,
+                         2   , "(np, ni)"          , np.ni  ,
+                         2   , "(s.mn)"            , s.mn   ,
+                         2   , "(B.equate)"        , B      )
+  } else if (scaling.method == "point-sd") {
+    y <- tibble::tribble(~col, ~lab                , ~val   ,
+                         1   , "underlying scale"  , tau    ,
+                         1   , "generating model"  , gen    ,
+                         1   , "fitted model"      , fit    ,
+                         1   , "scaling method"    , met    ,
+                         1   , "(A.equate)"        , A      ,
+                         2   , "(p.loss, p.hoss)"  , p.xoss ,
+                         2   , "(tau0, s0)"        , tau.s.0,
+                         2   , "(np, ni)"          , np.ni  ,
+                         2   , "(s.sd)"            , s.sd   ,
+                         2   , "(B.equate)"        , B      )
+  } else if (scaling.method == "mean-sd") {
+    y <- tibble::tribble(~col, ~lab                , ~val   ,
+                         1   , "underlying scale"  , tau    ,
+                         1   , "generating model"  , gen    ,
+                         1   , "fitted model"      , fit    ,
+                         1   , "scaling method"    , met    ,
+                         1   , "(A.equate)"        , A      ,
+                         2   , "(s.mn, s.sd)"      , s.mn.sd,
+                         2   , "(n.sd.loss)"       , n.sd.l ,
+                         2   , "(n.sd.hoss)"       , n.sd.h ,
+                         2   , "(np, ni)"          , np.ni  ,
+                         1   , "(B.equate)"        , B      )
+  } else if (scaling.method == "arcsin"     ) {
+    y <- tibble::tribble(~col, ~lab                , ~val   ,
+                         1   , "underlying scale"  , tau    ,
+                         1   , "generating model"  , gen    ,
+                         1   , "fitted model"      , fit    ,
+                         1   , "scaling method"    , met    ,
+                         1   , "(A.equate)"        , A      ,
+                         2   , "(tau0, s0)"        , tau.s.0,
+                         2   , "(np, ni)"          , np.ni  ,
+                         2   , "(s.sem)"           , s.sem  ,
+                         2   , "(K)"               , K      ,
+                         2   , "(B.equate)"        , B      )
+  }
+  if (ni.ref > 0) {
+    newRow <- tibble::tibble(col = 1, lab = "(ni.refresh)", val = ni.ref)
+    if (scaling.method != "point-point") {
+      blankRow <- tibble::tibble(col = 2, lab = blank, val = blank)
+      y <- base::rbind(y[ , y$col == 1], blankRow, y[ , y$col == 2], newRow)
+    } else {y <- base::rbind(y[ , 1:(base::nrow(y) - 1)], newRow)}
+  }
+  i1    <- y$col == 1
+  i2    <- y$col == 2
+  labs1 <- ptp::p0(" ", ptp::atoms(y$lab[i1]))
+  labs2 <- ptp::p0(" ", ptp::atoms(y$lab[i2]))
+  vals1 <- ptp::atoms(y$val[i1])
+  vals2 <- ptp::atoms(y$val[i2])
+  labs1 <- stringr::str_pad(labs1, base::max(base::nchar(labs1)), side = "left")
+  labs2 <- stringr::str_pad(labs2, base::max(base::nchar(labs2)), side = "left")
+  vals1 <- stringr::str_pad(vals1, base::max(base::nchar(vals1)), side = "right")
+  vals2 <- stringr::str_pad(vals2, base::max(base::nchar(vals2)), side = "right")
+  ptp::p0(labs1, vals1, " |", labs2, vals2)
+}
+
+#' @encoding UTF-8
+#' @family plot_utils
 #' @title Create Plot Subtitles Based on Simulation Settings
 #' @description Creates a subtitle describing simulation settings for use in plotting. Formatted to appear correctly with monospaced font.
-#' @param scale A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.
+#' @param x A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.
 #' @return Character scalar.
 #' @export
-.sub_sim <- function(scale) {
-  if (scale$settings$model == "CTT") {
+.sub_sim <- function(x) {
+  if (x$sim.settings$fit.model == "CTT") {
     y <- tibble::tribble(
       ~col, ~lab              , ~val                                                                              ,
       1   , "underlying scale", " = x"                                                                            ,
       1   , "generating model", " = 1PL"                                                                          ,
-      1   , "estimated model" , " = CTT"                                                                          ,
-      2   , "(np, ni)"        , ptp::spfs(" = (%, %)"   , scale$settings$np, scale$settings$ni                   ),
-      2   , "(mt, st, gt)"    , ptp::spfs(" = (%, %, %)", scale$settings$mt, scale$settings$st, scale$settings$gt),
-      2   , "(mb, sb, gb)"    , ptp::spfs(" = (%, %, %)", scale$settings$mb, scale$settings$sb, scale$settings$gb)
+      1   , "fitted model"    , " = CTT"                                                                          ,
+      2   , "(np, ni)"        , ptp::spfs(" = (%, %)"   , x$sim.settings$np, x$sim.settings$ni                   ),
+      2   , "(mt, st, gt)"    , ptp::spfs(" = (%, %, %)", x$sim.settings$mt, x$sim.settings$st, x$sim.settings$gt),
+      2   , "(mb, sb, gb)"    , ptp::spfs(" = (%, %, %)", x$sim.settings$mb, x$sim.settings$sb, x$sim.settings$gb)
     )
-  } else if (scale$settings$model == "1PL") {
+  } else if (x$sim.settings$fit.model == "1PL") {
     y <- tibble::tribble(
       ~col, ~lab                , ~val                                                                              ,
-      1   , "underlying scale"  , " = theta-hat"                                                                    ,
+      1   , "underlying scale"  , " = θ-hat"                                                                        ,
       1   , "generating model"  , " = 1PL"                                                                          ,
-      1   , "estimated model"   , " = 1PL"                                                                          ,
-      2   , "(np, ni)"          , ptp::spfs(" = (%, %)"   , scale$settings$np, scale$settings$ni                   ),
-      2   , "(mt, st, gt)"      , ptp::spfs(" = (%, %, %)", scale$settings$mt, scale$settings$st, scale$settings$gt),
-      2   , "(mb, sb, gb)"      , ptp::spfs(" = (%, %, %)", scale$settings$mb, scale$settings$sb, scale$settings$gb)
+      1   , "fitted model"      , " = 1PL"                                                                          ,
+      2   , "(np, ni)"          , ptp::spfs(" = (%, %)"   , x$sim.settings$np, x$sim.settings$ni                   ),
+      2   , "(mt, st, gt)"      , ptp::spfs(" = (%, %, %)", x$sim.settings$mt, x$sim.settings$st, x$sim.settings$gt),
+      2   , "(mb, sb, gb)"      , ptp::spfs(" = (%, %, %)", x$sim.settings$mb, x$sim.settings$sb, x$sim.settings$gb)
     )
-  } else if (scale$settings$model == "2PL") {
+  } else if (x$sim.settings$fit.model == "2PL") {
     y <- tibble::tribble(
       ~col, ~lab                , ~val                                                                               ,
-      1   , "underlying scale"  , " = theta-hat"                                                                     ,
+      1   , "underlying scale"  , " = θ-hat"                                                                         ,
       1   , "generating model"  , " = 2PL"                                                                           ,
-      1   , "estimated model"   , " = 2PL"                                                                           ,
+      1   , "fitted model"      , " = 2PL"                                                                           ,
       1   , ""                  , ""                                                                                 ,
-      2   , "(np, ni)"          , ptp::spfs(" = (%, %)"   , scale$settings$np, scale$settings$ni                    ),
-      2   , "(mt, st, gt)"      , ptp::spfs(" = (%, %, %)", scale$settings$mt, scale$settings$st, scale$settings$gt ),
-      2   , "(mb, sb, gb)"      , ptp::spfs(" = (%, %, %)", scale$settings$mb, scale$settings$sb, scale$settings$gb ),
-      2   , "(ma, sa, rab)"     , ptp::spfs(" = (%, %, %)", scale$settings$ma, scale$settings$sa, scale$settings$rab)
+      2   , "(np, ni)"          , ptp::spfs(" = (%, %)"   , x$sim.settings$np, x$sim.settings$ni                    ),
+      2   , "(mt, st, gt)"      , ptp::spfs(" = (%, %, %)", x$sim.settings$mt, x$sim.settings$st, x$sim.settings$gt ),
+      2   , "(mb, sb, gb)"      , ptp::spfs(" = (%, %, %)", x$sim.settings$mb, x$sim.settings$sb, x$sim.settings$gb ),
+      2   , "(ma, sa, rab)"     , ptp::spfs(" = (%, %, %)", x$sim.settings$ma, x$sim.settings$sa, x$sim.settings$rab)
     )
   } else {
     y <- tibble::tribble(
       ~col, ~lab                , ~val                                                                               ,
-      1   , "underlying scale"  , " = E(theta-hat|x)"                                                                ,
+      1   , "underlying scale"  , " = E(θ-hat|x)"                                                                    ,
       1   , "generating model"  , " = 2PL"                                                                           ,
-      1   , "estimated model"   , " = 2PL"                                                                           ,
+      1   , "fitted model"      , " = 2PL"                                                                           ,
       1   , ""                  , ""                                                                                 ,
-      2   , "(np, ni)"          , ptp::spfs(" = (%, %)"   , scale$settings$np, scale$settings$ni                    ),
-      2   , "(mt, st, gt)"      , ptp::spfs(" = (%, %, %)", scale$settings$mt, scale$settings$st, scale$settings$gt ),
-      2   , "(mb, sb, gb)"      , ptp::spfs(" = (%, %, %)", scale$settings$mb, scale$settings$sb, scale$settings$gb ),
-      2   , "(ma, sa, rab)"     , ptp::spfs(" = (%, %, %)", scale$settings$ma, scale$settings$sa, scale$settings$rab)
+      2   , "(np, ni)"          , ptp::spfs(" = (%, %)"   , x$sim.settings$np, x$sim.settings$ni                    ),
+      2   , "(mt, st, gt)"      , ptp::spfs(" = (%, %, %)", x$sim.settings$mt, x$sim.settings$st, x$sim.settings$gt ),
+      2   , "(mb, sb, gb)"      , ptp::spfs(" = (%, %, %)", x$sim.settings$mb, x$sim.settings$sb, x$sim.settings$gb ),
+      2   , "(ma, sa, rab)"     , ptp::spfs(" = (%, %, %)", x$sim.settings$ma, x$sim.settings$sa, x$sim.settings$rab)
     )
   }
   i1    <- y$col == 1
@@ -70,101 +221,101 @@
 #' @family plot_utils
 #' @title Create Plot Subtitles Based on Simulation Settings and Scaling Parameters
 #' @description Creates a subtitle describing minimal simulation settings and all scaling parameters for use in plotting. Formatted to appear correctly with monospaced font.
-#' @param scale A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.
+#' @param x A list resulting from a call to \code{\link{sim_scale}} or \code{\link{sim_twin_scale}}.
 #' @return Character scalar.
 #' @export
-.sub_scale <- function(scale) {
-  tau <- ptp::fork(scale$settings$model == "CTT", " = x", ptp::fork(scale$settings$model == "ETX", " = E(theta-hat|x)", " = theta-hat"))
+.sub_scale <- function(x) {
+  tau <- ptp::fork(x$sim.settings$fit.model == "CTT", " = x", ptp::fork(x$sim.settings$fit.model == "ETX", " = E(θ-hat|x)", " = θ-hat"))
 
-  if (scale$params$method == "loss-hoss") {
+  if (x$scaling.params$scaling.method == "loss-hoss") {
     y <- tibble::tribble(
-      ~col, ~lab                , ~val                                                              ,
-      1   , "underlying scale"  , tau                                                               ,
-      1   , "generating model"  , ptp::p0(  " = "      , scale$settings$gen                        ),
-      1   , "estimated model"   , ptp::p0(  " = "      , scale$settings$model                      ),
-      1   , "scaling method"    , ptp::p0(  " = "      , "loss-hoss"                               ),
-      2   , "(tau.min, tau.max)", ptp::spfs(" = (%, %)", scale$params$tau.min, scale$params$tau.max),
-      2   , "(p.loss, p.hoss)"  , ptp::spfs(" = (%, %)", scale$params$p.loss , scale$params$p.hoss ),
-      2   , "(loss, hoss)"      , ptp::spfs(" = (%, %)", scale$params$loss   , scale$params$hoss   ),
-      2   , "(np, ni)"          , ptp::spfs(" = (%, %)", scale$settings$np   , scale$settings$ni   )
+      ~col, ~lab                , ~val                                                                      ,
+      1   , "underlying scale"  , tau                                                                       ,
+      1   , "generating model"  , ptp::p0(  " = "      , x$sim.settings$gen.model                          ),
+      1   , "fitted model"      , ptp::p0(  " = "      , x$sim.settings$fit.model                          ),
+      1   , "scaling method"    , ptp::p0(  " = "      , "loss-hoss"                                       ),
+      2   , "(tau.min, tau.max)", ptp::spfs(" = (%, %)", x$scaling.params$tau.min, x$scaling.params$tau.max),
+      2   , "(p.loss, p.hoss)"  , ptp::spfs(" = (%, %)", x$scaling.params$p.loss , x$scaling.params$p.hoss ),
+      2   , "(loss, hoss)"      , ptp::spfs(" = (%, %)", x$scaling.params$loss   , x$scaling.params$hoss   ),
+      2   , "(np, ni)"          , ptp::spfs(" = (%, %)", x$sim.settings$np       , x$sim.settings$ni       )
     )
-  } else if (scale$params$method == "piecewise") {
+  } else if (x$scaling.params$scaling.method == "piecewise") {
     y <- tibble::tribble(
-      ~col, ~lab                , ~val                                                                                    ,
-      1   , "underlying scale"  , tau                                                                                     ,
-      1   , "generating model"  , ptp::p0(  " = "      , scale$settings$gen                                              ),
-      1   , "estimated model"   , ptp::p0(  " = "      , scale$settings$model                                            ),
-      1   , "scaling method"    , ptp::p0(  " = "      , "piecewise"                                                     ),
-      1   , "(np, ni)"          , ptp::spfs(" = (%, %)", scale$settings$np, scale$settings$ni                            ),
-      2   , "(tau.min, tau.max)", ptp::spfs(" = (%, %)", scale$params$tau.min, scale$params$tau.max                      ),
-      2   , "(p.loss, p.hoss)"  , ptp::spfs(" = (%, %)", scale$params$p.loss , scale$params$p.hoss                       ),
-      2   , "(loss, hoss)"      , ptp::spfs(" = (%, %)", scale$params$loss   , scale$params$hoss                         ),
-      2   , "(tau0)"            , ptp::p0(  " = ("     , ptp::p0(ptp::spfv("%", scale$params$tau0), collapse = ", "), ")"),
-      2   , "(s0)"              , ptp::p0(  " = ("     , ptp::p0(ptp::spfv("%", scale$params$s0  ), collapse = ", "), ")")
+      ~col, ~lab                , ~val                                                                                        ,
+      1   , "underlying scale"  , tau                                                                                         ,
+      1   , "generating model"  , ptp::p0(  " = "      , x$sim.settings$gen.model                                            ),
+      1   , "fitted model"      , ptp::p0(  " = "      , x$sim.settings$fit.model                                            ),
+      1   , "scaling method"    , ptp::p0(  " = "      , "piecewise"                                                         ),
+      1   , "(np, ni)"          , ptp::spfs(" = (%, %)", x$sim.settings$np       , x$sim.settings$ni                         ),
+      2   , "(tau.min, tau.max)", ptp::spfs(" = (%, %)", x$scaling.params$tau.min, x$scaling.params$tau.max                  ),
+      2   , "(p.loss, p.hoss)"  , ptp::spfs(" = (%, %)", x$scaling.params$p.loss , x$scaling.params$p.hoss                   ),
+      2   , "(loss, hoss)"      , ptp::spfs(" = (%, %)", x$scaling.params$loss   , x$scaling.params$hoss                     ),
+      2   , "(tau0)"            , ptp::p0(  " = ("     , ptp::p0(ptp::spfv("%", x$scaling.params$tau0), collapse = ", "), ")"),
+      2   , "(s0)"              , ptp::p0(  " = ("     , ptp::p0(ptp::spfv("%", x$scaling.params$s0  ), collapse = ", "), ")")
     )
-  } else if (scale$params$method == "point-point") {
+  } else if (x$scaling.params$scaling.method == "point-point") {
     y <- tibble::tribble(
-      ~col, ~lab                , ~val                                                              ,
-      1   , "underlying scale"  , tau                                                               ,
-      1   , "generating model"  , ptp::p0(  " = "      , scale$settings$gen                        ),
-      1   , "estimated model"   , ptp::p0(  " = "      , scale$settings$model                      ),
-      1   , "scaling method"    , ptp::p0(  " = "      , "point-point"                             ),
-      1   , ""                  , ptp::p0(  ""         , ""                                        ),
-      2   , "(tau.min, tau.max)", ptp::spfs(" = (%, %)", scale$params$tau.min, scale$params$tau.max),
-      2   , "(p.loss, p.hoss)"  , ptp::spfs(" = (%, %)", scale$params$p.loss , scale$params$p.hoss ),
-      2   , "(tau1, s1)"        , ptp::spfs(" = (%, %)", scale$params$tau1   , scale$params$s1     ),
-      2   , "(tau2, s2)"        , ptp::spfs(" = (%, %)", scale$params$tau2   , scale$params$s2     ),
-      2   , "(np, ni)"          , ptp::spfs(" = (%, %)", scale$settings$np, scale$settings$ni      )
+      ~col, ~lab                , ~val                                                                       ,
+      1   , "underlying scale"  , tau                                                                        ,
+      1   , "generating model"  , ptp::p0(  " = "      , x$sim.settings$gen.model                           ),
+      1   , "fitted model"      , ptp::p0(  " = "      , x$sim.settings$fit.model                           ),
+      1   , "scaling method"    , ptp::p0(  " = "      , "point-point"                                      ),
+      1   , ""                  , ptp::p0(  ""         , ""                                                 ),
+      2   , "(tau.min, tau.max)", ptp::spfs(" = (%, %)", x$scaling.params$tau.min , x$scaling.params$tau.max),
+      2   , "(p.loss, p.hoss)"  , ptp::spfs(" = (%, %)", x$scaling.params$p.loss  , x$scaling.params$p.hoss ),
+      2   , "(tau1, s1)"        , ptp::spfs(" = (%, %)", x$scaling.params$tau1    , x$scaling.params$s1     ),
+      2   , "(tau2, s2)"        , ptp::spfs(" = (%, %)", x$scaling.params$tau2    , x$scaling.params$s2     ),
+      2   , "(np, ni)"          , ptp::spfs(" = (%, %)", x$sim.settings$np        , x$sim.settings$ni       )
     )
-  } else if (scale$params$method == "point-mean") {
+  } else if (x$scaling.params$scaling.method == "point-mean") {
     y <- tibble::tribble(
-      ~col, ~lab              , ~val                                                            ,
-      1   , "underlying scale", tau                                                             ,
-      1   , "generating model", ptp::p0(  " = "      , scale$settings$gen                      ),
-      1   , "estimated model" , ptp::p0(  " = "      , scale$settings$model                    ),
-      1   , "scaling method"  , ptp::p0(  " = "      , "point-mean"                            ),
-      2   , "(p.loss, p.hoss)", ptp::spfs(" = (%, %)", scale$params$p.loss, scale$params$p.hoss),
-      2   , "(tau0, s0)"      , ptp::spfs(" = (%, %)", scale$params$tau0  , scale$params$s0    ),
-      2   , "(np, ni)"        , ptp::spfs(" = (%, %)", scale$settings$np  , scale$settings$ni  ),
-      2   , "(s.mn)"          , ptp::spfs(" = (%)"   , scale$params$s.mn                       ),
+      ~col, ~lab              , ~val                                                                    ,
+      1   , "underlying scale", tau                                                                     ,
+      1   , "generating model", ptp::p0(  " = "      , x$sim.settings$gen.model                        ),
+      1   , "fitted model"    , ptp::p0(  " = "      , x$sim.settings$fit.model                        ),
+      1   , "scaling method"  , ptp::p0(  " = "      , "point-mean"                                    ),
+      2   , "(p.loss, p.hoss)", ptp::spfs(" = (%, %)", x$scaling.params$p.loss, x$scaling.params$p.hoss),
+      2   , "(tau0, s0)"      , ptp::spfs(" = (%, %)", x$scaling.params$tau0  , x$scaling.params$s0    ),
+      2   , "(np, ni)"        , ptp::spfs(" = (%, %)", x$sim.settings$np      , x$sim.settings$ni      ),
+      2   , "(s.mn)"          , ptp::spfs(" = (%)"   , x$scaling.params$s.mn                           ),
     )
-  } else if (scale$params$method == "point-sd") {
+  } else if (x$scaling.params$scaling.method == "point-sd") {
     y <- tibble::tribble(
-      ~col, ~lab              , ~val                                                            ,
-      1   , "underlying scale", tau                                                             ,
-      1   , "generating model", ptp::p0(  " = "      , scale$settings$gen                      ),
-      1   , "estimated model" , ptp::p0(  " = "      , scale$settings$model                    ),
-      1   , "scaling method"  , ptp::p0(  " = "      , "point-sd"                              ),
-      2   , "(p.loss, p.hoss)", ptp::spfs(" = (%, %)", scale$params$p.loss, scale$params$p.hoss),
-      2   , "(tau0, s0)"      , ptp::spfs(" = (%, %)", scale$params$tau0  , scale$params$s0    ),
-      2   , "(np, ni)"        , ptp::spfs(" = (%, %)", scale$settings$np  , scale$settings$ni  ),
-      2   , "(s.sd)"          , ptp::spfs(" = (%)"   , scale$params$s.sd                       ),
+      ~col, ~lab              , ~val                                                                    ,
+      1   , "underlying scale", tau                                                                     ,
+      1   , "generating model", ptp::p0(  " = "      , x$sim.settings$gen.model                        ),
+      1   , "fitted model"    , ptp::p0(  " = "      , x$sim.settings$fit.model                        ),
+      1   , "scaling method"  , ptp::p0(  " = "      , "point-sd"                                      ),
+      2   , "(p.loss, p.hoss)", ptp::spfs(" = (%, %)", x$scaling.params$p.loss, x$scaling.params$p.hoss),
+      2   , "(tau0, s0)"      , ptp::spfs(" = (%, %)", x$scaling.params$tau0  , x$scaling.params$s0    ),
+      2   , "(np, ni)"        , ptp::spfs(" = (%, %)", x$sim.settings$np      , x$sim.settings$ni      ),
+      2   , "(s.sd)"          , ptp::spfs(" = (%)"   , x$scaling.params$s.sd                           ),
     )
-  } else if (scale$params$method == "mean-sd") {
+  } else if (x$scaling.params$scaling.method == "mean-sd") {
     y <- tibble::tribble(
-      ~col, ~lab              , ~val                                                          ,
-      1   , "underlying scale", tau                                                           ,
-      1   , "generating model", ptp::p0(  " = "   , scale$settings$gen                       ),
-      1   , "estimated model" , ptp::p0(  " = "   , scale$settings$model                     ),
-      1   , "scaling method"  , ptp::p0(  " = "   , "mean-sd"                                ),
-      1   , ""                , ptp::p0(  ""      , ""                                       ),
-      2   , "(n.sd.loss)"     , ptp::spfs(" = (%)", scale$params$n.sd.loss                   ),
-      2   , "(n.sd.hoss)"     , ptp::spfs(" = (%)", scale$params$n.sd.hoss                   ),
-      2   , "(np, ni)"        , ptp::spfs(" = (%, %)", scale$settings$np  , scale$settings$ni),
-      2   , "(s.mn)"          , ptp::spfs(" = (%)", scale$params$s.mn                        ),
-      2   , "(s.sd)"          , ptp::spfs(" = (%)", scale$params$s.sd                        )
+      ~col, ~lab              , ~val                                                                 ,
+      1   , "underlying scale", tau                                                                  ,
+      1   , "generating model", ptp::p0(  " = "      , x$sim.settings$gen.model                     ),
+      1   , "fitted model"    , ptp::p0(  " = "      , x$sim.settings$fit.model                     ),
+      1   , "scaling method"  , ptp::p0(  " = "      , "mean-sd"                                    ),
+      1   , ""                , ptp::p0(  ""         , ""                                           ),
+      2   , "(n.sd.loss)"     , ptp::spfs(" = (%)"   , x$scaling.params$n.sd.loss                   ),
+      2   , "(n.sd.hoss)"     , ptp::spfs(" = (%)"   , x$scaling.params$n.sd.hoss                   ),
+      2   , "(np, ni)"        , ptp::spfs(" = (%, %)", x$sim.settings$np         , x$sim.settings$ni),
+      2   , "(s.mn)"          , ptp::spfs(" = (%)"   , x$scaling.params$s.mn                        ),
+      2   , "(s.sd)"          , ptp::spfs(" = (%)"   , x$scaling.params$s.sd                        )
     )
-  } else if (scale$params$method == "arcsin") {
+  } else if (x$scaling.params$scaling.method == "arcsin") {
     y <- tibble::tribble(
-      ~col, ~lab              , ~val                                                        ,
-      1   , "underlying scale", tau                                                         ,
-      1   , "generating model", ptp::p0(  " = "      , scale$settings$gen                  ),
-      1   , "estimated model" , ptp::p0(  " = "      , scale$settings$model                ),
-      1   , "scaling method"  , ptp::p0(  " = "      , "arcsin"                            ),
-      2   , "(tau0, s0)"      , ptp::spfs(" = (%, %)", scale$params$tau0, scale$params$s0  ),
-      2   , "(np, ni)"        , ptp::spfs(" = (%, %)", scale$settings$np, scale$settings$ni),
-      2   , "(s.sem)"         , ptp::spfs(" = (%)"   , scale$params$s.sem                  ),
-      2   , "(K)"             , ptp::spfs(" = (%)"   , scale$params$K                      ),
+      ~col, ~lab              , ~val                                                                 ,
+      1   , "underlying scale", tau                                                                  ,
+      1   , "generating model", ptp::p0(  " = "      , x$sim.settings$gen.model                     ),
+      1   , "fitted model"    , ptp::p0(  " = "      , x$sim.settings$fit.model                     ),
+      1   , "scaling method"  , ptp::p0(  " = "      , "arcsin"                                     ),
+      2   , "(tau0, s0)"      , ptp::spfs(" = (%, %)", x$scaling.params$tau0   , x$scaling.params$s0),
+      2   , "(np, ni)"        , ptp::spfs(" = (%, %)", x$sim.settings$np       , x$sim.settings$ni  ),
+      2   , "(s.sem)"         , ptp::spfs(" = (%)"   , x$scaling.params$s.sem                       ),
+      2   , "(K)"             , ptp::spfs(" = (%)"   , x$scaling.params$K                           ),
     )
   }
   i1    <- y$col == 1
@@ -329,7 +480,7 @@
   b <- ptp::fork(nb > 1, ptp::p0("b = {", ptp::p0(b, collapse = ", "), "}"), ptp::p0("b = ", b))                                   # final formatting of b-parameters
   a <- ptp::fork(mod == "1PL", a, ptp::fork(na > 1, ptp::p0("a = {", ptp::p0(a, collapse = ", "), "}"), ptp::p0("a = ", a)))       # final formatting of a-parameters
   c <- ptp::fork(mod != "3PL", c, ptp::fork(nc > 1, ptp::p0("c = {", ptp::p0(c, collapse = ", "), "}"), ptp::p0("c = ", c)))       # final formatting of c-parameters
-  if      (mod == "1PL") {ptp::p0(base::c(b, D, a, c), collapse = "\n")}                                                      # collapse the subtitle into a character scalar
+  if      (mod == "1PL") {ptp::p0(base::c(b, D, a, c), collapse = "\n")}                                                           # collapse the subtitle into a character scalar
   else if (mod == "2PL") {ptp::p0(base::c(b, a, D, c), collapse = "\n")}
   else                   {ptp::p0(base::c(b, a, c, D), collapse = "\n")}
 }
@@ -362,7 +513,7 @@
   if (mod != "1PL") {a <- ptp::p0("a = {", ptp::p0(a, collapse = ", "), "}")}                                            # final formatting of any a-parameters
   if (mod == "3PL") {c <- ptp::p0("c = {", ptp::p0(c, collapse = ", "), "}")}                                            # final formatting of any c-parameters
   D <- ptp::spfs(tD, D)                                                                                                  # final formatting of the D parameter
-  ptp::fork(mod == "1PL", ptp::p0(base::c(b, D, a, c), collapse = "\n"),                                            # collect all labels and newline separate them
+  ptp::fork(mod == "1PL", ptp::p0(base::c(b, D, a, c), collapse = "\n"),                                                 # collect all labels and newline separate them
   ptp::fork(mod == "2PL", ptp::p0(base::c(b, a, D, c), collapse = "\n"),
   ptp::p0(base::c(b, a, c, D), collapse = "\n")))
 }
@@ -403,7 +554,7 @@
   b  <- ptp::fork(nb > 7, base::c(b[1:4], "...", b[(nb - 2):nb]), b)                                                     # IF there are more then 7, substitute first four, then ellipsis, then last four ELSE keep them all
   b  <- ptp::p0("b = {", ptp::p0(b, collapse = ", "), "}")                                                               # final formatting of [b] parameters
   D  <- ptp::spf(tD, D)                                                                                                  # formatted [D] scaling constant
-  ptp::p0(base::c(b, D), collapse = "\n")                                                                           # separate formatted subtitle elements with newlines
+  ptp::p0(base::c(b, D), collapse = "\n")                                                                                # separate formatted subtitle elements with newlines
 }
 
 #' @encoding UTF-8
@@ -442,7 +593,7 @@
   b  <- ptp::p0("b = {", ptp::p0(b, collapse = ", "), "}")                                                               # final formatting of [b] parameters
   a  <- ptp::spf(ta, a)                                                                                                  # formatted [a] parameter
   D  <- ptp::spf(tD, D)                                                                                                  # formatted [D] scaling constant
-  ptp::p0(base::c(b, a, D), collapse = "\n")                                                                        # separate formatted subtitle elements with newlines
+  ptp::p0(base::c(b, a, D), collapse = "\n")                                                                             # separate formatted subtitle elements with newlines
 }
 
 #' @encoding UTF-8
@@ -462,7 +613,7 @@
   a  <- ptp::fork(na > 7, base::c(ptp::spf(ta, a[1:4]), "...", ptp::spf(ta, a[(na - 2):na])), ptp::spf(ta, a))           # IF there are more then 7, substitute first four, then ellipsis, then last four
   a  <- ptp::p0("a = {", ptp::p0(a, collapse = ", "), "}")                                                               # final formatting of [b] parameters
   D  <- ptp::spf(tD, D)                                                                                                  # formatted [D] scaling constant
-  ptp::p0(base::c(b, a, D), collapse = "\n")                                                                        # separate formatted subtitle elements with newlines
+  ptp::p0(base::c(b, a, D), collapse = "\n")                                                                             # separate formatted subtitle elements with newlines
 }
 
 # aesthetics ####
@@ -595,7 +746,7 @@ scale_reg <- function(x, min.val, max.val, reg.min, reg.max) {
 #' @param return Logical scalar indicating whether to return the ggplot object instead of saving it.
 #' @param map.w Width of the total raw score to reportable scaled score mapping plot.
 #' @param no.labs Logical scalar indicating that all labels (title, subtitle, axis titles) have already been applied.
-plotting_args <- function(test = NULL, abb = NULL, plot = T, quiet = F, dir = getwd(), sub.dir = NULL, title = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, border = "black", identity = F, blank = F, panel = T, leg.pos = "right", hide.leg.lab = F, cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, return = F, map.w = 12.33, no.labs = F) {utils::help("plotting_args", package = "ptp")}
+plotting_args <- function() {utils::help("plotting_args", package = "ptp")}
 
 #' @encoding UTF-8
 #' @family plot_utils
@@ -608,12 +759,12 @@ plotting_args <- function(test = NULL, abb = NULL, plot = T, quiet = F, dir = ge
 process_plots <- function(p, quiet = F, abb = NULL, dir = getwd(), sub.dir = NULL, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
   if (!base::dir.exists(dir)) {stop(ptp::p0("The specified directory [dir = '", dir, "'] does not exist."))}             # IF the base directory does not exist, thrown an error
   sep <- base::.Platform$file.sep                                                                                        # the platform-specific file/directory separator
-  dir <- ptp::p0(ptp::atoms(dir, sub.dir), collapse = sep)                                                               # create the complete directory in which to save plots
+  dir <- ptp::p0(ptp::atoms(dir, sub.dir), collapse = sep)                                                               # build the complete directory in which to save plots
   if (!base::dir.exists(dir)) {base::dir.create(dir, recursive = T)}                                                     # IF the sub directories don't exist, create them
   if (!quiet & ptp::N(p) > 1) {ptp::say("Render and/or save requested plots")}                                           # major user update
   files <- base::names(p)                                                                                                # plot file names
   for (i in 1:ptp::N(files)) {                                                                                           # FOR each plot
-    if (!quiet) {ptp::say(".")}                                                                                          # : minor user update
+    if (!quiet) {ptp::say()}                                                                                             # : minor user update
     P <- p[[i]]                                                                                                          # : extract the plot
     file <- ptp::p0(base::c(abb, files[i]), collapse = " ")                                                              # : get its name
     path <- ptp::p0(dir, sep, file, ".", dev)                                                                            # : build the path for saving the plot
@@ -630,17 +781,22 @@ process_plots <- function(p, quiet = F, abb = NULL, dir = getwd(), sub.dir = NUL
 #' @return The argument `p` with any titling annotations attached and common thematic elements applied.
 #' @export
 polish_plot <- function(p, quiet = F, test = NULL, title = NULL, sub = NULL, x.lab = NULL, y.lab = NULL, border = "black", identity = F, blank = F, no.labs = F, panel = T, pos = "right", hide = F, cex = 1) {
-  if (!quiet) {ptp::say(".")}                                                                                             # minor user update
+  if (!quiet) {ptp::say()   }                                                                                             # minor user update
   if (base::is.list(sub)) {                                                                                               # IF a subtitle is specified as a (named) list
     labels <- base::names(sub)                                                                                            # : get the value labels
     values <- base::unlist(sub, T, F)                                                                                     # : atomize the elements of sub (the values)
-    sub    <- ptp::p0("  ", labels, " = ", values)                                                                        # : paste each element into a '<label>: <value>' pair
-    sub    <- base::c(sub, " ")                                                                                           # : add non-breaking space for a trailing blank line
+    sub    <- ptp::p0("  ", labels, " = ", values)                                                                        # : paste each element into a '<label>: <value>' pair
+    sub    <- base::c(sub, " ")                                                                                           # : add non-breaking space for a trailing blank line
     sub    <- ptp::p0(sub, collapse = "\n")                                                                               # : collapse into a multiline subtitle
   } else if (base::is.character(sub)) {sub <- ptp::p0(ptp::p0(sub, collapse = "\n"), "\n")}                               # ELSE if subtitle is specified as a character object, collapse using newlines and add a blank line
-  else {sub <- " "}                                                                                                       # ELSE subtitle is just a non-breaking space (to ensure space between title and plot panel)
+  else {sub <- " "}                                                                                                       # ELSE subtitle is just a non-breaking space (to ensure space between title and plot panel)
   if (!no.labs) {                                                                                                         # IF high-level labels have not yet been attached
+    noX <- base::is.null(x.lab)                                                                                           # : whether the x-axis title is missing
+    noY <- base::is.null(y.lab)                                                                                           # : whether the y-axis title is missing
+    identity <- identity | (noX & noY)                                                                                    # : act as if identity line has been added if no axis titles are supplied
     if (identity) {p <- p + ggplot2::labs(                      title = title, subtitle = sub, caption = test)}           # : IF identity line has been added, attach titling annotations without x-axis and y-axis (already attached by [add_identity])
+    else if (noX) {p <- p + ggplot2::labs(           y = y.lab, title = title, subtitle = sub, caption = test)}           # : ELSE IF no x-axis title, attach titling annotations without it
+    else if (noY) {p <- p + ggplot2::labs(x = x.lab,            title = title, subtitle = sub, caption = test)}           # : ELSE IF no y-axis title, attach titling annotations without it
     else          {p <- p + ggplot2::labs(x = x.lab, y = y.lab, title = title, subtitle = sub, caption = test)}           # : ELSE attach titling annotations
   }                                                                                                                       # END IF
   if (blank) {                                                                                                            # IF the plot should be drawn on a blank canvas

@@ -61,6 +61,8 @@ Other sim_irt:
 \code{\link{sim_3pl}()},
 \code{\link{sim_X_gpcm}()},
 \code{\link{sim_X_pcm}()},
+\code{\link{sim_X_score_change_gpcm}()},
+\code{\link{sim_X_score_change_pcm}()},
 \code{\link{sim_ab_gpcm}()},
 \code{\link{sim_ab}()},
 \code{\link{sim_b_pcm}()},

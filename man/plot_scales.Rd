@@ -16,14 +16,14 @@ plot_scale(
   sub = NULL,
   quiet = F,
   dir = getwd(),
-  sub.dir = "Scaling",
+  sub.dir = "scaling",
   border = "black",
   cex = 1,
   h = 6.5,
   w = 6.5,
   dev = "png",
   dpi = 300,
-  map.w = 12.33
+  map.w = 13.13
 )
 
 plot_twin_scales(
@@ -39,7 +39,7 @@ plot_twin_scales(
   w = 6.5,
   dev = "png",
   dpi = 300,
-  map.w = 12.33
+  map.w = 13.13
 )
 }
 \arguments{
@@ -69,7 +69,7 @@ plot_twin_scales(
 
 \item{map.w}{Width of the total raw score to reportable scaled score mapping plot.}
 
-\item{scales}{A list resulting from a call to \code{\link{sim_twin_scales}}.}
+\item{twin.scales}{A list resulting from a call to \code{\link{sim_twin_scales}}.}
 }
 \value{
 \code{plot_scale} returns either \code{NULL} (when \code{return = NULL}) or a named list containing a series of \code{ggplot2} plot objects visualizing various aspects of scale construction (when \code{return = FALSE}).

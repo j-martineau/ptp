@@ -7,13 +7,13 @@
 \usage{
 sim_b_pcm(
   ni = 12,
-  mb = -1,
+  mb = 0,
   sb = 0.7,
   gb = 0,
   D = 1.702,
   lims.max.x = c(2, 7),
   m.db = 0.5,
-  s.db = 0.15,
+  s.db = 0.25,
   quiet = F
 )
 }
@@ -60,6 +60,8 @@ Other sim_irt:
 \code{\link{sim_3pl}()},
 \code{\link{sim_X_gpcm}()},
 \code{\link{sim_X_pcm}()},
+\code{\link{sim_X_score_change_gpcm}()},
+\code{\link{sim_X_score_change_pcm}()},
 \code{\link{sim_ab_gpcm}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},
@@ -77,6 +79,8 @@ Other pcm:
 \code{\link{plot_irt}()},
 \code{\link{plot_pcm}()},
 \code{\link{sim_X_pcm}()},
+\code{\link{sim_X_score_change_gpcm}()},
+\code{\link{sim_X_score_change_pcm}()},
 \code{\link{sim_pcms}()}
 }
 \concept{pcm}

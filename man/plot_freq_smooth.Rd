@@ -26,7 +26,7 @@ plot_freq_smooth(
 
 \item{n}{Integer vector of frequencies of length \code{length(x)}.}
 
-\item{var}{Character scalar name of the variable to be plotted.}
+\item{var}{Either a character scalar variable name or an expression for the variable name for the x-axis title. If this is an expression, \code{title} should not be \code{NULL} to avoid nonsensical variable names in the title.}
 
 \item{m}{Number of power-moments to be matched in loglinear smoothing of frequencies (i.e., the \code{degree} parameter of \code{\link[SNSequate:loglin.smooth]{SNSequate::loglin.smooth}}). Ignored when \code{n.smooth} is not \code{NULL}.}
 

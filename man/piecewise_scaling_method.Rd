@@ -65,22 +65,22 @@ pw(
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method      'piecewise'
-  $ tau         underlying score scale
-  $ A           vector of [N+1] slope scaling constants
-  $ B           vector of [N+1] intercept scaling constants
-  $ s0          value of argument [s0]
-  $ tau0        value of argument [tau0]
-  $ loss        value of argument [loss]
-  $ hoss        value of argument [hoss]
-  $ p.loss      value of argument [p.loss]
-  $ p.hoss      value of argument [p.hoss]
-  $ tau.min     value of argument [tau.min]
-  $ tau.max     value of argument [tau.max]
-  $ tau.loss    calculated value of [tau.loss]
-  $ tau.hoss    calculated value of [tau.hoss]
-  $ L           vector of [N+1] left-edge values of tau (by segment)
-  $ R           vector of [N+1] right-edge values of tau (by segment)
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ scaling.method  'piecewise'
+  $ tau           underlying score scale
+  $ A             vector of [N+1] slope scaling constants
+  $ B             vector of [N+1] intercept scaling constants
+  $ s0            value of argument [s0]
+  $ tau0          value of argument [tau0]
+  $ loss          value of argument [loss]
+  $ hoss          value of argument [hoss]
+  $ p.loss        value of argument [p.loss]
+  $ p.hoss        value of argument [p.hoss]
+  $ tau.min       value of argument [tau.min]
+  $ tau.max       value of argument [tau.max]
+  $ tau.loss      calculated value of [tau.loss]
+  $ tau.hoss      calculated value of [tau.hoss]
+  $ L             vector of [N+1] left-edge values of tau (by segment)
+  $ R             vector of [N+1] right-edge values of tau (by segment)
 }\if{html}{\out{</div>}}
 }
 \description{

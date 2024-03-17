@@ -30,29 +30,29 @@ pm(tau, tau.lab, s.mn, s0, tau0, p.loss, p.hoss)
 \value{
 A list of the following values
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ method    'point-mean'
-  $ tau       underlying score scale
-  $ A         slope scaling constant
-  $ B         intercept scaling constant
-  $ s0        value of argument [s0]
-  $ tau0      value of argument [tau0]
-  $ loss      calculated value [s.mn + A * (tau.loss - tau.mn)]
-  $ hoss      calculated value [s.mn + A * (tau.hoss - tau.mn)]
-  $ s.mn      value of argument [s.mn]
-  $ tau.mn    observed mean of [tau]
-  $ p.loss    value of argument [p.loss]
-  $ p.hoss    value of argument [p.hoss]
-  $ tau.min   calculated value of [tau.min]
-  $ tau.max   calculated value of [tau.max]
-  $ tau.loss  calculated value of [tau.loss]
-  $ tau.hoss  calculated value of [tau.hoss]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ scaling.method  'point-mean'
+  $ tau            underlying score scale
+  $ A              slope scaling constant
+  $ B              intercept scaling constant
+  $ s0             value of argument [s0]
+  $ tau0           value of argument [tau0]
+  $ loss           calculated value [s.mn + A * (tau.loss - tau.mn)]
+  $ hoss           calculated value [s.mn + A * (tau.hoss - tau.mn)]
+  $ s.mn           value of argument [s.mn]
+  $ tau.mn         observed mean of [tau]
+  $ p.loss         value of argument [p.loss]
+  $ p.hoss         value of argument [p.hoss]
+  $ tau.min        calculated value of [tau.min]
+  $ tau.max        calculated value of [tau.max]
+  $ tau.loss       calculated value of [tau.loss]
+  $ tau.hoss       calculated value of [tau.hoss]
 }\if{html}{\out{</div>}}
 
 \cr \code{scale_point_mean(.)} returns a list of the following values:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ s       Numeric vector of reportable scaled values of [tau]
-  $ u       Numeric vector of unprocessed scaled values of [tau]
-  $ params  The list of scaling parameters returned by params_point_mean(.)
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ s             Numeric vector of reportable scaled values of [tau]
+  $ u             Numeric vector of unprocessed scaled values of [tau]
+  $ scaling.params  The list of scaling parameters returned by params_point_mean(.)
 }\if{html}{\out{</div>}}
 }
 \description{

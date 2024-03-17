@@ -22,8 +22,8 @@ plot_ctt_equate_equipercentile <- function(test, abb, x, quiet = F, dir = getwd(
   nm     <- ptp::N(mLab)                                                                                                        # number of power moment labels
   nvars  <- ptp::p0("n", suffs)                                                                                                 # frequency variable names
   minx   <- 0                                                                                                                   # min total raw score value
-  maxx   <- ptp::fork("settings" %in% names(x),                                                                                 # IF there are settings
-                      x$settings$ni,                                                                                            # > max total raw score equals the number of items
+  maxx   <- ptp::fork("sim.settings" %in% names(x),                                                                             # IF there are settings
+                      x$sim.settings$ni,                                                                                        # > max total raw score equals the number of items
                       ptp::max0(ptp::atoms(x$lookup.R2N$x), ptp::atoms(x$lookup.N2R$x)))                                        # > ELSE infer max total raw score as max observed total raw score
   maxn   <- ptp::max0(ptp::atoms(x$lookup.R2N[ , nvars]), ptp::atoms(x$lookup.N2R[ , nvars]))                                   # max frequency value
   xlims  <- base::c(minx, maxx)                                                                                                 # x limits

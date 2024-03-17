@@ -28,6 +28,7 @@ Other plot_utils:
 \code{\link{.sub_gpcm_test}()},
 \code{\link{.sub_pcm_test}()},
 \code{\link{.sub_scale}()},
+\code{\link{.sub_sim_equate_scale}()},
 \code{\link{.sub_sim}()},
 \code{\link{.sub_xpl_items}()},
 \code{\link{.sub_xpl_item}()},

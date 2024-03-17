@@ -71,7 +71,7 @@ Simulates 2PL model data, estimates a 2PL model, calculates item statistics, bui
 \seealso{
 Other ctt: 
 \code{\link{ctt_equipercentile_equate}()},
-\code{\link{ctt_linear_equating}()},
+\code{\link{ctt_linear_equating_single_pop}()},
 \code{\link{plot_ctt_equate_equipercentile}()},
 \code{\link{sim_forms}()}
 

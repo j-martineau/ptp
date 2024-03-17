@@ -3,7 +3,7 @@
 \encoding{UTF-8}
 \name{plot_equating_map}
 \alias{plot_equating_map}
-\title{Build an Equating Map}
+\title{Build an Raw Score to Scaled Score Map for a Linear True Score Equating}
 \usage{
 plot_equating_map(
   test,
@@ -39,18 +39,18 @@ plot_equating_map(
 \item{cex}{Numeric scalar multiplier for font size.}
 
 \item{quiet}{Logical scalar indicating whether to suppress progress update messages.}
-
-\item{sub}{Optional named list of subtitle contents.}
 }
 \value{
 A ggplot object.
 }
 \description{
-Build an Equating Map
+Build an Raw Score to Scaled Score Map for a Linear True Score Equating
 }
 \seealso{
 Other equating_and_scaling: 
-\code{\link{plot_ctt_linear_equating_and_scaling}},
-\code{\link{sim_ctt_linear_equating_and_scaling}()}
+\code{\link{plot_ctt_linear_equating_and_scaling_sp}},
+\code{\link{sim_ctt_lin_equate_and_scale_eg}()},
+\code{\link{sim_ctt_lin_equate_and_scale_sg_eg}()},
+\code{\link{sim_ctt_lin_equating_and_scaling_sg}()}
 }
 \concept{equating_and_scaling}

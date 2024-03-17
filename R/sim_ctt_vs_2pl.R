@@ -8,19 +8,20 @@
 #' @param return Logical scalar indicating whether to return the resulting data.
 #' @return `NULL` when `return = F`. Otherwise, returns a list of two data frames with the following structure:
 #' ```
-#'   $ X          [np] by [ni] dichotomous item score matrix
-#'   $ persons    Data frame of person values
-#'     $ t          known person theta-parameter
-#'     $ t.hat      estimated person theta-parameter
-#'     $ x          person total raw score
-#'   $ items      Data frame of item statistics
-#'     $ b          known item b-parameter
-#'     $ a          known item a-parameter
-#'     $ b.hat      estimated item b-parameter
-#'     $ a.hat      estimated item a-parameter
-#'     $ p          item p-value
-#'     $ r.pbis     item-total point-biserial correlation
-#'     $ r.bis      item-total biserial correlation
+#'   $ X             [np] by [ni] dichotomous item score matrix
+#'   $ persons       Data frame of person values
+#'     $ t             known person theta-parameter
+#'     $ t.hat         estimated person theta-parameter
+#'     $ x             person total raw score
+#'   $ items         Data frame of item statistics
+#'     $ b             known item b-parameter
+#'     $ a             known item a-parameter
+#'     $ b.hat         estimated item b-parameter
+#'     $ a.hat         estimated item a-parameter
+#'     $ p             item p-value
+#'     $ r.pbis        item-total point-biserial correlation
+#'     $ r.bis         item-total biserial correlation
+#'   $ sim.settings  A named list of simulation settings (arguments `np` through `D`)
 #' ```
 #' @export
 sim_ctt_vs_2pl <- function(np = 20000, ni = 200, mt = 0, st = 1, gt = 0, rab = 0.85, mb = 0, sb = 1.25, gb = 0, ma = 0, sa = 0.2, D = 1.702, quiet = F, plot = T, border = "black", cex = 1, dir = getwd(), sub.dir = "CTT vs 2PL", h = 6.5, w = 6.5, dev = "png", dpi = 300) {
@@ -29,14 +30,15 @@ sim_ctt_vs_2pl <- function(np = 20000, ni = 200, mt = 0, st = 1, gt = 0, rab = 0
   X   <- dat$X                                                                                                                                   # extract the item score matrix
   x   <- dat$x                                                                                                                                   # ...and the total raw score vector
   est <- ptp::est_2pl(X, D = D, quiet = quiet)                                                                                                   # estimate the
-  y <- base::list(                                                                                                                               # store item score matrix,
-    X       = X,                                                                                                                                 #   ...a persons tibble, and
-    persons = tibble::tibble(t = dat$t, t.hat = est$t, x = x),                                                                                   #   ...an items tibble
-    items   = tibble::tibble(b = dat$b, a = dat$a, b.hat = est$b, a.hat = est$a, p = NA, r.pbis = NA, r.bis = NA)                                #   ...
+  y <- base::list(                                                                                                                               # store results...
+    X            = X,                                                                                                                            #   ...item score matrix
+    persons      = tibble::tibble(t = dat$t, t.hat = est$t, x = x),                                                                              #   ...persons tibble
+    items        = tibble::tibble(b = dat$b, a = dat$a, b.hat = est$b, a.hat = est$a, p = NA, r.pbis = NA, r.bis = NA),                          #   ...items tibble
+    sim.settings = dat$sim.settings                                                                                                              #   ...simulation settings list
   )                                                                                                                                              #   ...
   if (!quiet) {ptp::say("Calculate item statistics")}                                                                                            # user update
   for (i in 1:ni) {                                                                                                                              # FOR each item
-    if (!quiet & i %% 10 == 1) {ptp::say(".")}                                                                                                   # : user update
+    if (!quiet & i %% 10 == 1) {ptp::say()}                                                                                                      # : user update
     ix <- X[ , i]                                                                                                                                # : get the i-th item score vector
     y$items$p[i]      <- base::mean(ix)                                                                                                          # : calculate and store its p-value
     y$items$r.bis[i]  <- polycor::polyserial(x, ix)                                                                                              # : calculate and store its item-total biserial correlation

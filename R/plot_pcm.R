@@ -11,7 +11,7 @@ plot_pcm <- function() {utils::help("plot_pcm", package = "ptp")}
 #' @describeIn plot_pcm Plot a PCM item characteristic curve (ICC).
 #' @export
 plot_pcm_icc <- function(test, abb, max.t, b, D = 1.702, item = NULL, quiet = F, dir = getwd(), sub.dir = "PCM", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {if (ptp::caller() == "plot_pcm_all") {ptp::say(".")} else {ptp::say("Build a PCM ICC plot for one item")}}              # user update
+  if (!quiet) {if (ptp::caller() == "plot_pcm_all") {ptp::say()} else {ptp::say("Build a PCM ICC plot for one item")}}                 # user update
   t     <- ptp::even_ts(n = 5000, max.t = max.t)                                                                                       # generate evenly-spaced thetas from -max.t to max.t
   file  <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " Partial Credit Model ICC")                       # build plot filename prefix
   title <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " PCM ICC")                                        # build plot title
@@ -38,7 +38,7 @@ plot_pcm_icc <- function(test, abb, max.t, b, D = 1.702, item = NULL, quiet = F,
 #' @describeIn plot_pcm Plot a PCM item information function (IIF).
 #' @export
 plot_pcm_iif <- function(test, abb, max.t, b, D = 1.702, item = NULL, quiet = F, dir = getwd(), sub.dir = "PCM", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {if (ptp::caller() == "plot_pcm_all") {ptp::say(".")} else {ptp::say("Build a PCM IIF plot for one item")}}              # user update
+  if (!quiet) {if (ptp::caller() == "plot_pcm_all") {ptp::say()} else {ptp::say("Build a PCM IIF plot for one item")}}                 # user update
   t     <- ptp::even_ts(n = 5000, max.t = max.t)                                                                                       # generate evenly-spaced thetas from -max.t to max.t
   file  <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " Partial Credit Model IIF")                       # build plot filename prefix
   title <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " PCM IIF")                                        # build plot title
@@ -65,7 +65,7 @@ plot_pcm_iif <- function(test, abb, max.t, b, D = 1.702, item = NULL, quiet = F,
 #' @describeIn plot_pcm Plot PCM item category characteristic curves (ICCCs) for an item.
 #' @export
 plot_pcm_icccs <- function(test, abb, max.t, b, ..., D = 1.702, item = NULL, quiet = F, dir = getwd(), sub.dir = "PCM", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {if (ptp::caller() == "plot_pcm_all") {ptp::say(".")} else {ptp::say("Build a plot of ICCCs for one item")}}             # user update
+  if (!quiet) {if (ptp::caller() == "plot_pcm_all") {ptp::say()} else {ptp::say("Build a plot of ICCCs for one item")}}                # user update
   t     <- ptp::even_ts(n = 5000, max.t = max.t)                                                                                       # generate evenly spaced thetas from -max.t to max.t
   file  <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " Partial Credit Model ICCCs")                     # build plot filename prefix
   title <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " PCM ICCCs")                                      # build plot title
@@ -101,7 +101,7 @@ plot_pcm_icccs <- function(test, abb, max.t, b, ..., D = 1.702, item = NULL, qui
 #' @describeIn plot_pcm Plot PCM item category information functions (ICIFs) for an item.
 #' @export
 plot_pcm_icifs <- function(test, abb, max.t, b, D = 1.702, inc.overall = T, item = NULL, quiet = F, dir = getwd(), sub.dir = "PCM", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {if (ptp::caller() == "plot_pcm_all") {ptp::say(".")} else {ptp::say("Build a plot of ICIFs for one item")}}             # user update
+  if (!quiet) {if (ptp::caller() == "plot_pcm_all") {ptp::say()} else {ptp::say("Build a plot of ICIFs for one item")}}                # user update
   t     <- ptp::even_ts(n = 5000, max.t = max.t)                                                                                       # generate evenly spaced thetas from -max.t to max.t
   file  <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " Partial Credit Model ICIFs")                     # build plot filename prefix
   title <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " PCM ICIFs")                                      # build plot title
@@ -241,12 +241,12 @@ plot_pcm_tif <- function(test, abb, max.t, b, D = 1.702, items = F, quiet = F, d
 #' @describeIn plot_pcm Plot a PCM CSEM curve.
 #' @export
 plot_pcm_csem <- function(test, abb, max.t, b, D = 1.702, quiet = F, dir = getwd(), sub.dir = "PCM", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {ptp::say("Build a PCM CSEM plot")}
-  t     <- ptp::even_ts(n = 5000, max.t = max.t)
-  title <- "Partial Credit Model CSEM Curve"
-  file  <- "CSEM_PCM"
-  xlab  <- "θ"
-  ylab  <- "SE(θ)"
+  if (!quiet) {ptp::say("Build a PCM CSEM plot")}                                                                                 # user update
+  t     <- ptp::even_ts(n = 5000, max.t = max.t)                                                                                  # generate evenly spaced thetas
+  title <- "Partial Credit Model CSEM Curve"                                                                                      # plot title
+  file  <- "CSEM_PCM"                                                                                                             # plot file name suffix
+  xlab  <- "θ"                                                                                                                    # x-axis title
+  ylab  <- "SE(θ)"                                                                                                                # y-axis title
   sub  <- ptp::.sub_pcm_test(b, D = D)                                                                                            # build plot subtitle
   CSEM <- ptp::pcm_csem(t, b, D = D)                                                                                              # calculate TCTIFC
   maxE <- 1.05 * ptp::max0(CSEM)                                                                                                  # minimum information value

@@ -146,6 +146,8 @@ Other pcm:
 \code{\link{plot_irt}()},
 \code{\link{plot_pcm}()},
 \code{\link{sim_X_pcm}()},
+\code{\link{sim_X_score_change_gpcm}()},
+\code{\link{sim_X_score_change_pcm}()},
 \code{\link{sim_b_pcm}()},
 \code{\link{sim_pcms}()}
 }

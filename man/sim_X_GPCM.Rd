@@ -21,7 +21,7 @@ An \eqn{ n_p } by \eqn{ n_i } matrix of item scores.
 Simulates an item score matrix \eqn{ X } for \eqn{ n_p } persons/test takers and \eqn{ n_i } constructed response (CR) items using the following steps:
 \enumerate{
 \item Calculate the probability of each test taker \eqn{ j } scoring in the zero category of each item \eqn{ i } as \eqn{ P_{ i0j } = 1 / \left( 1 + \sum_{ r = 1 }^{ m_i } e^{ \sum_{ k = 1 }^{ r } a_i \left( \theta_j - b_{ ik } \right) } \right) }.
-\item Calculate the probability of each test taker \eqn{ j } scoring in each non-zero category \eqn{ s } of each item \eqn{ i } as \eqn{ P_{ isj } = e ^ { \sum_{ k = 1 }^{ s } a_i \left( \theta_j - b_{ ik } \right) } }.
+\item Calculate the probability of each test taker \eqn{ j } scoring in each non-zero category \eqn{ s } of each item \eqn{ i } as \eqn{ P_{ isj } \left( \theta_{ j } \right) = e^{ \sum_{ k = 1 }^{ s } a_{ i } \left( \theta - b_{ ik } \right) } / \left[ 1 + \sum_{ r = 1 }^{ m_i } e^{ \sum_{ k = 1 }^{ r } a_{ i } \left( \theta_{ j } - b_{ ik } \right) } \right] }.
 \item Calculate the cumulative probability of scoring at or below each item score category as \eqn{ P( x_{ isj } \leq K ) = \sum_{ k = 0 }^{ s } P_{ isj } }.
 \item Sample \eqn{ n_p } uniform random numbers in the interval \eqn{ \left[ 0, 1 \right] }.
 \item Assign all item scores to the zero category.
@@ -39,6 +39,8 @@ Other sim_irt:
 \code{\link{sim_2pl}()},
 \code{\link{sim_3pl}()},
 \code{\link{sim_X_pcm}()},
+\code{\link{sim_X_score_change_gpcm}()},
+\code{\link{sim_X_score_change_pcm}()},
 \code{\link{sim_ab_gpcm}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},

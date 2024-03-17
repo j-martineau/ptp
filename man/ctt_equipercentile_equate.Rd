@@ -113,17 +113,18 @@ Conducts an equipercentile equating using the \code{\link[SNSequate:loglin.smoot
 }
 \seealso{
 Other ctt: 
-\code{\link{ctt_linear_equating}()},
+\code{\link{ctt_linear_equating_single_pop}()},
 \code{\link{plot_ctt_equate_equipercentile}()},
 \code{\link{plot_ctt_vs_2pl}()},
 \code{\link{sim_forms}()}
 
 Other equating: 
-\code{\link{ctt_linear_equating}()},
+\code{\link{ctt_linear_equating_single_pop}()},
 \code{\link{plot_ctt_equate_equipercentile}()},
-\code{\link{plot_regression_vs_equating}()},
+\code{\link{plot_lin_reg_vs_lin_equate}()},
 \code{\link{sim_ctt_mc_equipercentile_equate}()},
-\code{\link{sim_forms}()}
+\code{\link{sim_forms}()},
+\code{\link{sim_lin_reg_vs_lin_equate}()}
 
 Other equipercentile_equating: 
 \code{\link{plot_ctt_equate_equipercentile}()},

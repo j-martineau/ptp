@@ -5,12 +5,12 @@
 \alias{tau2u}
 \title{Linearly Transform Underlying Score Values to Unprocessed Scaled Scores}
 \usage{
-tau2u(tau, params)
+tau2u(tau, scaling.params)
 }
 \arguments{
 \item{tau}{Numeric vector of underlying score values (\eqn{ \tau })}
 
-\item{params}{List resulting from a call to \code{\link{params_loss_hoss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, \code{\link{params_mean_sd}}, or \code{\link{params_asin_vet}}.}
+\item{scaling.params}{List of scaling parameters resulting from a call to \code{\link{params_loss_hoss}}, \code{\link{params_piecewise}}, \code{\link{params_point_point}}, \code{\link{params_point_mean}}, \code{\link{params_point_sd}}, \code{\link{params_mean_sd}}, or \code{\link{params_asin_vet}}.}
 }
 \value{
 A numeric vector of length \code{length(tau)}.
@@ -28,9 +28,11 @@ Other scaling_helpers:
 \code{\link{lookup_etx}()},
 \code{\link{scaling_params}()},
 \code{\link{score_map}()},
+\code{\link{see_x2s}()},
 \code{\link{tau_loss}()},
 \code{\link{u2s}()},
-\code{\link{update_method}()},
-\code{\link{update_model}()}
+\code{\link{update_fit_model}()},
+\code{\link{update_gen_model}()},
+\code{\link{update_scale_method}()}
 }
 \concept{scaling_helpers}

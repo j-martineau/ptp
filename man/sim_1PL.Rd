@@ -36,19 +36,18 @@ sim_1pl(
 \value{
 A list with the following elements:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t      ... Sorted numeric vector of [np] known [theta] values
-  $ b      ... Sorted numeric vector of [ni] known [b] values
-  $ D      ... Value of the argument [D]
-  $ X      ... Integer vector of [np] x [ni] dichotomous item scores
-  $ x      ... Integer vector of [np] total raw scores
-  $ t0     ... Sorted† values of [t] before adding any skewness
-  $ b0     ... Sorted* values of [b] before adding any skewness
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ t             Sorted numeric vector of [np] known [theta] values
+  $ b             Sorted numeric vector of [ni] known [b] values
+  $ D             Value of the argument [D]
+  $ X             Integer vector of [np] x [ni] dichotomous item scores
+  $ x             Integer vector of [np] total raw scores
+  $ t0            Sorted values of [t] before adding any skewness (†)
+  $ b0            Sorted values of [b] before adding any skewness (*)
+  $ sim.settings  A named list containing the numeric arguments to this function)
 }\if{html}{\out{</div>}}
 
-† Kept alongside associated sorted values of \eqn{ t }.
-\itemize{
-\item Kept alongside associated sorted values of \eqn{ b }.
-}
+(†) Kept alongside associated sorted values of \eqn{ t }.
+(*) Kept alongside associated sorted values of \eqn{ b }.
 }
 \description{
 Simulates 1-parameter logistic IRT data following these steps:
@@ -69,6 +68,8 @@ Other sim_irt:
 \code{\link{sim_3pl}()},
 \code{\link{sim_X_gpcm}()},
 \code{\link{sim_X_pcm}()},
+\code{\link{sim_X_score_change_gpcm}()},
+\code{\link{sim_X_score_change_pcm}()},
 \code{\link{sim_ab_gpcm}()},
 \code{\link{sim_abs}()},
 \code{\link{sim_ab}()},

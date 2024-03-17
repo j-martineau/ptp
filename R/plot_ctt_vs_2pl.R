@@ -25,7 +25,7 @@
 #' ```
 #' @export
 plot_ctt_vs_2pl <- function(test, abb, x, dir = getwd(), sub.dir = "ctt_vs_2pl", border = "black", shape = 1, size = 0.4, cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300, quiet = F) {
-  if (!quiet) {ptp::say("BUILD PLOTS COMPARING CTT AND 2PL IRT")}                                                        # user udpate
+  if (!quiet) {ptp::say("BUILD PLOTS COMPARING CTT AND 2PL IRT")}                                                        # user update
   ni <- base::ncol(x$X)                                                                                                  # number of items for seting axis scales
   p <- base::list(                                                                                                       # build a named list of plots
     `scatter(t, t-hat)`      = ptp::plot_busy( test, x$persons$t    , x$persons$t.hat, "known θ"         , "θ-hat"           , title = "Known vs. Estimated θ-parameters"                      , border = border, cex = cex,                             quiet = quiet, identity = T),

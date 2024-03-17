@@ -5,16 +5,16 @@
 \alias{scale_tau}
 \title{Scale \eqn{ \tau } Using a Specific Method and a List of Scaling Parameters}
 \usage{
-scale_tau(method, tau, tau.lab, params)
+scale_tau(scaling.method, tau, tau.lab, scaling.params)
 }
 \arguments{
-\item{method}{Character scalar scaling method from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where \code{'lh'} indicates \code{'loss-hoss'}, \code{'pw'} indicates \code{'piecewise'}, \code{'pp'} indicates \code{'point-point'}, \code{'pm'} indicates \code{'point-mean'}, \code{'ps'} indicates \code{'point-sd'}, \code{'ms'} indicates \code{'mean-sd'}, and \code{'arc'} indicates \code{'arcsin'}. Note that method \code{'arcsin'} is implemented only for \code{model = 'CTT'}.}
+\item{scaling.method}{Character scalar scaling method from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where \code{'lh'} indicates \code{'loss-hoss'}, \code{'pw'} indicates \code{'piecewise'}, \code{'pp'} indicates \code{'point-point'}, \code{'pm'} indicates \code{'point-mean'}, \code{'ps'} indicates \code{'point-sd'}, \code{'ms'} indicates \code{'mean-sd'}, and \code{'arc'} indicates \code{'arcsin'}. Note that scaling method \code{'arcsin'} is implemented only for \code{fit.model = 'CTT'}.}
 
 \item{tau}{Numeric vector of values on the underlying score scale, or \eqn{ \tau }. Must be on the total raw score scale for the \code{'arcsine'} scaling method.}
 
 \item{tau.lab}{Character scalar name of the variable used as \eqn{ \tau }. Must be a value from from \code{c('x', 't', 'e')} for \eqn{ x } (total raw score), theta-hat \eqn{ \hat{ \theta } }, or \eqn{ E \left( \hat{ \theta } | x \right) }, respectively. Must be \code{'x'} for the \code{'arcsine'} scaling method.}
 
-\item{params}{A name list of scaling parameters.}
+\item{scaling.params}{A name list of scaling parameters.}
 }
 \value{
 The return value of the inferred scaling method. See \code{\link{scale_loss_hoss}},  \code{\link{scale_piecewise}},  \code{\link{scale_point_point}},  \code{\link{scale_point_mean}},  \code{\link{scale_point_sd}},  \code{\link{scale_mean_sd}},  \code{\link{scale_arcsin}}.

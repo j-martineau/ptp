@@ -70,19 +70,20 @@ sim_ctt_vs_2pl(
 \value{
 \code{NULL} when \code{return = F}. Otherwise, returns a list of two data frames with the following structure:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ X          [np] by [ni] dichotomous item score matrix
-  $ persons    Data frame of person values
-    $ t          known person theta-parameter
-    $ t.hat      estimated person theta-parameter
-    $ x          person total raw score
-  $ items      Data frame of item statistics
-    $ b          known item b-parameter
-    $ a          known item a-parameter
-    $ b.hat      estimated item b-parameter
-    $ a.hat      estimated item a-parameter
-    $ p          item p-value
-    $ r.pbis     item-total point-biserial correlation
-    $ r.bis      item-total biserial correlation
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  $ X             [np] by [ni] dichotomous item score matrix
+  $ persons       Data frame of person values
+    $ t             known person theta-parameter
+    $ t.hat         estimated person theta-parameter
+    $ x             person total raw score
+  $ items         Data frame of item statistics
+    $ b             known item b-parameter
+    $ a             known item a-parameter
+    $ b.hat         estimated item b-parameter
+    $ a.hat         estimated item a-parameter
+    $ p             item p-value
+    $ r.pbis        item-total point-biserial correlation
+    $ r.bis         item-total biserial correlation
+  $ sim.settings  A named list of simulation settings (arguments `np` through `D`)
 }\if{html}{\out{</div>}}
 }
 \description{

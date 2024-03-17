@@ -12,6 +12,9 @@
 \alias{cor0}
 \alias{rsums0}
 \alias{cmeans0}
+\alias{rmeans0}
+\alias{csds0}
+\alias{rsds0}
 \title{Calculate Basic Statistics, Removing \code{NA} Values}
 \usage{
 min0(...)
@@ -31,6 +34,12 @@ cor0(x, y)
 rsums0(x)
 
 cmeans0(x)
+
+rmeans0(x)
+
+csds0(x)
+
+rsds0(x)
 }
 \arguments{
 \item{...}{An arbitrary number of objects, flattened into a single atomic vector of numeric values.}
@@ -45,10 +54,11 @@ cmeans0(x)
 For \code{rsums0} and \code{pwr_moms0}, a numeric vector. Otherwise, a numeric scalar.
 }
 \description{
-Calculate min, max, mean, variance, standard deviation, sum, correlation, row sum, and column mean statistics ignoring \code{NA} values.
+Calculate min, max, mean, variance, standard deviation, sum, correlation, row sum, column mean, row mean, column SD, and row SD statistics ignoring \code{NA} values.
 }
 \seealso{
 Other stats: 
+\code{\link{intN0}()},
 \code{\link{power_moments0}()}
 }
 \concept{stats}

@@ -1,17 +1,13 @@
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Print a message to the console
-#' @param ... Any arguments (reduced and collapsed to a character scalar for printing to the console).
+#' @param ... Any arguments (reduced and collapsed to a character scalar for printing to the console). When no arguments are supplied, prints a single dot ('.').
 #' @return `NULL`
 #' @export
-say <- function(...) {
-  x <- ptp::collapse(...)
-  if (x != ".") {x <- ptp::p0("\n", x)}
-  base::cat(x)
-}
+say <- function(...) {base::cat(ptp::fork(base::...length() == 0, ".", ptp::p0("\n", ptp::collapse(...))))}
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Reduce all arguments to an atomic vector of component atomic values
 #' @param ... Any arguments.
 #' @return An atomic vector.
@@ -23,25 +19,25 @@ atoms <- function(...) {
 }
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Thin Wrapper for \code{\link[base]{length}}
 #' @export
 N <- base::length
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Thin Wrapper for \code{\link[base]{paste0}}
 #' @export
 p0 <- base::paste0
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Thin wrapper for \code{\link[base]{as.character}}.
 #' @export
 as_chr <- base::as.character
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Single-Value `ifelse` Test
 #' @description Expects a logical scalar `test` argument but can handle any value. If `test` is a logical scalar `TRUE`, returns `yes`. Otherwise returns `no`. `yes` and `no` need not be scalar or of the same length.
 #' @param test Expects a logical scalar, but can handle any value.
@@ -52,7 +48,7 @@ as_chr <- base::as.character
 fork <- function(test, yes, no) {if (base::isTRUE(test)) {yes} else {no}}
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Get the Value of a `...` Argument Given a Default Value
 #' @description If there is a `...` argument named `lab`, return its value, otherwise return the default value.
 #' @param lab The name of a `...` argument to search for.
@@ -63,21 +59,20 @@ fork <- function(test, yes, no) {if (base::isTRUE(test)) {yes} else {no}}
 fdot <- function(lab, def, ...) {dots <- base::list(...); ptp::fork(lab %in% base::names(dots), dots[[lab]], def)}
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Remove All Plots from the Current Graphics Device
 #' @param ... Optional plots to be rendered to the active graphical device.
 #' @return `NULL` (called for the effect of clearing plots).
 #' @export
 xplot <- function(...) {
-  dots <- base::list(...)
   grDevices::graphics.off()
-  if (!base::is.null(dots)) {base::print(dots)}
-  base::rm(x)
+  if (base::...length() > 0) {base::print(base::list(...))}
   base::gc()
+  base::cat("")
 }
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Save/Load an R Object
 #' @param x For `save_obj`, the unquoted name of an R object in the calling environment. For `load_obj`, the unqouted name of an object to be loaded into the calling environment (stored with the same name as a file).
 #' @param dir Character vector directory in which to save/from which to load `x`.
@@ -109,7 +104,7 @@ load_obj <- function(x, dir = getwd(), sub.dir = NULL) {
 }
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Get the Name of the Calling Function
 #' @description Gets the name of the calling function. When called from the command line, returns `'command.line'`. Caution: this function should be called on its own line of code rather than being embedded in some other function call (e.g., `caller()` rather than `print(caller())`)
 #' @return A character scalar.
@@ -124,7 +119,7 @@ caller <- function() {
 }
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Get the Name of the Calling Function
 #' @description Gets the name of the calling function. When called from the command line, returns `'command.line'`.
 #' @return A character scalar.
@@ -139,7 +134,7 @@ caller2 <- function() {
 }
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Remove Objects (if indicated) and Do Garbage Collection
 #' @param ... Objects to be removed from the calling environment.
 #' @return `NULL` (called for side effect of removing objects and calling for garbage collection to free memory).
@@ -155,24 +150,25 @@ release <- function(...) {
 }
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Remove Any Specified Objects, Clear All Graphics, and Conduct Garbage Collection to Free Memory
 #' @param ... Objects to be removed from the calling environment.
 #' @return `NULL` (called for side effect of removing objects, clearing all plots, and calling for garbage collection to free memory).
 #' @export
 cleanup <- function(...) {
-  ptp::xplot()                                                                                                           # close all plots
+  grDevices::graphics.off()                                                                                              # clear all plots
   if (base::...length() > 0) {                                                                                           # IF any objects are to be deleted
     x <- base::as.character(base::match.call())                                                                          # : get the function call as text
     x <- x[2:base::length(x)]                                                                                            # : remove the function name
-    Code <- base::paste0("rm(", uj::g(", ", x), ")")                                                                     # : build code to remove objects specified in [...]
+    Code <- base::p0("rm(", ptp::p0(x, collapse = ", "), ")")                                                            # : build code to remove objects specified in [...]
     base::eval.parent(base::parse(text = Code), n = 1)                                                                   # : evaluate code in the calling environment
   }                                                                                                                      # END
   base::gc(verbose = F)                                                                                                  # garbage collection
+  base::cat("\f")                                                                                                        # clear the console
 }
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Wrappers for `sprintf`
 #' @description Functions in this family take a template in `x` and inserts numeric values from `...` using the minimum number of decimal places possible to format all values in `...` (with an upper bound of 3 on the number of decimal places). The character `%` serves as the escape sequence in `fmt`.
 #' \cr\cr **`spf`** is a thin wrapper, functioning exactly the same as \code{\link[base]{sprintf}}.
@@ -219,7 +215,7 @@ spfv <- function(fmt, ...) {
 spf <- base::sprintf
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Split Strings into Constituent Characters
 #' @description \code{\link[=atoms]{Atomizes}} `...`, collapses the result into a character scalar, and returns a character vector of elements each containing each single character of the result.
 #' @param ... Any objects (all atomic elements are converted to mode character).
@@ -228,7 +224,7 @@ spf <- base::sprintf
 chars <- function(...) {ptp::atoms(base::strsplit(ptp::p0(ptp::as_chr(ptp::atoms(...)), collapse = ""), "", fixed = T))}
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Collapse All Atomic Values in `...` to Create a Character Scalar
 #' @description Creates a single-element list object with the value of argument `x` and names the single element by flattening all atomic elements of `...` into a character scalar.
 #' @param x An object to become the single element of the resulting list.
@@ -238,7 +234,7 @@ chars <- function(...) {ptp::atoms(base::strsplit(ptp::p0(ptp::as_chr(ptp::atoms
 collapse <- function(...) {ptp::p0(ptp::atoms(...), collapse = "")}
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Single-Functionality Wrapper for \code{\link[base:strsplit]{base::strsplit}} Combined with \code{\link[stringr:str_trim]{stringr::str_trim}}.
 #' @description Flattens `x` into a character vector, splits all resulting values along the delimiter in `d` using fixed values, sflattens the result into a character vector, strips leading and trailing spaces from each value, and returns the result.
 #' @param x Character scalar or vector to be split along the delimiter in `d`.
@@ -248,7 +244,7 @@ collapse <- function(...) {ptp::p0(ptp::atoms(...), collapse = "")}
 ss <- function(x, d = "|") {stringr::str_trim(ptp::atoms(base::strsplit(x, d, fixed = T)), side = "both")}
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Single-Functionality Wrapper for `gsub`
 #' @description Substitutes replacement characters (`new`) for specific characters (`old`) in `x`.
 #' @param x An atomic character object.
@@ -267,7 +263,7 @@ replace_chars <- function(x, old, new) {
 }
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Create a Named Single-Element List
 #' @description Creates a single-element list object with the value of argument `x` and names the single element by flattening all atomic elements of `...` into a character scalar.
 #' @param x An object to become the single element of the resulting list.
@@ -277,7 +273,7 @@ replace_chars <- function(x, old, new) {
 named_scalar_list <- function(x, ...) {x <- base::list(x); base::names(x) <- ptp::collapse(...); x}
 
 #' @encoding UTF-8
-#' @family utilities
+#' @family ptp_utils
 #' @title Create a String of Spaces of a Given Length
 #' @param n The number of spaces to collapse into a string.
 #' @return A character scalar of `n` spaces.

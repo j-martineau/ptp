@@ -34,6 +34,7 @@ where \tabular{lrll}{
 }
 \seealso{
 Other stats: 
+\code{\link{intN0}()},
 \code{\link{stats0}}
 }
 \concept{stats}

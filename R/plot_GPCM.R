@@ -11,7 +11,7 @@ plot_gpcm <- function() {utils::help("plot_gpcm", package = "ptp")}
 #' @describeIn plot_gpcm Plot a GPCM item characteristic curve (ICC).
 #' @export
 plot_gpcm_icc <- function(test, abb, max.t, b, a, D = 1.702, item = NULL, quiet = F, dir = getwd(), sub.dir = "GPCM", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say(".")} else {ptp::say("Build a GPCM ICC plot for one item")}}            # user update
+  if (!quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say()} else {ptp::say("Build a GPCM ICC plot for one item")}}               # user update
   t     <- ptp::even_ts(n = 5000, max.t = max.t)                                                                                       # generate evenly spaced thetas from -max.t to max.t
   file  <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " Generalized Partial Credit Model ICC")           # build plot title
   title <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " GPCM ICC")                                       # build plot filename suffix
@@ -38,7 +38,7 @@ plot_gpcm_icc <- function(test, abb, max.t, b, a, D = 1.702, item = NULL, quiet 
 #' @describeIn plot_gpcm Plot a GPCM item information function (IIF).
 #' @export
 plot_gpcm_iif <- function(test, abb, max.t, b, a, D = 1.702, item = NULL, quiet = F, dir = getwd(), sub.dir = "GPCM", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say(".")} else {ptp::say("Build a GPCM IIF plot for one item")}}            # user update
+  if (!quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say()} else {ptp::say("Build a GPCM IIF plot for one item")}}               # user update
   t     <- ptp::even_ts(n = 5000, max.t = max.t)                                                                                       # generate evenly spaced thetas from -max.t to max.t
   file  <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " Generalized Partial Credit Model IIF")           # build plot title
   title <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " GPCM IIF")                                       # build plot filename suffix
@@ -65,7 +65,7 @@ plot_gpcm_iif <- function(test, abb, max.t, b, a, D = 1.702, item = NULL, quiet 
 #' @describeIn plot_gpcm Plot GPCM item category characteristic curves (ICCCs) for an item.
 #' @export
 plot_gpcm_icccs <- function(test, abb, max.t, b, a, ..., D = 1.702, item = NULL, quiet = F, dir = getwd(), sub.dir = "GPCM", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say(".")} else {ptp::say("Build a plot of ICCCs for one item")}}               # user update
+  if (!quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say()} else {ptp::say("Build a plot of ICCCs for one item")}}                  # user update
   t     <- ptp::even_ts(n = 5000, max.t = max.t)                                                                                          # generate evenly spaced thetas from -max.t to max.t
   file  <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " Generalized Partial Credit Model ICCCs")            # build plot filename suffix
   title <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " GPCM ICCCs")                                        # build plot title
@@ -101,7 +101,7 @@ plot_gpcm_icccs <- function(test, abb, max.t, b, a, ..., D = 1.702, item = NULL,
 #' @describeIn plot_gpcm Plot GPCM item category information functions (ICIFs) for an item.
 #' @export
 plot_gpcm_icifs <- function(test, abb, max.t, b, a, D = 1.702, inc.overall = T, item = NULL, quiet = F, dir = getwd(), sub.dir = "GPCM", border = "black", cex = 1, h = 6.5, w = 6.5, dev = "png", dpi = 300) {
-  if (!quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say(".")} else {ptp::say("Build a plot of ICIFs for one item")}}            #
+  if (!quiet) {if (ptp::caller() == "plot_gpcm_all") {ptp::say()} else {ptp::say("Build a plot of ICIFs for one item")}}               #
   t     <- ptp::even_ts(n = 5000, max.t = max.t)                                                                                       #
   file  <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " Generalized Partial Credit Model ICIFs")         #
   title <- ptp::p0(ptp::fork(base::is.null(item), "", ptp::p0("Item-", item, " ")), " GPCM ICIFs")                                     #
@@ -292,6 +292,5 @@ plot_gpcm_all <- function(test, abb, max.t, b, a, D = 1.702, inc.overall = T, qu
   if (!quiet) {ptp::say("Build IIF plots for all items"  )}; for (i in 1:ni) {ptp::plot_gpcm_iif(  test, abb, max.t, b[[i]], a[i], D = D, item = i, quiet = quiet, dir = dir, sub.dir = sub.dirs[2], border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)}
   if (!quiet) {ptp::say("Build ICCCs plots for all items")}; for (i in 1:ni) {ptp::plot_gpcm_icccs(test, abb, max.t, b[[i]], a[i], D = D, item = i, quiet = quiet, dir = dir, sub.dir = sub.dirs[3], border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)}
   if (!quiet) {ptp::say("Build ICIFs plots for all items")}; for (i in 1:ni) {ptp::plot_gpcm_icifs(test, abb, max.t, b[[i]], a[i], D = D, item = i, quiet = quiet, dir = dir, sub.dir = sub.dirs[4], border = border, cex = cex, h = h, w = w, dev = dev, dpi = dpi)}
-  if (!quiet) {ptp::say("DONE!")}
 }
 

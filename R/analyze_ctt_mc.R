@@ -60,7 +60,7 @@ analyze_ctt_mc <- function(x, m = 4, quiet = F, plot = T, dir = getwd(), sub.dir
   mx   <- ptp::mean0(x)                                                                                                  # calculate total raw score mean
   okX  <- !base::is.na(x) & !base::is.nan(x)                                                                             # : logically index non-NA total raw score values
   for (i in 1:ni) {                                                                                                      # FOR each item
-    ptp::say(".")                                                                                                        # : minor user update
+    ptp::say()                                                                                                           # : minor user update
     ri     <- R[ , i]                                                                                                    # : extract the item response vector
     xi     <- X[ , i]                                                                                                    # : extract the item score vector
     okI    <- !base::is.na(xi   ) & !base::is.nan(xi   )                                                                 # : logically index non-NA item score values

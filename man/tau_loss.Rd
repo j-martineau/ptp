@@ -60,9 +60,11 @@ Other scaling_helpers:
 \code{\link{lookup_etx}()},
 \code{\link{scaling_params}()},
 \code{\link{score_map}()},
+\code{\link{see_x2s}()},
 \code{\link{tau2u}()},
 \code{\link{u2s}()},
-\code{\link{update_method}()},
-\code{\link{update_model}()}
+\code{\link{update_fit_model}()},
+\code{\link{update_gen_model}()},
+\code{\link{update_scale_method}()}
 }
 \concept{scaling_helpers}

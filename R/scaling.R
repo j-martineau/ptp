@@ -44,31 +44,25 @@
 #' \cr\eqn{ ^{ 4. } } Must be the value `'x'`.
 #' \cr\eqn{ ^{ 5. } } Must be numeric vectors of the same length.
 #' \cr\eqn{ ^{ 6. } } Must be numeric scalars.
-#' @param method Character scalar scaling method from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where `'lh'` indicates `'loss-hoss'`, `'pw'` indicates `'piecewise'`, `'pp'` indicates `'point-point'`, `'pm'` indicates `'point-mean'`, `'ps'` indicates `'point-sd'`, `'ms'` indicates `'mean-sd'`, and `'arc'` indicates `'arcsin'`. Note that method `'arcsin'` is implemented only for `model = 'CTT'`.
+#' @param scaling.method Character scalar scaling method from \code{c('\link[=loss_hoss]{loss-hoss}', '\link{piecewise}', '\link[=point_point]{point-point}', \link[=point_mean]{point-mean}'', '\link[=point_sd]{point-sd}', '\link[=mean_sd]{mean-sd}', '\link{arcsin}')}. Converted to lower case and spaces, periods, and underscores are replaced by hyphens to make this argument case insensitive and accepting of values with spaces, periods, and/or underscores rather than hyphens. Abbreviations are also valid where `'lh'` indicates `'loss-hoss'`, `'pw'` indicates `'piecewise'`, `'pp'` indicates `'point-point'`, `'pm'` indicates `'point-mean'`, `'ps'` indicates `'point-sd'`, `'ms'` indicates `'mean-sd'`, and `'arc'` indicates `'arcsin'`. Note that scaling method `'arcsin'` is implemented only for `fit.model = 'CTT'`.
 #' @param tau Numeric vector of values on the underlying score scale, or \eqn{ \tau }. Must be on the total raw score scale for the `'arcsine'` scaling method.
 #' @param tau.lab Character scalar name of the variable used as \eqn{ \tau }. Must be a value from from `c('x', 't', 'e')` for \eqn{ x } (total raw score), theta-hat \eqn{ \hat{ \theta } }, or \eqn{ E \left( \hat{ \theta } | x \right) }, respectively. Must be `'x'` for the `'arcsine'` scaling method.
-#' @param params A name list of scaling parameters.
+#' @param scaling.params A name list of scaling parameters.
 #' @inheritSection tau_loss Mapping `loss` onto `tau`
 #' @inheritSection tau_loss Mapping `hoss` onto `tau`
 #' @return The return value of the inferred scaling method. See \code{\link{scale_loss_hoss}},  \code{\link{scale_piecewise}},  \code{\link{scale_point_point}},  \code{\link{scale_point_mean}},  \code{\link{scale_point_sd}},  \code{\link{scale_mean_sd}},  \code{\link{scale_arcsin}}.
 #' @export
-scale_tau <- function(method, tau, tau.lab, params) {
-  method <- ptp:::update_method(method)
-  if      (method == "loss-hoss"  ) {ptp::scale_loss_hoss(  tau, tau.lab, params$loss, params$hoss,                                     params$p.loss, params$p.hoss, tau.min = params$tau.min, tau.max = params$tau.max)}
-  else if (method == "piecewise"  ) {ptp::scale_piecewise(  tau, tau.lab, params$tau0, params$s0  , params$loss     , params$hoss     , params$p.loss, params$p.hoss, tau.min = params$tau.min, tau.max = params$tau.max)}
-  else if (method == "point-point") {ptp::scale_point_point(tau, tau.lab, params$tau1, params$tau2, params$s1       , params$s2       , params$p.loss, params$p.hoss, tau.min = params$tau.min, tau.max = params$tau.max)}
-  else if (method == "point-mean" ) {ptp::scale_point_mean( tau, tau.lab, params$s.mn, params$s0  , params$tau0     ,                   params$p.loss, params$p.hoss                                                    )}
-  else if (method == "point-sd"   ) {ptp::scale_point_sd(   tau, tau.lab, params$s.sd, params$tau0, params$s0       ,                   params$p.loss, params$p.hoss                                                    )}
-  else if (method == "mean-sd"    ) {ptp::scale_mean_sd(    tau, tau.lab, params$s.mn, params$s.sd, params$n.sd.loss, params$n.sd.hoss                                                                                  )}
-  else if (method == "arcsin"     ) {ptp::scale_arcsin(     tau, tau.lab, params$K   , params$tau0, params$s0       , params$s.sem                                                                                      )}
+scale_tau <- function(scaling.method, tau, tau.lab, scaling.params) {
+  sp <- scaling.params
+  scaling.method <- ptp:::update_scaling_method(scaling.method)
+  if      (scaling.method == "loss-hoss"  ) {ptp::scale_loss_hoss(  tau, tau.lab, sp$loss, sp$hoss,                             sp$p.loss, sp$p.hoss, tau.min = sp$tau.min, tau.max = sp$tau.max)}
+  else if (scaling.method == "piecewise"  ) {ptp::scale_piecewise(  tau, tau.lab, sp$tau0, sp$s0  , sp$loss     , sp$hoss     , sp$p.loss, sp$p.hoss, tau.min = sp$tau.min, tau.max = sp$tau.max)}
+  else if (scaling.method == "point-point") {ptp::scale_point_point(tau, tau.lab, sp$tau1, sp$tau2, sp$s1       , sp$s2       , sp$p.loss, sp$p.hoss, tau.min = sp$tau.min, tau.max = sp$tau.max)}
+  else if (scaling.method == "point-mean" ) {ptp::scale_point_mean( tau, tau.lab, sp$s.mn, sp$s0  , sp$tau0     ,               sp$p.loss, sp$p.hoss                                            )}
+  else if (scaling.method == "point-sd"   ) {ptp::scale_point_sd(   tau, tau.lab, sp$s.sd, sp$tau0, sp$s0       ,               sp$p.loss, sp$p.hoss                                            )}
+  else if (scaling.method == "mean-sd"    ) {ptp::scale_mean_sd(    tau, tau.lab, sp$s.mn, sp$s.sd, sp$n.sd.loss, sp$n.sd.hoss                                                                  )}
+  else if (scaling.method == "arcsin"     ) {ptp::scale_arcsin(     tau, tau.lab, sp$K   , sp$tau0, sp$s0       , sp$s.sem                                                                      )}
 }
-# loss, hoss, p.loss, p.hoss
-# tau0, s0, loss, hoss, p.loss, p.hoss
-# tau1, tau2, s1, s2, p.loss, p.hoss
-# s.mn, s0, tau0, p.loss, p.hoss
-# s.sd, tau0, s0, p.loss, p.hoss
-# s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss
-# K, tau0, s0, s.sem
 
 #' @encoding UTF-8
 #' @family scaling
@@ -79,18 +73,18 @@ scale_tau <- function(method, tau, tau.lab, params) {
 #' @inheritSection tau_loss Mapping `hoss` onto `tau`
 #' @return A list of the following values
 #' ```
-#'   $ method    'loss-hoss'
-#'   $ tau       underlying score scale
-#'   $ A         slope scaling constant
-#'   $ B         intercept scaling constant
-#'   $ loss      value of argument [loss]
-#'   $ hoss      value of argument [hoss]
-#'   $ p.loss    value of argument [p.loss]
-#'   $ p.hoss    value of argument [p.hoss]
-#'   $ tau.min   value of argument [tau.min]
-#'   $ tau.max   value of argument [tau.max]
-#'   $ tau.loss  calculated value of [tau.loss]
-#'   $ tau.hoss  calculated value of [tau.hoss]
+#'   $ scaling.method  'loss-hoss'
+#'   $ tau            underlying score scale
+#'   $ A              slope scaling constant
+#'   $ B              intercept scaling constant
+#'   $ loss           value of argument [loss]
+#'   $ hoss           value of argument [hoss]
+#'   $ p.loss         value of argument [p.loss]
+#'   $ p.hoss         value of argument [p.hoss]
+#'   $ tau.min        value of argument [tau.min]
+#'   $ tau.max        value of argument [tau.max]
+#'   $ tau.loss       calculated value of [tau.loss]
+#'   $ tau.hoss       calculated value of [tau.hoss]
 #' ```
 #' @export
 loss_hoss_scaling_method <- function() {utils::help("loss_hoss_scaling_method", package = "ptp")}
@@ -110,7 +104,7 @@ params_loss_hoss <- function(tau, tau.lab, loss, hoss, p.loss, p.hoss, tau.min =
   tau.hoss <- ptp::tau_hoss(tau, p.hoss, tau.min, tau.max)                                                               # calculate value of [tau] to map to [hoss]
   A <- (hoss - loss) / (tau.hoss - tau.loss)                                                                             # calculate scaling constants
   B <- loss - A * tau.loss                                                                                               #   ...
-  base::list(method = "loss-hoss", tau = tau.lab, A = A, B = B, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss)
+  base::list(scaling.method = "loss-hoss", tau = tau.lab, A = A, B = B, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss)
 }
 
 #' @describeIn loss_hoss_scaling_method Scales `tau` by calling `params_loss_hoss` and using the resulting scaling parameters to calculate unprocessed scaled scores (`u`) and reportable scaled scores (`s`).
@@ -119,7 +113,7 @@ scale_loss_hoss <- function(tau, tau.lab, loss, hoss, p.loss, p.hoss, tau.min = 
   params <- ptp::params_loss_hoss(tau, tau.lab, loss, hoss, p.loss, p.hoss, tau.min, tau.max)                            # get scaling parameters
   u <- ptp::tau2u(tau, params)                                                                                           # calculate and store unprocessed scaled scores
   s <- ptp::u2s(u, params)                                                                                               # calculate and store reportable scaled scores
-  base::list(s = s, u = u, params = params)
+  base::list(s = s, u = u, scaling.params = params)
 }
 
 #' @describeIn loss_hoss_scaling_method An alias for `params_loss_hoss`.
@@ -137,22 +131,22 @@ lh <- params_loss_hoss
 #' @inheritSection tau_loss Mapping `hoss` onto `tau`
 #' @return A list of the following values
 #' ```
-#'   $ method      'piecewise'
-#'   $ tau         underlying score scale
-#'   $ A           vector of [N+1] slope scaling constants
-#'   $ B           vector of [N+1] intercept scaling constants
-#'   $ s0          value of argument [s0]
-#'   $ tau0        value of argument [tau0]
-#'   $ loss        value of argument [loss]
-#'   $ hoss        value of argument [hoss]
-#'   $ p.loss      value of argument [p.loss]
-#'   $ p.hoss      value of argument [p.hoss]
-#'   $ tau.min     value of argument [tau.min]
-#'   $ tau.max     value of argument [tau.max]
-#'   $ tau.loss    calculated value of [tau.loss]
-#'   $ tau.hoss    calculated value of [tau.hoss]
-#'   $ L           vector of [N+1] left-edge values of tau (by segment)
-#'   $ R           vector of [N+1] right-edge values of tau (by segment)
+#'   $ scaling.method  'piecewise'
+#'   $ tau           underlying score scale
+#'   $ A             vector of [N+1] slope scaling constants
+#'   $ B             vector of [N+1] intercept scaling constants
+#'   $ s0            value of argument [s0]
+#'   $ tau0          value of argument [tau0]
+#'   $ loss          value of argument [loss]
+#'   $ hoss          value of argument [hoss]
+#'   $ p.loss        value of argument [p.loss]
+#'   $ p.hoss        value of argument [p.hoss]
+#'   $ tau.min       value of argument [tau.min]
+#'   $ tau.max       value of argument [tau.max]
+#'   $ tau.loss      calculated value of [tau.loss]
+#'   $ tau.hoss      calculated value of [tau.hoss]
+#'   $ L             vector of [N+1] left-edge values of tau (by segment)
+#'   $ R             vector of [N+1] right-edge values of tau (by segment)
 #' ```
 #' @export
 piecewise_scaling_method <- function() {utils::help("piecewise_scaling_method", package = "ptp")}
@@ -196,7 +190,7 @@ params_piecewise <- function(tau, tau.lab, tau0, s0, loss, hoss, p.loss, p.hoss,
     L[i]  <- tauL                                                                                                        # : store its left edge in the tau metric
     R[i]  <- tauR                                                                                                        # : store its right edge in the tau metric
   }                                                                                                                      # END FOR
-  base::list(method = "piecewise", tau = tau.lab, A = A, B = B, s0 = s0, tau0 = tau0, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss, L = L, R = R)
+  base::list(scaling.method = "piecewise", tau = tau.lab, A = A, B = B, s0 = s0, tau0 = tau0, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss, L = L, R = R)
 }
 
 #' @describeIn piecewise_scaling_method Scales `tau` by calling `params_piecewise` and using the resulting scaling parameters to calculate unprocessed scaled scores (`u`) and reportable scaled scores (`s`).
@@ -205,7 +199,7 @@ scale_piecewise <- function(tau, tau.lab, tau0, s0, loss, hoss, p.loss, p.hoss, 
   params <- ptp::params_piecewise(tau, tau.lab, tau0, s0, loss, hoss, p.loss, p.hoss, tau.min, tau.max)                  # get scaling parameters
   u <- ptp::tau2u(tau, params)                                                                                           # calculate and store unprocessed scaled scores
   s <- ptp::u2s(u, params)                                                                                               # calculate and store reportable scaled scores
-  base::list(s = s, u = u, params = params)
+  base::list(s = s, u = u, scaling.params = params)
 }
 
 #' @describeIn piecewise_scaling_method An alias for `params_piecewise`.
@@ -223,28 +217,28 @@ pw <- params_piecewise
 #' @inheritSection tau_loss Mapping `hoss` onto `tau`
 #' @return A list of the following values
 #' ```
-#'   $ method    'point-point'
-#'   $ tau       underlying score scale
-#'   $ A         scalar slope scaling constant
-#'   $ B         scalar intercept scaling constant
-#'   $ s1        value of argument [s1]
-#'   $ s2        value of argument [s2]
-#'   $ tau1      value of argument [tau1]
-#'   $ tau2      value of argument [tau2]
-#'   $ loss      calculated value of [loss]
-#'   $ hoss      calculated value of [hoss]
-#'   $ p.loss    value of argument [p.loss]
-#'   $ p.hoss    value of argument [p.hoss]
-#'   $ tau.min   value of argument [tau.min]
-#'   $ tau.max   value of argument [tau.max]
-#'   $ tau.loss  calculated value of [tau.loss]
-#'   $ tau.hoss  calculated value of [tau.hoss]
+#'   $ scaling.method  'point-point'
+#'   $ tau           underlying score scale
+#'   $ A             scalar slope scaling constant
+#'   $ B             scalar intercept scaling constant
+#'   $ s1            value of argument [s1]
+#'   $ s2            value of argument [s2]
+#'   $ tau1          value of argument [tau1]
+#'   $ tau2          value of argument [tau2]
+#'   $ loss          calculated value of [loss]
+#'   $ hoss          calculated value of [hoss]
+#'   $ p.loss        value of argument [p.loss]
+#'   $ p.hoss        value of argument [p.hoss]
+#'   $ tau.min       value of argument [tau.min]
+#'   $ tau.max       value of argument [tau.max]
+#'   $ tau.loss      calculated value of [tau.loss]
+#'   $ tau.hoss      calculated value of [tau.hoss]
 #' ```
 #' \cr `scale_point_mean(.)` returns a list of the following values:
 #' ```
-#'   $ s       Numeric vector of reportable scaled values of [tau]
-#'   $ u       Numeric vector of unprocessed scaled values of [tau]
-#'   $ params  The list of scaling parameters returned by params_point_point(.)
+#'   $ s             Numeric vector of reportable scaled values of [tau]
+#'   $ u             Numeric vector of unprocessed scaled values of [tau]
+#'   $ scaling.params  The list of scaling parameters returned by params_point_point(.)
 #' ```
 #' ```
 #' @export
@@ -272,7 +266,7 @@ params_point_point <- function(tau, tau.lab, tau1, tau2, s1, s2, p.loss, p.hoss,
   B <- s1 - A * tau1                                                                                                     # calculate intercept scaling constant
   loss <- base::round(B + A * tau.loss)                                                                                  # calculate the value of [loss]
   hoss <- base::round(B + A * tau.hoss)                                                                                  # calculate the value of [hoss]
-  base::list(method = "point-point", tau = tau.lab, A = A, B = B, s1 = s1, s2 = s2, tau1 = tau1, tau2 = tau2, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss)
+  base::list(scaling.method = "point-point", tau = tau.lab, A = A, B = B, s1 = s1, s2 = s2, tau1 = tau1, tau2 = tau2, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss)
 }
 
 #' @describeIn point_point_scaling_method Scales `tau` by calling `params_point_point(.)` and using the resulting scaling parameters to calculate unprocessed scaled scores (`u`) and reportable scaled scores (`s`).
@@ -281,7 +275,7 @@ scale_point_point <- function(tau, tau.lab, tau1, tau2, s1, s2, p.loss, p.hoss, 
   params <- ptp::params_point_point(tau, tau.lab, tau1, tau2, s1, s2, p.loss, p.hoss, tau.min, tau.max)                  # get scaling parameters
   u <- ptp::tau2u(tau, params)                                                                                           # calculate and store unprocessed scaled scores
   s <- ptp::u2s(u, params)                                                                                               # calculate and store reportable scaled scores
-  base::list(s = s, u = u, params = params)
+  base::list(s = s, u = u, scaling.params = params)
 }
 
 #' @describeIn point_point_scaling_method An alias for `params_point_point`.
@@ -301,28 +295,28 @@ pp <- params_point_point
 #' @inheritSection tau_loss Mapping `hoss` onto `tau`
 #' @return A list of the following values
 #' ```
-#'   $ method    'point-mean'
-#'   $ tau       underlying score scale
-#'   $ A         slope scaling constant
-#'   $ B         intercept scaling constant
-#'   $ s0        value of argument [s0]
-#'   $ tau0      value of argument [tau0]
-#'   $ loss      calculated value [s.mn + A * (tau.loss - tau.mn)]
-#'   $ hoss      calculated value [s.mn + A * (tau.hoss - tau.mn)]
-#'   $ s.mn      value of argument [s.mn]
-#'   $ tau.mn    observed mean of [tau]
-#'   $ p.loss    value of argument [p.loss]
-#'   $ p.hoss    value of argument [p.hoss]
-#'   $ tau.min   calculated value of [tau.min]
-#'   $ tau.max   calculated value of [tau.max]
-#'   $ tau.loss  calculated value of [tau.loss]
-#'   $ tau.hoss  calculated value of [tau.hoss]
+#'   $ scaling.method  'point-mean'
+#'   $ tau            underlying score scale
+#'   $ A              slope scaling constant
+#'   $ B              intercept scaling constant
+#'   $ s0             value of argument [s0]
+#'   $ tau0           value of argument [tau0]
+#'   $ loss           calculated value [s.mn + A * (tau.loss - tau.mn)]
+#'   $ hoss           calculated value [s.mn + A * (tau.hoss - tau.mn)]
+#'   $ s.mn           value of argument [s.mn]
+#'   $ tau.mn         observed mean of [tau]
+#'   $ p.loss         value of argument [p.loss]
+#'   $ p.hoss         value of argument [p.hoss]
+#'   $ tau.min        calculated value of [tau.min]
+#'   $ tau.max        calculated value of [tau.max]
+#'   $ tau.loss       calculated value of [tau.loss]
+#'   $ tau.hoss       calculated value of [tau.hoss]
 #' ```
 #' \cr `scale_point_mean(.)` returns a list of the following values:
 #' ```
-#'   $ s       Numeric vector of reportable scaled values of [tau]
-#'   $ u       Numeric vector of unprocessed scaled values of [tau]
-#'   $ params  The list of scaling parameters returned by params_point_mean(.)
+#'   $ s             Numeric vector of reportable scaled values of [tau]
+#'   $ u             Numeric vector of unprocessed scaled values of [tau]
+#'   $ scaling.params  The list of scaling parameters returned by params_point_mean(.)
 #' ```
 #' @export
 point_mean_scaling_method <- function() {utils::help("point_mean_scaling_method", package = "ptp")}
@@ -346,7 +340,7 @@ params_point_mean <- function(tau, tau.lab, s.mn, s0, tau0, p.loss, p.hoss) {
   tau.hoss <- ptp::tau_hoss(tau, p.hoss, tau.min, tau.max)                                                               # calculate value of [tau] to map to [hoss]
   loss     <- base::round(B + A * tau.loss)                                                                              # calculate value of [loss]
   hoss     <- base::round(B + A * tau.hoss)                                                                              # calculate value of [hoss]
-  base::list(method = "point-mean", tau = tau.lab, A = A, B = B, s0 = s0, tau0 = tau0, loss = loss, hoss = hoss, s.mn = s.mn, tau.mn = tau.mn, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss)
+  base::list(scaling.method = "point-mean", tau = tau.lab, A = A, B = B, s0 = s0, tau0 = tau0, loss = loss, hoss = hoss, s.mn = s.mn, tau.mn = tau.mn, p.loss = p.loss, p.hoss = p.hoss, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss)
 }
 
 #' @describeIn point_mean_scaling_method Scales `tau` by calling `params_point_mean` and using the resulting scaling parameters to calculate unprocessed scaled scores (`u`) and reportable scaled scores (`s`).
@@ -355,7 +349,7 @@ scale_point_mean <- function(tau, tau.lab, s.mn, s0, tau0, p.loss, p.hoss) {
   params <- ptp::params_point_mean(tau, tau.lab, s.mn, s0, tau0, p.loss, p.hoss)                                         # get scaling parameters
   u <- ptp::tau2u(tau, params)                                                                                           # calculate and store unprocessed scaled scores
   s <- ptp::u2s(u, params)                                                                                               # calculate and store reportable scaled scores
-  base::list(s = s, u = u, params = params)
+  base::list(s = s, u = u, scaling.params = params)
 }
 
 #' @describeIn point_mean_scaling_method An alias for `params_point_mean`.
@@ -375,22 +369,22 @@ pm <- params_point_mean
 #' @inheritSection tau_loss Mapping `hoss` onto `tau`
 #' @return A list of the following values:
 #' ```
-#'   $ method      'point-sd'
-#'   $ tau         underlying score scale
-#'   $ A           calculated slope scaling constant
-#'   $ B           calculated intercept scaling constant
-#'   $ s0          value of argument [s0]
-#'   $ tau0        value of argument [tau0]
-#'   $ s.sd        value of argument [s.sd]
-#'   $ loss        calculated value [B + A * tau.loss]
-#'   $ hoss        calculated value [B + A * tau.hoss]
-#'   $ p.loss      value of argument [p.loss]
-#'   $ p.hoss      value of argument [p.hoss]
-#'   $ tau.sd      observed standard deviation of [tau]
-#'   $ tau.min     calculated value of [tau.min]
-#'   $ tau.max     calculated value of [tau.max]
-#'   $ tau.loss    calculated value of [tau.loss]
-#'   $ tau.hoss    calculated value of [tau.hoss]
+#'   $ scaling.method  'point-sd'
+#'   $ tau           underlying score scale
+#'   $ A             calculated slope scaling constant
+#'   $ B             calculated intercept scaling constant
+#'   $ s0            value of argument [s0]
+#'   $ tau0          value of argument [tau0]
+#'   $ s.sd          value of argument [s.sd]
+#'   $ loss          calculated value [B + A * tau.loss]
+#'   $ hoss          calculated value [B + A * tau.hoss]
+#'   $ p.loss        value of argument [p.loss]
+#'   $ p.hoss        value of argument [p.hoss]
+#'   $ tau.sd        observed standard deviation of [tau]
+#'   $ tau.min       calculated value of [tau.min]
+#'   $ tau.max       calculated value of [tau.max]
+#'   $ tau.loss      calculated value of [tau.loss]
+#'   $ tau.hoss      calculated value of [tau.hoss]
 #' ```
 #' \cr `scale_point_sd(.)` returns a list of the following values:
 #' ```
@@ -418,7 +412,7 @@ params_point_sd <- function(tau, tau.lab, s.sd, tau0, s0, p.loss, p.hoss) {
   tau.hoss    <- ptp::tau_hoss(tau, p.hoss, tau.min, tau.max)
   loss        <- base::round(tau.loss * A + B)                                                                           # calculate values of [loss] and [hoss]
   hoss        <- base::round(tau.hoss * A + B)
-  base::list(method = "point-sd", tau = tau.lab, A = A, B = B, s0 = s0, tau0 = tau0, s.sd = s.sd, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.sd = tau.sd, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss)
+  base::list(scaling.method = "point-sd", tau = tau.lab, A = A, B = B, s0 = s0, tau0 = tau0, s.sd = s.sd, loss = loss, hoss = hoss, p.loss = p.loss, p.hoss = p.hoss, tau.sd = tau.sd, tau.min = tau.min, tau.max = tau.max, tau.loss = tau.loss, tau.hoss = tau.hoss)
 }
 
 #' @describeIn point_sd_scaling_method Scales `tau` by calling `params_point_sd(.)` and using the resulting scaling parameters to calculate unprocessed scaled scores (`u`) and reportable scaled scores (`s`).
@@ -427,7 +421,7 @@ scale_point_sd <- function(tau, tau.lab, s.sd, tau0, s0, p.loss, p.hoss) {
   params <- ptp::params_point_sd(tau, tau.lab, s.sd, tau0, s0, p.loss, p.hoss)                                           # get scaling parameters for given values
   u <- ptp::tau2u(tau, params)                                                                                           # calculate and store unprocessed scaled scores
   s <- ptp::u2s(u, params)                                                                                               # calculate and store reportable scaled scores
-  base::list(s = s, u = u, params = params)
+  base::list(s = s, u = u, scaling.params = params)
 }
 
 #' @describeIn point_sd_scaling_method An alias for `params_point_sd`.
@@ -443,26 +437,26 @@ ps <- params_point_sd
 #' @param n.sd.loss,n.sd.hoss The number of standard deviations below and above the mean where the lowest and highest observable scaled score values (`loss` and `hoss`) should be located, respectively.
 #' @return `params_mean_sd(.) and ms(.) return a list of the following values:
 #' ```
-#'   $ method     'mean_sd'
-#'   $ tau        underlying score scale
-#'   $ A          slope scaling constant (s.sd / sd(tau))
-#'   $ B          intercept scaling constant (s.mn - s.sd) - A * (tau.mn - tau.sd)
-#'   $ loss       calculated value [s.mn - n.sd.loss * s.sd]
-#'   $ hoss       calculated value [s.mn + n.sd.hoss * s.sd]
-#'   $ s.mn       value of argument [s.mn]
-#'   $ s.sd       value of argument [s.sd]
-#'   $ tau.sd     observed sd of [tau]
-#'   $ tau.mn     observed mean of [tau]
-#'   $ tau.loss   calculated value [tau.mn - n.sd.loss * tau.sd]
-#'   $ tau.hoss   calculated value [tau.mn + n.sd.hoss * tau.sd]
-#'   $ n.sd.loss  value of argument [n.sd.loss]
-#'   $ n.sd.hoss  value of argument [n.sd.hoss]
+#'   $ scaling.method  'mean_sd'
+#'   $ tau           underlying score scale
+#'   $ A             slope scaling constant (s.sd / sd(tau))
+#'   $ B             intercept scaling constant (s.mn - s.sd) - A * (tau.mn - tau.sd)
+#'   $ loss          calculated value [s.mn - n.sd.loss * s.sd]
+#'   $ hoss          calculated value [s.mn + n.sd.hoss * s.sd]
+#'   $ s.mn          value of argument [s.mn]
+#'   $ s.sd          value of argument [s.sd]
+#'   $ tau.sd        observed sd of [tau]
+#'   $ tau.mn        observed mean of [tau]
+#'   $ tau.loss      calculated value [tau.mn - n.sd.loss * tau.sd]
+#'   $ tau.hoss      calculated value [tau.mn + n.sd.hoss * tau.sd]
+#'   $ n.sd.loss     value of argument [n.sd.loss]
+#'   $ n.sd.hoss     value of argument [n.sd.hoss]
 #' ```
 #' \cr `scale_mean_sd(.)` returns a list of the following values:
 #' ```
-#'   $ s       Numeric vector of reportable scaled values of [tau]
-#'   $ u       Numeric vector of unprocessed scaled values of [tau]
-#'   $ params  The list of scaling parameters returned by params_mean_sd(.)
+#'   $ s             Numeric vector of reportable scaled values of [tau]
+#'   $ u             Numeric vector of unprocessed scaled values of [tau]
+#'   $ scaling.params  The list of scaling parameters returned by params_mean_sd(.)
 #' ```
 #' @export
 mean_sd_scaling_method <- function() {utils::help("mean_sd_scaling_method", package = "ptp")}
@@ -481,8 +475,8 @@ params_mean_sd <- function(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd
   tau.loss <- tau.mn - n.sd.loss * tau.sd                                                                                # calculate values of tau mapping onto loss and hoss
   tau.hoss <- tau.mn + n.sd.hoss * tau.sd                                                                                #   ...
   A        <- s.sd / tau.sd                                                                                              #   ...
-  B        <- (s.mn - s.sd) - A * (tau.mn - tau.sd)                                                                                                       # calculate scaling constants
-  base::list(method = "mean-sd", tau = tau.lab, A = A, B = B, loss = loss, hoss = hoss, s.mn = s.mn, s.sd = s.sd, tau.sd = tau.sd, tau.mn = tau.mn, tau.loss = tau.loss, tau.hoss = tau.hoss, n.sd.loss = n.sd.loss, n.sd.hoss = n.sd.hoss)
+  B        <- (s.mn - s.sd) - A * (tau.mn - tau.sd)                                                                      # calculate scaling constants
+  base::list(scaling.method = "mean-sd", tau = tau.lab, A = A, B = B, loss = loss, hoss = hoss, s.mn = s.mn, s.sd = s.sd, tau.sd = tau.sd, tau.mn = tau.mn, tau.loss = tau.loss, tau.hoss = tau.hoss, n.sd.loss = n.sd.loss, n.sd.hoss = n.sd.hoss)
 }
 
 #' @describeIn mean_sd_scaling_method Scales `tau` by calling `params_mean_sd(.)` and using the resulting scaling parameters to calculate unprocessed scaled scores (`u`) and reportable scaled scores (`s`).
@@ -491,7 +485,7 @@ scale_mean_sd <- function(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.
   params <- ptp::params_mean_sd(tau, tau.lab, s.mn, s.sd, n.sd.loss, n.sd.hoss = n.sd.loss)                              # get scaling parameters for the given values
   u <- ptp::tau2u(tau, params)                                                                                           # calculate and store unprocessed scaled scores
   s <- ptp::u2s(u, params)                                                                                               # calculate and store reportable scaled scores
-  base::list(s = s, u = u, params = params)
+  base::list(s = s, u = u, scaling.params = params)
 }
 
 #' @describeIn mean_sd_scaling_method An alias for `params_mean_sd`.
@@ -510,34 +504,34 @@ ms <- params_mean_sd
 #' \cr\cr               Kolen, M. J. (2006). Scaling and Norming. In R. L. Brennan (Ed.), *Educational Measurement*, 155-196.
 #' @return `params_arcsin(.)` and `arc(.)` return a list of the following values:
 #' ```
-#'   $ method    'arcsin'
-#'   $ tau       'x' (total raw score)
-#'   $ A         slope scaling constant
-#'   $ B         slope scaling constant
-#'   $ K         number of items
-#'   $ tau0      value of argument [tau0]
-#'   $ s0        value of argument [s0]
-#'   $ g0        anchor point on the intermediate scale [g(tau0)]
-#'   $ loss      reporting scale value mapped onto by total raw score of 0
-#'   $ hoss      reporting scale value mapped onto by total raw score of K
-#'   $ s.sem     desired SEM of reported scores [s]
-#'   $ g.sem     estimated SEM of intermediate scale [g(tau)]
-#'   $ tau.min   0
-#'   $ tau.max   K
-#'   $ tau.loss  0
-#'   $ tau.hoss  K
+#'   $ scaling.method  'arcsin'
+#'   $ tau           'x' (total raw score)
+#'   $ A             slope scaling constant
+#'   $ B             slope scaling constant
+#'   $ K             number of items
+#'   $ tau0          value of argument [tau0]
+#'   $ s0            value of argument [s0]
+#'   $ g0            anchor point on the intermediate scale [g(tau0)]
+#'   $ loss          reporting scale value mapped onto by total raw score of 0
+#'   $ hoss          reporting scale value mapped onto by total raw score of K
+#'   $ s.sem         desired SEM of reported scores [s]
+#'   $ g.sem         estimated SEM of intermediate scale [g(tau)]
+#'   $ tau.min       0
+#'   $ tau.max       K
+#'   $ tau.loss      0
+#'   $ tau.hoss      K
 #' ```
 #' \cr `scale_arcsin(.)` returns a list of the following values:
 #' ```
-#'   $ s       Numeric vector of reportable scaled values of [tau]
-#'   $ u       Numeric vector of unprocessed scaled values of [tau]
-#'   $ params  The list of scaling parameters returned by params_arcsin(.)
+#'   $ s             Numeric vector of reportable scaled values of [tau]
+#'   $ u             Numeric vector of unprocessed scaled values of [tau]
+#'   $ scaling.params  The list of scaling parameters returned by params_arcsin(.)
 #' ```
 #' @export
 arcin_scaling_method <- function() {utils::help("arcsin_scaling_method", package = "ptp")}
 
 #' @describeIn arcin_scaling_method Calculates parameters used to conduct an arcsin variance equalizing scaling transformation of total raw scores.
-#' \cr\cr The arcsin variance equalizing transformation method  of scaling uses an intermediate step between total raw scores (\eqn{ x }) and unprocessed scaled scores (\eqn{ u }) as \deqn{ g( x ) = \frac{ 1 }{ 2 } \left( \sqrt{ \sin^{ -1 } \frac{ x }{ K + 1 }} + \sqrt{ \sin^{ -1 } \frac{ x + 1 }{ K + 1 }} \right)} where \eqn{ K } is the maximum total raw score.
+#' \cr\cr The arcsin variance equalizing transformation method of scaling uses an intermediate step between total raw scores (\eqn{ x }) and unprocessed scaled scores (\eqn{ u }) as \deqn{ g( x ) = \frac{ 1 }{ 2 } \left( \sqrt{ \sin^{ -1 } \frac{ x }{ K + 1 }} + \sqrt{ \sin^{ -1 } \frac{ x + 1 }{ K + 1 }} \right)} where \eqn{ K } is the maximum total raw score.
 #' \cr\cr In this transformation, \eqn{ g( x ) } conditional on true (total raw) score (or \eqn{ x^{ \prime } }) is distributed \deqn{ g( x ) | x^{ \prime } \sim N \left( \sin^{ -1 } x^{ \prime }, \frac{ 1 }{ 4K + 2  } \right) } and the standard error of measurement for \eqn{ g( x ) } is \deqn{ sem_{ g( x ) } = \left( 1 -  \frac{ 1 }{ \sigma_G^2 \left( 4K + 2 \right) } \right) / \sqrt{ 4K + 2 } } where \eqn{ \sigma_G^2 } is the variance of the random variable \eqn{G} instantiated as \eqn{ g( x ) } and can be estimated as the sample variance of \eqn{ g( x ) }.
 #' \cr\cr Finally, \eqn{ g(x) } is transformed to unprocessed scaled scores (\eqn{ u }) as \eqn{ u = A g( x ) + B } with \eqn{ A = sem_s / sem_{ g( x ) } } and \eqn{ B = s_0 - A g( x_0 ) } where
 #' \tabular{lrll}{
@@ -556,7 +550,7 @@ params_arcsin <- function(tau, tau.lab, K, tau0, s0, s.sem) {
   g0     <- ptp::g_of_tau(tau0, K)                                                                                       # intermediate form of the scale anchor point
   A      <- s.sem / g.sem                                                                                                # slope scaling constant is the ratio of desired SEM to observed SEM
   B      <- s0 - A * g0                                                                                                  # intercept scaling constant is the reportable scaled score anchor point
-  params <- base::list(method = "arcsin", tau = tau.lab, A = A, B = B, K = K, tau0 = tau0, s0 = s0, g0 = g0,             # store scaling parameters
+  params <- base::list(scaling.method = "arcsin", tau = tau.lab, A = A, B = B, K = K, tau0 = tau0, s0 = s0, g0 = g0,       # store scaling parameters
                        loss = NULL, hoss = NULL, s.sem = s.sem, g.sem = g.sem, tau.min = 0, tau.max = K, tau.loss = 0,   #   ...
                        tau.hoss = K)                                                                                     #   ...
   params$loss <- base::round(ptp::tau2u(0, params))                                                                      # transform the reportable scaled score loss
@@ -570,7 +564,7 @@ scale_arcsin <- function(tau, tau.lab, K, tau0, s0, s.sem) {
   params <- ptp::params_arcsin(tau, tau.lab, K, tau0, s0, s.sem)                                                         # get the arcsin scaling parameters for the given values
   u <- ptp::tau2u(tau, params)                                                                                           # convert total raw score to unprocessed scale score
   s <- ptp::u2s(u, params)                                                                                               # convert unprocessed scaled scores to reportable scaled scores
-  base::list(s = s, u = u, params = params)
+  base::list(s = s, u = u, scaling.params = params)
 }
 
 #' @describeIn arcin_scaling_method An alias for `params_arcsin`.
