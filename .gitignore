@@ -4,3 +4,22 @@
 .Ruserdata
 scaling
 ctt_lin_equate_and_scale
+# data files: allow exceptions by exact path with a leading !
+*.csv
+*.tsv
+*.txt
+*.dat
+*.xlsx
+*.xls
+*.rds
+*.rda
+*.RData
+*.Robj
+*.sav
+*.dta
+*.sas7bdat
+*.parquet
+*.feather
+*.sqlite
+*.db
+*.zip
